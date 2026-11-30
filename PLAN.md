@@ -779,7 +779,11 @@ Edit + advisor, keine Shell; globale CLAUDE.md aus; Büroordnung geladen. ✅ (i
 `blockWritesOutsideWorkingDirectories` aus der Büro-`settings.json` gesperrt (Werkzeugmeldung wörtlich, Datei nicht
 entstanden). Befund: Beschreibungen der Benutzer-MCP-Server stehen im Kontext, die Werkzeuge sind „zurückgestellt“ und
 ohne ToolSearch nicht ladbar → **Risiko für (ii)**: im UX-Büro könnten die Chrome-Werkzeuge ebenso unerreichbar sein.
-Offen: Probegutachten je Büro, (ii)–(v).
+✅ Desktop-App: Settings-Schlüssel `"agent": "<rolle>"` in der Büro-`settings.json` startet die Sitzung ohne `--agent`
+als Gutachter (gemessen in Temp-Kopie: Werkzeuge Read, Write, Edit, Grep, Glob + advisor, Rollentext geladen); in Vorlage,
+`einrichten.sh`, Test und Doku übernommen (43dfbab). Echte Büros mit Freigabe der Inhaberin aktualisiert (je
+`settings.json` und `CLAUDE.md` durch die neue Fassung ersetzt; Nachlauf: 15× vorhanden, keine `.vorlage`).
+Offen: Büros in der Desktop-App öffnen (je Büro-Ordner eine Sitzung), Probegutachten je Büro, (ii)–(v).
 
 ### Rückmeldungen 27.11. (noch nicht eingeplant)
 
