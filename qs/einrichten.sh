@@ -82,7 +82,7 @@ for pfad in rollen:
     dateien[buero / "ausgang" / ".gitkeep"] = ""
     dateien[buero / "CLAUDE.md"] = buero_vorlage.replace("@@ROLLE@@", name).replace("@@TITEL@@", w["titel"])
     settings = (settings_vorlage.replace("@@ELTERN@@", "".join(eltern))
-                .replace("@@HOME@@", roh(home)).replace("@@BUERO@@", roh(str(buero))))
+                .replace("@@HOME@@", roh(home)).replace("@@BUERO@@", roh(str(buero))).replace("@@ROLLE@@", roh(name)))
     try:
         json.loads(settings)
     except ValueError as fehler:
@@ -116,5 +116,5 @@ for pfad, inhalt in dateien.items():  # erst alles erzeugt und geprüft, jetzt s
         print(f"  neu        {pfad}")
 
 for name in namen:
-    print(f'Fertig. Büro starten: cd "{ziel}/buero-{name}" && claude --agent {name}')
+    print(f'Fertig. Büro starten: cd "{ziel}/buero-{name}" && claude   (oder den Ordner in der Desktop-App öffnen)')
 PY

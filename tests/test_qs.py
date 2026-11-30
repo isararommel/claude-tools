@@ -95,6 +95,7 @@ try:
             check(f"settings.json ist JSON ({name})", True)
         except ValueError as fehler:
             check(f"settings.json ist JSON ({name})", False, str(fehler))
+        check(f"agent = Rolle ({name})", einstellungen.get("agent") == name, str(einstellungen.get("agent")))
         check(f"autoMemoryEnabled false ({name})",
               einstellungen.get("autoMemoryEnabled") is False, str(einstellungen.get("autoMemoryEnabled")))
         check(f"blockWritesOutsideWorkingDirectories true ({name})",

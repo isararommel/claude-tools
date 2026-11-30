@@ -1,4 +1,5 @@
 {
+  "agent": "@@ROLLE@@",
   "claudeMdExcludes": [@@ELTERN@@
     "@@HOME@@/.claude/CLAUDE.md",
     "@@BUERO@@/eingang/**/CLAUDE.md",

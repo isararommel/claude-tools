@@ -25,9 +25,11 @@ bash qs/einrichten.sh <qs-ziel> [--benutzer-agents]
 
 1. Lege einen neuen Auftragsordner an: `<qs-ziel>/buero-<rolle>/eingang/<JJJJ-MM-TT>-<titel>/auftrag.md`.
 2. Beschreibe den Gegenstand als Verweis (Pfad und Commit) oder URL. Lege niemals eine Kopie des Projektordners im Eingang ab.
-3. Starte die Sitzung im jeweiligen Büro-Ordner:
+3. Starte die Sitzung im jeweiligen Büro-Ordner. Sie läuft automatisch als Gutachter der Rolle (Einstellung `agent` in
+   `.claude/settings.json`), im Terminal wie in der Desktop-App (Ordner `buero-<rolle>` als Projekt öffnen). Im Terminal
+   lässt sich der Lesezugriff vorab freigeben, sonst fragt Claude beim ersten Lesen außerhalb einmal nach:
    ```bash
-   claude --agent <rolle> --allowedTools "Read(//<pfad>/**)" "Grep(//<pfad>/**)" "Glob(//<pfad>/**)"
+   claude --allowedTools "Read(//<pfad>/**)" "Grep(//<pfad>/**)" "Glob(//<pfad>/**)"
    ```
 4. Der Gutachter wählt den neuesten unbearbeiteten Auftrag, analysiert den Gegenstand, schreibt das Gutachten nach `ausgang/<JJJJ-MM-TT>-<titel>/gutachten.md` (und eventuelle Anlagen nach `anlagen/`) und meldet den Speicherort.
 

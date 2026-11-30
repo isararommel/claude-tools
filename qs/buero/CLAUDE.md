@@ -6,9 +6,11 @@ Dies ist das Arbeitsbüro für die Rolle @@TITEL@@. Hier werden eingereichte Arb
 
 - **Eingang:** Eingehende Prüfaufträge liegen unter `eingang/<JJJJ-MM-TT>-<titel>/auftrag.md`.
 - **Ausgang:** Fertige Gutachten werden unter `ausgang/<JJJJ-MM-TT>-<titel>/gutachten.md` abgelegt, eventuelle Anlagen (Entwürfe, Screenshots) unter `ausgang/<JJJJ-MM-TT>-<titel>/anlagen/`.
-- **Lesezugriff auf den Gegenstand:** Starte die Sitzung mit:
-  `claude --agent @@ROLLE@@ --allowedTools "Read(//<pfad>/**)" "Grep(//<pfad>/**)" "Glob(//<pfad>/**)"`
-  (doppelter Schrägstrich für absolute Pfade). Ohne diese Schalter fragt Claude beim Lesen außerhalb einmal nach.
+- **Start:** Eine Sitzung in diesem Ordner (Terminal: `claude`; Desktop-App: diesen Ordner als Projekt öffnen) läuft
+  automatisch als Agent @@ROLLE@@ (Einstellung `agent` in `.claude/settings.json`).
+- **Lesezugriff auf den Gegenstand:** Im Terminal mit
+  `claude --allowedTools "Read(//<pfad>/**)" "Grep(//<pfad>/**)" "Glob(//<pfad>/**)"` (doppelter Schrägstrich für
+  absolute Pfade); ohne diese Schalter (auch in der Desktop-App) fragt Claude beim Lesen außerhalb einmal nach.
 
 ## Arbeitsablauf
 
