@@ -773,6 +773,13 @@ dass nicht genannte MCP fehlen), (iii) Sub-Agent `gutachter-architektur` aus ein
 PR, `normen.py merge` (keine Normen-Version nötig: nur neue Dateien, keine Normänderung).
 (3) ✅ Rollen-Texte und Agent-Definitionen (siehe Stand).
 (4) Abnahme mit der Inhaberin (siehe nächster Schritt).
+**Abnahme-Stand 30.11.:** QS-Projekt eingerichtet (lokales git-Repository, Büros untracked, `gutachter-*` in
+`~/.claude/agents/`). Büro design interaktiv gestartet, Vertrauen bestätigt. ✅ Werkzeuge nur Read, Grep, Glob, Write,
+Edit + advisor, keine Shell; globale CLAUDE.md aus; Büroordnung geladen. ✅ (i) Write nach claude-tools wird von
+`blockWritesOutsideWorkingDirectories` aus der Büro-`settings.json` gesperrt (Werkzeugmeldung wörtlich, Datei nicht
+entstanden). Befund: Beschreibungen der Benutzer-MCP-Server stehen im Kontext, die Werkzeuge sind „zurückgestellt“ und
+ohne ToolSearch nicht ladbar → **Risiko für (ii)**: im UX-Büro könnten die Chrome-Werkzeuge ebenso unerreichbar sein.
+Offen: Probegutachten je Büro, (ii)–(v).
 
 ### Rückmeldungen 27.11. (noch nicht eingeplant)
 
