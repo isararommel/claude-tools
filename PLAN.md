@@ -785,6 +785,18 @@ als Gutachter (gemessen in Temp-Kopie: Werkzeuge Read, Write, Edit, Grep, Glob +
 `settings.json` und `CLAUDE.md` durch die neue Fassung ersetzt; Nachlauf: 15× vorhanden, keine `.vorlage`).
 Offen: Büros in der Desktop-App öffnen (je Büro-Ordner eine Sitzung), Probegutachten je Büro, (ii)–(v).
 
+### TD1. To-dos der Inhaberin 01.12. *(noch nicht eingeplant; Normänderung → Fable (S07-5) und Zustimmung der Inhaberin)*
+
+1. **Einrichtungsdaten nach der Einrichtung löschen:** Ein neu eingerichtetes Repository entfernt danach die Dateien,
+   die nur zur Einrichtung dienten. Festlegen in `NEUES-REPOSITORY.md` und `einrichten.sh` (Schritt am Ende oder
+   Hinweis). Offen: welche Dateien genau (kopierte Anleitungen, `.vorlage`-Dateien, Einrichtungsnotizen?) – beim
+   Paketstart mit der Inhaberin klären; Löschen nur nach N01 (aus git wiederherstellbar bzw. Freigabe).
+2. **Meldeweg verbindlich festschreiben:** In alle Anweisungen hart hinein: Probleme jeglicher Art werden als Issue im
+   privaten Werkzeug-Projekt gemeldet (Name nur lokal in `projekt.toml`, nie im öffentlichen Repository); von dort werden
+   sie mit klaren Arbeitsaufträgen an claude-tools weitergeleitet. Betroffen: Normen (`normen.py melden`, Rollentexte),
+   `multi-ki-ablauf.md`, CLAUDE.md-Vorlage, `NEUES-REPOSITORY.md`, Agent-Definitionen. Format des Arbeitsauftrags
+   (Ziel, Befund, Beleg, Vorschlag, betroffene Dateien) beim Paketstart festlegen.
+
 ### Rückmeldungen 27.11. (noch nicht eingeplant)
 
 - Aus einer Projekt-Sitzung: (1) `gemini-analyst` senkte ein verlangtes `--print-timeout 1500s` eigenmächtig auf 540 s, Lauf brach
