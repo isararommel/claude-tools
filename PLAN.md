@@ -784,6 +784,17 @@ als Gutachter (gemessen in Temp-Kopie: Werkzeuge Read, Write, Edit, Grep, Glob +
 `einrichten.sh`, Test und Doku übernommen (43dfbab). Echte Büros mit Freigabe der Inhaberin aktualisiert (je
 `settings.json` und `CLAUDE.md` durch die neue Fassung ersetzt; Nachlauf: 15× vorhanden, keine `.vorlage`).
 Offen: Büros in der Desktop-App öffnen (je Büro-Ordner eine Sitzung), Probegutachten je Büro, (ii)–(v).
+**Abnahme-Stand 02.12. (ohne Inhaberin, aus der Hauptsitzung):** ✅ (iii) Sub-Agent `gutachter-architektur` aus einer
+Projektsitzung: Werkzeuge Read, Grep, Glob (+ advisor, nicht gerufen), keine CLAUDE.md im Kontext; sieht aber gitStatus und
+MCP-Server-Anweisungen (computer-use) – `omitClaudeMd` hält die nicht fern. Probegutachten zu `qs/einrichten.sh`
+(f3c3b24, damit auch das fehlende Zweit-Review): kein kritisch/hoch; mittel: (G1) Frontmatter-Werte ungequotet (zweites
+„: “ – Claude Code toleriert es, gemessen 27.11., strenges YAML nicht; Test prüft nur `partition`), (G2) `name` aus der
+Rolle ungeprüft in Pfaden (Traversal, v. a. mit `--benutzer-agents`), (G3) Werkzeug-Erlaubnisliste nur im Test, nicht im
+Skript, (G4) `CDPATH` bei `cd`; niedrig: (G5) Symlink beim Schreiben, (G6) `.vorlage` wird still überschrieben,
+Verzeichnis am Zielpfad → Abbruch mitten im Schreiben, (G7) mehrere Ziel-Argumente still, (G8) Bash+Python-Heredoc statt
+einem `einrichten.py`, (G9) Glob-Metazeichen im Pfad in `claudeMdExcludes`. ✅ (ii) teilweise: Sub-Agent `gutachter-ux`
+bekommt die Chrome-Werkzeuge direkt aufrufbar, `tabs_context_mcp` lief (Erweiterung verbunden); in der Büro-Sitzung
+`claude --agent ux` weiter ungemessen.
 
 ### TD1. To-dos der Inhaberin 01.12. *(noch nicht eingeplant; Normänderung → Fable (S07-5) und Zustimmung der Inhaberin)*
 
