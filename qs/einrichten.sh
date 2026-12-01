@@ -7,12 +7,13 @@
 # --benutzer-agents: zusätzlich ~/.claude/agents/gutachter-<name>.md (Sub-Agent ohne Schreibwerkzeuge, omitClaudeMd).
 # Überschreibt nichts: gleiche Datei → unverändert; abweichende Fassung → <datei>.vorlage daneben.
 set -euo pipefail
+unset CDPATH  # sonst springt cd bei relativen Pfaden in ein gleichnamiges CDPATH-Verzeichnis und schreibt auf stdout
 QUELLE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ZIEL=""; BENUTZER=0
 while [ $# -gt 0 ]; do case "$1" in
   --benutzer-agents) BENUTZER=1; shift ;;
   -*) echo "Unbekannte Option: $1" >&2; exit 64 ;;
-  *) ZIEL="$1"; shift ;;
+  *) [ -z "$ZIEL" ] || { echo "Nur ein Ziel erlaubt: $ZIEL, $1" >&2; exit 64; }; ZIEL="$1"; shift ;;
 esac; done
 AUFRUF="Aufruf: bash qs/einrichten.sh <qs-ziel> [--benutzer-agents]"
 [ -n "$ZIEL" ] || { echo "$AUFRUF" >&2; exit 64; }
@@ -22,6 +23,7 @@ ZIEL="$(cd "$ZIEL" && pwd -P)"
 
 python3 - "$QUELLE" "$ZIEL" "$HOME" "$BENUTZER" <<'PY'
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -29,6 +31,7 @@ quelle, ziel, home, benutzer = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
 SCHLUESSEL = ("name", "titel", "description", "tools-buero", "tools-gutachter")
 EINLEITUNG = ("Du arbeitest als Sub-Agent einer anderen Sitzung. Schreibe keine Dateien, rufe keine weiteren Agenten und nie das\n"
               "Werkzeug advisor auf. Gib das Gutachten vollständig als Antwort zurück.")
+VERBOTEN = {"tools-buero": {"Bash", "Agent"}, "tools-gutachter": {"Write", "Edit", "Bash", "Agent"}}
 
 
 def abbruch(text):
@@ -76,6 +79,11 @@ dateien, namen = {}, []
 for pfad in rollen:
     w, rollentext = zerlege(pfad)
     name = w["name"]
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,40}", name) or name in namen:  # geht in Pfade unter ZIEL und ~/.claude
+        abbruch(f"{pfad}: name '{name}' ungültig oder doppelt (erlaubt: a-z, 0-9, -)")
+    for s, verboten in VERBOTEN.items():
+        if verboten & {t.strip() for t in w[s].split(",")}:
+            abbruch(f"{pfad}: {s} enthält {', '.join(sorted(verboten))} (nicht erlaubt)")
     namen.append(name)
     buero = ziel / f"buero-{name}"
     dateien[buero / "eingang" / ".gitkeep"] = ""
@@ -101,6 +109,10 @@ for pfad in rollen:
 reste = [str(p) for p, inhalt in dateien.items() if "@@" in inhalt]
 if reste:
     abbruch("Platzhalter '@@' übrig in: " + ", ".join(reste))
+for pfad in dateien:  # vor dem ersten Schreiben: keine Symlinks, keine Verzeichnisse an Zielpfaden
+    for p in (pfad, Path(f"{pfad}.vorlage")):
+        if p.is_symlink() or p.is_dir():
+            abbruch(f"{p} ist ein Symlink oder Verzeichnis – nichts geschrieben")
 
 for pfad, inhalt in dateien.items():  # erst alles erzeugt und geprüft, jetzt schreiben – nie überschreiben
     if pfad.exists():
