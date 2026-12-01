@@ -161,6 +161,66 @@ try:
     # Aufruf ohne Ziel bzw. mit nicht vorhandenem Ziel
     check("Aufruf ohne Ziel: Exit 64", lauf().returncode == 64)
     check("Aufruf mit fehlendem Ziel: Exit 64", lauf(SANDBOX / "gibt-es-nicht").returncode == 64)
+    r = lauf(ZIEL, SANDBOX)
+    check("Zwei Ziele: Exit 64", r.returncode == 64 and "Nur ein Ziel erlaubt" in r.stderr, r.stderr)
+
+    # Abbrüche bei fehlerhaften Rollen-Quellen: Kopie von qs/, frisches Ziel und HOME, nichts darf entstehen
+    def kopie_lauf(nr, aendern):
+        basis = SANDBOX / f"kopie-{nr}"
+        shutil.copytree(ROOT / "qs", basis / "qs")
+        ziel, heim = basis / "ziel", basis / "home"
+        ziel.mkdir()
+        heim.mkdir()
+        aendern(basis / "qs" / "rollen")
+        r = subprocess.run(["bash", str(basis / "qs" / "einrichten.sh"), str(ziel), "--benutzer-agents"],
+                           capture_output=True, text=True, env=dict(ENV, HOME=str(heim)))
+        return r, not any(ziel.iterdir()) and not any(heim.iterdir())
+
+    def kopf_setzen(schluessel, wert):
+        def aendern(rollen):
+            pfad = sorted(rollen.glob("*.md"))[0]
+            zeilen = pfad.read_text(encoding="utf-8").split("\n")
+            pfad.write_text("\n".join(f"{schluessel}: {wert}" if z.startswith(f"{schluessel}:") else z
+                                      for z in zeilen), encoding="utf-8")
+        return aendern
+
+    def doppelt(rollen):
+        quelle = sorted(rollen.glob("*.md"))[0]
+        shutil.copy(quelle, rollen / "zz-doppelt.md")
+
+    faelle = [("name x/../boese", kopf_setzen("name", "x/../boese"), "ungültig oder doppelt"),
+              ("name Gross", kopf_setzen("name", "Gross"), "ungültig oder doppelt"),
+              ("name doppelt", doppelt, "ungültig oder doppelt"),
+              ("tools-buero mit Bash", kopf_setzen("tools-buero", "Read, Bash"), "nicht erlaubt"),
+              ("tools-buero mit Agent", kopf_setzen("tools-buero", "Read, Agent"), "nicht erlaubt"),
+              ("tools-gutachter mit Write", kopf_setzen("tools-gutachter", "Read, Write"), "nicht erlaubt"),
+              ("tools-gutachter mit Edit", kopf_setzen("tools-gutachter", "Read, Edit"), "nicht erlaubt")]
+    for nr, (titel, aendern, meldung) in enumerate(faelle):
+        r, leer = kopie_lauf(nr, aendern)
+        check(f"Rolle {titel}: Exit 1 mit Meldung",
+              r.returncode == 1 and r.stderr.startswith("Fehler:") and meldung in r.stderr, r.stderr)
+        check(f"Rolle {titel}: nichts geschrieben", leer)
+
+    # Symlink bzw. Verzeichnis an einem Zielpfad: Abbruch vor dem ersten Schreiben
+    if namen:
+        for art in ("symlink", "verzeichnis"):
+            ziel = SANDBOX / f"ziel-{art}"
+            buero = ziel / f"buero-{namen[0]}"
+            buero.mkdir(parents=True)
+            aussen = SANDBOX / f"aussen-{art}.txt"
+            aussen.write_text("unverändert", encoding="utf-8")
+            if art == "symlink":
+                (buero / "CLAUDE.md").symlink_to(aussen)
+            else:
+                (buero / "CLAUDE.md").mkdir()
+            r = lauf(ziel)
+            check(f"Zielpfad {art}: Exit 1 mit Meldung",
+                  r.returncode == 1 and "Symlink oder Verzeichnis" in r.stderr, r.stderr)
+            check(f"Zielpfad {art}: Datei außerhalb unverändert",
+                  aussen.read_text(encoding="utf-8") == "unverändert")
+            check(f"Zielpfad {art}: nichts geschrieben",
+                  sorted(p.name for p in ziel.rglob("*")) == sorted([buero.name, "CLAUDE.md"]),
+                  str(list(ziel.rglob("*"))))
 finally:
     shutil.rmtree(SANDBOX)
 

@@ -795,6 +795,22 @@ Verzeichnis am Zielpfad → Abbruch mitten im Schreiben, (G7) mehrere Ziel-Argum
 einem `einrichten.py`, (G9) Glob-Metazeichen im Pfad in `claudeMdExcludes`. ✅ (ii) teilweise: Sub-Agent `gutachter-ux`
 bekommt die Chrome-Werkzeuge direkt aufrufbar, `tabs_context_mcp` lief (Erweiterung verbunden); in der Büro-Sitzung
 `claude --agent ux` weiter ungemessen.
+**Eingearbeitet 02.12. (Advisor-Rat befolgt):** G2–G7 in `qs/einrichten.sh` (Claude selbst: wenige Zeilen,
+Sicherheitskern, Vibe dreimal an der Datei gescheitert): `unset CDPATH`, nur ein Ziel (Exit 64), `name` per
+`[a-z0-9][a-z0-9-]{0,40}` und eindeutig, Verbotslisten wie im Test (`tools-buero` ohne Bash/Agent, `tools-gutachter` ohne
+Write/Edit/Bash/Agent – keine Erlaubnisliste, UX braucht Chrome-Werkzeuge), Symlink/Verzeichnis an Zielpfad oder
+`.vorlage` → Abbruch vor dem ersten Schreiben. 21 neue Fälle in `tests/test_qs.py` (111 ok; **Claude selbst**: der
+Normen-Hook sperrte Vibe zu Recht, N02 – bestehende Testdatei ändert nur Claude; Gegenprobe: alte Skriptfassung
+installiert `tools: Read, Write` ohne Abbruch). Erzeugte Dateien unverändert → installierte Agenten und echte Büros
+bleiben aktuell. **Nicht eingearbeitet:** G1 (Quoting; ungequotet als ladbar gemessen, Umstellung bräuchte Nachmessung
+und Neuinstallation – Grenze), G6-Teil „.vorlage still überschrieben“, G8 (Umbau zu `einrichten.py` → Kandidat für VL),
+G9 (Glob-Zeichen/Symlink-Pfad in `claudeMdExcludes` → in der Abnahme mit der Inhaberin prüfen).
+**Befunde zum Ablauf (02.12.):** (a) `normen.py auftrag --rolle mistral-team --dateien tests/<bestehend>.py` vergibt
+die Datei ohne Warnung, der Hook sperrt dann jede Änderung → Auftrag scheitert vorhersehbar; Vorschlag: `auftrag` warnt
+bzw. lehnt bestehende Testdateien für Teams ab. (b) Vibe meldet „Settings for model 'mistral-large-4-0' are ignored: no
+such model is available“ – Review-Modell in der Vibe-Konfiguration prüfen (KT).
+**Rest der Abnahme (nur mit Inhaberin):** UX-Büro-Sitzung (ii), (iv) Auto-Memory aus, (v) Wortlaut `gutachter-ux`,
+Probegutachten in den Büros design und ux; danach Advisor (S07-4), PR, `normen.py merge`.
 
 ### TD1. To-dos der Inhaberin 01.12. *(noch nicht eingeplant; Normänderung → Fable (S07-5) und Zustimmung der Inhaberin)*
 
