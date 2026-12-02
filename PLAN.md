@@ -809,6 +809,19 @@ G9 (Glob-Zeichen/Symlink-Pfad in `claudeMdExcludes` → in der Abnahme mit der I
 die Datei ohne Warnung, der Hook sperrt dann jede Änderung → Auftrag scheitert vorhersehbar; Vorschlag: `auftrag` warnt
 bzw. lehnt bestehende Testdateien für Teams ab. (b) Vibe meldet „Settings for model 'mistral-large-4-0' are ignored: no
 such model is available“ – Review-Modell in der Vibe-Konfiguration prüfen (KT).
+**QS-R. Viertes Büro „Recherche“ (F&E), Wunsch der Inhaberin 02.12. – nach der QS-Abnahme, vor dem Merge:**
+Unabhängige, kontextfreie Recherchen (Stand der Technik, Bibliotheken/Verfahren vergleichen, Machbarkeit, Quellenlage)
+als Büro `buero-recherche` und Sub-Agent `gutachter-recherche`. Umsetzung: (1) `qs/rollen/recherche.md` (Rollentext:
+Fragestellung schärfen, Quellen suchen und bewerten, Belege mit URL und Abrufdatum, Gegenpositionen, Unsicherheit
+ausweisen, keine Empfehlung ohne Beleg); `tools-buero: Read, Grep, Glob, Write, Edit, WebSearch, WebFetch`,
+`tools-gutachter: Read, Grep, Glob, WebSearch, WebFetch` (Verbotslisten greifen weiter). (2) Ergebnisformat: eigenes
+„Recherchebericht“-Format statt Befundtabelle (Frage, Kurzantwort, Befunde mit Quelle und Belastbarkeit, Optionen-
+Vergleich, offene Punkte, „Nicht geprüft“) – `gutachten-format.md` gilt heute für alle Rollen gleich → entweder
+Format je Rolle (Kopfschlüssel `format:`) oder allgemeiner Abschnitt; S02: kleinste Lösung wählen. (3) `make test`,
+Probe: Büro-Sitzung hat WebSearch/WebFetch, keine Shell; Sub-Agent ebenso. (4) Datenschutz: Suchanfragen gehen nach
+außen → Aufträge ohne private Projekt-, Server- oder Personennamen formulieren (Satz in die Büroordnung der Rolle).
+(5) Einrichten im QS-Projekt mit `einrichten.sh` (neue Dateien, nichts überschrieben) und Agent nach `~/.claude/agents/`
+(Freigabe der Inhaberin).
 **Rest der Abnahme (nur mit Inhaberin):** UX-Büro-Sitzung (ii), (iv) Auto-Memory aus, (v) Wortlaut `gutachter-ux`,
 Probegutachten in den Büros design und ux; danach Advisor (S07-4), PR, `normen.py merge`.
 
