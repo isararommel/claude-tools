@@ -835,11 +835,12 @@ das Büro (Auftrag in `eingang/` – liegt außerhalb des Projekts → nur mit F
 festhalten; (d) Grenzen: Sub-Agent sieht verschachtelte CLAUDE.md beim Lesen (n), UX steuert den angemeldeten Chrome,
 F&E sendet Suchanfragen nach außen (keine privaten Namen). Pfad des QS-Projekts nie im öffentlichen Text. Danach
 `bash einrichten.sh . --test "make test"`; Verteilung an die Projekte über den üblichen Versionsschritt (Sitzungen
-informieren). Klären beim Start: braucht es eine Normen-Version/Regel (S0x „Gutachten vor Merge“) oder nur Doku?
-Normänderung → Fable (S07-5) und Zustimmung der Inhaberin.
+informieren). **Entschieden (Inhaberin 02.12.): keine Normänderung.** Die Büros sind ein Angebot wie eine
+Beratungsagentur (Consulting): Projekte können und sollen sie konsultieren, Pflicht ist es nicht. Der Text spricht
+Empfehlungen aus („sinnvoll vor …“), keine Regeln; reine Doku, gehört mit in den QS-PR.
 **Büro-Abnahme 02.12. (Inhaberin, Desktop-App, je Büro eine Sitzung, Startsatz „Bearbeite den neuesten
 unbearbeiteten Auftrag …“):** ✅ alle drei Büros liefen als Agent, Gutachten in `ausgang/` mit Anlagen (design 2, ux 1);
-✅ (ii) UX-Büro hat die 9 Chrome-Werkzeuge; ✅ (iv) kein Memory-Ordner unter `~/.claude/projects/*qs-buero*`;
+✅ (ii) UX-Büro hat die 9 Chrome-Werkzeuge; ✅ (iv) kein Memory-Ordner für die Büros unter `~/.claude/projects/`;
 ✅ claude-tools unverändert (nichts außerhalb geschrieben). Auffällig: UX-Büro nutzte `advisor` (Büro-Sitzung ist
 Hauptsitzung, zulässig; LIES-MICH:54 verspricht Sperre nur für den Sub-Agenten → Text klarstellen). Alle drei sahen
 Benutzer-MCP-Anweisungen und App-Vorgaben (Kontextfreiheit begrenzt, nicht abstellbar über Büro-Einstellungen).
@@ -868,7 +869,14 @@ Design: D1, D3 hoch – Vertrauensdialog als Pflichtschritt-Kasten, Auftragsvorl
 `.claude/rules/**` (A7), abweichende Dateien gesammelt mit Exit ≠ 0 (A6), `.vorlage` nicht überschreiben (A8);
 A10/A11/G1 mit VL. (2) Doku: LIES-MICH nach Design-Gliederung + UX-Befunden neu (gemini-analyst), Gutachten-Format um
 „Antworten auf die Fragestellung“, „Anlagen“, „Ohne Befund“; `auftrag-vorlage.md` je Büro; Startsatz in Büroordnung.
-(3) Entscheidungen der Inhaberin: A5 (`computer` für Sub-Agent `gutachter-ux` behalten?), A6 (Abbruch vs. `.bak`).
+(3) Entscheidungen der Inhaberin: A5 (`computer` für Sub-Agent `gutachter-ux` behalten?), A6 (Abbruch vs. `.bak`;
+kippt den bestehenden Test „3. Lauf: Exit 0“), Freigabe zum Ersetzen der echten Büro-Dateien nach den Korrekturen.
+**Hinweise (Advisor 02.12.):** Erlaubnisliste auch in `test_qs.py:71-73, :125-127` nachziehen, Fälle `Bash(git:*)`,
+`Task`. A1-`deny` nur im echten Büro mit Vertrauen messen (Temp-Probe mit `-p` zeigt fälschlich „wirkt nicht“, Probe
+(f)), dabei `ausgang/` schreibbar und Schreibversuch nach `~/.claude/` (schließt A2). `.claude/rules/**` und
+`disableBypassPermissionsMode` erst nachsehen/messen (S04), sonst Grenze. Büro-Einstellungen seit 30.11. unverändert
+(A1 bisher nur theoretisch). Vor der Doku die Anlagen (2× design, 1× ux) lesen; gemini-Auftrag ohne QS-Pfad und ohne
+Gutachten-Dateien, Gliederung neutralisiert im Prompt.
 Danach QS-R (F&E), QS-A (Anleitung), Advisor (S07-4), PR, `normen.py merge`.
 
 ### TD1. To-dos der Inhaberin 01.12. *(noch nicht eingeplant; Normänderung → Fable (S07-5) und Zustimmung der Inhaberin)*
