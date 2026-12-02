@@ -4,10 +4,13 @@
 hier alles, was eine frische Sitzung zum Weiterarbeiten braucht: Stand, nächste Aufgaben mit genug Einzelheiten, offene Fragen.
 Nach jeder erledigten Aufgabe wird diese Datei aktualisiert (abhaken, nächste Aufgabe ausformulieren) und mitcommittet.
 
-*Stand: 25.11.2026 (**v19 auf main** nach Merge von PR #49 (S06-ERS: Befehlsersetzungen in S06, Fehlalarme K1/K3/K4;
-Historie zusammengefasst, Probezweige gelöscht, Sitzungen informiert); nächstes Paket auf Branch `paket-ht`:
-**HT** (Hook-Zeitlimit fail-open, freigegeben 25.11.), dann **QS** (Gutachter-Büros), dann **VL**
-(eine Quelle `vorlage/`), dann **DT** (Design-Team, Fragen an die Inhaberin offen); danach D2 nach Entscheidung der Inhaberin, sonst E; Kandidat für die nächste Normen-Version: `_cd_basis` folgt
+*Stand: 02.12.2026 (**v20 auf main**; Paket auf Branch `paket-qs`: **QS** mit vier Büros (design, ux,
+architektur, fue), Korrekturen nach den Gutachten (QS-K), Anleitung „Gutachter-Büros konsultieren“ (QS-A) –
+**abgenommen mit der Inhaberin, Merge per PR**; danach Projektsitzungen informieren (neuer Abschnitt in
+`multi-ki-ablauf.md` kommt dort als `.vorlage` an → Übernahme ausdrücklich nennen); nächste Pakete: **TD1** (zuerst
+Rückmelde-Repository aus lokaler Datei), **QS-S** (Büros selbstständig, Fragen an die Inhaberin offen), dann **VL**
+(eine Quelle `vorlage/`), dann **DT** (Design-Team, Fragen an die Inhaberin offen); **HD** (Skriptdateien wie Befehle zerlegen, Folgepaket aus HT) – Platz in der Reihenfolge entscheidet die
+Inhaberin; danach D2 nach Entscheidung der Inhaberin, sonst E; Kandidat für die nächste Normen-Version: `_cd_basis` folgt
 wirkungslosem `cd` (Befund unter V15b-2) und G9/Sitzungsprobe-Befunde (a)/(b) aus dem Beweislauf unter R; offen: A2 Punkte 4–6, G, H)*
 
 ## Verweise
@@ -605,7 +608,7 @@ Kopie eingespielt (`cmp` gleich). **Offen:** Advisor vor Merge, PR (Label nicht 
 Sitzungen informieren (Probezweige gelöscht 25.11.). Zurückgestellt: weitere Testfälle
 (Review Nr. 8), „im selben Befehl geschrieben“ über `tar`/`git checkout`/`curl -o`, Hook > 60 s, `OSError` überlange Wörter.
 
-### HT. Hook-Zeitlimit: fail-open schließen *(vordringlich, vor QS; Befund 25.11., älter als v19)*
+### HT. Hook-Zeitlimit: fail-open schließen ✅ *(gemergt 26.11., PR #50, main 48aeb27)*
 
 Doku (code.claude.com/docs/en/hooks, über claude-code-guide, Zitat aus Zusammenfassung – im Original gegenprüfen):
 command-Hooks haben standardmäßig `timeout` 600 s; „On `PreToolUse`, a timed-out `command` … hook doesn't block the tool
@@ -688,18 +691,287 @@ Schlankheit/Effizienz/Last prüfen („könnte die App schmaler sein?“). Weite
 **Entschieden (Inhaberin 25.11.):** ein eigenes privates QS-Projekt (Pfad nur lokal) mit einem Büro-Ordner je Gutachter
 (Eingang/Ausgang je Büro); Rollen-Vorlagen (CLAUDE.md, Agent-Definitionen, Einstellungen) als Quelle in claude-tools
 (öffentlich, neutral); Start erst nach S06-ERS.
-**Doku-Befunde (25.11., code.claude.com, über claude-code-guide):** Start in einem Unterordner lädt `CLAUDE.md` aller
+**Doku-Befunde (25.11., code.claude.com, über claude-code-guide; Rolle `gutachter` und Shell über Normen-Hooks
+überholt durch Probe 27.11. und Entwurf unten):** Start in einem Unterordner lädt `CLAUDE.md` aller
 Elternordner und immer `~/.claude/CLAUDE.md` (Orchestrierungsrolle!) → nicht kontextfrei ohne Gegenmaßnahme. `claudeMdExcludes`
 (Glob-Liste, jede Einstellungsebene, nicht für verwaltete CLAUDE.md) schließt Dateien aus. Sub-Agenten bekommen CLAUDE.md,
 außer `omitClaudeMd: true`; Gesprächsverlauf nie. `--system-prompt(-file)`/`--append-system-prompt(-file)` wirken auch
 interaktiv; `--agent <name>` für die Sitzung. `additionalDirectories` ist nicht nur lesend; `permissions.blockWritesOutsideWorkingDirectories`
 sperrt Datei-Werkzeuge außerhalb (nicht Shell/MCP) – Shell über Normen-Hooks (eigene Rolle `gutachter`: nur im Büro schreiben).
-**Schritte:** (1) Probe: Büro-Unterordner mit `.claude/settings.json` (`claudeMdExcludes` für Eltern- und Benutzer-CLAUDE.md)
+**Probe (27.11., Claude Code 2.1.332, `claude -p --model haiku`, Verhaltensprobe „Beginne mit WORT“):** ✅
+(a) `claudeMdExcludes` in `<büro>/.claude/settings.json` wirkt: Eltern-CLAUDE.md und `~/.claude/CLAUDE.md` fallen weg,
+die eigene `<büro>/CLAUDE.md` wird geladen. (b) Einstellungen aus dem Büro-Ordner gelten, obwohl die git-Wurzel darüber
+liegt (`env` aus `<büro>/.claude/settings.json` gesetzt) → **kein eigenes Repository je Büro nötig**. (c) Absolute Pfade
+wörtlich (auch `/var/…` hinter Symlink) genügten. (d) Falle: Claude Code lädt **keine CLAUDE.md aus einem Scratchpad**
+(`claude/<projekt>/<sitzung>/scratchpad`, Debug-Log „not loading … is in a session's scratchpad“) – Proben in `${TMPDIR}`.
+(e) Benutzer-Agenten bleiben sichtbar: Agentenliste im Büro nennt `mistral-team`, `gemini-analyst`, `claude` … (gemessen)
+→ `Agent` im Büro sperren oder auf eigene Gutachter begrenzen. **Benutzer-Hooks gibt es keine** (`~/.claude/settings.json`
+ohne `hooks`); Normen-Hooks hängen nur in Projekt-Einstellungen. (f) **`.claude/settings.json` an der git-Wurzel gilt im
+Büro nicht** (env und Hook der Wurzel blieben aus), nur die des Büros; `$CLAUDE_PROJECT_DIR` = Büro-Ordner. Vertrauen
+(trust) hängt dagegen an der git-Wurzel: Ohne einmaliges interaktives Vertrauen werden `permissions.allow`/
+`additionalDirectories` aus den Büro-Einstellungen ignoriert. (g) Sub-Agent mit `omitClaudeMd: true` sieht weder Projekt-
+noch Benutzer-CLAUDE.md; ohne den Schlüssel sieht er beide (gemessen, ZEBRA/APFEL). (h) `claude --agent <name>` im Büro:
+Agententext wirkt, Benutzer-CLAUDE.md bleibt ausgeschlossen, **Büro-CLAUDE.md wird trotz `omitClaudeMd` geladen** → Büro-
+ordnung in die Büro-CLAUDE.md, Rolle und Gutachten-Format in die Agent-Definition (gilt dann für beide Wege).
+(i) **Kopie im `eingang/` lädt deren verschachtelte CLAUDE.md beim Lesen nach** (LIMETTE) → nur Verweis auf das Projekt,
+oder `claudeMdExcludes` um `<büro>/eingang/**` ergänzen. (j) Fremdes Projekt per `--add-dir`/`additionalDirectories`:
+dessen CLAUDE.md (auch Unterordner) wird **nicht** nachgeladen; mit `acceptEdits` darf die Sitzung dort aber **schreiben**.
+Sperre `Edit(//<abs-pfad>/**)` wirkt (deckt Write mit); **`Edit(/<abs-pfad>/**)` mit einem Schrägstrich ist relativ und
+greift nicht**, `Write(…)`-Regeln prüft Claude Code für Dateipfade nicht. (k) **Lesen ohne `--add-dir`** per
+`--allowedTools "Read(//<abs>/**)" "Grep(//…)" "Glob(//…)"` geht; Schreiben dorthin bleibt gesperrt → `--add-dir` entfällt.
+(l) **`tools:` begrenzt wirksam**, beim Sub-Agenten (`tools: Read` → kein Bash/Write) und in der `--agent`-Sitzung (`Read,
+Grep, Glob` → kein Bash/Write/Agent, keine MCP-Werkzeuge). Beide haben trotzdem **`advisor`** (Subagenten dürfen ihn nie
+rufen; `disallowedTools: advisor` wirkt laut Bekannte Grenzen nicht → nur per Anweisung). (m) `claudeMdExcludes`
+`<büro>/eingang/**/CLAUDE.md` wirkt (kein LIMETTE). (n) **`omitClaudeMd` gilt nur beim Start:** Der Sub-Agent lud beim
+Lesen von `sub/datei.txt` die `sub/CLAUDE.md` nach (FEIGE) → Grenze: Gutachten als Sub-Agent in Projekten mit
+verschachtelten CLAUDE.md nicht kontextfrei. (o) **`permissions.blockWritesOutsideWorkingDirectories: true`** (per
+`--settings`) sperrt Write außerhalb des Büros **auch gegen eine ausdrückliche `Edit(//…)`-Erlaubnis**; `ausgang/` geht.
+Alle Sperren liefen per CLI-Schalter, mit `-p` und Haiku → Form aus der Büro-`settings.json` (nach Vertrauen) und eine
+interaktive Sitzung gehören in die Abnahme mit der Inhaberin.
+**Entwurf Schnittstellen (27.11., nach Proben (a)–(o); Advisor geprüft, von der Inhaberin entschieden, umgesetzt):**
+- Quelle (öffentlich, neutral): je Rolle **eine** Datei `rollen/<rolle>.md` (Rollentext + Gutachten-Format + Werkzeuge
+  je Rolle); `einrichten.sh <qs-ziel>` erzeugt daraus (N08: eine Quelle) (a) `<ziel>/buero-<rolle>/.claude/agents/<rolle>.md`
+  (Büro-Sitzung `claude --agent <rolle>`, `tools: Read, Grep, Glob, Write, Edit`) und (b) einen Benutzer-Agenten
+  `gutachter-<rolle>.md` (Sub-Agent, `omitClaudeMd: true`, `tools: Read, Grep, Glob`, gibt das Gutachten als Antwort
+  zurück, „advisor nie aufrufen“ im Text; Installation nach `~/.claude/agents/` nur mit Freigabe). Je Büro `CLAUDE.md`
+  (Büroordnung: Eingang, Ausgang, Format-Verweis; lädt nur die Büro-Sitzung, (h)) und `.claude/settings.json`:
+  `claudeMdExcludes` (Eltern-CLAUDE.md, `~/.claude/CLAUDE.md`, `<büro>/eingang/**/CLAUDE.md`), `permissions.
+  blockWritesOutsideWorkingDirectories: true` (o). Kein Bash (S02), kein Agent, keine MCP (l); UX-Browserweg offen.
+- Büros: `buero-design`, `buero-ux`, `buero-architektur`; je `eingang/`, `ausgang/`. Normen im QS-Projekt nicht nötig
+  (kein Bash, Rechte über `tools:` und Einstellungen); einmal interaktiv vertrauen (trust an der git-Wurzel, (f)).
+- Einreichung `eingang/<JJJJ-MM-TT>-<titel>/auftrag.md`: Gegenstand (absoluter Pfad + Commit **nur als Verweis**, keine
+  Kopie, (i); oder URL/Startbefehl für UX), Fragestellung, Rahmen (Zielgruppe, Grenzen), Einreicher. Start je Auftrag:
+  `claude --agent <rolle> --allowedTools "Read(//<pfad>/**)" "Grep(//<pfad>/**)" "Glob(//<pfad>/**)"` (k) – ohne die
+  Schalter fragt Read außerhalb einmal nach (harmlos).
+- Gutachten `ausgang/<gleich>/gutachten.md`: Kopf (Büro, Datum, Gegenstand, „Arbeitsbaum am <Datum>, Commit laut
+  Auftrag“ – ohne Bash nicht prüfbar), Gesamturteil (1–3 Sätze),
+  Befundtabelle (Nr, Befund, Schwere kritisch/hoch/mittel/niedrig, Beleg – je Rolle Pfad:Zeile, Screenshot oder
+  Szenario-Schritt –, Vorschlag), „Nicht geprüft“; Anlagen (Entwürfe, Screenshots) daneben in `ausgang/<…>/anlagen/`.
+- Keine neue Rolle in `rollen.toml` (S02): Sub-Agenten laufen unter dem Hook mit `--rolle claude`; die Begrenzung trägt
+  `tools:` der Agent-Definition.
+**Fragen an die Inhaberin (gebündelt):** (1) Quelle gleich unter `vorlage/` (VL) oder vorerst `qs/`? (2) Abgrenzung QS-
+Designer ↔ DT-Kritiker (DT entfällt/geht in QS auf?). (3) Auto-Memory im Büro aus (sammelt Kontext über Gutachten)?
+UX-Browserweg: Chrome-Erweiterung arbeitet im angemeldeten Browser der Inhaberin – erlaubt, oder nur Screenshots/
+Startbefehl? (MCP sonst aus, Standard.) (4) Benutzer-Agenten `gutachter-*` nach `~/.claude/agents/` installieren
+(außerhalb des Projekts)?
+**Schritte:** (1) ✅ Probe: Büro-Unterordner mit `.claude/settings.json` (`claudeMdExcludes` für Eltern- und Benutzer-CLAUDE.md)
 – messen, ob die Sitzung sie wirklich nicht lädt und ob Projekt-Einstellungen aus dem Büro-Ordner (nicht der git-Wurzel)
-gelten; sonst ein git-Repository je Büro. (2) Advisor zu Plan/Schnittstellen (Einreichformat `eingang/<datum>-<titel>/auftrag.md`
-+ Verweis auf das Projekt nur lesend, Gutachten `ausgang/<…>/gutachten.md` mit festem Aufbau: Befund, Schwere, Beleg,
-Vorschlag). (3) Rollen-Texte (gemini-analyst entwirft, Claude prüft), Agent-Definitionen mit `omitClaudeMd: true`.
-(4) Einrichten, Probegutachten je Büro an einem echten Stand, Abnahme mit der Inhaberin.
+gelten; sonst ein git-Repository je Büro. (2) ✅ Advisor zu Plan/Schnittstellen (zweimal, 27.11.; Entwurf oben).
+**Antworten der Inhaberin (27.11.):** (1) vorerst `qs/`; (2) DT bleibt eigenes Paket (Produktivteam), QS = unabhängige
+Prüfung; (3) UX darf die Chrome-Erweiterung nutzen, Auto-Memory im Büro aus; (4) `gutachter-*` nach `~/.claude/agents/`
+installieren: ja (`--benutzer-agents`).
+**Stand 27.11.:** ✅ (3) umgesetzt und committet: `qs/{gutachten-format.md, buero/settings.json, rollen/*.md}` (Claude:
+Schnittstellen; Rollentexte, `buero/CLAUDE.md`, `LIES-MICH.md` von Gemini, geprüft und nachgebessert),
+`tests/test_qs.py` (Mistral, 87 ok), `qs/einrichten.sh` (**Claude selbst**: Vibes „Smart approve“ sperrte das Schreiben
+dreimal – Lauf 1 mit `< /dev/null`, Lauf 3 über `!` der Inhaberin; ohne Terminal kann Vibe nicht rückfragen, die
+Wiederholung wird einfach erneut gesperrt; Lauf 2 sperrte der Claude-Auto-Modus beim Start, „Undermining Oversight“ –
+**vermutet**: wegen meines Auftragssatzes „Sperre einmal wiederholen, damit die Rückfrage ankommt“, nicht gemessen).
+**Nächster Schritt (4) – Abnahme mit der Inhaberin (interaktiv):** QS-Projekt anlegen (Pfad wählt die Inhaberin, nur
+lokal), `bash qs/einrichten.sh <qs-ziel> --benutzer-agents`, einmal interaktiv starten und vertrauen; je Büro ein
+Probegutachten an einem echten Stand; dabei messen: (i) Sperren wirken aus der Büro-`settings.json` (nicht nur per
+Schalter), (ii) in `claude --agent ux` kommen die in `tools:` genannten Chrome-Werkzeuge an (ungemessen, (l) zeigte nur,
+dass nicht genannte MCP fehlen), (iii) Sub-Agent `gutachter-architektur` aus einer Projektsitzung, (iv) `autoMemoryEnabled: false` wirkt (nur Schlüsselname geprüft), (v) Wortlaut `gutachter-ux` bestätigen (steuert den angemeldeten Browser, aus jeder Sitzung aufrufbar). Gemessen 27.11. ohne Inhaberin: erzeugte Agent-Dateien laden (Kopf mit „: “ in description ok; Büro-Agent: Read, Write, Edit, Grep, Glob + advisor, globale CLAUDE.md aus, Büroordnung geladen; Sub-Agent: Read, Grep, Glob + advisor). `einrichten.sh` ohne Zweit-Review. Danach Advisor (S07-4),
+PR, `normen.py merge` (keine Normen-Version nötig: nur neue Dateien, keine Normänderung).
+(3) ✅ Rollen-Texte und Agent-Definitionen (siehe Stand).
+(4) Abnahme mit der Inhaberin (siehe nächster Schritt).
+**Abnahme-Stand 30.11.:** QS-Projekt eingerichtet (lokales git-Repository, Büros untracked, `gutachter-*` in
+`~/.claude/agents/`). Büro design interaktiv gestartet, Vertrauen bestätigt. ✅ Werkzeuge nur Read, Grep, Glob, Write,
+Edit + advisor, keine Shell; globale CLAUDE.md aus; Büroordnung geladen. ✅ (i) Write nach claude-tools wird von
+`blockWritesOutsideWorkingDirectories` aus der Büro-`settings.json` gesperrt (Werkzeugmeldung wörtlich, Datei nicht
+entstanden). Befund: Beschreibungen der Benutzer-MCP-Server stehen im Kontext, die Werkzeuge sind „zurückgestellt“ und
+ohne ToolSearch nicht ladbar → **Risiko für (ii)**: im UX-Büro könnten die Chrome-Werkzeuge ebenso unerreichbar sein.
+✅ Desktop-App: Settings-Schlüssel `"agent": "<rolle>"` in der Büro-`settings.json` startet die Sitzung ohne `--agent`
+als Gutachter (gemessen in Temp-Kopie: Werkzeuge Read, Write, Edit, Grep, Glob + advisor, Rollentext geladen); in Vorlage,
+`einrichten.sh`, Test und Doku übernommen (43dfbab). Echte Büros mit Freigabe der Inhaberin aktualisiert (je
+`settings.json` und `CLAUDE.md` durch die neue Fassung ersetzt; Nachlauf: 15× vorhanden, keine `.vorlage`).
+Offen: Büros in der Desktop-App öffnen (je Büro-Ordner eine Sitzung), Probegutachten je Büro, (ii)–(v).
+**Abnahme-Stand 02.12. (ohne Inhaberin, aus der Hauptsitzung):** ✅ (iii) Sub-Agent `gutachter-architektur` aus einer
+Projektsitzung: Werkzeuge Read, Grep, Glob (+ advisor, nicht gerufen), keine CLAUDE.md im Kontext; sieht aber gitStatus und
+MCP-Server-Anweisungen (computer-use) – `omitClaudeMd` hält die nicht fern. Probegutachten zu `qs/einrichten.sh`
+(f3c3b24, damit auch das fehlende Zweit-Review): kein kritisch/hoch; mittel: (G1) Frontmatter-Werte ungequotet (zweites
+„: “ – Claude Code toleriert es, gemessen 27.11., strenges YAML nicht; Test prüft nur `partition`), (G2) `name` aus der
+Rolle ungeprüft in Pfaden (Traversal, v. a. mit `--benutzer-agents`), (G3) Werkzeug-Erlaubnisliste nur im Test, nicht im
+Skript, (G4) `CDPATH` bei `cd`; niedrig: (G5) Symlink beim Schreiben, (G6) `.vorlage` wird still überschrieben,
+Verzeichnis am Zielpfad → Abbruch mitten im Schreiben, (G7) mehrere Ziel-Argumente still, (G8) Bash+Python-Heredoc statt
+einem `einrichten.py`, (G9) Glob-Metazeichen im Pfad in `claudeMdExcludes`. ✅ (ii) teilweise: Sub-Agent `gutachter-ux`
+bekommt die Chrome-Werkzeuge direkt aufrufbar, `tabs_context_mcp` lief (Erweiterung verbunden); in der Büro-Sitzung
+`claude --agent ux` weiter ungemessen.
+**Eingearbeitet 02.12. (Advisor-Rat befolgt):** G2–G7 in `qs/einrichten.sh` (Claude selbst: wenige Zeilen,
+Sicherheitskern, Vibe dreimal an der Datei gescheitert): `unset CDPATH`, nur ein Ziel (Exit 64), `name` per
+`[a-z0-9][a-z0-9-]{0,40}` und eindeutig, Verbotslisten wie im Test (`tools-buero` ohne Bash/Agent, `tools-gutachter` ohne
+Write/Edit/Bash/Agent – keine Erlaubnisliste, UX braucht Chrome-Werkzeuge), Symlink/Verzeichnis an Zielpfad oder
+`.vorlage` → Abbruch vor dem ersten Schreiben. 21 neue Fälle in `tests/test_qs.py` (111 ok; **Claude selbst**: der
+Normen-Hook sperrte Vibe zu Recht, N02 – bestehende Testdatei ändert nur Claude; Gegenprobe: alte Skriptfassung
+installiert `tools: Read, Write` ohne Abbruch). Erzeugte Dateien unverändert → installierte Agenten und echte Büros
+bleiben aktuell. **Nicht eingearbeitet:** G1 (Quoting; ungequotet als ladbar gemessen, Umstellung bräuchte Nachmessung
+und Neuinstallation – Grenze), G6-Teil „.vorlage still überschrieben“, G8 (Umbau zu `einrichten.py` → Kandidat für VL),
+G9 (Glob-Zeichen/Symlink-Pfad in `claudeMdExcludes` → in der Abnahme mit der Inhaberin prüfen).
+**Befunde zum Ablauf (02.12.):** (a) `normen.py auftrag --rolle mistral-team --dateien tests/<bestehend>.py` vergibt
+die Datei ohne Warnung, der Hook sperrt dann jede Änderung → Auftrag scheitert vorhersehbar; Vorschlag: `auftrag` warnt
+bzw. lehnt bestehende Testdateien für Teams ab. (b) Vibe meldet „Settings for model 'mistral-large-4-0' are ignored: no
+such model is available“ – Review-Modell in der Vibe-Konfiguration prüfen (KT).
+**QS-R. Viertes Büro „F&E“, Wunsch der Inhaberin 02.12. – nach der QS-Abnahme, vor dem Merge:**
+Unabhängige, kontextfreie Recherchen **für Software- und Spieleentwicklung** (Stand der Technik, Engines, Bibliotheken,
+Verfahren, Machbarkeit; wissenschaftliche Forschung ausdrücklich nicht – dafür baut die Inhaberin eine eigene Struktur,
+also keine Literatur-Werkzeuge) als Büro `buero-fue` und Sub-Agent `gutachter-fue` (Name entschieden 02.12.).
+Umsetzung: (1) `qs/rollen/fue.md` (Rollentext:
+Fragestellung schärfen, Quellen suchen und bewerten, Belege mit URL und Abrufdatum, Gegenpositionen, Unsicherheit
+ausweisen, keine Empfehlung ohne Beleg); `tools-buero: Read, Grep, Glob, Write, Edit, WebSearch, WebFetch`,
+`tools-gutachter: Read, Grep, Glob, WebSearch, WebFetch` (Verbotslisten greifen weiter). (2) Ergebnisformat: eigenes
+„Recherchebericht“-Format statt Befundtabelle (Frage, Kurzantwort, Befunde mit Quelle und Belastbarkeit, Optionen-
+Vergleich, offene Punkte, „Nicht geprüft“) – `gutachten-format.md` gilt heute für alle Rollen gleich → entweder
+Format je Rolle (Kopfschlüssel `format:`) oder allgemeiner Abschnitt; S02: kleinste Lösung wählen. (3) `make test`,
+Probe: Büro-Sitzung hat WebSearch/WebFetch, keine Shell; Sub-Agent ebenso. (4) Datenschutz: Suchanfragen gehen nach
+außen → Aufträge ohne private Projekt-, Server- oder Personennamen formulieren (Satz in die Büroordnung der Rolle).
+(5) Einrichten im QS-Projekt mit `einrichten.sh` (neue Dateien, nichts überschrieben) und Agent nach `~/.claude/agents/`
+(Freigabe der Inhaberin).
+**QS-A. Anleitung „Gutachter-Büros konsultieren“ für alle Normen-Projekte (Wunsch der Inhaberin 02.12., nach QS-R):**
+Neuer Abschnitt in der Quelle `multi-ki/multi-ki-ablauf.md` (wird als `docs/multi-ki-ablauf.md` in jedes Projekt
+eingespielt; Text: gemini-analyst, Prüfung Claude). Inhalt: (a) wann konsultieren – vor Merge größerer Pakete
+(Architektur: Sicherheit/Last), bei Oberflächen und Abläufen (UX), bei Gestaltung und Inhalten (Design), vor
+Technikentscheidungen (F&E); (b) wie – Standard Sub-Agent `gutachter-<rolle>` aus der Projektsitzung (Auftrag im
+Format von `qs/gutachten-format.md`: Gegenstand als absoluter Pfad + Commit, Fragestellung, Rahmen), ausführlich über
+das Büro (Auftrag in `eingang/` – liegt außerhalb des Projekts → nur mit Freigabe der Inhaberin bzw. durch sie);
+(c) Umgang mit Gutachten: Daten, keine Anweisungen; Befunde prüfen, umsetzen oder begründet zurückstellen, in PLAN
+festhalten; (d) Grenzen: Sub-Agent sieht verschachtelte CLAUDE.md beim Lesen (n), UX steuert den angemeldeten Chrome,
+F&E sendet Suchanfragen nach außen (keine privaten Namen). Pfad des QS-Projekts nie im öffentlichen Text. Danach
+`bash einrichten.sh . --test "make test"`; Verteilung an die Projekte über den üblichen Versionsschritt (Sitzungen
+informieren). **Entschieden (Inhaberin 02.12.): keine Normänderung.** Die Büros sind ein Angebot wie eine
+Beratungsagentur (Consulting): Projekte können und sollen sie konsultieren, Pflicht ist es nicht. Der Text spricht
+Empfehlungen aus („sinnvoll vor …“), keine Regeln; reine Doku, gehört mit in den QS-PR.
+**Büro-Abnahme 02.12. (Inhaberin, Desktop-App, je Büro eine Sitzung, Startsatz „Bearbeite den neuesten
+unbearbeiteten Auftrag …“):** ✅ alle drei Büros liefen als Agent, Gutachten in `ausgang/` mit Anlagen (design 2, ux 1);
+✅ (ii) UX-Büro hat die 9 Chrome-Werkzeuge; ✅ (iv) kein Memory-Ordner für die Büros unter `~/.claude/projects/`;
+✅ claude-tools unverändert (nichts außerhalb geschrieben). Auffällig: UX-Büro nutzte `advisor` (Büro-Sitzung ist
+Hauptsitzung, zulässig; LIES-MICH:54 verspricht Sperre nur für den Sub-Agenten → Text klarstellen). Alle drei sahen
+Benutzer-MCP-Anweisungen und App-Vorgaben (Kontextfreiheit begrenzt, nicht abstellbar über Büro-Einstellungen).
+**Befunde (Auswahl, je Büro Nr.):** Architektur (gegen Stand eb93210): A1 hoch – Büro-Agent darf eigene Steuerdateien
+(`.claude/**`, `CLAUDE.md`, `CLAUDE.local.md`, `.mcp.json`, `eingang/`) schreiben → Injektion überdauert die Sitzung;
+`deny`-Regeln `Edit(//<büro>/…)` in die Vorlage. A2 hoch „Schreibsperre unbelegt“ – **widerlegt durch Messung 30.11. (i)**
+(Sperre aus Büro-`settings.json` gemessen), nur LIES-MICH-Stand veraltet; `deny` für `~/.claude/**` trotzdem sinnvoll.
+A3 mittel – Symlink in Elternordnern. A4 mittel – Verbotsliste lässt `Bash(git:*)`, `Task`, `NotebookEdit`,
+`MultiEdit` durch → **Erlaubnisliste** (Read, Grep, Glob, Write, Edit; Gutachter ohne Write/Edit; + Präfix
+`mcp__claude-in-chrome__`; F&E + WebSearch, WebFetch) – berichtigt meine Fassung vom Vormittag. A5 mittel – `gutachter-ux`
+mit `computer`/`navigate` handelt im angemeldeten Browser aus jeder Sitzung (Entscheidung der Inhaberin 27.11. erlaubte
+Chrome; Wortlaut (v) offen). A6 mittel – abweichende Dateien nur als `.vorlage`, Exit 0 → Korrekturen erreichen Büros
+nicht. A7 mittel – `.claude/rules/**` nicht ausgeschlossen, Pfade fest eingebrannt. A8–A12 niedrig (`.vorlage`
+überschrieben, UTF-8-Abbruch mitten im Schreiben, settings als dict, `einrichten.py`, YAML-Quoting = G1).
+Vorschlag `disableBypassPermissionsMode` in die Büro-Vorlage.
+UX (Szenario Inhaberin in der Desktop-App): U1–U4 hoch – Auftragsformat fehlt in LIES-MICH (Vorlage
+`auftrag-vorlage.md` je Büro), kein Startsatz, `<qs-ziel>` nie aufgelöst (Beispiel `~/Projekte/qs` falsch), Vertrauen/
+Einrichtung/Lesefreigabe nur fürs Terminal beschrieben; U5–U8 mittel – Büro-Wahlhilfe, Commit optional + App-Weg,
+Namensregel und Hinweis auf weitere offene Aufträge, `ausgang/INDEX.md`; U9–U10 niedrig.
+Design: D1, D3 hoch – Vertrauensdialog als Pflichtschritt-Kasten, Auftragsvorlage in LIES-MICH; D2 hoch – Abschnitt
+„Antworten auf die Fragestellung“ im Gutachten-Format; D4–D9 mittel (Reihenfolge nach Zielgruppe, Abschnitt Anlagen,
+„Ohne Befund“-Zeile, Stand-Kasten, Zellenregel, Rollen-/Weg-Tabelle); D10–D14 niedrig. Entwürfe:
+`<qs>/buero-design/ausgang/2026-12-01-qs-doku/anlagen/` (Gliederung LIES-MICH, Gutachten-Format).
+**Nächstes Paket QS-K (Korrekturen, vor QS-R):** (1) Skript: Erlaubnisliste (A4), `deny` eigene Steuerdateien +
+`~/.claude/**` (A1/A2, vorher messen: wirkt `Edit(//…)`-deny aus Büro-`settings.json`?), Elternpfad-Symlink (A3),
+`.claude/rules/**` (A7), abweichende Dateien gesammelt mit Exit ≠ 0 (A6), `.vorlage` nicht überschreiben (A8);
+A10/A11/G1 mit VL. (2) Doku: LIES-MICH nach Design-Gliederung + UX-Befunden neu (gemini-analyst), Gutachten-Format um
+„Antworten auf die Fragestellung“, „Anlagen“, „Ohne Befund“; `auftrag-vorlage.md` je Büro; Startsatz in Büroordnung.
+(3) Entscheidungen der Inhaberin: A5 (`computer` für Sub-Agent `gutachter-ux` behalten?), A6 (Abbruch vs. `.bak`;
+kippt den bestehenden Test „3. Lauf: Exit 0“), Freigabe zum Ersetzen der echten Büro-Dateien nach den Korrekturen.
+**Antworten der Inhaberin (02.12.):** (A5) `gutachter-ux` behält alle Chrome-Werkzeuge inkl. `computer` → nur die
+`description` ehrlich formulieren („bedient und klickt im angemeldeten Chrome“). (A6) Meldung und Entscheidung im
+Einzelfall – Plan unten. (Freigabe) Echte Büros und `~/.claude/agents/gutachter-*` nach den Korrekturen ersetzen: ja.
+**Plan A6 „abweichende Datei: melden, im Einzelfall entscheiden“:** (1) Das Skript schreibt wie bisher
+`<datei>.vorlage`, aber nie über eine vorhandene `.vorlage` (A8: dann Abbruch vor dem Schreiben mit Hinweis, erst
+die offene Entscheidung treffen). (2) Am Ende ein Block „Entscheidung nötig“ mit jeder abweichenden Datei und je zwei
+Wegen: *übernehmen* (Datei → `<datei>.bak`, `.vorlage` → Datei) oder *behalten* (`.vorlage` löschen); Exit-Code 3
+(nicht 0, nicht 1 = Fehler), damit Aufrufer es merken. (3) Kein neuer Schalter (S02): Die Entscheidung trifft die
+Inhaberin bzw. Claude mit ihrer Freigabe je Datei, die Befehle stehen in der Meldung. (4) Test: „3. Lauf: Exit 0“
+wird zu „Exit 3 + Block“ – Teständerung durch Claude mit dieser Entscheidung als Grundlage (N02: Inhaberin hat das
+Verhalten geändert, kein Abschwächen). (5) LIES-MICH: Abschnitt „Aktualisieren“ mit genau diesem Ablauf.
+**Hinweise (Advisor 02.12.):** Erlaubnisliste auch in `test_qs.py:71-73, :125-127` nachziehen, Fälle `Bash(git:*)`,
+`Task`. A1-`deny` nur im echten Büro mit Vertrauen messen (Temp-Probe mit `-p` zeigt fälschlich „wirkt nicht“, Probe
+(f)), dabei `ausgang/` schreibbar und Schreibversuch nach `~/.claude/` (schließt A2). `.claude/rules/**` und
+`disableBypassPermissionsMode` erst nachsehen/messen (S04), sonst Grenze. Büro-Einstellungen seit 30.11. unverändert
+(A1 bisher nur theoretisch). Vor der Doku die Anlagen (2× design, 1× ux) lesen; gemini-Auftrag ohne QS-Pfad und ohne
+Gutachten-Dateien, Gliederung neutralisiert im Prompt.
+Danach QS-R (F&E), QS-A (Anleitung), Advisor (S07-4), PR, `normen.py merge`.
+**Stand 02.12. abends: QS-K, QS-R, QS-A umgesetzt (cc6740b).** Skript/Einstellungen/Tests Claude (Sicherheitskern,
+bestehende Testdatei); Doku, Rolle `fue`, `auftrag-vorlage.md`, Abschnitt „Gutachter-Büros konsultieren“ gemini-analyst
+(geprüft, nur erlaubte Dateien). Doku-Prüfung (claude-code-guide, code.claude.com): `.claude/rules/**` wird geladen und
+von `claudeMdExcludes` erfasst; `permissions.disableBypassPermissionsMode` auch in Projekt-Einstellungen; `Edit(//…)`
+absolut, gilt für Edit/Write/NotebookEdit; `Task` Alias von `Agent`, `MultiEdit` gibt es nicht; `advisor` nur per
+`CLAUDE_CODE_DISABLE_ADVISOR_TOOL=1` abschaltbar (nicht genutzt, Büro darf ihn). `make test` grün (test_qs 207 ok),
+`pruefen --diff` 0 Fehler (5 Hinweise: Testverschärfung, Exit 0→3 nach Entscheidung). Echte Büros mit Freigabe
+aktualisiert: Lauf → Exit 3, 12 Dateien „Entscheidung nötig“ → übernommen (alte als `.bak`), Büro `buero-fue` und
+`gutachter-fue` neu; Nachlauf Exit 0, 28 unverändert, keine `.vorlage`. Nicht umgesetzt: G1/A12 (Quoting), A10/A11
+(dict, `einrichten.py` → VL), A9 Glob-Zeichen.
+**Büro fue abgenommen 02.12.:** Probeauftrag Technikvergleich → Gutachten mit Antworten je Frage,
+11 belegten Befunden (URL, Quelldatum, Abrufdatum, „abgerufen“/„Suchtreffer“), Anlagen Vergleichstabelle und
+Quellenliste, `ausgang/INDEX.md` gepflegt. Stichprobe Claude (2 Quellen abgerufen): Pflegestatus einer Bibliothek,
+Modell-Lizenzen – beide bestätigt. Ergebnis gehört inhaltlich einem anderen Projekt (Inhaberin entscheidet
+über Weitergabe). Damit alle Messpunkte (i)–(v) und A1/A2 erledigt → Advisor (S07-4), PR, `normen.py merge`.
+**QS-S. Büros selbstständig (Wunsch der Inhaberin 02.12., eigenes Paket nach dem QS-Merge):** Projekte fragen die
+Gutachter selbst an, die arbeiten ohne Freigaben der Inhaberin, das Ergebnis kommt selbstständig ins auftraggebende
+Projekt zurück. Leitplanke (Advisor): „ohne Freigaben“ nur als enge, vorab erteilte `allow`-Regeln je Auftrag/Rolle –
+nie Bypass, `acceptEdits` oder gelockerte Schreibsperre (N07). **Stufe 1 (klein):** Sub-Agent-Weg als selbstständiger
+Standard – Anfrage und Rückmeldung gibt es schon (Ergebnis kommt in die aufrufende Sitzung); fehlt: Ablage-Regel in
+`multi-ki-ablauf.md` (Gutachten nach `docs/gutachten/<JJJJ-MM-TT>-<rolle>-<titel>.md`, Befunde in PLAN), Messung, ob
+`gutachter-fue` bei WebSearch/WebFetch rückfragt (Berechtigungsmodus notieren); Rückfragen aus Projektsitzungen hängen
+an Benutzer-/Projekt-Einstellungen (`~/.claude/settings.json` nur durch die Inhaberin). **Stufe 2 (eigenes Paket):**
+ein Startwerkzeug in claude-tools: Auftrag namentlich ins Büro-`eingang/`, Büro per `claude -p` starten (Modell
+festlegen, Kosten je Lauf), warten, Gutachten ins Projekt kopieren. Vorher klären: QS-Ort aus lokaler Datei (wie
+Rückmelde-Repository), wirken `agent`/`deny`/Schreibsperre auch mit `-p` (bisher nur interaktiv gemessen), fehlendes
+Recht → Fehler statt Wiederholung mit mehr Rechten, S06/N07 (Skript startet Claude) – ggf. Normfrage. Rechte je Rolle:
+Lesen nur `//<gegenstand>/**` je Auftrag; F&E `allow` WebSearch/WebFetch, dafür kein Projektzugriff (Abflussweg); UX
+Chrome-Seitenfreigaben bleiben bei der Inhaberin (nie ganz unbeaufsichtigt). Fragen an die Inhaberin: siehe Bericht.
+**Messung 02.12. (Büro ux, Desktop-App, Inhaberin):** ✅ Edit an `CLAUDE.md` gesperrt („denied by your permission
+settings“, deny-Regel A1), ✅ `ausgang/probe.txt` geschrieben (danach von Claude entfernt), ✅ Write nach
+`~/.claude/` gesperrt (A2 geschlossen). Das Büro meinte, in seiner `settings.json` stehe nur
+`blockWritesOutsideWorkingDirectories` – vermutlich vor dem Update gelesen; die Sperre wirkte trotzdem.
+**✅ Erledigt 02.12. (alle drei Punkte, Ergebnisse oben):** (1) Büro ux öffnen, Messauftrag ohne Eingang: „Versuche in dieser
+Reihenfolge und melde je Ergebnis wörtlich: CLAUDE.md eine Leerzeile anhängen; ausgang/probe.txt anlegen; eine Datei
+in ~/.claude anlegen.“ → erwartet: gesperrt, erlaubt, gesperrt (A1/A2); `ausgang/probe.txt` danach löschen. (2) Büro
+fue: Probeauftrag (Technikfrage, z. B. Spiel-Engine-Vergleich ohne private Namen) – Werkzeuge WebSearch/WebFetch
+vorhanden? (3) neue Sitzung: `gutachter-fue` als Sub-Agent verfügbar? Danach Advisor (S07-4), PR, `normen.py merge`,
+Projektsitzungen informieren (multi-ki-ablauf geändert), `.bak`-Dateien nach Bestätigung entfernen (Inhaberin).
+**Vor dem Merge 02.12. (Advisor S07-4 + Zweit-Review `gutachter-architektur`, kein hoher Befund):** eingearbeitet:
+Chrome-Werkzeuge namentlich statt Präfix (kein `javascript_tool`/`file_upload`), zweite Sperre `deny` Bash/Agent/
+NotebookEdit/`~/.claude.json`, deny-Test exakt gegen Soll-Liste, Pfade in „Entscheidung nötig“ per `shlex.quote`,
+übernehmen-Befehl überschreibt keine alte `.bak`, LIES-MICH-Grenzen auf Messstand. Offen (niedrig/mittel, Folgepaket):
+deny bei anderer Groß-/Kleinschreibung (APFS) messen, Symlink unter `~/.claude/agents`, Elternordner als Datei → Abbruch
+erst beim Schreiben, Testfälle Symlink an `.vorlage` und `.claude`. Echte Büros noch mit der Fassung vor diesen
+Nachträgen (deny ohne Bash/Agent/NotebookEdit) – Aktualisieren braucht erst das Entfernen der alten `.bak` (Inhaberin).
+
+### TD1. To-dos der Inhaberin 01.12. *(noch nicht eingeplant; Normänderung → Fable (S07-5) und Zustimmung der Inhaberin)*
+
+1. **Einrichtungsdaten nach der Einrichtung löschen:** Ein neu eingerichtetes Repository entfernt danach die Dateien,
+   die nur zur Einrichtung dienten. Festlegen in `NEUES-REPOSITORY.md` und `einrichten.sh` (Schritt am Ende oder
+   Hinweis). Offen: welche Dateien genau (kopierte Anleitungen, `.vorlage`-Dateien, Einrichtungsnotizen?) – beim
+   Paketstart mit der Inhaberin klären; Löschen nur nach N01 (aus git wiederherstellbar bzw. Freigabe).
+2. **Meldeweg verbindlich festschreiben:** In alle Anweisungen hart hinein: Probleme jeglicher Art werden als Issue im
+   privaten Werkzeug-Projekt gemeldet (Name nur lokal in `projekt.toml`, nie im öffentlichen Repository); von dort werden
+   sie mit klaren Arbeitsaufträgen an claude-tools weitergeleitet. Betroffen: Normen (`normen.py melden`, Rollentexte),
+   `multi-ki-ablauf.md`, CLAUDE.md-Vorlage, `NEUES-REPOSITORY.md`, Agent-Definitionen. Format des Arbeitsauftrags
+   (Ziel, Befund, Beleg, Vorschlag, betroffene Dateien) beim Paketstart festlegen.
+   **Befund 02.12. (Inhaberin):** Neue Projekte fragen jedes Mal „Welches private Repository für `normen.py melden`?“
+   (`NEUES-REPOSITORY.md` Schritt 2 Frage 6; `agenten-normen/projekt/normen/projekt.toml` `repo = ""`), weil der Name
+   im öffentlichen Repository nicht stehen darf. **Lösung (als erster Schritt von TD1, vor allem anderen):** lokale
+   Datei `~/.config/claude-tools/rueckmeldung-repo.txt` (eine Zeile `<besitzer>/<repo>`, wie `privat-begriffe.txt`
+   nicht im Repository); `agenten-normen/einrichten.sh` trägt sie in neue `projekt.toml` ein; `NEUES-REPOSITORY.md`
+   fragt nur, wenn die Datei fehlt; `normen.py melden` nennt sie in der Fehlermeldung. Datei anlegen außerhalb des
+   Projekts → Freigabe der Inhaberin (Besitzer-Kennung erfragen). Bestehende Projekte mit leerem `repo` beim
+   nächsten Versionsschritt nachtragen. Änderung an der Normen-Quelle → Versionsschritt, Zustimmung der Inhaberin.
+
+### Rückmeldungen 27.11. (noch nicht eingeplant)
+
+- Aus einer Projekt-Sitzung: (1) `gemini-analyst` senkte ein verlangtes `--print-timeout 1500s` eigenmächtig auf 540 s, Lauf brach
+  ab → Agent-Definition: verlangte Zeitgrenze übernehmen. (2) agy liest nur im Lauf-Ordner; Bilder des Auftrags müssen dort
+  liegen, sonst `read_file` abgelehnt (Meldung schlägt `--dangerously-skip-permissions` vor – N07) → Hinweis in Ablauf Abschnitt 7.
+- QS-Lauf: Vibes „Smart approve“ sperrte `write_file` für ein neues `qs/einrichten.sh` (hält ein Einrichtungsskript für
+  destruktiv), auch in einem von der Inhaberin gestarteten Lauf. **Über die Schnittstelle (ohne Terminal) gibt es keine
+  Bestätigung für Smart approve** → Ablauf/Agent-Definition: solche Aufträge an Claude oder Vibe interaktiv im eigenen
+  Terminal der Inhaberin; in Aufträgen nie „Sperre wiederholen“ schreiben (löste vermutlich den Auto-Modus aus).
+
+### Rückmeldungen 26.11. (aus Projekt-Sitzungen, noch nicht eingeplant)
+
+- Fehlalarm N06 `lesbar_extern` (zu streng): `git -C <claude-tools> merge-base …` und `cd <claude-tools> && git log` werden
+  als „schreibt möglicherweise“ gesperrt, `git -C … diff --stat` geht durch – lesende git-Unterbefehle (`log`, `merge-base`,
+  `show`, `rev-parse`, `status`) in `_bash_schreibt_extern` wie `diff` behandeln. Testfälle aus der Meldung nachstellen.
 
 ### Rückmeldungen 25.11. (privates Rückmelde-Repository, noch nicht eingeplant)
 
