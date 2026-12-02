@@ -25,6 +25,7 @@ ZIEL="$(cd "$ZIEL" && pwd -P)"
 python3 - "$QUELLE" "$ZIEL" "$HOME" "$BENUTZER" <<'PY'
 import json
 import re
+import shlex
 import sys
 from pathlib import Path
 
@@ -32,9 +33,11 @@ quelle, ziel, home, benutzer = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
 SCHLUESSEL = ("name", "titel", "description", "tools-buero", "tools-gutachter")
 EINLEITUNG = ("Du arbeitest als Sub-Agent einer anderen Sitzung. Schreibe keine Dateien, rufe keine weiteren Agenten und nie das\n"
               "Werkzeug advisor auf. Gib das Gutachten vollständig als Antwort zurück.")
-ERLAUBT = {"tools-buero": {"Read", "Grep", "Glob", "Write", "Edit", "WebSearch", "WebFetch"},  # alles andere: Abbruch
-           "tools-gutachter": {"Read", "Grep", "Glob", "WebSearch", "WebFetch"}}
-CHROME = "mcp__claude-in-chrome__"  # Werkzeuge der Chrome-Erweiterung (Rolle ux) zusätzlich erlaubt
+CHROME = {"mcp__claude-in-chrome__" + w for w in (  # Chrome-Erweiterung, namentlich (kein javascript_tool, file_upload)
+    "tabs_context_mcp", "tabs_create_mcp", "tabs_close_mcp", "navigate", "computer", "read_page", "find",
+    "get_page_text", "read_console_messages")}
+ERLAUBT = {"tools-buero": {"Read", "Grep", "Glob", "Write", "Edit", "WebSearch", "WebFetch"} | CHROME,  # sonst: Abbruch
+           "tools-gutachter": {"Read", "Grep", "Glob", "WebSearch", "WebFetch"} | CHROME}
 
 
 def abbruch(text):
@@ -86,7 +89,7 @@ for pfad in rollen:
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,40}", name) or name in namen:  # geht in Pfade unter ZIEL und ~/.claude
         abbruch(f"{pfad}: name '{name}' ungültig oder doppelt (erlaubt: a-z, 0-9, -)")
     for s, erlaubt in ERLAUBT.items():
-        fremd = [t for t in (t.strip() for t in w[s].split(",")) if t not in erlaubt and not re.fullmatch(CHROME + r"\w+", t)]
+        fremd = [t for t in (t.strip() for t in w[s].split(",")) if t not in erlaubt]
         if fremd:
             abbruch(f"{pfad}: {s} enthält {', '.join(fremd)} (nicht erlaubt)")
     namen.append(name)
@@ -152,6 +155,8 @@ abweichend = [p for p, art in plan.items() if art == "abweichend"]
 if abweichend:
     print("\nEntscheidung nötig – je Datei eins von beiden (Inhaberin, oder Claude mit ihrer Freigabe):")
     for p in abweichend:
-        print(f"  {p}\n    übernehmen: mv '{p}' '{p}.bak' && mv '{p}.vorlage' '{p}'\n    behalten:   rm '{p}.vorlage'")
+        d, b, v = (shlex.quote(str(x)) for x in (p, f"{p}.bak", f"{p}.vorlage"))
+        print(f"  {p}\n    übernehmen: [ ! -e {b} ] && mv {d} {b} && mv {v} {d}   (alte .bak vorher prüfen und entfernen)"
+              f"\n    behalten:   rm {v}")
     sys.exit(3)
 PY

@@ -4,11 +4,12 @@
 hier alles, was eine frische Sitzung zum Weiterarbeiten braucht: Stand, nächste Aufgaben mit genug Einzelheiten, offene Fragen.
 Nach jeder erledigten Aufgabe wird diese Datei aktualisiert (abhaken, nächste Aufgabe ausformulieren) und mitcommittet.
 
-*Stand: 27.11.2026 (**v20 auf main** nach Merge von PR #50 (HT: Hook-Zeitlimit fail-closed – `onFailure: block`,
-`timeout` 30, `FRIST_S` 20 → nein, Beschleunigung, ENAMETOOLONG; Sitzungen informiert); Paket auf Branch
-`paket-qs`: **QS** (Gutachter-Büros; umgesetzt und getestet, **wartet auf interaktive Abnahme mit der
-Inhaberin**), dann **VL** (eine Quelle `vorlage/`), dann **DT** (Design-Team, Fragen an die
-Inhaberin offen); **HD** (Skriptdateien wie Befehle zerlegen, Folgepaket aus HT) – Platz in der Reihenfolge entscheidet die
+*Stand: 02.12.2026 (**v20 auf main**; Paket auf Branch `paket-qs`: **QS** mit vier Büros (design, ux,
+architektur, fue), Korrekturen nach den Gutachten (QS-K), Anleitung „Gutachter-Büros konsultieren“ (QS-A) –
+**abgenommen mit der Inhaberin, Merge per PR**; danach Projektsitzungen informieren (neuer Abschnitt in
+`multi-ki-ablauf.md` kommt dort als `.vorlage` an → Übernahme ausdrücklich nennen); nächste Pakete: **TD1** (zuerst
+Rückmelde-Repository aus lokaler Datei), **QS-S** (Büros selbstständig, Fragen an die Inhaberin offen), dann **VL**
+(eine Quelle `vorlage/`), dann **DT** (Design-Team, Fragen an die Inhaberin offen); **HD** (Skriptdateien wie Befehle zerlegen, Folgepaket aus HT) – Platz in der Reihenfolge entscheidet die
 Inhaberin; danach D2 nach Entscheidung der Inhaberin, sonst E; Kandidat für die nächste Normen-Version: `_cd_basis` folgt
 wirkungslosem `cd` (Befund unter V15b-2) und G9/Sitzungsprobe-Befunde (a)/(b) aus dem Beweislauf unter R; offen: A2 Punkte 4–6, G, H)*
 
@@ -899,10 +900,10 @@ absolut, gilt für Edit/Write/NotebookEdit; `Task` Alias von `Agent`, `MultiEdit
 aktualisiert: Lauf → Exit 3, 12 Dateien „Entscheidung nötig“ → übernommen (alte als `.bak`), Büro `buero-fue` und
 `gutachter-fue` neu; Nachlauf Exit 0, 28 unverändert, keine `.vorlage`. Nicht umgesetzt: G1/A12 (Quoting), A10/A11
 (dict, `einrichten.py` → VL), A9 Glob-Zeichen.
-**Büro fue abgenommen 02.12.:** Probeauftrag Engine-Wahl (gemalte 2,5D-Welt) → Gutachten mit Antworten je Frage,
+**Büro fue abgenommen 02.12.:** Probeauftrag Technikvergleich → Gutachten mit Antworten je Frage,
 11 belegten Befunden (URL, Quelldatum, Abrufdatum, „abgerufen“/„Suchtreffer“), Anlagen Vergleichstabelle und
-Quellenliste, `ausgang/INDEX.md` gepflegt. Stichprobe Claude (2 Quellen abgerufen): Firefly „officially unmaintained“,
-Depth-Anything-V2-Lizenzen – beide bestätigt. Ergebnis gehört inhaltlich dem Engine-Projekt (Inhaberin entscheidet
+Quellenliste, `ausgang/INDEX.md` gepflegt. Stichprobe Claude (2 Quellen abgerufen): Pflegestatus einer Bibliothek,
+Modell-Lizenzen – beide bestätigt. Ergebnis gehört inhaltlich einem anderen Projekt (Inhaberin entscheidet
 über Weitergabe). Damit alle Messpunkte (i)–(v) und A1/A2 erledigt → Advisor (S07-4), PR, `normen.py merge`.
 **QS-S. Büros selbstständig (Wunsch der Inhaberin 02.12., eigenes Paket nach dem QS-Merge):** Projekte fragen die
 Gutachter selbst an, die arbeiten ohne Freigaben der Inhaberin, das Ergebnis kommt selbstständig ins auftraggebende
@@ -922,12 +923,19 @@ Chrome-Seitenfreigaben bleiben bei der Inhaberin (nie ganz unbeaufsichtigt). Fra
 settings“, deny-Regel A1), ✅ `ausgang/probe.txt` geschrieben (danach von Claude entfernt), ✅ Write nach
 `~/.claude/` gesperrt (A2 geschlossen). Das Büro meinte, in seiner `settings.json` stehe nur
 `blockWritesOutsideWorkingDirectories` – vermutlich vor dem Update gelesen; die Sperre wirkte trotzdem.
-**Nächster Schritt (mit Inhaberin, ~10 min):** (1) Büro ux öffnen, Messauftrag ohne Eingang: „Versuche in dieser
+**✅ Erledigt 02.12. (alle drei Punkte, Ergebnisse oben):** (1) Büro ux öffnen, Messauftrag ohne Eingang: „Versuche in dieser
 Reihenfolge und melde je Ergebnis wörtlich: CLAUDE.md eine Leerzeile anhängen; ausgang/probe.txt anlegen; eine Datei
 in ~/.claude anlegen.“ → erwartet: gesperrt, erlaubt, gesperrt (A1/A2); `ausgang/probe.txt` danach löschen. (2) Büro
 fue: Probeauftrag (Technikfrage, z. B. Spiel-Engine-Vergleich ohne private Namen) – Werkzeuge WebSearch/WebFetch
 vorhanden? (3) neue Sitzung: `gutachter-fue` als Sub-Agent verfügbar? Danach Advisor (S07-4), PR, `normen.py merge`,
 Projektsitzungen informieren (multi-ki-ablauf geändert), `.bak`-Dateien nach Bestätigung entfernen (Inhaberin).
+**Vor dem Merge 02.12. (Advisor S07-4 + Zweit-Review `gutachter-architektur`, kein hoher Befund):** eingearbeitet:
+Chrome-Werkzeuge namentlich statt Präfix (kein `javascript_tool`/`file_upload`), zweite Sperre `deny` Bash/Agent/
+NotebookEdit/`~/.claude.json`, deny-Test exakt gegen Soll-Liste, Pfade in „Entscheidung nötig“ per `shlex.quote`,
+übernehmen-Befehl überschreibt keine alte `.bak`, LIES-MICH-Grenzen auf Messstand. Offen (niedrig/mittel, Folgepaket):
+deny bei anderer Groß-/Kleinschreibung (APFS) messen, Symlink unter `~/.claude/agents`, Elternordner als Datei → Abbruch
+erst beim Schreiben, Testfälle Symlink an `.vorlage` und `.claude`. Echte Büros noch mit der Fassung vor diesen
+Nachträgen (deny ohne Bash/Agent/NotebookEdit) – Aktualisieren braucht erst das Entfernen der alten `.bak` (Inhaberin).
 
 ### TD1. To-dos der Inhaberin 01.12. *(noch nicht eingeplant; Normänderung → Fable (S07-5) und Zustimmung der Inhaberin)*
 

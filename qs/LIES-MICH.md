@@ -71,7 +71,7 @@ Das Skript `qs/einrichten.sh` überschreibt vorhandene Dateien nie.
 
 1. Lege eine neue Rollendatei unter `qs/rollen/<name>.md` an. Der Name darf nur Kleinbuchstaben (`a-z`), Ziffern (`0-9`) und Bindestriche (`-`) enthalten.
 2. Übernimm den YAML-Kopf (`name`, `titel`, `description`, `tools-buero`, `tools-gutachter`). Werkzeuge dürfen nur aus der Erlaubnisliste des Skripts stammen:
-   - **Büro (`tools-buero`):** `Read`, `Grep`, `Glob`, `Write`, `Edit`, `WebSearch`, `WebFetch` sowie Werkzeuge der Chrome-Erweiterung (`mcp__claude-in-chrome__…`).
+   - **Büro (`tools-buero`):** `Read`, `Grep`, `Glob`, `Write`, `Edit`, `WebSearch`, `WebFetch` sowie die neun Werkzeuge der Chrome-Erweiterung, die das Skript namentlich zulässt (`mcp__claude-in-chrome__…`).
    - **Sub-Agent (`tools-gutachter`):** dieselben Werkzeuge **ohne** `Write` und `Edit`. (`Bash` und `Agent` sind in beiden gesperrt.)
 3. Verfasse den Rollentext mit Vorgehen, Prüfpunkten und Grenzen (ohne das Gutachten-Format zu wiederholen).
 4. Führe `bash qs/einrichten.sh <qs-ziel>` erneut aus. Das Skript erzeugt das neue Büro (und mit `--benutzer-agents` den Sub-Agenten).
@@ -91,7 +91,9 @@ Das Skript `qs/einrichten.sh` überschreibt vorhandene Dateien nie.
 - **Keine Projektkopien in den Eingang legen:** Kopien fremder Projekte unter `eingang/` laden deren `CLAUDE.md` beim Lesen nach; die Büro-Einstellungen schließen zwar `eingang/**/CLAUDE.md` aus, andere Steuerdateien einer Kopie (`.claude/`, `AGENTS.md`) aber nicht (gemessen, siehe `PLAN.md` im Projekt `claude-tools`, Abschnitt QS). Der Gegenstand wird daher nur als Verweis übergeben.
 - **Commit-Angabe ohne Shell nicht prüfbar:** Da die Gutachter über kein Bash-Werkzeug verfügen, können sie den angegebenen Commit-Stand nicht prüfen; begutachtet wird immer der aktuelle Arbeitsbaum am Datum.
 - **`advisor`:** Im Sub-Agenten wird `disallowedTools: advisor` von Claude Code nicht beachtet; die Sperre steht daher als ausdrückliche Anweisung im Rollentext. In der eigenständigen Büro-Sitzung ist `advisor` erlaubt, aber für Gutachten nicht nötig.
-- **Erweiterte Sperren der Büro-`settings.json` (Messung in einer Büro-Sitzung noch offen):**
-  - `deny`-Regeln sperren dem Gutachter das Ändern der eigenen Steuerdateien (`CLAUDE.md`, `CLAUDE.local.md`, `auftrag-vorlage.md`, `.mcp.json`, `.claude/**`, `eingang/**`) sowie von `~/.claude/**`.
-  - `permissions.disableBypassPermissionsMode: "disable"` verhindert das Umgehen der Berechtigungssperren.
-  - `claudeMdExcludes` schließt zusätzlich `.claude/rules/**` (auf Benutzerebene und in Eltern-Ordnern) aus.
+- **Erweiterte Sperren der Büro-`settings.json`:**
+  - `deny`-Regeln sperren dem Gutachter das Ändern der eigenen Steuerdateien (`CLAUDE.md`, `CLAUDE.local.md`, `auftrag-vorlage.md`, `.mcp.json`, `.claude/**`, `eingang/**`) sowie von `~/.claude/**` – gemessen am 02.12.2026 in der Desktop-App: Änderung an `CLAUDE.md` und Schreiben nach `~/.claude/` gesperrt, `ausgang/` schreibbar.
+  - `permissions.disableBypassPermissionsMode: "disable"` verhindert das Umgehen der Berechtigungssperren (laut Doku, nicht gemessen).
+  - `claudeMdExcludes` schließt zusätzlich `.claude/rules/**` (auf Benutzerebene und in Eltern-Ordnern) aus (laut Doku, nicht gemessen).
+- **Chrome-Werkzeuge:** Die Erlaubnisliste des Skripts nennt die neun zugelassenen Werkzeuge der Chrome-Erweiterung namentlich (`javascript_tool` und `file_upload` gehören nicht dazu); welche davon eine Rolle bekommt, legt ihre Rollendatei fest (heute nur `ux`).
+- **Zweite Sperre:** Die Büro-`settings.json` sperrt `Bash`, `Agent`, `NotebookEdit` und `~/.claude.json` zusätzlich per `deny` – falls die Agent-Datei einmal nicht lädt, läuft die Sitzung sonst mit allen Werkzeugen.

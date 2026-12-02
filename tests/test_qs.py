@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests für qs/einrichten.sh: erzeugt aus den Quell-Vorlagen in qs/ ein QS-Projekt mit drei Gutachter-Büros
+"""Tests für qs/einrichten.sh: erzeugt aus den Quell-Vorlagen in qs/ ein QS-Projekt mit je Rolle einem Gutachter-Büro
 (und mit --benutzer-agents Sub-Agenten) in einem Temp-Ordner mit Temp-HOME – das echte ~/.claude bleibt unberührt.
 Das Skript überschreibt nichts: unveränderte Zieldateien bleiben, abweichende landen als <datei>.vorlage daneben."""
 import json
@@ -49,13 +49,15 @@ def agent_kopf(text):  # Kopf (zwischen ---) einer erzeugten Agent-Datei
     return werte
 
 
-ERLAUBT_GUTACHTER = {"Read", "Grep", "Glob", "WebSearch", "WebFetch"}
+CHROME = {"mcp__claude-in-chrome__" + w for w in (
+    "tabs_context_mcp", "tabs_create_mcp", "tabs_close_mcp", "navigate", "computer", "read_page", "find",
+    "get_page_text", "read_console_messages")}
+ERLAUBT_GUTACHTER = {"Read", "Grep", "Glob", "WebSearch", "WebFetch"} | CHROME
 ERLAUBT_BUERO = ERLAUBT_GUTACHTER | {"Write", "Edit"}
 
 
-def erlaubt(werkzeug, liste):  # Erlaubnisliste wie im Skript; Chrome-Werkzeuge zusätzlich
-    werkzeug = werkzeug.strip()
-    return werkzeug in liste or (werkzeug.startswith("mcp__claude-in-chrome__") and "(" not in werkzeug)
+def erlaubt(werkzeug, liste):  # Erlaubnisliste wie im Skript (Chrome-Werkzeuge namentlich)
+    return werkzeug.strip() in liste
 
 
 def lauf(*argumente):
@@ -122,12 +124,13 @@ try:
               str(rechte))
         sperren = rechte.get("deny") or []
         B = f"{Z}/buero-{name}"
-        for eintrag in (f"Edit(/{B}/CLAUDE.md)", f"Edit(/{B}/CLAUDE.local.md)", f"Edit(/{B}/auftrag-vorlage.md)",
-                        f"Edit(/{B}/.mcp.json)", f"Edit(/{B}/.claude/**)", f"Edit(/{B}/eingang/**)", "Edit(~/.claude/**)"):
-            check(f"deny enthält {eintrag}", eintrag in sperren, str(sperren))
+        soll = [f"Edit(/{B}/CLAUDE.md)", f"Edit(/{B}/CLAUDE.local.md)", f"Edit(/{B}/auftrag-vorlage.md)",
+                f"Edit(/{B}/.mcp.json)", f"Edit(/{B}/.claude/**)", f"Edit(/{B}/eingang/**)", "Edit(~/.claude/**)",
+                "Edit(~/.claude.json)", "Bash", "Agent", "NotebookEdit"]
+        # normen-ausnahme: N02-TESTS-SIND-TABU – ersetzt die Einzelprüfung „deny enthält …“ durch den strengeren exakten Vergleich (Zweit-Review 02.12.)
+        check(f"deny genau wie vorgesehen ({name})", sorted(sperren) == sorted(soll), str(sperren))
         check(f"deny-Pfade absolut mit // ({name})",
-              all(s.startswith("Edit(//") or s.startswith("Edit(~/") for s in sperren), str(sperren))
-        check(f"ausgang nicht gesperrt ({name})", not any("ausgang" in s for s in sperren), str(sperren))
+              all(s.startswith(("Edit(//", "Edit(~/")) for s in sperren if s.startswith("Edit(")), str(sperren))
 
     # Büro-Agent
     for name, werte, _ in daten:
@@ -235,6 +238,12 @@ try:
               ("tools-buero mit Task", kopf_setzen("tools-buero", "Read, Task"), "nicht erlaubt"),
               ("tools-gutachter mit NotebookEdit", kopf_setzen("tools-gutachter", "Read, NotebookEdit"), "nicht erlaubt"),
               ("tools-gutachter mit Chrome-Klammer", kopf_setzen("tools-gutachter", "Read, mcp__claude-in-chrome__x(y)"),
+               "nicht erlaubt"),
+              ("tools-buero mit javascript_tool",
+               kopf_setzen("tools-buero", "Read, mcp__claude-in-chrome__javascript_tool"), "nicht erlaubt"),
+              ("tools-gutachter mit file_upload",
+               kopf_setzen("tools-gutachter", "Read, mcp__claude-in-chrome__file_upload"), "nicht erlaubt"),
+              ("tools-buero mit fremdem MCP", kopf_setzen("tools-buero", "Read, mcp__filesystem__write_file"),
                "nicht erlaubt")]
     for nr, (titel, aendern, meldung) in enumerate(faelle):
         r, leer = kopie_lauf(nr, aendern)

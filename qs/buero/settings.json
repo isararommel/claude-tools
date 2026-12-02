@@ -17,7 +17,11 @@
       "Edit(/@@BUERO@@/.mcp.json)",
       "Edit(/@@BUERO@@/.claude/**)",
       "Edit(/@@BUERO@@/eingang/**)",
-      "Edit(~/.claude/**)"
+      "Edit(~/.claude/**)",
+      "Edit(~/.claude.json)",
+      "Bash",
+      "Agent",
+      "NotebookEdit"
     ]
   }
 }
