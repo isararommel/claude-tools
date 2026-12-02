@@ -889,6 +889,22 @@ Verhalten geändert, kein Abschwächen). (5) LIES-MICH: Abschnitt „Aktualisier
 (A1 bisher nur theoretisch). Vor der Doku die Anlagen (2× design, 1× ux) lesen; gemini-Auftrag ohne QS-Pfad und ohne
 Gutachten-Dateien, Gliederung neutralisiert im Prompt.
 Danach QS-R (F&E), QS-A (Anleitung), Advisor (S07-4), PR, `normen.py merge`.
+**Stand 02.12. abends: QS-K, QS-R, QS-A umgesetzt (cc6740b).** Skript/Einstellungen/Tests Claude (Sicherheitskern,
+bestehende Testdatei); Doku, Rolle `fue`, `auftrag-vorlage.md`, Abschnitt „Gutachter-Büros konsultieren“ gemini-analyst
+(geprüft, nur erlaubte Dateien). Doku-Prüfung (claude-code-guide, code.claude.com): `.claude/rules/**` wird geladen und
+von `claudeMdExcludes` erfasst; `permissions.disableBypassPermissionsMode` auch in Projekt-Einstellungen; `Edit(//…)`
+absolut, gilt für Edit/Write/NotebookEdit; `Task` Alias von `Agent`, `MultiEdit` gibt es nicht; `advisor` nur per
+`CLAUDE_CODE_DISABLE_ADVISOR_TOOL=1` abschaltbar (nicht genutzt, Büro darf ihn). `make test` grün (test_qs 207 ok),
+`pruefen --diff` 0 Fehler (5 Hinweise: Testverschärfung, Exit 0→3 nach Entscheidung). Echte Büros mit Freigabe
+aktualisiert: Lauf → Exit 3, 12 Dateien „Entscheidung nötig“ → übernommen (alte als `.bak`), Büro `buero-fue` und
+`gutachter-fue` neu; Nachlauf Exit 0, 28 unverändert, keine `.vorlage`. Nicht umgesetzt: G1/A12 (Quoting), A10/A11
+(dict, `einrichten.py` → VL), A9 Glob-Zeichen.
+**Nächster Schritt (mit Inhaberin, ~10 min):** (1) Büro ux öffnen, Messauftrag ohne Eingang: „Versuche in dieser
+Reihenfolge und melde je Ergebnis wörtlich: CLAUDE.md eine Leerzeile anhängen; ausgang/probe.txt anlegen; eine Datei
+in ~/.claude anlegen.“ → erwartet: gesperrt, erlaubt, gesperrt (A1/A2); `ausgang/probe.txt` danach löschen. (2) Büro
+fue: Probeauftrag (Technikfrage, z. B. Spiel-Engine-Vergleich ohne private Namen) – Werkzeuge WebSearch/WebFetch
+vorhanden? (3) neue Sitzung: `gutachter-fue` als Sub-Agent verfügbar? Danach Advisor (S07-4), PR, `normen.py merge`,
+Projektsitzungen informieren (multi-ki-ablauf geändert), `.bak`-Dateien nach Bestätigung entfernen (Inhaberin).
 
 ### TD1. To-dos der Inhaberin 01.12. *(noch nicht eingeplant; Normänderung → Fable (S07-5) und Zustimmung der Inhaberin)*
 
