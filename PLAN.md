@@ -899,6 +899,20 @@ absolut, gilt für Edit/Write/NotebookEdit; `Task` Alias von `Agent`, `MultiEdit
 aktualisiert: Lauf → Exit 3, 12 Dateien „Entscheidung nötig“ → übernommen (alte als `.bak`), Büro `buero-fue` und
 `gutachter-fue` neu; Nachlauf Exit 0, 28 unverändert, keine `.vorlage`. Nicht umgesetzt: G1/A12 (Quoting), A10/A11
 (dict, `einrichten.py` → VL), A9 Glob-Zeichen.
+**QS-S. Büros selbstständig (Wunsch der Inhaberin 02.12., eigenes Paket nach dem QS-Merge):** Projekte fragen die
+Gutachter selbst an, die arbeiten ohne Freigaben der Inhaberin, das Ergebnis kommt selbstständig ins auftraggebende
+Projekt zurück. Leitplanke (Advisor): „ohne Freigaben“ nur als enge, vorab erteilte `allow`-Regeln je Auftrag/Rolle –
+nie Bypass, `acceptEdits` oder gelockerte Schreibsperre (N07). **Stufe 1 (klein):** Sub-Agent-Weg als selbstständiger
+Standard – Anfrage und Rückmeldung gibt es schon (Ergebnis kommt in die aufrufende Sitzung); fehlt: Ablage-Regel in
+`multi-ki-ablauf.md` (Gutachten nach `docs/gutachten/<JJJJ-MM-TT>-<rolle>-<titel>.md`, Befunde in PLAN), Messung, ob
+`gutachter-fue` bei WebSearch/WebFetch rückfragt (Berechtigungsmodus notieren); Rückfragen aus Projektsitzungen hängen
+an Benutzer-/Projekt-Einstellungen (`~/.claude/settings.json` nur durch die Inhaberin). **Stufe 2 (eigenes Paket):**
+ein Startwerkzeug in claude-tools: Auftrag namentlich ins Büro-`eingang/`, Büro per `claude -p` starten (Modell
+festlegen, Kosten je Lauf), warten, Gutachten ins Projekt kopieren. Vorher klären: QS-Ort aus lokaler Datei (wie
+Rückmelde-Repository), wirken `agent`/`deny`/Schreibsperre auch mit `-p` (bisher nur interaktiv gemessen), fehlendes
+Recht → Fehler statt Wiederholung mit mehr Rechten, S06/N07 (Skript startet Claude) – ggf. Normfrage. Rechte je Rolle:
+Lesen nur `//<gegenstand>/**` je Auftrag; F&E `allow` WebSearch/WebFetch, dafür kein Projektzugriff (Abflussweg); UX
+Chrome-Seitenfreigaben bleiben bei der Inhaberin (nie ganz unbeaufsichtigt). Fragen an die Inhaberin: siehe Bericht.
 **Messung 02.12. (Büro ux, Desktop-App, Inhaberin):** ✅ Edit an `CLAUDE.md` gesperrt („denied by your permission
 settings“, deny-Regel A1), ✅ `ausgang/probe.txt` geschrieben (danach von Claude entfernt), ✅ Write nach
 `~/.claude/` gesperrt (A2 geschlossen). Das Büro meinte, in seiner `settings.json` stehe nur
