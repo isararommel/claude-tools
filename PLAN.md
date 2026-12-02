@@ -871,6 +871,17 @@ A10/A11/G1 mit VL. (2) Doku: LIES-MICH nach Design-Gliederung + UX-Befunden neu 
 „Antworten auf die Fragestellung“, „Anlagen“, „Ohne Befund“; `auftrag-vorlage.md` je Büro; Startsatz in Büroordnung.
 (3) Entscheidungen der Inhaberin: A5 (`computer` für Sub-Agent `gutachter-ux` behalten?), A6 (Abbruch vs. `.bak`;
 kippt den bestehenden Test „3. Lauf: Exit 0“), Freigabe zum Ersetzen der echten Büro-Dateien nach den Korrekturen.
+**Antworten der Inhaberin (02.12.):** (A5) `gutachter-ux` behält alle Chrome-Werkzeuge inkl. `computer` → nur die
+`description` ehrlich formulieren („bedient und klickt im angemeldeten Chrome“). (A6) Meldung und Entscheidung im
+Einzelfall – Plan unten. (Freigabe) Echte Büros und `~/.claude/agents/gutachter-*` nach den Korrekturen ersetzen: ja.
+**Plan A6 „abweichende Datei: melden, im Einzelfall entscheiden“:** (1) Das Skript schreibt wie bisher
+`<datei>.vorlage`, aber nie über eine vorhandene `.vorlage` (A8: dann Abbruch vor dem Schreiben mit Hinweis, erst
+die offene Entscheidung treffen). (2) Am Ende ein Block „Entscheidung nötig“ mit jeder abweichenden Datei und je zwei
+Wegen: *übernehmen* (Datei → `<datei>.bak`, `.vorlage` → Datei) oder *behalten* (`.vorlage` löschen); Exit-Code 3
+(nicht 0, nicht 1 = Fehler), damit Aufrufer es merken. (3) Kein neuer Schalter (S02): Die Entscheidung trifft die
+Inhaberin bzw. Claude mit ihrer Freigabe je Datei, die Befehle stehen in der Meldung. (4) Test: „3. Lauf: Exit 0“
+wird zu „Exit 3 + Block“ – Teständerung durch Claude mit dieser Entscheidung als Grundlage (N02: Inhaberin hat das
+Verhalten geändert, kein Abschwächen). (5) LIES-MICH: Abschnitt „Aktualisieren“ mit genau diesem Ablauf.
 **Hinweise (Advisor 02.12.):** Erlaubnisliste auch in `test_qs.py:71-73, :125-127` nachziehen, Fälle `Bash(git:*)`,
 `Task`. A1-`deny` nur im echten Büro mit Vertrauen messen (Temp-Probe mit `-p` zeigt fälschlich „wirkt nicht“, Probe
 (f)), dabei `ausgang/` schreibbar und Schreibversuch nach `~/.claude/` (schließt A2). `.claude/rules/**` und
