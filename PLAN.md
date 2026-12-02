@@ -899,6 +899,11 @@ absolut, gilt für Edit/Write/NotebookEdit; `Task` Alias von `Agent`, `MultiEdit
 aktualisiert: Lauf → Exit 3, 12 Dateien „Entscheidung nötig“ → übernommen (alte als `.bak`), Büro `buero-fue` und
 `gutachter-fue` neu; Nachlauf Exit 0, 28 unverändert, keine `.vorlage`. Nicht umgesetzt: G1/A12 (Quoting), A10/A11
 (dict, `einrichten.py` → VL), A9 Glob-Zeichen.
+**Büro fue abgenommen 02.12.:** Probeauftrag Engine-Wahl (gemalte 2,5D-Welt) → Gutachten mit Antworten je Frage,
+11 belegten Befunden (URL, Quelldatum, Abrufdatum, „abgerufen“/„Suchtreffer“), Anlagen Vergleichstabelle und
+Quellenliste, `ausgang/INDEX.md` gepflegt. Stichprobe Claude (2 Quellen abgerufen): Firefly „officially unmaintained“,
+Depth-Anything-V2-Lizenzen – beide bestätigt. Ergebnis gehört inhaltlich dem Engine-Projekt (Inhaberin entscheidet
+über Weitergabe). Damit alle Messpunkte (i)–(v) und A1/A2 erledigt → Advisor (S07-4), PR, `normen.py merge`.
 **QS-S. Büros selbstständig (Wunsch der Inhaberin 02.12., eigenes Paket nach dem QS-Merge):** Projekte fragen die
 Gutachter selbst an, die arbeiten ohne Freigaben der Inhaberin, das Ergebnis kommt selbstständig ins auftraggebende
 Projekt zurück. Leitplanke (Advisor): „ohne Freigaben“ nur als enge, vorab erteilte `allow`-Regeln je Auftrag/Rolle –
