@@ -837,8 +837,39 @@ F&E sendet Suchanfragen nach außen (keine privaten Namen). Pfad des QS-Projekts
 `bash einrichten.sh . --test "make test"`; Verteilung an die Projekte über den üblichen Versionsschritt (Sitzungen
 informieren). Klären beim Start: braucht es eine Normen-Version/Regel (S0x „Gutachten vor Merge“) oder nur Doku?
 Normänderung → Fable (S07-5) und Zustimmung der Inhaberin.
-**Rest der Abnahme (nur mit Inhaberin):** UX-Büro-Sitzung (ii), (iv) Auto-Memory aus, (v) Wortlaut `gutachter-ux`,
-Probegutachten in den Büros design und ux; danach Advisor (S07-4), PR, `normen.py merge`.
+**Büro-Abnahme 02.12. (Inhaberin, Desktop-App, je Büro eine Sitzung, Startsatz „Bearbeite den neuesten
+unbearbeiteten Auftrag …“):** ✅ alle drei Büros liefen als Agent, Gutachten in `ausgang/` mit Anlagen (design 2, ux 1);
+✅ (ii) UX-Büro hat die 9 Chrome-Werkzeuge; ✅ (iv) kein Memory-Ordner unter `~/.claude/projects/*qs-buero*`;
+✅ claude-tools unverändert (nichts außerhalb geschrieben). Auffällig: UX-Büro nutzte `advisor` (Büro-Sitzung ist
+Hauptsitzung, zulässig; LIES-MICH:54 verspricht Sperre nur für den Sub-Agenten → Text klarstellen). Alle drei sahen
+Benutzer-MCP-Anweisungen und App-Vorgaben (Kontextfreiheit begrenzt, nicht abstellbar über Büro-Einstellungen).
+**Befunde (Auswahl, je Büro Nr.):** Architektur (gegen Stand eb93210): A1 hoch – Büro-Agent darf eigene Steuerdateien
+(`.claude/**`, `CLAUDE.md`, `CLAUDE.local.md`, `.mcp.json`, `eingang/`) schreiben → Injektion überdauert die Sitzung;
+`deny`-Regeln `Edit(//<büro>/…)` in die Vorlage. A2 hoch „Schreibsperre unbelegt“ – **widerlegt durch Messung 30.11. (i)**
+(Sperre aus Büro-`settings.json` gemessen), nur LIES-MICH-Stand veraltet; `deny` für `~/.claude/**` trotzdem sinnvoll.
+A3 mittel – Symlink in Elternordnern. A4 mittel – Verbotsliste lässt `Bash(git:*)`, `Task`, `NotebookEdit`,
+`MultiEdit` durch → **Erlaubnisliste** (Read, Grep, Glob, Write, Edit; Gutachter ohne Write/Edit; + Präfix
+`mcp__claude-in-chrome__`; F&E + WebSearch, WebFetch) – berichtigt meine Fassung vom Vormittag. A5 mittel – `gutachter-ux`
+mit `computer`/`navigate` handelt im angemeldeten Browser aus jeder Sitzung (Entscheidung der Inhaberin 27.11. erlaubte
+Chrome; Wortlaut (v) offen). A6 mittel – abweichende Dateien nur als `.vorlage`, Exit 0 → Korrekturen erreichen Büros
+nicht. A7 mittel – `.claude/rules/**` nicht ausgeschlossen, Pfade fest eingebrannt. A8–A12 niedrig (`.vorlage`
+überschrieben, UTF-8-Abbruch mitten im Schreiben, settings als dict, `einrichten.py`, YAML-Quoting = G1).
+Vorschlag `disableBypassPermissionsMode` in die Büro-Vorlage.
+UX (Szenario Inhaberin in der Desktop-App): U1–U4 hoch – Auftragsformat fehlt in LIES-MICH (Vorlage
+`auftrag-vorlage.md` je Büro), kein Startsatz, `<qs-ziel>` nie aufgelöst (Beispiel `~/Projekte/qs` falsch), Vertrauen/
+Einrichtung/Lesefreigabe nur fürs Terminal beschrieben; U5–U8 mittel – Büro-Wahlhilfe, Commit optional + App-Weg,
+Namensregel und Hinweis auf weitere offene Aufträge, `ausgang/INDEX.md`; U9–U10 niedrig.
+Design: D1, D3 hoch – Vertrauensdialog als Pflichtschritt-Kasten, Auftragsvorlage in LIES-MICH; D2 hoch – Abschnitt
+„Antworten auf die Fragestellung“ im Gutachten-Format; D4–D9 mittel (Reihenfolge nach Zielgruppe, Abschnitt Anlagen,
+„Ohne Befund“-Zeile, Stand-Kasten, Zellenregel, Rollen-/Weg-Tabelle); D10–D14 niedrig. Entwürfe:
+`<qs>/buero-design/ausgang/2026-12-01-qs-doku/anlagen/` (Gliederung LIES-MICH, Gutachten-Format).
+**Nächstes Paket QS-K (Korrekturen, vor QS-R):** (1) Skript: Erlaubnisliste (A4), `deny` eigene Steuerdateien +
+`~/.claude/**` (A1/A2, vorher messen: wirkt `Edit(//…)`-deny aus Büro-`settings.json`?), Elternpfad-Symlink (A3),
+`.claude/rules/**` (A7), abweichende Dateien gesammelt mit Exit ≠ 0 (A6), `.vorlage` nicht überschreiben (A8);
+A10/A11/G1 mit VL. (2) Doku: LIES-MICH nach Design-Gliederung + UX-Befunden neu (gemini-analyst), Gutachten-Format um
+„Antworten auf die Fragestellung“, „Anlagen“, „Ohne Befund“; `auftrag-vorlage.md` je Büro; Startsatz in Büroordnung.
+(3) Entscheidungen der Inhaberin: A5 (`computer` für Sub-Agent `gutachter-ux` behalten?), A6 (Abbruch vs. `.bak`).
+Danach QS-R (F&E), QS-A (Anleitung), Advisor (S07-4), PR, `normen.py merge`.
 
 ### TD1. To-dos der Inhaberin 01.12. *(noch nicht eingeplant; Normänderung → Fable (S07-5) und Zustimmung der Inhaberin)*
 
