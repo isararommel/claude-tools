@@ -901,6 +901,14 @@ Danach QS-R (F&E), QS-A (Anleitung), Advisor (S07-4), PR, `normen.py merge`.
    sie mit klaren Arbeitsaufträgen an claude-tools weitergeleitet. Betroffen: Normen (`normen.py melden`, Rollentexte),
    `multi-ki-ablauf.md`, CLAUDE.md-Vorlage, `NEUES-REPOSITORY.md`, Agent-Definitionen. Format des Arbeitsauftrags
    (Ziel, Befund, Beleg, Vorschlag, betroffene Dateien) beim Paketstart festlegen.
+   **Befund 02.12. (Inhaberin):** Neue Projekte fragen jedes Mal „Welches private Repository für `normen.py melden`?“
+   (`NEUES-REPOSITORY.md` Schritt 2 Frage 6; `agenten-normen/projekt/normen/projekt.toml` `repo = ""`), weil der Name
+   im öffentlichen Repository nicht stehen darf. **Lösung (als erster Schritt von TD1, vor allem anderen):** lokale
+   Datei `~/.config/claude-tools/rueckmeldung-repo.txt` (eine Zeile `<besitzer>/<repo>`, wie `privat-begriffe.txt`
+   nicht im Repository); `agenten-normen/einrichten.sh` trägt sie in neue `projekt.toml` ein; `NEUES-REPOSITORY.md`
+   fragt nur, wenn die Datei fehlt; `normen.py melden` nennt sie in der Fehlermeldung. Datei anlegen außerhalb des
+   Projekts → Freigabe der Inhaberin (Besitzer-Kennung erfragen). Bestehende Projekte mit leerem `repo` beim
+   nächsten Versionsschritt nachtragen. Änderung an der Normen-Quelle → Versionsschritt, Zustimmung der Inhaberin.
 
 ### Rückmeldungen 27.11. (noch nicht eingeplant)
 

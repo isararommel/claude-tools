@@ -5,7 +5,8 @@
 # Je Rolle aus qs/rollen/*.md: <qs-ziel>/buero-<name>/{eingang,ausgang}/.gitkeep, CLAUDE.md (Büroordnung),
 #   .claude/settings.json (CLAUDE.md-Ausschlüsse, kein Auto-Memory, Schreibsperre außerhalb), .claude/agents/<name>.md.
 # --benutzer-agents: zusätzlich ~/.claude/agents/gutachter-<name>.md (Sub-Agent ohne Schreibwerkzeuge, omitClaudeMd).
-# Überschreibt nichts: gleiche Datei → unverändert; abweichende Fassung → <datei>.vorlage daneben.
+# Überschreibt nichts: gleiche Datei → unverändert; abweichende Fassung → <datei>.vorlage daneben, Block „Entscheidung
+#   nötig“ und Exit 3; liegt noch eine .vorlage, Abbruch (Exit 1) vor dem ersten Schreiben. Fehler: Exit 1, Aufruf: 64.
 set -euo pipefail
 unset CDPATH  # sonst springt cd bei relativen Pfaden in ein gleichnamiges CDPATH-Verzeichnis und schreibt auf stdout
 QUELLE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -31,7 +32,9 @@ quelle, ziel, home, benutzer = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
 SCHLUESSEL = ("name", "titel", "description", "tools-buero", "tools-gutachter")
 EINLEITUNG = ("Du arbeitest als Sub-Agent einer anderen Sitzung. Schreibe keine Dateien, rufe keine weiteren Agenten und nie das\n"
               "Werkzeug advisor auf. Gib das Gutachten vollständig als Antwort zurück.")
-VERBOTEN = {"tools-buero": {"Bash", "Agent"}, "tools-gutachter": {"Write", "Edit", "Bash", "Agent"}}
+ERLAUBT = {"tools-buero": {"Read", "Grep", "Glob", "Write", "Edit", "WebSearch", "WebFetch"},  # alles andere: Abbruch
+           "tools-gutachter": {"Read", "Grep", "Glob", "WebSearch", "WebFetch"}}
+CHROME = "mcp__claude-in-chrome__"  # Werkzeuge der Chrome-Erweiterung (Rolle ux) zusätzlich erlaubt
 
 
 def abbruch(text):
@@ -62,11 +65,12 @@ def roh(text):  # Wert für einen JSON-String ohne die äußeren Anführungszeic
 format_text = (quelle / "gutachten-format.md").read_text(encoding="utf-8").strip()
 buero_vorlage = (quelle / "buero" / "CLAUDE.md").read_text(encoding="utf-8")
 settings_vorlage = (quelle / "buero" / "settings.json").read_text(encoding="utf-8")
+auftrag_vorlage = (quelle / "buero" / "auftrag-vorlage.md").read_text(encoding="utf-8")
 
 eltern, ordner = [], ziel  # CLAUDE.md-Dateien von ZIEL aufwärts bis einschließlich '/'
 while True:
     basis = "" if ordner == ordner.parent else str(ordner)
-    for name in ("CLAUDE.md", ".claude/CLAUDE.md", "CLAUDE.local.md"):
+    for name in ("CLAUDE.md", ".claude/CLAUDE.md", "CLAUDE.local.md", ".claude/rules/**"):
         eltern.append(f'\n    "{roh(basis + "/" + name)}",')
     if ordner == ordner.parent:
         break
@@ -81,14 +85,16 @@ for pfad in rollen:
     name = w["name"]
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,40}", name) or name in namen:  # geht in Pfade unter ZIEL und ~/.claude
         abbruch(f"{pfad}: name '{name}' ungültig oder doppelt (erlaubt: a-z, 0-9, -)")
-    for s, verboten in VERBOTEN.items():
-        if verboten & {t.strip() for t in w[s].split(",")}:
-            abbruch(f"{pfad}: {s} enthält {', '.join(sorted(verboten))} (nicht erlaubt)")
+    for s, erlaubt in ERLAUBT.items():
+        fremd = [t for t in (t.strip() for t in w[s].split(",")) if t not in erlaubt and not re.fullmatch(CHROME + r"\w+", t)]
+        if fremd:
+            abbruch(f"{pfad}: {s} enthält {', '.join(fremd)} (nicht erlaubt)")
     namen.append(name)
     buero = ziel / f"buero-{name}"
     dateien[buero / "eingang" / ".gitkeep"] = ""
     dateien[buero / "ausgang" / ".gitkeep"] = ""
     dateien[buero / "CLAUDE.md"] = buero_vorlage.replace("@@ROLLE@@", name).replace("@@TITEL@@", w["titel"])
+    dateien[buero / "auftrag-vorlage.md"] = auftrag_vorlage
     settings = (settings_vorlage.replace("@@ELTERN@@", "".join(eltern))
                 .replace("@@HOME@@", roh(home)).replace("@@BUERO@@", roh(str(buero))).replace("@@ROLLE@@", roh(name)))
     try:
@@ -109,24 +115,43 @@ for pfad in rollen:
 reste = [str(p) for p, inhalt in dateien.items() if "@@" in inhalt]
 if reste:
     abbruch("Platzhalter '@@' übrig in: " + ", ".join(reste))
-for pfad in dateien:  # vor dem ersten Schreiben: keine Symlinks, keine Verzeichnisse an Zielpfaden
-    for p in (pfad, Path(f"{pfad}.vorlage")):
+plan = {}  # Pfad → "neu" | "vorhanden" | "abweichend"; alles vor dem ersten Schreiben prüfen
+for pfad, inhalt in dateien.items():
+    vorlage = Path(f"{pfad}.vorlage")
+    for p in (pfad, vorlage):
         if p.is_symlink() or p.is_dir():
             abbruch(f"{p} ist ein Symlink oder Verzeichnis – nichts geschrieben")
-
-for pfad, inhalt in dateien.items():  # erst alles erzeugt und geprüft, jetzt schreiben – nie überschreiben
-    if pfad.exists():
-        if pfad.read_text(encoding="utf-8") == inhalt:
-            print(f"  vorhanden  {pfad} (unverändert)")
-        else:
-            vorlage = Path(f"{pfad}.vorlage")
-            vorlage.write_text(inhalt, encoding="utf-8")
-            print(f"  abweichend {pfad} → {vorlage}")
+    if ziel in pfad.parents:  # Elternordner unter ZIEL dürfen nicht nach außen zeigen
+        for eltern_ordner in pfad.parents:
+            if eltern_ordner == ziel:
+                break
+            if eltern_ordner.is_symlink():
+                abbruch(f"{eltern_ordner} ist ein Symlink – nichts geschrieben")
+    if vorlage.exists():
+        abbruch(f"{vorlage} liegt noch aus einem früheren Lauf – erst entscheiden (übernehmen oder behalten, siehe "
+                "LIES-MICH „Aktualisieren“), dann erneut starten; nichts geschrieben")
+    if not pfad.exists():
+        plan[pfad] = "neu"
     else:
+        plan[pfad] = "vorhanden" if pfad.read_bytes() == inhalt.encode("utf-8") else "abweichend"
+
+for pfad, art in plan.items():  # schreiben – nie überschreiben
+    if art == "neu":
         pfad.parent.mkdir(parents=True, exist_ok=True)
-        pfad.write_text(inhalt, encoding="utf-8")
+        pfad.write_text(dateien[pfad], encoding="utf-8")
         print(f"  neu        {pfad}")
+    elif art == "vorhanden":
+        print(f"  vorhanden  {pfad} (unverändert)")
+    else:
+        Path(f"{pfad}.vorlage").write_text(dateien[pfad], encoding="utf-8")
+        print(f"  abweichend {pfad} → {pfad}.vorlage")
 
 for name in namen:
-    print(f'Fertig. Büro starten: cd "{ziel}/buero-{name}" && claude   (oder den Ordner in der Desktop-App öffnen)')
+    print(f'Büro starten: Ordner "{ziel}/buero-{name}" in der Desktop-App öffnen (Terminal: cd … && claude)')
+abweichend = [p for p, art in plan.items() if art == "abweichend"]
+if abweichend:
+    print("\nEntscheidung nötig – je Datei eins von beiden (Inhaberin, oder Claude mit ihrer Freigabe):")
+    for p in abweichend:
+        print(f"  {p}\n    übernehmen: mv '{p}' '{p}.bak' && mv '{p}.vorlage' '{p}'\n    behalten:   rm '{p}.vorlage'")
+    sys.exit(3)
 PY

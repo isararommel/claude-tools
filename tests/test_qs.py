@@ -49,6 +49,15 @@ def agent_kopf(text):  # Kopf (zwischen ---) einer erzeugten Agent-Datei
     return werte
 
 
+ERLAUBT_GUTACHTER = {"Read", "Grep", "Glob", "WebSearch", "WebFetch"}
+ERLAUBT_BUERO = ERLAUBT_GUTACHTER | {"Write", "Edit"}
+
+
+def erlaubt(werkzeug, liste):  # Erlaubnisliste wie im Skript; Chrome-Werkzeuge zusätzlich
+    werkzeug = werkzeug.strip()
+    return werkzeug in liste or (werkzeug.startswith("mcp__claude-in-chrome__") and "(" not in werkzeug)
+
+
 def lauf(*argumente):
     return subprocess.run(["bash", str(SKRIPT)] + [str(a) for a in argumente],
                           capture_output=True, text=True, env=ENV)
@@ -68,9 +77,12 @@ try:
     for pfad in sorted((ROOT / "qs" / "rollen").glob("*.md")):
         werte, rollentext = kopf(pfad)
         check(f"Quell-Kopf vollständig ({pfad.name})", all(s in werte for s in SCHLUESSEL), str(werte))
-        check(f"tools-buero ohne Bash/Agent ({pfad.name})",
-              not {"Bash", "Agent"} & {t.strip() for t in werte.get("tools-buero", "").split(",")},
+        check(f"tools-buero nur aus der Erlaubnisliste ({pfad.name})",
+              all(erlaubt(t, ERLAUBT_BUERO) for t in werte.get("tools-buero", "").split(",")),
               werte.get("tools-buero", ""))
+        check(f"tools-gutachter nur aus der Erlaubnisliste ({pfad.name})",
+              all(erlaubt(t, ERLAUBT_GUTACHTER) for t in werte.get("tools-gutachter", "").split(",")),
+              werte.get("tools-gutachter", ""))
         if "name" in werte:
             daten.append((werte["name"], werte, rollentext))
     namen = [d[0] for d in daten]
@@ -80,7 +92,7 @@ try:
     check("1. Lauf --benutzer-agents: Exit 0", r1.returncode == 0, r1.stdout + r1.stderr)
     for name, _, _ in daten:
         B = Z / f"buero-{name}"
-        for pfad in (B / "eingang" / ".gitkeep", B / "ausgang" / ".gitkeep", B / "CLAUDE.md",
+        for pfad in (B / "eingang" / ".gitkeep", B / "ausgang" / ".gitkeep", B / "CLAUDE.md", B / "auftrag-vorlage.md",
                      B / ".claude" / "settings.json", B / ".claude" / "agents" / f"{name}.md"):
             check(f"1. Lauf erzeugt {pfad.name} ({name})", pfad.is_file(), str(pfad))
         check(f"1. Lauf installiert Sub-Agent ({name})",
@@ -103,8 +115,19 @@ try:
               str(einstellungen.get("permissions")))
         ausschluss = einstellungen.get("claudeMdExcludes") or []
         for eintrag in (f"{HEIM}/.claude/CLAUDE.md", f"{Z}/CLAUDE.md", "/CLAUDE.md",
-                        f"{Z}/buero-{name}/eingang/**/CLAUDE.md"):
+                        f"{Z}/buero-{name}/eingang/**/CLAUDE.md", f"{HEIM}/.claude/rules/**", f"{Z}/.claude/rules/**"):
             check(f"claudeMdExcludes enthält {eintrag}", eintrag in ausschluss, str(ausschluss))
+        rechte = einstellungen.get("permissions") or {}
+        check(f"disableBypassPermissionsMode ({name})", rechte.get("disableBypassPermissionsMode") == "disable",
+              str(rechte))
+        sperren = rechte.get("deny") or []
+        B = f"{Z}/buero-{name}"
+        for eintrag in (f"Edit(/{B}/CLAUDE.md)", f"Edit(/{B}/CLAUDE.local.md)", f"Edit(/{B}/auftrag-vorlage.md)",
+                        f"Edit(/{B}/.mcp.json)", f"Edit(/{B}/.claude/**)", f"Edit(/{B}/eingang/**)", "Edit(~/.claude/**)"):
+            check(f"deny enthält {eintrag}", eintrag in sperren, str(sperren))
+        check(f"deny-Pfade absolut mit // ({name})",
+              all(s.startswith("Edit(//") or s.startswith("Edit(~/") for s in sperren), str(sperren))
+        check(f"ausgang nicht gesperrt ({name})", not any("ausgang" in s for s in sperren), str(sperren))
 
     # Büro-Agent
     for name, werte, _ in daten:
@@ -122,9 +145,8 @@ try:
         check(f"Sub-Agent name ({name})", k.get("name") == f"gutachter-{name}", str(k.get("name")))
         check(f"Sub-Agent omitClaudeMd ({name})", k.get("omitClaudeMd") == "true", str(k.get("omitClaudeMd")))
         check(f"Sub-Agent tools ({name})", k.get("tools") == werte.get("tools-gutachter"), str(k.get("tools")))
-        check(f"Sub-Agent ohne Write/Edit/Bash/Agent ({name})",
-              not {"Write", "Edit", "Bash", "Agent"} & {t.strip() for t in k.get("tools", "").split(",")},
-              str(k.get("tools")))
+        check(f"Sub-Agent nur Werkzeuge aus der Erlaubnisliste ({name})",
+              all(erlaubt(t, ERLAUBT_GUTACHTER) for t in k.get("tools", "").split(",")), str(k.get("tools")))
         einleitung = inhalt.split(rollentext, 1)[0] if rollentext else inhalt
         check(f"Sub-Agent Einleitung mit advisor ({name})", "advisor" in einleitung, einleitung[:80])
         check(f"Sub-Agent mit Gutachten-Format ({name})", GUTACHTEN in inhalt)
@@ -149,14 +171,28 @@ try:
         soll = geaendert.read_text(encoding="utf-8")
         geaendert.write_text(soll + "\nFür den Test geändert.\n", encoding="utf-8")
         r3 = lauf(ZIEL, "--benutzer-agents")
-        check("3. Lauf: Exit 0", r3.returncode == 0, r3.stdout + r3.stderr)
+        # Entscheidung der Inhaberin 02.12.: abweichende Datei → Meldung „Entscheidung nötig“ und Exit 3 (vorher 0)
+        check("3. Lauf: Exit 3", r3.returncode == 3, r3.stdout + r3.stderr)
         check("3. Lauf: abweichend gemeldet", "  abweichend " in r3.stdout, r3.stdout)
+        check("3. Lauf: Block Entscheidung nötig mit beiden Wegen",
+              "Entscheidung nötig" in r3.stdout and "übernehmen:" in r3.stdout and "behalten:" in r3.stdout
+              and str(geaendert) in r3.stdout.split("Entscheidung nötig", 1)[-1], r3.stdout)
         vorlage = Path(str(geaendert) + ".vorlage")
         check("3. Lauf: .vorlage entstanden", vorlage.is_file(), str(vorlage))
         check("3. Lauf: veränderte Datei unverändert",
               geaendert.read_text(encoding="utf-8") == soll + "\nFür den Test geändert.\n")
         check("3. Lauf: .vorlage mit erzeugter Fassung",
               vorlage.is_file() and vorlage.read_text(encoding="utf-8") == soll)
+
+        # 4. Lauf: offene .vorlage → Abbruch vor dem Schreiben, .vorlage bleibt
+        vorlage.write_text("Stand der Inhaberin\n", encoding="utf-8")
+        fehlt = Z / f"buero-{namen[0]}" / "ausgang" / ".gitkeep"
+        fehlt.unlink()
+        r4 = lauf(ZIEL, "--benutzer-agents")
+        check("4. Lauf offene .vorlage: Exit 1 mit Meldung",
+              r4.returncode == 1 and "früheren Lauf" in r4.stderr, r4.stdout + r4.stderr)
+        check("4. Lauf: .vorlage nicht überschrieben", vorlage.read_text(encoding="utf-8") == "Stand der Inhaberin\n")
+        check("4. Lauf: nichts geschrieben", not fehlt.exists())
 
     # Aufruf ohne Ziel bzw. mit nicht vorhandenem Ziel
     check("Aufruf ohne Ziel: Exit 64", lauf().returncode == 64)
@@ -194,7 +230,12 @@ try:
               ("tools-buero mit Bash", kopf_setzen("tools-buero", "Read, Bash"), "nicht erlaubt"),
               ("tools-buero mit Agent", kopf_setzen("tools-buero", "Read, Agent"), "nicht erlaubt"),
               ("tools-gutachter mit Write", kopf_setzen("tools-gutachter", "Read, Write"), "nicht erlaubt"),
-              ("tools-gutachter mit Edit", kopf_setzen("tools-gutachter", "Read, Edit"), "nicht erlaubt")]
+              ("tools-gutachter mit Edit", kopf_setzen("tools-gutachter", "Read, Edit"), "nicht erlaubt"),
+              ("tools-buero mit Bash(git:*)", kopf_setzen("tools-buero", "Read, Bash(git:*)"), "nicht erlaubt"),
+              ("tools-buero mit Task", kopf_setzen("tools-buero", "Read, Task"), "nicht erlaubt"),
+              ("tools-gutachter mit NotebookEdit", kopf_setzen("tools-gutachter", "Read, NotebookEdit"), "nicht erlaubt"),
+              ("tools-gutachter mit Chrome-Klammer", kopf_setzen("tools-gutachter", "Read, mcp__claude-in-chrome__x(y)"),
+               "nicht erlaubt")]
     for nr, (titel, aendern, meldung) in enumerate(faelle):
         r, leer = kopie_lauf(nr, aendern)
         check(f"Rolle {titel}: Exit 1 mit Meldung",
@@ -221,6 +262,16 @@ try:
             check(f"Zielpfad {art}: nichts geschrieben",
                   sorted(p.name for p in ziel.rglob("*")) == sorted([buero.name, "CLAUDE.md"]),
                   str(list(ziel.rglob("*"))))
+
+        # Büro-Ordner selbst ist ein Symlink nach außen: Abbruch, außen entsteht nichts
+        ziel = SANDBOX / "ziel-elternlink"
+        ziel.mkdir()
+        aussen = SANDBOX / "aussen-ordner"
+        aussen.mkdir()
+        (ziel / f"buero-{namen[0]}").symlink_to(aussen)
+        r = lauf(ziel)
+        check("Elternordner Symlink: Exit 1 mit Meldung", r.returncode == 1 and "ist ein Symlink" in r.stderr, r.stderr)
+        check("Elternordner Symlink: außen nichts geschrieben", not any(aussen.iterdir()), str(list(aussen.iterdir())))
 finally:
     shutil.rmtree(SANDBOX)
 

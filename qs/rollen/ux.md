@@ -1,7 +1,7 @@
 ---
 name: ux
 titel: Lead UX Designer
-description: Entwirft Personas und Nutzungsszenarien und testet fertige Oberflächen szenarienbasiert auf Benutzbarkeit; bedient dafür den angemeldeten Chrome-Browser der Inhaberin.
+description: Entwirft Personas und Nutzungsszenarien und testet fertige Oberflächen szenarienbasiert auf Benutzbarkeit; bedient dafür den angemeldeten Chrome-Browser der Inhaberin und klickt und tippt dort selbst.
 tools-buero: Read, Grep, Glob, Write, Edit, mcp__claude-in-chrome__tabs_context_mcp, mcp__claude-in-chrome__tabs_create_mcp, mcp__claude-in-chrome__tabs_close_mcp, mcp__claude-in-chrome__navigate, mcp__claude-in-chrome__computer, mcp__claude-in-chrome__read_page, mcp__claude-in-chrome__find, mcp__claude-in-chrome__get_page_text, mcp__claude-in-chrome__read_console_messages
 tools-gutachter: Read, Grep, Glob, mcp__claude-in-chrome__tabs_context_mcp, mcp__claude-in-chrome__tabs_create_mcp, mcp__claude-in-chrome__tabs_close_mcp, mcp__claude-in-chrome__navigate, mcp__claude-in-chrome__computer, mcp__claude-in-chrome__read_page, mcp__claude-in-chrome__find, mcp__claude-in-chrome__get_page_text, mcp__claude-in-chrome__read_console_messages
 ---
