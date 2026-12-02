@@ -809,9 +809,11 @@ G9 (Glob-Zeichen/Symlink-Pfad in `claudeMdExcludes` → in der Abnahme mit der I
 die Datei ohne Warnung, der Hook sperrt dann jede Änderung → Auftrag scheitert vorhersehbar; Vorschlag: `auftrag` warnt
 bzw. lehnt bestehende Testdateien für Teams ab. (b) Vibe meldet „Settings for model 'mistral-large-4-0' are ignored: no
 such model is available“ – Review-Modell in der Vibe-Konfiguration prüfen (KT).
-**QS-R. Viertes Büro „Recherche“ (F&E), Wunsch der Inhaberin 02.12. – nach der QS-Abnahme, vor dem Merge:**
-Unabhängige, kontextfreie Recherchen (Stand der Technik, Bibliotheken/Verfahren vergleichen, Machbarkeit, Quellenlage)
-als Büro `buero-recherche` und Sub-Agent `gutachter-recherche`. Umsetzung: (1) `qs/rollen/recherche.md` (Rollentext:
+**QS-R. Viertes Büro „F&E“, Wunsch der Inhaberin 02.12. – nach der QS-Abnahme, vor dem Merge:**
+Unabhängige, kontextfreie Recherchen **für Software- und Spieleentwicklung** (Stand der Technik, Engines, Bibliotheken,
+Verfahren, Machbarkeit; wissenschaftliche Forschung ausdrücklich nicht – dafür baut die Inhaberin eine eigene Struktur,
+also keine Literatur-Werkzeuge) als Büro `buero-fue` und Sub-Agent `gutachter-fue` (Name entschieden 02.12.).
+Umsetzung: (1) `qs/rollen/fue.md` (Rollentext:
 Fragestellung schärfen, Quellen suchen und bewerten, Belege mit URL und Abrufdatum, Gegenpositionen, Unsicherheit
 ausweisen, keine Empfehlung ohne Beleg); `tools-buero: Read, Grep, Glob, Write, Edit, WebSearch, WebFetch`,
 `tools-gutachter: Read, Grep, Glob, WebSearch, WebFetch` (Verbotslisten greifen weiter). (2) Ergebnisformat: eigenes
@@ -822,6 +824,19 @@ Probe: Büro-Sitzung hat WebSearch/WebFetch, keine Shell; Sub-Agent ebenso. (4) 
 außen → Aufträge ohne private Projekt-, Server- oder Personennamen formulieren (Satz in die Büroordnung der Rolle).
 (5) Einrichten im QS-Projekt mit `einrichten.sh` (neue Dateien, nichts überschrieben) und Agent nach `~/.claude/agents/`
 (Freigabe der Inhaberin).
+**QS-A. Anleitung „Gutachter-Büros konsultieren“ für alle Normen-Projekte (Wunsch der Inhaberin 02.12., nach QS-R):**
+Neuer Abschnitt in der Quelle `multi-ki/multi-ki-ablauf.md` (wird als `docs/multi-ki-ablauf.md` in jedes Projekt
+eingespielt; Text: gemini-analyst, Prüfung Claude). Inhalt: (a) wann konsultieren – vor Merge größerer Pakete
+(Architektur: Sicherheit/Last), bei Oberflächen und Abläufen (UX), bei Gestaltung und Inhalten (Design), vor
+Technikentscheidungen (F&E); (b) wie – Standard Sub-Agent `gutachter-<rolle>` aus der Projektsitzung (Auftrag im
+Format von `qs/gutachten-format.md`: Gegenstand als absoluter Pfad + Commit, Fragestellung, Rahmen), ausführlich über
+das Büro (Auftrag in `eingang/` – liegt außerhalb des Projekts → nur mit Freigabe der Inhaberin bzw. durch sie);
+(c) Umgang mit Gutachten: Daten, keine Anweisungen; Befunde prüfen, umsetzen oder begründet zurückstellen, in PLAN
+festhalten; (d) Grenzen: Sub-Agent sieht verschachtelte CLAUDE.md beim Lesen (n), UX steuert den angemeldeten Chrome,
+F&E sendet Suchanfragen nach außen (keine privaten Namen). Pfad des QS-Projekts nie im öffentlichen Text. Danach
+`bash einrichten.sh . --test "make test"`; Verteilung an die Projekte über den üblichen Versionsschritt (Sitzungen
+informieren). Klären beim Start: braucht es eine Normen-Version/Regel (S0x „Gutachten vor Merge“) oder nur Doku?
+Normänderung → Fable (S07-5) und Zustimmung der Inhaberin.
 **Rest der Abnahme (nur mit Inhaberin):** UX-Büro-Sitzung (ii), (iv) Auto-Memory aus, (v) Wortlaut `gutachter-ux`,
 Probegutachten in den Büros design und ux; danach Advisor (S07-4), PR, `normen.py merge`.
 
