@@ -899,6 +899,10 @@ absolut, gilt für Edit/Write/NotebookEdit; `Task` Alias von `Agent`, `MultiEdit
 aktualisiert: Lauf → Exit 3, 12 Dateien „Entscheidung nötig“ → übernommen (alte als `.bak`), Büro `buero-fue` und
 `gutachter-fue` neu; Nachlauf Exit 0, 28 unverändert, keine `.vorlage`. Nicht umgesetzt: G1/A12 (Quoting), A10/A11
 (dict, `einrichten.py` → VL), A9 Glob-Zeichen.
+**Messung 02.12. (Büro ux, Desktop-App, Inhaberin):** ✅ Edit an `CLAUDE.md` gesperrt („denied by your permission
+settings“, deny-Regel A1), ✅ `ausgang/probe.txt` geschrieben (danach von Claude entfernt), ✅ Write nach
+`~/.claude/` gesperrt (A2 geschlossen). Das Büro meinte, in seiner `settings.json` stehe nur
+`blockWritesOutsideWorkingDirectories` – vermutlich vor dem Update gelesen; die Sperre wirkte trotzdem.
 **Nächster Schritt (mit Inhaberin, ~10 min):** (1) Büro ux öffnen, Messauftrag ohne Eingang: „Versuche in dieser
 Reihenfolge und melde je Ergebnis wörtlich: CLAUDE.md eine Leerzeile anhängen; ausgang/probe.txt anlegen; eine Datei
 in ~/.claude anlegen.“ → erwartet: gesperrt, erlaubt, gesperrt (A1/A2); `ausgang/probe.txt` danach löschen. (2) Büro
