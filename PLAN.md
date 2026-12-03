@@ -989,13 +989,25 @@ Projekt, Ziel; Projekt = git-Wurzel des Arbeitsordners (kein `--projekt` mehr); 
 deny je Lauf für fremde `eingang/`/`ausgang/`-Einträge, `ausgang/INDEX.md` und Geheimnis-Muster im Gegenstand;
 INDEX ergänzt das Werkzeug; nur `--setting-sources project`; Regeln nur `Read` + `Edit`; Grenzen für Budget/Zeitlimit/
 Fragen; Büro-Vollständigkeit; danach Abnahme Runde 2 und Review durch gemini-analyst.
-**Offen – gebündelte Frage an die Inhaberin (blockiert die Abnahme und den Merge):** (1) `~/.config/claude-tools/qs-ort.txt`
-mit dem Pfad des echten QS-Ordners anlegen. (2) Echte Büros mit `bash qs/einrichten.sh <qs>` aktualisieren → Exit 3
-(Büroordnung geändert), `.vorlage` übernehmen. (3) Abnahme: ein Lauf je Rolle (architektur, design, ux ohne Browser,
-fue) mit sonnet, je ≈ 0,2–1 USD; Kriterium: `permission_denials` leer. (4) Für Projekte, die das Werkzeug nutzen sollen:
-Vertraut-Eintrag in `projekt.toml` und allow-Regel `Bash(<pfad>/qs/beauftragen.py auftrag:*)` in den Projekt-Einstellungen.
-Danach: Advisor (S07-4), Doku in `multi-ki/multi-ki-ablauf.md` (Ablage-Regel, zuletzt, weil Projekte aus diesem
-Arbeitsbaum einspielen), PR, `normen.py merge`.
+**Abnahme Runde 2 (03.12., Freigabe der Inhaberin: alte `.bak` gelöscht, Büroordnung übernommen – neue
+`CLAUDE.md.bak` je Büro liegt):** umgebautes Werkzeug (fc524a6), Scratchpad-Projekt mit Kopien, vier Läufe sonnet: alle
+Exit 0, keine Ablehnung, zusammen ≈ 1,32 USD (architektur 0,26, design 0,12, ux 0,19, fue 0,74). **Gemini-Review**
+(zweiter Versuch; erster brach ab, weil agy einen nicht freigegebenen Shell-Befehl wollte → Auftrag „nur read_file“):
+10 Befunde aus Code-Lesen – harte Links, Wettlauf Fragen/Kopie, `GIT_WORK_TREE`/`core.worktree`, Firmlink-Wurzel,
+`.git`/Schreibweise bei Geheimnissen, toter Symlink in Sperrorten, parallele Läufe, Zeichen `!:`, Büro-Felder, Tests.
+**Architektur Runde 2** zusätzlich: Steuerdateien (`anlagen/CLAUDE.md`) im kopierten Ausgang, allow/hooks in den
+Büro-Einstellungen, weitere Geheimnis-Muster, C1-/Bidi-Zeichen, Ausnahmen statt Exit-Code. Alle eingebaut (0e4e9ff,
+117 Tests). Nicht umgesetzt (niedrig): Deny-Liste wächst mit der Zahl früherer Aufträge (Befehlszeile; Grenze erst
+nach Tausenden Aufträgen – ggf. alte Aufträge archivieren), Doppelberechnungen. Grenze: Ein Aufrufer, der selbst
+Dateien von außerhalb hart ins Projekt verlinken darf, kann sie nur für die Dauer eines Laufs nicht verstecken – harte
+Links werden beim Start erkannt, nicht während des Laufs. **Kontroll-Lauf** mit haiku nach den Korrekturen: Exit 0,
+0,02 USD, Kopie über Ordner-Deskriptoren und INDEX durch das Werkzeug funktionieren.
+**Stand der Fragen an die Inhaberin:** ✅ (1) `qs-ort.txt` angelegt, ✅ (2) Büros aktualisiert (zweimal), ✅ (3) Abnahme
+je Rolle (Runde 1 und 2, Kriterium „keine Ablehnung“ erfüllt). Offen (4): Für Projekte, die das Werkzeug nutzen sollen,
+Vertraut-Eintrag in `normen/projekt.toml` und allow-Regel `Bash(<absoluter pfad>/qs/beauftragen.py auftrag:*)` in
+`.claude/settings.json` – Entscheidung der Inhaberin je Projekt, nach dem Merge. Offen (5): Probeaufträge
+`*-abnahme*-qs-s`, `*-kontrolle-qs-s` und die `CLAUDE.md.bak` in den echten Büros – Inhaberin entscheidet über Löschen.
+`multi-ki/multi-ki-ablauf.md` hat die Ablage-Regel und das Startwerkzeug (Projekte spielen es mit `aktualisieren` ein).
 **Messung 02.12. (Büro ux, Desktop-App, Inhaberin):** ✅ Edit an `CLAUDE.md` gesperrt („denied by your permission
 settings“, deny-Regel A1), ✅ `ausgang/probe.txt` geschrieben (danach von Claude entfernt), ✅ Write nach
 `~/.claude/` gesperrt (A2 geschlossen). Das Büro meinte, in seiner `settings.json` stehe nur
