@@ -927,6 +927,33 @@ Rückfragen – **Anforderung: es soll immer so sein** (Abnahmekriterium für St
 einzige Rückfrage, gemessen mit `claude -p`; jede Rückfrage = Fehler, Ursache als enge `allow`-Regel beheben).
 (4) `.bak` gelöscht, echte Büros auf 7859822 gebracht (nur settings.json, Unterschied = neue deny-Einträge; Nachlauf
 Exit 0, keine `.vorlage`/`.bak`). (6) F&E-Gutachten per SendMessage an die auftraggebende Projektsitzung (Pfad + Kurzfassung).
+**QS-S Stufe 2 – Messung 03.12. (Claude, `claude -p` 2.1.333, Modell haiku, Test-QS im Scratchpad per `qs/einrichten.sh`):**
+(a) Büro architektur: Agent lädt (Werkzeuge Read/Grep/Glob/Write/Edit/advisor, kein Bash). `--permission-prompts none`
+lehnt jede Rückfrage sofort ab („no approval surface … denied automatically“), steht im JSON unter
+`permission_denials`. Ohne allow-Regel wird auch Write nach `ausgang/` abgelehnt, Lesen außerhalb ebenso. (b) Mit
+`--allowedTools "Read(//<g>/**)" … "Write(//<büro>/ausgang/**)"`: Lesen des Gegenstands und Schreiben in `ausgang/`
+erlaubt; Write nach `eingang/` von der deny-Regel gesperrt („denied by your permission settings“), Read `~/.zshrc`
+automatisch abgelehnt. **Nicht gemessen:** Write außerhalb und Edit an `CLAUDE.md` – das Modell hat beides nicht
+versucht (nur in der Desktop-App am 02.12. gemessen). (c) `--max-budget-usd` überschritten → Exit 1, `is_error: true`,
+`subtype: error_max_budget_usd`. (d) Büro fue mit `--setting-sources project,local`: Agent lädt, WebSearch/WebFetch
+mit allow ohne Ablehnung, `permission_denials` leer; MCP-Hinweistexte der claude.ai-Konnektoren kamen noch an.
+(e) Büro ux mit `--strict-mcp-config`: keine `mcp__`-Werkzeuge, keine MCP-Hinweise – Chrome ist in diesem Weg
+ganz weg (statt Ablehnung). (f) Aufruferseite (Hook, Testprojekt): Skript direkt → „fragen“ (S06, Schreibziel/
+`claude -p` nicht statisch); mit `[werkzeuge].vertraut`-Eintrag und Unterbefehl `auftrag` → frei, anderer
+Unterbefehl oder `python3 <werkzeug>` → gesperrt. **Keine Normänderung nötig**; je Projekt ein Vertraut-Eintrag
+(Freigabe der Inhaberin). Offen: Abnahme mit echtem Modell (sonnet) je Rolle.
+**QS-S Stufe 2 – Plan (Advisor S07-1, 03.12.):** Werkzeug `qs/beauftragen.py auftrag <rolle> --titel <slug> --fragen
+<datei> --projekt <abs> [--gegenstand <abs>]… [--modell sonnet] [--budget 5] [--zeitlimit 1800]`; QS-Ort aus
+`~/.config/claude-tools/qs-ort.txt` (kein Rückfall); legt `eingang/<datum>-<titel>/auftrag.md` an, startet
+`claude -p --setting-sources project,local --strict-mcp-config --permission-prompts none --output-format json` mit
+engen `--allowedTools` (Gegenstand lesen; `ausgang/<ordner>/**` und `ausgang/INDEX.md` schreiben; fue nur Web, kein
+Gegenstand); Erfolg nur bei Exit 0, kein `is_error`, leere `permission_denials`, neues nicht leeres `gutachten.md`;
+dann Kopie nach `<projekt>/docs/gutachten/<datum>-<rolle>-<titel>/` (Ordner, damit `anlagen/`-Links stimmen; nie
+überschreiben). Gegenstand: realpath, nicht `/`, HOME, Vorfahren von HOME/QS-Ort/`~/.claude`, nicht in QS-Ort,
+`~/.claude`, `~/.ssh`, `~/.config`; keine Glob-/Sonderzeichen; Argumente als Liste. `--url` entfällt (S02, URLs in
+die Fragen). Büroordnung: Startsatz kann einen Auftrag nennen. Doku `qs/LIES-MICH.md`, zuletzt `multi-ki-ablauf.md`.
+Außerhalb des Projekts (eine gebündelte Frage an die Inhaberin): `qs-ort.txt` anlegen, echte Büros aktualisieren,
+Abnahmeläufe dort, Vertraut-Eintrag je Projekt.
 **Messung 02.12. (Büro ux, Desktop-App, Inhaberin):** ✅ Edit an `CLAUDE.md` gesperrt („denied by your permission
 settings“, deny-Regel A1), ✅ `ausgang/probe.txt` geschrieben (danach von Claude entfernt), ✅ Write nach
 `~/.claude/` gesperrt (A2 geschlossen). Das Büro meinte, in seiner `settings.json` stehe nur
