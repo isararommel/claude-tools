@@ -4,13 +4,11 @@
 hier alles, was eine frische Sitzung zum Weiterarbeiten braucht: Stand, nächste Aufgaben mit genug Einzelheiten, offene Fragen.
 Nach jeder erledigten Aufgabe wird diese Datei aktualisiert (abhaken, nächste Aufgabe ausformulieren) und mitcommittet.
 
-*Stand: 03.12.2026 (**v21 auf main** (PR #52, main 3dd4a45, TD1: Meldeweg S09, Rückmelde-Ziel aus lokaler Datei,
-Aufräumen nach Einrichtung; Review `docs/reviews/2026-12-02-paket-td1.md`); acht Projektsitzungen informiert
-(aktualisieren, `[rueckmeldung].repo` leeren). Hier ist `main` ausgecheckt bzw. Branch `paket-qs-s` – vor dem Arbeiten an
-Normen-Quellen beachten: Projekte spielen aus diesem Arbeitsbaum ein (v22-Kandidat (a) unter TD1). Früher: **QS gemergt**
-(PR #51): vier Büros, Korrekturen QS-K, Anleitung QS-A. Offen bei der Inhaberin: 12 `.bak` (3 davon in
-`~/.claude/agents/`) entfernen, danach echte Büros auf die Nachträge aus 7859822 bringen (deny Bash/Agent/NotebookEdit);
-offene Büro-Sitzungen neu starten. Nächste Pakete: **QS-S** (Branch `paket-qs-s`) (Büros selbstständig, Fragen an die Inhaberin offen), dann **VL**
+*Stand: 03.12.2026 (**QS-S gemergt** (PR #53, main 593e979): Startwerkzeug `qs/beauftragen.py` – Projektsitzungen
+beauftragen Gutachter-Büros ohne Rückfragen; Review `docs/reviews/2026-12-03-paket-qs-s.md`; echte Büros aktualisiert,
+`qs-ort.txt` angelegt. Offen bei der Inhaberin (QS-S, Abschnitt „Stand der Fragen“): Freigaben je Projekt,
+Probeaufträge und `CLAUDE.md.bak` in den Büros. Davor **v21 auf main** (PR #52, TD1). Hier ist Branch `paket-vl`
+ausgecheckt – Projekte spielen aus diesem Arbeitsbaum ein (v22-Kandidat (a) unter TD1). Nächste Pakete: **VL**
 (eine Quelle `vorlage/`), dann **DT** (Design-Team, Fragen an die Inhaberin offen); **HD** (Skriptdateien wie Befehle zerlegen, Folgepaket aus HT) – Platz in der Reihenfolge entscheidet die
 Inhaberin; danach D2 nach Entscheidung der Inhaberin, sonst E; Kandidat für die nächste Normen-Version: `_cd_basis` folgt
 wirkungslosem `cd` (Befund unter V15b-2) und G9/Sitzungsprobe-Befunde (a)/(b) aus dem Beweislauf unter R; offen: A2 Punkte 4–6, G, H)*
