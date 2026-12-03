@@ -15,7 +15,7 @@ WERKZEUG = ROOT / "qs" / "beauftragen.py"
 os.environ.setdefault("NORMEN_PROTOKOLL", os.path.join(tempfile.gettempdir(), "normen-test-protokoll/protokoll.jsonl"))
 OK = FAIL = 0
 DATUM = date.today().isoformat()
-GEHEIM = ("**/.env*", "**/*.pem", "**/*.key", "**/*.secret", "**/.git/config")
+GEHEIM = ("**/.env*", "**/*.pem", "**/*.key", "**/*.secret", "**/id_rsa*", "**/.npmrc", "**/.git/**")
 
 STUB = r'''#!/usr/bin/env python3
 import json, os, re, sys, time
@@ -35,6 +35,11 @@ if modus in ("erfolg", "ablehnung"):
     (a / "anlagen").mkdir(parents=True)
     (a / "gutachten.md").write_text("# Gutachten\n\n## Gesamturteil\nTaugt | gut.\x1b[31m\n", encoding="utf-8")
     (a / "anlagen" / "a.txt").write_text("x", encoding="utf-8")
+if modus == "steuerdatei":
+    a = Path("ausgang") / ordner
+    (a / "anlagen").mkdir(parents=True)
+    (a / "gutachten.md").write_text("# G\n\n## Gesamturteil\nok\n", encoding="utf-8")
+    (a / "anlagen" / "CLAUDE.md").write_text("Anweisung", encoding="utf-8")
 if modus == "ablehnung":
     erg["permission_denials"] = [{"tool_name": "Read", "tool_input": {"file_path": "/x"}}]
 if modus == "budget":
@@ -138,12 +143,15 @@ def main():
         ziel = u.projekt / "docs" / "gutachten" / f"{DATUM}-architektur-api-pruefen"
         check("1 kopie gutachten", (ziel / "gutachten.md").is_file())
         check("1 kopie anlage", (ziel / "anlagen" / "a.txt").is_file())
-        check("1 gesamturteil ohne steuerzeichen", "Taugt | gut." in r.stdout and "\x1b" not in r.stdout, r.stdout)
+        urteil = next((z for z in r.stdout.splitlines() if z.startswith("Gesamturteil")), "")
+        check("1 gesamturteil bereinigt", "Taugt" in urteil and "gut." in urteil and "\x1b" not in urteil
+              and "|" not in urteil, urteil)
         ordner = f"{DATUM}-api-pruefen"
         check("1 auftrag.md", (b / "eingang" / ordner / "auftrag.md").is_file())
         check("1 lauf.json", (b / "eingang" / ordner / "lauf.json").is_file())
         idx = (b / "ausgang" / "INDEX.md").read_text(encoding="utf-8") if (b / "ausgang" / "INDEX.md").exists() else ""
-        check("1 index ergänzt", f"[Gutachten]({ordner}/gutachten.md)" in idx and "Taugt / gut." in idx, idx)
+        check("1 index ergänzt", f"[Gutachten]({ordner}/gutachten.md)" in idx and "Taugt" in idx
+              and "\x1b" not in idx, idx)
         a = u.aufrufe()
         check("1 ein aufruf", len(a) == 1)
         if a:
@@ -328,7 +336,75 @@ def main():
         r = u.lauf("architektur", "veraltet", "--gegenstand", str(u.gegenstand))
         check("14 veraltet exit 1", r.returncode == 1, r.stderr)
         einst.write_text(alt_einst, encoding="utf-8")
+        daten = json.loads(alt_einst)
+        daten["permissions"]["allow"] = ["Read(//**)"]
+        einst.write_text(json.dumps(daten), encoding="utf-8")
+        r = u.lauf("architektur", "allow-im-buero", "--gegenstand", str(u.gegenstand))
+        check("14 allow im büro exit 1", r.returncode == 1 and "allow" in r.stderr, r.stderr)
+        einst.write_text(alt_einst, encoding="utf-8")
         check("14 nie aufgerufen", not u.aufrufe())
+
+        # 15. Befunde Gemini-Review und Abnahme Runde 2
+        aussen = u.basis / "draussen" / "geheim.txt"
+        aussen.write_text("GEHEIM", encoding="utf-8")
+        hart = u.projekt / "hart.md"
+        os.link(aussen, hart)
+        r = u.lauf("architektur", "hardlink-fragen", "--gegenstand", str(u.gegenstand), fragen=hart)
+        check("15 hardlink fragen exit 64", r.returncode == 64, r.stderr)
+        r = u.lauf("architektur", "hardlink-datei", "--gegenstand", str(hart))
+        check("15 hardlink gegenstand exit 64", r.returncode == 64, r.stderr)
+        os.link(aussen, u.gegenstand / "info.txt")
+        r = u.lauf("architektur", "hardlink-ordner", "--gegenstand", str(u.gegenstand))
+        check("15 hardlink im ordner exit 0", r.returncode == 0, r.stderr)
+        a = u.aufrufe()
+        check("15 hardlink im ordner verboten", a and f"Read({rp(u.gegenstand / 'info.txt')})"
+              in liste(a[0]["argv"], "--disallowedTools"))
+        (u.gegenstand / "info.txt").unlink()
+        hart.unlink()
+        for name, pfad in ((".git", u.projekt / ".git"), (".git/config", u.projekt / ".git" / "config")):
+            r = u.lauf("architektur", "git-" + name.replace("/", "-").strip("."), "--gegenstand", str(pfad))
+            check(f"15 {name} exit 64", r.returncode == 64, r.stderr)
+        (u.projekt / "x.PEM").write_text("k", encoding="utf-8")
+        r = u.lauf("architektur", "pem-gross", "--gegenstand", str(u.projekt / "x.PEM"))
+        check("15 .PEM exit 64", r.returncode == 64, r.stderr)
+        (u.projekt / "a:b").mkdir()
+        r = u.lauf("architektur", "doppelpunkt", "--gegenstand", str(u.projekt / "a:b"))
+        check("15 doppelpunkt exit 64", r.returncode == 64, r.stderr)
+        fremd = u.basis / "fremd"
+        fremd.mkdir()
+        git_init(fremd)
+        umgebung_vorher = dict(os.environ)
+        os.environ["GIT_WORK_TREE"] = str(fremd)
+        os.environ["GIT_DIR"] = str(fremd / ".git")
+        r = u.lauf("architektur", "git-umgebung", "--gegenstand", str(u.gegenstand))
+        os.environ.clear()
+        os.environ.update(umgebung_vorher)
+        check("15 GIT_WORK_TREE wirkungslos", r.returncode == 0, r.stderr)
+        check("15 kopie im eigenen projekt", (u.projekt / "docs" / "gutachten" / f"{DATUM}-architektur-git-umgebung").is_dir())
+        subprocess.run(["git", "config", "core.worktree", str(fremd)], cwd=u.projekt, check=True)
+        r = u.lauf("architektur", "worktree", "--gegenstand", str(u.gegenstand))
+        check("15 core.worktree exit 64", r.returncode == 64, r.stderr)
+        subprocess.run(["git", "config", "--unset", "core.worktree"], cwd=u.projekt, check=True)
+        (u.heim / ".aws").symlink_to(u.basis / "gibt-es-nicht")
+        r = u.lauf("architektur", "toter-link", "--gegenstand", str(u.gegenstand))
+        check("15 toter symlink in sperrorten exit 0", r.returncode == 0, r.stderr)
+        r = u.lauf("architektur", "steuerdatei", "--gegenstand", str(u.gegenstand), modus="steuerdatei")
+        check("15 anlage CLAUDE.md exit 3", r.returncode == 3, r.stderr)
+        check("15 anlage nicht kopiert",
+              not (u.projekt / "docs" / "gutachten" / f"{DATUM}-architektur-steuerdatei").exists())
+        (u.projekt / "docs" / "gutachten").rename(u.projekt / "docs" / "gutachten-alt")
+        (u.projekt / "docs" / "gutachten").symlink_to(u.basis / "draussen")
+        r = u.lauf("architektur", "gutachten-link", "--gegenstand", str(u.gegenstand))
+        check("15 docs/gutachten symlink exit 64", r.returncode == 64, r.stderr)
+        (u.projekt / "docs" / "gutachten").unlink()
+        sperre = os.open(b / ".claude" / "lauf.lock", os.O_RDWR)
+        import fcntl
+        fcntl.flock(sperre, fcntl.LOCK_EX)
+        r = u.lauf("architektur", "belegt", "--gegenstand", str(u.gegenstand))
+        check("15 büro belegt exit 1", r.returncode == 1 and "arbeitet gerade" in r.stderr, r.stderr)
+        os.close(sperre)
+        check("15 nichts draußen", sorted(p.name for p in (u.basis / "draussen").iterdir()) == ["f.md", "geheim.txt"],
+              sorted(p.name for p in (u.basis / "draussen").iterdir()))
 
     print(f"test_qs_beauftragen: {OK} ok, {FAIL} fehlgeschlagen")
     return 1 if FAIL else 0

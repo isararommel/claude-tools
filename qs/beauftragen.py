@@ -18,9 +18,12 @@ Schreibrechte prüft Claude Code nur über Edit-Regeln, Leserechte für Read, Gr
 import argparse
 import json
 import math
+import fcntl
 import os
+import pwd
 import re
 import shutil
+import stat
 import subprocess
 import sys
 from datetime import date
@@ -29,11 +32,18 @@ from pathlib import Path
 QS_ORT = Path(".config") / "claude-tools" / "qs-ort.txt"
 SLUG = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 MODELL = re.compile(r"[a-z0-9][a-z0-9.-]{0,60}")
-VERBOTENE_ZEICHEN = set("*?[]{}()\\,\"'")
+VERBOTENE_ZEICHEN = set("*?[]{}()\\,\"'!:\x7f")
 SPERRORTE = (".claude", ".claude.json", ".ssh", ".config", ".aws", ".gnupg", ".netrc", "Library")  # relativ zu HOME
-GEHEIM_MUSTER = ("**/.env*", "**/*.pem", "**/*.key", "**/*.secret", "**/.git/config")
-GEHEIM_DATEI = re.compile(r"(^\.env.*|.*\.(pem|key|secret))$")
-PFLICHT_DENY = ("Bash", "Agent", "NotebookEdit", "Edit(~/.claude/**)")
+GEHEIM_MUSTER = ("**/.env*", "**/*.pem", "**/*.key", "**/*.secret", "**/*.p12", "**/*.pfx", "**/*.tfstate*",
+                 "**/id_rsa*", "**/id_ed25519*", "**/id_ecdsa*", "**/.npmrc", "**/.pypirc", "**/.netrc",
+                 "**/.git-credentials", "**/credentials*.json", "**/.git/**")
+GEHEIM_DATEI = re.compile(r"(\.env.*|.*\.(pem|key|secret|p12|pfx)|.*\.tfstate.*|id_(rsa|ed25519|ecdsa).*|\.npmrc|\.pypirc"
+                          r"|\.netrc|\.git-credentials|credentials.*\.json)", re.IGNORECASE)
+ANLAGE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,100}")
+STEUERDATEI = {"claude.md", "claude.local.md", "agents.md", "gemini.md"}
+MAX_KOPIE = 5_000_000
+PFLICHT_DENY = ("Bash", "Agent", "NotebookEdit", "Edit(~/.claude/**)", "Edit(~/.claude.json)")
+DATENVOLUME = Path("/System/Volumes/Data")  # macOS-Firmlinks: /Users liegt auch unter diesem Pfad
 MAX_BUDGET, MAX_ZEIT, MAX_FRAGEN = 20.0, 7200, 20_000
 
 
@@ -64,8 +74,15 @@ def _kette(p: Path) -> set:
     return aus
 
 
+def _heime(home: Path) -> list[Path]:
+    """HOME aus der Umgebung und das Home-Verzeichnis des Benutzers (HOME kann der Aufrufer setzen)."""
+    echt = Path(os.path.realpath(pwd.getpwuid(os.getuid()).pw_dir))
+    return [home] if echt == home else [home, echt]
+
+
 def _sperren(home: Path, qs: Path) -> list[Path]:
-    return [qs] + [home / s for s in SPERRORTE if os.path.lexists(home / s)]
+    # exists statt lexists: ein toter Symlink sperrt nichts und hätte keine Kennung (Gemini F7)
+    return [qs] + [h / s for h in _heime(home) for s in SPERRORTE if os.path.exists(h / s)]
 
 
 def pruefe_pfad(roh: str, was: str, home: Path, qs: Path, innerhalb: Path | None) -> Path:
@@ -86,16 +103,38 @@ def pruefe_pfad(roh: str, was: str, home: Path, qs: Path, innerhalb: Path | None
     for s in sperren:
         if _kennung(s) in kette:
             nein(f"liegt in gesperrtem Ort {s}")
-    zu_weit = _kette(home) | _kette(Path(os.path.realpath(home)))
+    zu_weit = _kette(DATENVOLUME)
+    for h in _heime(home):
+        zu_weit |= _kette(h) | _kette(DATENVOLUME / str(h).lstrip("/"))
     for s in sperren:
         zu_weit |= _kette(s) | _kette(Path(os.path.realpath(s)))
     if _kennung(p) in zu_weit:
         nein("zu weit (Wurzel, Home-Verzeichnis oder Vorfahre eines gesperrten Orts)")
     if innerhalb is not None and _kennung(innerhalb) not in kette:
         nein(f"liegt nicht im Projekt {innerhalb}")
-    if p.is_file() and GEHEIM_DATEI.match(p.name):
-        nein("Datei mit Geheimnis-Muster")
+    if any(teil.lower() == ".git" for teil in p.parts):
+        nein("liegt in .git")
+    if p.is_file():
+        if GEHEIM_DATEI.fullmatch(p.name):
+            nein("Datei mit Geheimnis-Muster")
+        if os.stat(p).st_nlink > 1:
+            nein("Datei hat mehrere harte Links (könnte eine Datei außerhalb sein)")
     return p
+
+
+def harte_links(ordner: Path) -> list[Path]:
+    """Dateien mit mehreren harten Links im Gegenstand: können Inhalte von außerhalb sein (Gemini F1)."""
+    aus = []
+    for wurzel, ordner_namen, dateien in os.walk(ordner):  # folgt keinen Symlinks
+        for name in dateien:
+            p = Path(wurzel) / name
+            try:
+                st = os.lstat(p)
+            except OSError:
+                continue
+            if not os.path.islink(p) and st.st_nlink > 1:
+                aus.append(p)
+    return aus
 
 
 def qs_ort(home: Path) -> Path:
@@ -116,24 +155,37 @@ def qs_ort(home: Path) -> Path:
 
 
 def projekt_wurzel() -> Path:
+    """git-Wurzel des Arbeitsordners; GIT_*-Variablen und core.worktree dürfen sie nicht woandershin legen (Gemini F4)."""
+    umgebung = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     r = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True,
-                       stdin=subprocess.DEVNULL)
+                       stdin=subprocess.DEVNULL, env=umgebung)
     if r.returncode != 0 or not r.stdout.strip():
         raise Abbruch(64, "Arbeitsordner liegt in keinem git-Repository – im Projektordner aufrufen")
-    return Path(os.path.realpath(r.stdout.strip()))
+    projekt = Path(os.path.realpath(r.stdout.strip()))
+    if _kennung(projekt) not in _kette(Path(os.path.realpath(os.getcwd()))):
+        raise Abbruch(64, f"Arbeitsordner liegt nicht in der git-Wurzel {projekt} (core.worktree?)")
+    return projekt
 
 
 def pruefe_buero(buero: Path, rolle: str):
     einst = buero / ".claude" / "settings.json"
     try:
         daten = json.loads(einst.read_text(encoding="utf-8"))
-        deny = daten["permissions"]["deny"]
+        rechte = daten["permissions"]
+        deny = rechte["deny"]
         agent = daten["agent"]
     except (OSError, ValueError, KeyError, TypeError):
         raise Abbruch(1, f"Büro {buero} fehlt oder ist nicht eingerichtet (qs/einrichten.sh)")
     fehlt = [d for d in PFLICHT_DENY if d not in deny]
-    if agent != rolle or fehlt or not any(str(d).endswith("/eingang/**)") for d in deny):
+    endungen = ("/eingang/**)", "/.claude/**)", "/CLAUDE.md)")
+    if (agent != rolle or fehlt or not all(any(str(d).endswith(e) for d in deny) for e in endungen)
+            or rechte.get("blockWritesOutsideWorkingDirectories") is not True
+            or rechte.get("disableBypassPermissionsMode") != "disable"):
         raise Abbruch(1, f"Büro {buero} ist veraltet (agent/deny) – qs/einrichten.sh ausführen")
+    weiter = [k for k in ("allow", "ask", "additionalDirectories", "defaultMode") if rechte.get(k)]
+    weiter += [k for k in ("hooks", "env", "apiKeyHelper", "mcpServers", "enabledPlugins") if daten.get(k)]
+    if weiter:  # die Büro-Einstellungen dürfen die engen Regeln je Lauf nicht weiten (Runde 2, Nr. 5)
+        raise Abbruch(1, f"Büro {buero}: settings.json enthält {', '.join(weiter)} – nur die Vorlage ist erlaubt")
     if any(buero.glob("*.vorlage")) or any((buero / ".claude").rglob("*.vorlage")):
         raise Abbruch(1, f"Büro {buero} hat eine offene .vorlage – erst entscheiden (qs/LIES-MICH.md, Aktualisieren)")
 
@@ -149,6 +201,10 @@ def regeln(rolle: str, gegenstaende: list[Path], buero: Path, ordner: str) -> tu
         if g.is_dir():
             erlaubt.append(f"Read({_regelpfad(g)}/**)")
             verboten += [f"Read({_regelpfad(g)}/{m})" for m in GEHEIM_MUSTER]
+            for h in harte_links(g):
+                if not _zeichen_ok(str(h)):
+                    raise Abbruch(64, f"Gegenstand enthält {h} mit mehreren harten Links und Sonderzeichen im Namen")
+                verboten.append(f"Read({_regelpfad(h)})")
         else:
             erlaubt.append(f"Read({_regelpfad(g)})")
     erlaubt.append(f"Edit({_regelpfad(buero / 'ausgang' / ordner)}/**)")
@@ -158,6 +214,8 @@ def regeln(rolle: str, gegenstaende: list[Path], buero: Path, ordner: str) -> tu
         for e in sorted((buero / fach).iterdir()):
             if e.name in (ordner, ".gitkeep"):
                 continue
+            if not _zeichen_ok(str(e)):
+                raise Abbruch(1, f"{e}: Name mit Leer- oder Sonderzeichen im Büro – Regel nicht sicher schreibbar")
             verboten.append(f"Read({_regelpfad(e)}/**)" if e.is_dir() and not e.is_symlink()
                             else f"Read({_regelpfad(e)})")
     index = f"Read({_regelpfad(buero / 'ausgang' / 'INDEX.md')})"
@@ -167,8 +225,28 @@ def regeln(rolle: str, gegenstaende: list[Path], buero: Path, ordner: str) -> tu
 
 
 def _sauber(text: str, laenge: int = 300) -> str:
-    text = "".join(c if ord(c) >= 32 and c != "\x7f" else " " for c in text)
+    """Modelltext für Terminal und INDEX: nur druckbare Zeichen (auch keine C1-/Bidi-Steuerzeichen), kein Markdown-Link
+    oder HTML."""
+    text = "".join(c if c.isprintable() and c not in "[]<>|`" else " " for c in text)
     return text[:laenge]
+
+
+def pruefe_ausgang(ausgang: Path):
+    """Nur gutachten.md und flache Anlagen mit einfachen Namen, keine Steuerdateien, nicht zu groß – sonst könnte ein
+    Lauf z. B. eine CLAUDE.md ins Projekt legen (Architektur-Gutachten Runde 2, Nr. 4)."""
+    summe = 0
+    for e in os.scandir(ausgang):
+        if e.is_symlink() or e.name not in ("gutachten.md", "anlagen") or (e.name == "anlagen") != e.is_dir():
+            raise Abbruch(3, f"Ausgang enthält {e.name!r} – erlaubt sind nur gutachten.md und anlagen/")
+        summe += e.stat(follow_symlinks=False).st_size if e.is_file() else 0
+    if (ausgang / "anlagen").is_dir():
+        for e in os.scandir(ausgang / "anlagen"):
+            if (e.is_symlink() or not e.is_file() or not ANLAGE_NAME.fullmatch(e.name)
+                    or e.name.lower() in STEUERDATEI or GEHEIM_DATEI.fullmatch(e.name)):
+                raise Abbruch(3, f"Anlage {e.name!r} nicht erlaubt (nur einfache Dateien, keine Steuerdateien)")
+            summe += e.stat(follow_symlinks=False).st_size
+    if summe > MAX_KOPIE:
+        raise Abbruch(3, f"Ausgang größer als {MAX_KOPIE} Byte – nicht kopiert")
 
 
 def gesamturteil(text: str) -> str:
@@ -194,6 +272,77 @@ def _im_projekt(p: Path, projekt: Path) -> bool:
     return _kennung(projekt) in _kette(Path(os.path.realpath(p)))
 
 
+def lies_fragen(roh: str, home: Path, qs: Path, projekt: Path) -> str:
+    """Erst öffnen (ohne Symlink), dann prüfen, dass genau diese Datei im Projekt liegt (Gemini F3)."""
+    p = Path(os.path.abspath(roh))
+    try:
+        fd = os.open(os.path.realpath(p), os.O_RDONLY | os.O_NOFOLLOW)
+    except OSError as e:
+        raise Abbruch(64, f"Fragen-Datei nicht lesbar: {e}")
+    with os.fdopen(fd, "rb") as f:
+        st = os.fstat(f.fileno())
+        if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1 or st.st_size > MAX_FRAGEN:
+            raise Abbruch(64, f"Fragen-Datei muss eine einfache Datei bis {MAX_FRAGEN} Byte sein")
+        geprueft = pruefe_pfad(str(p), "Fragen-Datei", home, qs, projekt)
+        if _kennung(geprueft) != (st.st_dev, st.st_ino):
+            raise Abbruch(64, "Fragen-Datei wurde während der Prüfung ausgetauscht")
+        inhalt = f.read(MAX_FRAGEN + 1)
+    try:
+        return inhalt.decode("utf-8")
+    except UnicodeDecodeError as e:
+        raise Abbruch(64, f"Fragen-Datei ist kein UTF-8: {e}")
+
+
+def _ordner_fd(name: str, dir_fd: int, anlegen: bool) -> int:
+    if anlegen:
+        try:
+            os.mkdir(name, dir_fd=dir_fd)
+        except FileExistsError:
+            pass
+    return os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=dir_fd)
+
+
+def _kopiere(quelle: Path, dir_fd: int):
+    for e in sorted(os.scandir(quelle), key=lambda x: x.name):
+        if e.is_symlink():
+            raise Abbruch(3, f"{e.path} ist ein Symlink – nicht kopiert")
+        if e.is_dir():
+            os.mkdir(e.name, dir_fd=dir_fd)
+            unter = os.open(e.name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=dir_fd)
+            try:
+                _kopiere(Path(e.path), unter)
+            finally:
+                os.close(unter)
+        elif e.is_file():
+            aus = os.open(e.name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644, dir_fd=dir_fd)
+            with os.fdopen(aus, "wb") as f:
+                f.write(Path(e.path).read_bytes())
+
+
+def kopiere_ins_projekt(quelle: Path, projekt: Path, name: str):
+    """Kopie nach <projekt>/docs/gutachten/<name>/ über Ordner-Deskriptoren ohne Symlinks: ein während des Laufs
+    getauschter Ordner kann das Ziel nicht nach außen lenken (Gemini F2)."""
+    fds = [os.open(projekt, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)]
+    try:
+        st = os.fstat(fds[0])
+        if (st.st_dev, st.st_ino) != _kennung(projekt):
+            raise Abbruch(3, f"Projekt {projekt} wurde während des Laufs ausgetauscht")
+        for teil in ("docs", "gutachten"):
+            try:
+                fds.append(_ordner_fd(teil, fds[-1], anlegen=True))
+            except OSError as e:
+                raise Abbruch(3, f"{teil} im Projekt ist kein einfacher Ordner ({e}) – nicht kopiert")
+        try:
+            os.mkdir(name, dir_fd=fds[-1])
+        except FileExistsError:
+            raise Abbruch(3, f"Ziel {name} existiert inzwischen – nicht überschrieben")
+        fds.append(_ordner_fd(name, fds[-1], anlegen=False))
+        _kopiere(quelle, fds[-1])
+    finally:
+        for fd in fds:
+            os.close(fd)
+
+
 def cmd_auftrag(a) -> int:
     home = Path(os.path.realpath(Path.home()))
     if not SLUG.fullmatch(a.rolle):
@@ -207,13 +356,7 @@ def cmd_auftrag(a) -> int:
     qs = qs_ort(home)
     projekt = projekt_wurzel()
     projekt = pruefe_pfad(str(projekt), "Projekt", home, qs, None)
-    fragen_pfad = pruefe_pfad(os.path.abspath(a.fragen), "Fragen-Datei", home, qs, projekt)
-    if not fragen_pfad.is_file() or fragen_pfad.stat().st_size > MAX_FRAGEN:
-        raise Abbruch(64, f"Fragen-Datei muss eine Datei bis {MAX_FRAGEN} Byte sein")
-    try:
-        fragen = fragen_pfad.read_text(encoding="utf-8")
-    except (OSError, UnicodeDecodeError) as e:
-        raise Abbruch(64, f"Fragen-Datei nicht lesbar: {e}")
+    fragen = lies_fragen(a.fragen, home, qs, projekt)
     if not fragen.strip():
         raise Abbruch(64, "Fragen-Datei ist leer")
     buero = qs / f"buero-{a.rolle}"
@@ -226,6 +369,11 @@ def cmd_auftrag(a) -> int:
     if shutil.which("claude") is None:
         raise Abbruch(1, "claude nicht im PATH")
 
+    sperre = os.open(buero / ".claude" / "lauf.lock", os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+    try:  # ein Lauf je Büro: sonst stünde der Ordner eines parallelen Auftrags nicht in den Sperrregeln (Gemini F8)
+        fcntl.flock(sperre, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        raise Abbruch(1, f"Büro {a.rolle} arbeitet gerade an einem anderen Auftrag – später erneut starten")
     datum = date.today().isoformat()
     ordner = f"{datum}-{a.titel}"
     eingang, ausgang = buero / "eingang" / ordner, buero / "ausgang" / ordner
@@ -244,6 +392,10 @@ def cmd_auftrag(a) -> int:
     except Abbruch as e:
         e.ordner = f"{eingang} und {ausgang}"
         raise
+    except (OSError, UnicodeDecodeError) as e:  # dokumentierter Exit-Code statt Ausnahme (Runde 2, Nr. 11)
+        fehler = Abbruch(3, f"Lauf nicht auswertbar: {_sauber(str(e), 200)}")
+        fehler.ordner = f"{eingang} und {ausgang}"
+        raise fehler
 
 
 def _laufen(a, buero: Path, ordner: str, gegenstaende: list[Path], projekt: Path, ziel: Path) -> int:
@@ -286,14 +438,10 @@ def _laufen(a, buero: Path, ordner: str, gegenstaende: list[Path], projekt: Path
     gutachten = ausgang / "gutachten.md"
     if not gutachten.is_file() or gutachten.is_symlink() or not gutachten.read_text(encoding="utf-8").strip():
         raise Abbruch(3, f"kein Gutachten unter {gutachten}")
-    if any(p.is_symlink() for p in ausgang.rglob("*")):
-        raise Abbruch(3, f"{ausgang} enthält einen Symlink – nicht kopiert")
+    pruefe_ausgang(ausgang)
 
-    (projekt / "docs" / "gutachten").mkdir(parents=True, exist_ok=True)
-    if not _im_projekt(ziel.parent, projekt) or os.path.lexists(ziel):
-        raise Abbruch(3, f"Ziel {ziel} liegt nicht (mehr) frei im Projekt")
-    shutil.copytree(ausgang, ziel, symlinks=True)
-    urteil = gesamturteil((ziel / "gutachten.md").read_text(encoding="utf-8"))
+    kopiere_ins_projekt(ausgang, projekt, ziel.name)
+    urteil = gesamturteil(gutachten.read_text(encoding="utf-8"))
     index = buero / "ausgang" / "INDEX.md"
     if not index.exists():
         index.write_text("# Übersicht der Gutachten\n\n| Datum | Titel | Gesamturteil | Link |\n|---|---|---|---|\n",

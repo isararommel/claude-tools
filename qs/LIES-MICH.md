@@ -23,6 +23,7 @@ Die Abteilung Qualitätssicherung stellt unabhängige Gutachter **als Beratungsa
 2. In der Desktop-App: Öffne den Ordner `buero-<rolle>` als Projekt (nicht den übergeordneten QS-Ordner).
 3. In der Desktop-App: Die Sitzung startet nicht von selbst. Gib den Startsatz aus der Büroordnung ein:
    `Bearbeite den neuesten unbearbeiteten Auftrag aus eingang/ nach der Büroordnung.`
+   Gezielt einen bestimmten Auftrag: `Bearbeite den Auftrag eingang/<ordner>/auftrag.md nach der Büroordnung.`
 4. In der Desktop-App: Fragt Claude beim ersten Lesen außerhalb des Büros nach, erlaube das **Lesen**; eine Rückfrage zum **Schreiben außerhalb** lehne ab.
 5. Das Ergebnis liegt unter `buero-<rolle>/ausgang/<JJJJ-MM-TT>-<titel>/gutachten.md` (eventuelle Anlagen unter `anlagen/`), eine Übersicht aller Gutachten in `buero-<rolle>/ausgang/INDEX.md`.
 
@@ -48,23 +49,26 @@ Eine Projektsitzung kann ein Büro selbst beauftragen. Das Werkzeug legt den Auf
 keine: Was eine Freigabe bräuchte, wird automatisch abgelehnt (`--permission-prompts none`), und der Lauf gilt dann als
 gescheitert. Voraussetzungen: Einrichten (unten) samt `qs-ort.txt` und die zwei Freigaben je Projekt (unten).
 
-Aufruf **im Projektordner** (das Projekt ist die git-Wurzel des Arbeitsordners):
+Aufruf **im Projektordner** (das Projekt ist die git-Wurzel des Arbeitsordners). Das Werkzeug mit dem absoluten Pfad
+aufrufen, genau so wie in der allow-Regel unten – sonst greift die Regel nicht:
 
 ```bash
-~/Projekte/claude-tools/qs/beauftragen.py auftrag architektur --titel api-pruefen --fragen docs/fragen.md --gegenstand src
+/Users/<name>/Projekte/claude-tools/qs/beauftragen.py auftrag architektur --titel api-pruefen --fragen docs/fragen.md --gegenstand src
 ```
 
 | Angabe | Pflicht | Regel |
 |---|---|---|
 | `<rolle>` | ja | `architektur`, `design`, `ux` oder `fue` (ein eingerichtetes Büro) |
 | `--titel` | ja | Kleinbuchstaben, Ziffern, Bindestriche, höchstens 60 Zeichen; je Tag und Büro nur einmal |
-| `--fragen` | ja | Textdatei **im Projekt**, höchstens 20 000 Byte, z. B. `1. Ist die Anmeldung sicher?` je Zeile; URLs gehören hierher |
+| `--fragen` | ja | Textdatei **im Projekt**, höchstens 20 000 Byte, z. B. `1. Ist die Anmeldung sicher?` je Zeile; nur `fue` ruft hier genannte URLs ab, die anderen Rollen sehen sie nur als Text |
 | `--gegenstand` | außer `fue` | Datei oder Ordner **im Projekt**, mehrfach möglich; bei `fue` verboten |
 | `--modell` | nein | Standard `sonnet` |
 | `--budget` | nein | Obergrenze in USD, Standard 5, höchstens 20 |
 | `--zeitlimit` | nein | Sekunden, Standard 1800, höchstens 7200 |
 
-- **Rechte je Lauf:** Lesen nur im Gegenstand, ohne `.env*`, `*.pem`, `*.key`, `*.secret` und `.git/config`.
+- **Rechte je Lauf:** Lesen nur im Gegenstand, ohne Geheimnis-Muster (`.env*`, `*.pem`, `*.key`, `*.secret`, `*.p12`,
+  `*.pfx`, `*.tfstate*`, `id_rsa*` u. ä., `.npmrc`, `.pypirc`, `.netrc`, `.git-credentials`, `credentials*.json`,
+  `.git/`) und ohne Dateien mit mehreren harten Links.
   Schreiben nur nach `ausgang/<datum>-<titel>/`. Andere Aufträge, Gutachten und `INDEX.md` im Büro sind für den
   Gutachter gesperrt. F&E bekommt keinen Gegenstand, nur Websuche und Webseitenabruf. Abgelehnt werden Pfade
   außerhalb des Projekts, in gesperrten Orten (QS-Ordner, `~/.claude`, `~/.ssh`, `~/.config`, `~/.aws`, `~/.gnupg`,
@@ -73,16 +77,18 @@ Aufruf **im Projektordner** (das Projekt ist die git-Wurzel des Arbeitsordners):
   `settings.local.json`.
 - **Ohne Browser:** Das Werkzeug startet ohne MCP-Server (`--strict-mcp-config`). UX prüft auf diesem Weg nur Konzepte
   und Dateien. Eine Prüfung im Browser bleibt beim Büro-Weg, weil die Inhaberin dort die Seitenfreigaben erteilt.
-- **Ergebnis:** Das Gutachten landet unter `<projekt>/docs/gutachten/<datum>-<rolle>-<titel>/` (mit `anlagen/`), es wird
-  nie überschrieben. Die Rohausgabe des Laufs liegt im Büro unter `eingang/<datum>-<titel>/lauf.json`.
+- **Ergebnis:** Das Gutachten landet unter `<projekt>/docs/gutachten/<datum>-<rolle>-<titel>/gutachten.md` (mit
+  `anlagen/`, nur einfache Dateien, keine Steuerdateien wie `CLAUDE.md`), es wird nie überschrieben. Ein Büro
+  bearbeitet immer nur einen Lauf zur selben Zeit. Die Rohausgabe des Laufs liegt im Büro unter `eingang/<datum>-<titel>/lauf.json`.
 - **Exit-Codes und nächster Schritt:**
   - `0`: Gutachten kopiert, Pfad und Gesamturteil stehen in der Ausgabe.
   - `2`: Mindestens eine Ablehnung, die Ausgabe nennt sie (`abgelehnt: <Werkzeug> <Pfad>`). Nicht mit mehr Rechten
     wiederholen, sondern der Inhaberin melden. Nach der Klärung mit neuem Titel starten.
   - `3`: Lauf gescheitert (Budget, Zeitlimit, kein Gutachten). Die Ursache steht in `eingang/<datum>-<titel>/lauf.json`
     des Büros.
-  - `1`: Umgebung (QS-Ort, Büro veraltet oder mit offener `.vorlage`, `claude` fehlt).
-  - `64`: Aufruf oder abgelehnter Pfad.
+  - `1`: Umgebung (QS-Ort, Büro veraltet, mit offener `.vorlage` oder gerade belegt, `claude` fehlt). Die Meldung
+    nennt den Grund; Einrichten oder Aktualisieren (unten) oder später erneut starten. Der Titel bleibt frei.
+  - `64`: Aufruf oder abgelehnter Pfad. Angabe korrigieren und mit demselben Titel erneut starten.
 - **Zwei Freigaben je Projekt (gibt die Inhaberin):** Erstens gibt der Normen-Hook den Aufruf frei, wenn die
   `normen/projekt.toml` des Projekts das Werkzeug als vertraut führt:
 
@@ -104,8 +110,7 @@ Aufruf **im Projektordner** (das Projekt ist die git-Wurzel des Arbeitsordners):
 - **Nach Exit 2 oder 3:** Auftrag und Lauf bleiben im Büro liegen, die Meldung nennt den Ordner. Der Titel ist damit
   für diesen Tag vergeben. Liegt dort ein brauchbares Gutachten, entscheidet die Inhaberin, ob es verwendet wird; die
   Regeln werden dafür nicht geweitet.
-- **Kosten:** Modell `--modell` (Standard `sonnet`), Obergrenze `--budget` in USD (Standard 5), `--zeitlimit` in
-  Sekunden (Standard 1800).
+- **Kosten:** gemessen je Lauf mit sonnet etwa 0,10–0,75 USD (F&E am teuersten).
 
 ## Einrichten (einmalig)
 
