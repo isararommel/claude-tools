@@ -40,7 +40,7 @@ Vor der Ausführung offene Parameter in **einer einzigen gebündelten Frage** an
 3. **Sensible Pfade:** Welche Pfade enthalten vertrauliche Informationen, Geheimnisse, Kundendaten oder Forschungsdaten, und welche Textmarker kennzeichnen Forschungsdaten (z. B. `PROBAND-`)? *(Vorschlag: `daten/`, `secrets/`, `*.env`).*
 4. **Sichtbarkeit:** Bleibt das Repository privat oder wird es öffentlich?
 5. **Team-Freigaben:** Dürfen Mistral Vibe (`mistral-team`) und Google Antigravity (`gemini-analyst`) eingesetzt werden? *(Hinweis: Google Antigravity nie bei personenbezogenen Daten oder Forschungsdaten).*
-6. **Rückmeldungs-Repository:** Welches private GitHub-Repository dient als Ziel für `normen.py melden`? *(Muss ein privates Repository der Inhaberin sein).*
+6. **Rückmeldungs-Repository *(nur fragen, wenn `~/.config/claude-tools/rueckmeldung-repo.txt` fehlt)*:** Welches private GitHub-Repository dient als Ziel für `normen.py melden`? *(Muss ein privates Repository sein; die Datei `~/.config/claude-tools/rueckmeldung-repo.txt` mit Freigabe der Inhaberin mit genau einer Zeile `<besitzer>/<repo>` anlegen, nicht in `projekt.toml` eintragen).*
 7. **Anzeigename:** Wie soll die Inhaberin in Hinweisen genannt werden? *(Standard: „die Inhaberin“).*
 
 ---
@@ -56,7 +56,7 @@ Vor der Ausführung offene Parameter in **einer einzigen gebündelten Frage** an
 ## Schritt 4: Einrichtung ausführen und `projekt.toml` konfigurieren
 
 **Kurzweg (v18):** `einrichten-hier.sh` in das neue Projekt kopieren und dort `bash einrichten-hier.sh` ausführen – es
-fragt nach Testbefehl und Sperrpfaden und ruft das Installationsskript für genau diesen Ordner auf. Danach darf es weg.
+fragt nach Testbefehl und Sperrpfaden und ruft das Installationsskript für genau diesen Ordner auf. Am Ende einer erfolgreichen Einrichtung löscht `einrichten-hier.sh` sich selbst und `NEUES-REPOSITORY.md` im Projekt – nur, wenn die Kopie byte-gleich mit einer eingecheckten Fassung aus `claude-tools` ist (aus der Quelle wiederherstellbar); geänderte Kopien bleiben mit Hinweis liegen. **Ab Schritt 5 dann in `claude-tools/NEUES-REPOSITORY.md` weiterlesen** (das Skript nennt den Pfad). Für eine erneute Einrichtung das Skript wieder aus `claude-tools` kopieren.
 
 Oder direkt das zentrale Installationsskript ausführen:
 
@@ -77,7 +77,7 @@ Danach die Datei `normen/projekt.toml` prüfen und anpassen:
 - `[pfade].lesbar_extern`: Standardmäßig `["~/Documents/Projekte/claude-tools"]` (Lesen gestattet, Schreiben strikt gesperrt).
 - `[pfade].forschungsdaten`: Pfad-Globs (z. B. `daten/roh/**`) und Textmarker (z. B. `PROBAND-`) – für Antigravity gesperrt, Mistral Vibe fragt.
 - `[mcp].fragen` / `[mcp].nein`: Globs über volle MCP-Werkzeugnamen (z. B. `mcp__*__container_restart`) für Rückfrage bzw. Sperrung; Unbekanntes erlaubt, `nein` vor `fragen`.
-- `[rueckmeldung].repo`: Privates Ziel-Repository für Fehlermeldungen (z. B. `inhaberin/werkzeuge-privat`). **Muss ein privates Repository sein!**
+- `[rueckmeldung].repo`: Optionale Abweichung je Projekt für das Ziel-Repository (z. B. `besitzer/werkzeuge-privat`, Vorrang vor der lokalen Datei); Standard ist leer (= Ziel aus `~/.config/claude-tools/rueckmeldung-repo.txt`). **Muss ein privates Repository sein!**
 - `[quelle].pfad`: Pfad zur lokalen Vorlage (`~/Documents/Projekte/claude-tools`).
 
 ---
@@ -165,13 +165,13 @@ Soll das Repository öffentlich zugänglich sein, sind folgende Zusatzpunkte zwi
 - [ ] **Neutrale Beispiele:** Nur neutrale Pfade und Beispieldaten verwenden (`~/Projekte/mein-projekt`, `daten/`).
 - [ ] **Lizenz:** Eine gültige Open-Source-Lizenz (z. B. `LICENSE` mit MIT-Lizenz) ist vorhanden.
 - [ ] **Secret Scanning:** Auf GitHub Secret Scanning und Push Protection aktivieren.
-- [ ] **Rückmeldungen:** `[rueckmeldung].repo` verweist weiterhin auf ein **privates** Repository (niemals auf das öffentliche Repo!).
+- [ ] **Rückmeldungen:** Das Ziel in `~/.config/claude-tools/rueckmeldung-repo.txt` (bzw. eine Abweichung in `[rueckmeldung].repo`) verweist auf ein **privates** Repository (niemals auf das öffentliche Repo!).
 
 ---
 
 ## Rückmeldungen an claude-tools (`normen.py melden`)
 
-Erfahrungen aus dem laufenden Projektbetrieb fließen an einer zentralen Stelle zusammen, um Normen und Abläufe zu verbessern.
+Erfahrungen aus dem laufenden Projektbetrieb fließen nach **S09-MELDEWEG** in das private Werkzeug-Repository zusammen (Ziel aus `~/.config/claude-tools/rueckmeldung-repo.txt`, nie im öffentlichen `claude-tools`), um Werkzeuge, Normen und Abläufe zu verbessern.
 
 ### Wann melden?
 - Nach jedem externen Team-Lauf mit Auffälligkeiten (unerlaubte Dateiänderungen, erfundene Testergebnisse, Nichtbeachtung von Pflichtsätzen).
@@ -179,13 +179,16 @@ Erfahrungen aus dem laufenden Projektbetrieb fließen an einer zentralen Stelle 
 - Wenn eine sicherheitskritische Aktion unbemerkt ausgeführt werden konnte (`zu-locker`).
 - Wenn ein Ablauf wiederholt unnötige Rückfragen erzeugt.
 - Bei Fehlern in `normen.py` oder Vorlagendateien.
+*(Einzelne Sperren und Fehlalarme sammelt das Normen-Protokoll automatisch. Teams rufen `normen.py melden` nie selbst auf, sondern melden Probleme im Bericht an Claude.)*
 
 ### Meldung erfassen
+Vorlage: `docs/rueckmeldung-vorlage.md`. Der Text muss die fünf nicht-leeren Pflichtabschnitte `## Ziel`, `## Befund`, `## Beleg`, `## Vorschlag` und `## Betroffene Dateien` enthalten (sonst bricht `normen.py melden` auch mit `--trocken` ab). Unausgefüllte Platzhalterzeilen der Vorlage (`<…>`) gelten als leer. `--trocken` prüft das Ziel nicht: Fehlt `~/.config/claude-tools/rueckmeldung-repo.txt`, scheitert erst das echte Senden (die lokale Kopie liegt dann schon unter `.normen/rueckmeldungen/`).
+
 ```bash
 # 1. Trockenlauf: Erzeugt lokale Kopie unter .normen/rueckmeldungen/, sendet nichts
 python3 normen/normen.py melden --art <art> --titel "Kurzer Titel" --text-datei meldung.md --trocken
 
-# 2. Übertragen an das private Ziel-Repository (nach Prüfung durch Claude und Freigabe durch die Inhaberin):
+# 2. Übertragen an das private Ziel-Repository (Claude sendet selbst, Fähigkeit rueckmelden = ja):
 python3 normen/normen.py melden --art <art> --titel "Kurzer Titel" --text-datei meldung.md [--agent <rolle>] [--norm <ID>] [--stufe niedrig|mittel|hoch]
 ```
 

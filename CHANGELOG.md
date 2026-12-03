@@ -4,6 +4,36 @@ Alle wesentlichen Änderungen an `claude-tools` (Agenten-Normen, Multi-KI-Ablauf
 
 ---
 
+## v21 – Meldeweg S09, Rückmelde-Ziel aus lokaler Datei, Aufräumen nach der Einrichtung – 2026-12-02
+
+**Aktualisieren nötig:** `python3 normen/normen.py aktualisieren` (`normen.py`, `normen.toml`, `rollen.toml`,
+`projekt.toml`-Vorlage); Multi-KI-Teil mit `multi-ki/einrichten.sh` (neu: `docs/rueckmeldung-vorlage.md`). Einmalig je
+Rechner: `~/.config/claude-tools/rueckmeldung-repo.txt` mit einer Zeile `<besitzer>/<repo>` (privates Repository).
+Projekte mit gesetztem `[rueckmeldung].repo`: den Eintrag leeren, wenn keine Abweichung gewollt ist – sonst hat er Vorrang vor der lokalen Datei und der private
+Name bleibt eingecheckt.
+
+### Neu
+- **S09-MELDEWEG** (Soll, nur Hauptsitzung): Bewertete Probleme jeglicher Art meldet Claude mit `normen.py melden` als
+  Issue im privaten Werkzeug-Repository, mit den Abschnitten Ziel, Befund, Beleg, Vorschlag, Betroffene Dateien; nie im
+  öffentlichen claude-tools. Einzelne Sperren und Fehlalarme sammelt weiter das Normen-Protokoll. Teams melden im Bericht.
+- **`normen.py melden` prüft die Pflichtabschnitte** (`## Ziel` … `## Betroffene Dateien`, je nicht leer) – auch mit
+  `--trocken`; fehlt einer: Exit 64 mit Liste, keine lokale Kopie. Reihenfolge: Datenschutz-Prüfung, Abschnitte, Kopie.
+  Vorlage `docs/rueckmeldung-vorlage.md`.
+- **Rückmelde-Ziel aus lokaler Datei:** `melden` liest das Ziel zur Laufzeit aus
+  `~/.config/claude-tools/rueckmeldung-repo.txt` (genau eine Zeile `<besitzer>/<repo>`, sonst Fehler; die Meldung nennt
+  nur den Pfad). `[rueckmeldung].repo` in `projekt.toml` ist nur noch eine ausdrückliche Abweichung je Projekt (Vorrang).
+  Damit fragen neue Projekte nicht mehr nach dem privaten Namen, und er steht in keinem eingecheckten Projekt.
+- **`einrichten-hier.sh` räumt auf:** Nach erfolgreicher Einrichtung löscht es sich selbst und `NEUES-REPOSITORY.md`,
+  wenn die Kopie byte-gleich mit einer eingecheckten Fassung der Quelle ist (`git hash-object --no-filters` gegen
+  `git log --all --raw` unter demselben Namen); geänderte oder nicht prüfbare Kopien bleiben mit Hinweis liegen.
+
+### Geändert
+- Rolle claude: `rueckmelden = ja` (vorher Rückfrage). Das Ziel ist immer privat (`gh`-Prüfung), der Datenschutz-Filter
+  bleibt; Teams dürfen `melden` weiterhin nie aufrufen.
+- claude-tools liest zu Sitzungsbeginn die offenen Rückmelde-Issues und überträgt sie neutral nach PLAN.md (CLAUDE.md).
+
+---
+
 ## v20 – Hook-Zeitlimit fail-closed, Beschleunigung, überlange Wörter – 2026-11-26
 
 **Aktualisieren nötig:** `python3 normen/normen.py aktualisieren` (`normen.py`, `normen.toml` und

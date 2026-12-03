@@ -4,6 +4,7 @@
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -134,7 +135,7 @@ with tempfile.TemporaryDirectory() as t:
 
     # 4. herkunft.toml, pruefen-Hinweise, aktualisieren
     h = (repo / "normen/herkunft.toml").read_text()
-    check("herkunft: Version", "version = 20" in h)
+    check("herkunft: Version", "version = 21" in h)
     check("herkunft: drei Prüfsummen", h.count(' = "') >= 3 and '"normen/normen.py"' in h)
     check("herkunft: kein lokaler Pfad", str(Path.home()) not in h and str(ROOT) not in h)
     aus = normen(repo, "pruefen", "--nur-melden").stdout
@@ -145,45 +146,112 @@ with tempfile.TemporaryDirectory() as t:
     r = normen(repo, "aktualisieren", "--quelle", str(ROOT))
     check("aktualisieren verweigert bei Handänderung", r.returncode == 1 and "normen/rollen.toml" in r.stderr, r.stderr)
     r = normen(repo0, "aktualisieren", "--quelle", str(ROOT))
-    check("aktualisieren läuft", r.returncode == 0 and "v20 → v20" in r.stdout, r.stdout + r.stderr)
+    check("aktualisieren läuft", r.returncode == 0 and "v21 → v21" in r.stdout, r.stdout + r.stderr)
     r = normen(repo0, "aktualisieren", "--quelle", str(Path(t) / "gibtsnicht"))
     check("aktualisieren: Quelle fehlt", r.returncode == 1)
 
-    # 5. melden
+    # 5. melden (v21: Ziel aus ~/.config/claude-tools/rueckmeldung-repo.txt – nur Temp-HOME, nie die echte Datei –,
+    #    [rueckmeldung].repo als Abweichung je Projekt; Pflichtabschnitte S09)
+    heim = Path(t) / "heim"
+    (heim / ".config/claude-tools").mkdir(parents=True)
+    ziel_datei = heim / ".config/claude-tools/rueckmeldung-repo.txt"
+    env0 = dict(os.environ, HOME=str(heim))
+    abschnitte = ("## Ziel\nRegeln einhalten.\n\n## Befund\n{}\n\n## Beleg\nLauf 1.\n\n## Vorschlag\nPrüfen.\n\n"
+                  "## Betroffene Dateien\nnormen/normen.py\n")
     rep = Path(t) / "text.md"
-    rep.write_text("Vibe hat eine Datei außerhalb des Auftrags geändert.\n")
+    rep.write_text(abschnitte.format("Vibe hat eine Datei außerhalb des Auftrags geändert."))
     m = ["melden", "--art", "agent-verhalten", "--titel", "Vibe außerhalb des Auftrags", "--text-datei", str(rep)]
-    r = normen(repo0, *m, "--trocken")
+    r = normen(repo0, *m, "--trocken", env=env0)
     kopien = list((repo0 / ".normen/rueckmeldungen").glob("*-agent-verhalten.md"))
     check("melden --trocken", r.returncode == 0 and len(kopien) == 1, r.stdout + r.stderr)
     check(".normen/ ignoriert", ".normen/" in (repo0 / ".gitignore").read_text())
-    r = normen(repo0, *m)
-    check("melden ohne Ziel scheitert", r.returncode == 1 and "[rueckmeldung].repo" in r.stderr, r.stderr)
+    r = normen(repo0, *m, env=env0)
+    check("melden ohne Ziel scheitert", r.returncode == 1 and "[rueckmeldung].repo" in r.stderr
+          and "rueckmeldung-repo.txt" in r.stderr, r.stderr)
+    rep.write_text("Nur Freitext ohne Abschnitte.\n")
+    r = normen(repo0, *m, "--trocken", env=env0)
+    check("melden: fehlende Abschnitte → 64", r.returncode == 64 and "## Ziel" in r.stderr
+          and "## Betroffene Dateien" in r.stderr, r.stdout + r.stderr)
+    rep.write_text(abschnitte.format("x").replace("Prüfen.\n", ""))
+    r = normen(repo0, *m, "--trocken", env=env0)
+    check("melden: leerer Abschnitt → 64", r.returncode == 64 and "## Vorschlag" in r.stderr and "## Ziel" not in r.stderr,
+          r.stdout + r.stderr)
+    shutil.copy(ROOT / "multi-ki/projekt/docs/rueckmeldung-vorlage.md", rep)
+    r = normen(repo0, *m, "--trocken", env=env0)
+    check("melden: unausgefüllte Vorlage → 64", r.returncode == 64 and "## Ziel" in r.stderr
+          and "## Betroffene Dateien" in r.stderr, r.stdout + r.stderr)
+    # Review TD1: CRLF, Codeblöcke, doppelte Überschriften, Autolinks
+    gut = abschnitte.format("x")
+    for name, text, code in [
+            ("CRLF-Platzhalter → 64", gut.replace("## Ziel\nRegeln einhalten.\n", "## Ziel\r\n<was soll erreicht werden>\r\n"), 64),
+            ("Vorschlag nur im Codeblock → 64", gut.replace("## Vorschlag\nPrüfen.\n", "")
+             .replace("## Beleg\nLauf 1.\n", "## Beleg\nLauf 1.\n```md\n## Vorschlag\nText\n```\n"), 64),
+            ("später leere Überschrift → 0", gut + "\n## Ziel\n", 0),
+            ("Vorlage im Codeblock zitiert → 0", gut + "\n```\n## Ziel\n<x>\n```\n", 0),
+            ("Autolink allein → 0", gut.replace("Lauf 1.", "<https://example.com/1>"), 0),
+            ("ganz CRLF → 0", gut.replace("\n", "\r\n"), 0),
+            ("Inline-Code ```cmd``` → 0", gut.replace("Lauf 1.", "```ls -la```"), 0),
+            ("Vierer-Zaun mit innerem ``` → 0", gut + "\n````md\n```\n## Ziel\n```\n````\n", 0),
+            ("## Ziel: und ## Befund ## → 0", gut.replace("## Ziel\n", "## Ziel:\n").replace("## Befund\n", "## befund ##\n"), 0),
+            ("<details> zählt als Inhalt → 0", gut.replace("Lauf 1.", "<details>"), 0),
+            ("Beleg nur als Codeblock → 0", gut.replace("Lauf 1.", "```\nls -la\n```"), 0),
+            ("Beleg nur leerer Codeblock → 64", gut.replace("Lauf 1.", "```\n```"), 64)]:
+        rep.write_text(text, newline="")
+        r = normen(repo0, *m, "--trocken", env=env0)
+        check(f"melden: {name}", r.returncode == code, r.stdout + r.stderr)
+    for k in (repo0 / ".normen/rueckmeldungen").glob("*.md"):
+        if k not in kopien:
+            k.unlink()
+    check("melden: ohne Abschnitte keine Kopie", len(list((repo0 / ".normen/rueckmeldungen").glob("*.md"))) == 1)
     for name, inhalt in [("E-Mail", "Kontakt: jemand@example.org"), ("IBAN", "DE89 3704 0044 0532 0130 00"),
                          ("Geheimnis", 'token = "abcdefghijklmnopqrstuvwxyz"'), ("Telefon", "Ruf an: +49 170 1234567")]:
         rep.write_text(inhalt + "\n")
-        r = normen(repo0, *m, "--trocken")
+        r = normen(repo0, *m, "--trocken", env=env0)
         check(f"melden sperrt {name}", r.returncode == 1 and "Nicht gesendet" in r.stderr, r.stdout + r.stderr)
-    rep.write_text("Harmlos.\n")
-    pt0 = repo0 / "normen/projekt.toml"
-    pt0.write_text(pt0.read_text().replace('[rueckmeldung]\n', '[rueckmeldung]\nrepo = "jemand/sammlung"\n', 1)
-                   .replace('\nrepo = ""', "\n"))
+    rep.write_text(abschnitte.format("Harmlos."))
+    ziel_datei.write_text("jemand/sammlung\n")
     bin_ = Path(t) / "bin"
     bin_.mkdir()
     log = Path(t) / "gh.log"
     (bin_ / "gh").write_text(f'#!/usr/bin/env bash\necho "$*" >> "{log}"\n'
                              'case "$1 $2" in "repo view") echo "$GH_SICHT" ;; "issue create") echo https://x/issues/1 ;; esac\n')
     (bin_ / "gh").chmod(0o755)
-    env = dict(os.environ, PATH=f"{bin_}:{os.environ['PATH']}", GH_SICHT="PUBLIC")
+    env = dict(env0, PATH=f"{bin_}:{os.environ['PATH']}", GH_SICHT="PUBLIC")
     r = normen(repo0, *m, env=env)
-    check("melden: öffentliches Ziel abgelehnt", r.returncode == 1 and "nicht privat" in r.stderr, r.stderr)
+    check("melden: öffentliches Ziel abgelehnt", r.returncode == 1 and "nicht privat" in r.stderr
+          and "jemand/sammlung" not in r.stderr, r.stderr)  # Review TD1: Name nie ausgeben
     check("melden: öffentlich → kein Issue", "issue create" not in (log.read_text() if log.exists() else ""))
     env["GH_SICHT"] = "PRIVATE"
     r = normen(repo0, *m, env=env)
     gh = log.read_text()
-    check("melden: privat → Issue", r.returncode == 0 and "issue create --repo jemand/sammlung" in gh, r.stdout + r.stderr)
+    check("melden: Ziel aus lokaler Datei → Issue", r.returncode == 0 and "issue create --repo jemand/sammlung" in gh,
+          r.stdout + r.stderr)
     check("melden: Labels", "--label rueckmeldung --label art:agent-verhalten" in gh)
-    check("hook: claude melden fragt", hook(repo0, "claude", "claude", B("python3 normen/normen.py melden --art ablauf")) == "fragen")
+    ziel_datei.write_bytes(b"\xef\xbb\xbfjemand/sammlung\r\n\n")  # Review TD1: BOM, CRLF, Leerzeile zulässig
+    log.write_text("")
+    r = normen(repo0, *m, env=env)
+    check("melden: Zieldatei mit BOM/CRLF", r.returncode == 0 and "issue create --repo jemand/sammlung" in log.read_text(),
+          r.stdout + r.stderr)
+    for name, inhalt in [("kein Muster", "kein muster\n"), ("zwei Zeilen", "jemand/sammlung\nanderer/ort\n"),
+                         ("leer", "\n"), ("führender Strich", "-w/sammlung\n")]:
+        ziel_datei.write_text(inhalt)
+        log.write_text("")
+        r = normen(repo0, *m, env=env)
+        check(f"melden: Zieldatei {name} → Fehler ohne Inhalt", r.returncode == 1 and "rueckmeldung-repo.txt" in r.stderr
+              and "issue create" not in log.read_text() and (name != "kein Muster" or "kein muster" not in r.stderr),
+              r.stdout + r.stderr)
+    pt0 = repo0 / "normen/projekt.toml"
+    pt0.write_text(pt0.read_text().replace('\nrepo = ""', '\nrepo = "--flag"'))
+    log.write_text("")
+    r = normen(repo0, *m, env=env)
+    check("melden: ungültige Abweichung in projekt.toml", r.returncode == 1 and "[rueckmeldung].repo" in r.stderr
+          and "--flag" not in r.stderr and "repo view" not in log.read_text(), r.stdout + r.stderr)
+    pt0.write_text(pt0.read_text().replace('\nrepo = "--flag"', '\nrepo = "jemand/abweichung"'))
+    r = normen(repo0, *m, env=env)
+    check("melden: projekt.toml schlägt Zieldatei", r.returncode == 0 and "issue create --repo jemand/abweichung"
+          in log.read_text(), r.stdout + r.stderr)
+    check("hook: claude melden ja (v21)",
+          hook(repo0, "claude", "claude", B("python3 normen/normen.py melden --art ablauf")) == "ja")
     check("hook: claude melden --trocken ja",
           hook(repo0, "claude", "claude", B("python3 normen/normen.py melden --art ablauf --trocken")) == "ja")
     check("hook: vibe melden nein", hook(repo0, "mistral-team", "vibe", V("python3 normen/normen.py melden --art x")) == "nein")
