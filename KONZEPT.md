@@ -64,16 +64,17 @@ python3 normen/normen.py melden --art <art> --titel "…" --text-datei <pfad> [-
 ```
 - `art`: `agent-verhalten` (Sub-Agent hat sich merkwürdig verhalten), `zu-streng` (Hook/Freigabe sperrt unnötig),
   `zu-locker` (etwas ging durch, was gesperrt sein sollte), `ablauf` (Optimierungsidee), `fehler` (Fehler in normen.py/Vorlage).
-- Ziel: GitHub-Issue im **privaten** Repository aus `[rueckmeldung].repo` (projekt.toml, z. B. das private Werkzeug-Repository der Inhaberin),
-  Labels `rueckmeldung` + `art:<art>`. Kein Ziel konfiguriert → Abbruch mit Hinweis, nie Standard auf ein öffentliches Repo.
+- Ziel: GitHub-Issue im **privaten** Repository aus `~/.config/claude-tools/rueckmeldung-repo.txt` (v21; Abweichung je Projekt: `[rueckmeldung].repo`),
+  Labels `rueckmeldung` + `art:<art>`; Pflichtabschnitte nach S09. Kein Ziel → Abbruch mit Hinweis, nie ein öffentliches Repo.
   Vor dem Anlegen prüft `melden` per `gh repo view --json visibility`, dass das Ziel privat ist.
-- Inhalt (feste Vorlage, Markdown): Projekt (nur Repo-Name), Normen-Version, Agent/Rolle, Norm-ID, Was passierte, Was erwartet
-  war, Vorschlag, Beleg (Befehl/Hook-Meldung, gekürzt). **Keine** Dateiinhalte, Logs mit Daten oder Pfade gesperrter Dateien.
+- Inhalt: Kopf mit Projekt (nur Repo-Name), Normen-Version, Agent/Rolle, Norm-ID, Stufe; Text mit den Pflichtabschnitten
+  `## Ziel`, `## Befund`, `## Beleg`, `## Vorschlag`, `## Betroffene Dateien` (v21, S09; Vorlage `docs/rueckmeldung-vorlage.md`,
+  fehlt einer oder ist leer → Exit 64). **Keine** Dateiinhalte, Logs mit Daten oder Pfade gesperrter Dateien.
 - Datenschutz-Prüfung vor dem Senden: dieselben Muster wie N03 (Geheimnisse) plus E-Mail-Adressen, IBAN, Telefonnummern,
   Pfade aus `[pfade].gesperrt`; Treffer → Abbruch mit Fundstelle. Text wird zusätzlich lokal unter
   `.normen/rueckmeldungen/<zeit>-<art>.md` abgelegt (gitignored), damit nichts verloren geht, wenn `gh` scheitert.
-- Senden ist nach außen gerichtet: Claude zeigt Titel und Text und fragt vor dem ersten Senden je Sitzung
-  (Hook-Entscheid `fragen`). Mehrere Meldungen einer Sitzung möglichst bündeln.
+- Senden ist nach außen gerichtet, das Ziel aber immer privat: Claude sendet seit v21 ohne Rückfrage (`rueckmelden = ja`),
+  Teams nie. Mehrere Meldungen einer Sitzung möglichst bündeln.
 - Wann melden (Regel in CLAUDE-abschnitt.md und `NEUES-REPOSITORY.md`): nach jedem Team-Lauf mit Auffälligkeit
   (eigenmächtige Änderungen, erfundene Ergebnisse, Verstoß gegen Pflichtsätze), wenn ein Hook nachweislich falsch sperrt
   oder etwas Gefährliches durchließ, wenn ein Ablauf wiederholt Rückfragen erzeugt.
@@ -108,7 +109,7 @@ Geschrieben als Arbeitsanweisung für eine Claude-Instanz, die in einem leeren o
 ## 8. Umzug eines Projekts mit älteren Normen (v3, Vorlagen im Projekt)
 1. `bash ~/Documents/Projekte/claude-tools/einrichten.sh <projekt> --test "<testbefehl>"` (bzw. später `normen.py aktualisieren`).
 2. Alte Vorlagen-Kopie im Projekt entfernen (N08, keine zweite Fassung), Verweise in CLAUDE.md, AGENTS.md, docs/ anpassen.
-3. `projekt.toml` ergänzen: `[projekt].inhaberin`, `[rueckmeldung].repo` (privat!), ggf. `[pfade].lesbar_extern`;
+3. `projekt.toml` ergänzen: `[projekt].inhaberin`, ggf. `[pfade].lesbar_extern` (Rückmelde-Ziel aus der lokalen Datei);
    im Ziel-Repository die Labels `rueckmeldung` und `art:<art>` anlegen.
 4. `~/.claude/CLAUDE.md` auf `claude-tools/…` verweisen lassen (Einstellung – nur mit Zustimmung der Inhaberin).
 
@@ -121,5 +122,5 @@ Geschrieben als Arbeitsanweisung für eine Claude-Instanz, die in einem leeren o
   - Weiterhin gesperrt bzw. Rückfrage: jedes Schreiben dort; jedes Lesen von Schlüssel- und Zugangsdateien (`~/.ssh/`,
     `~/.config/gh/`, `*credentials*`, `*token*`, `*.key`, `.env*`) → N03.
   - Externe Teams: unverändert gesperrt (eigene Fähigkeit `einstellungen-lesen`).
-- **Rückmeldungen** als eigene Fähigkeit `rueckmelden` (claude: fragen, Teams: nein).
+- **Rückmeldungen** als eigene Fähigkeit `rueckmelden` (claude: ja seit v21, Teams: nein).
 - Lizenz: MIT.

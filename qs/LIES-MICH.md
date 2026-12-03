@@ -66,6 +66,7 @@ Das Skript `qs/einrichten.sh` überschreibt vorhandene Dateien nie.
   - **Übernehmen:** alte Datei nach `<datei>.bak` sichern und `<datei>.vorlage` zur aktiven Datei umbenennen.
   - **Behalten:** `<datei>.vorlage` entfernen.
 - Liegt noch eine `.vorlage`-Datei aus einem früheren Lauf, bricht das Skript vor dem ersten Schreiben ab: erst diese offene Entscheidung treffen.
+- **Offene Büro-Sitzungen nach dem Aktualisieren:** Geänderte Einstellungen (`settings.json`) wirken sofort, Sub-Agenten `gutachter-<rolle>` beim nächsten Aufruf. In einer laufenden Büro-Sitzung genügt `/clear`: Es lädt Büroordnung (`CLAUDE.md`) und Agent-Datei (Rollentext mit Gutachten-Format) neu (gemessen am 02.12.2026 im Büro design). Ein Neustart der Sitzung ist nicht nötig.
 
 ## Neue Rolle hinzufügen
 

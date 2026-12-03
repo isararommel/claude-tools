@@ -201,7 +201,7 @@ with tempfile.TemporaryDirectory() as t:
 
     # E. #75 Stufen-Label
     rep = Path(t) / "text.md"
-    rep.write_text("Harmlos.\n")
+    rep.write_text("## Ziel\nz\n## Befund\nHarmlos.\n## Beleg\nb\n## Vorschlag\nv\n## Betroffene Dateien\nd\n")  # v21: S09-Abschnitte
     pt = repo / "normen/projekt.toml"
     pt.write_text(pt.read_text().replace('[rueckmeldung]\n', '[rueckmeldung]\nrepo = "jemand/sammlung"\n', 1)
                   .replace('\nrepo = ""', "\n"))
@@ -211,7 +211,7 @@ with tempfile.TemporaryDirectory() as t:
     (bin_ / "gh").write_text(f'#!/usr/bin/env bash\necho "$*" >> "{log}"\n'
                              'case "$1 $2" in "repo view") echo PRIVATE ;; "issue create") echo https://x/issues/1 ;; esac\n')
     (bin_ / "gh").chmod(0o755)
-    env = dict(os.environ, PATH=f"{bin_}:{os.environ['PATH']}")
+    env = dict(os.environ, PATH=f"{bin_}:{os.environ['PATH']}", HOME=str(Path(t) / "heim"))  # v21: nie die echte Zieldatei
     m = ["melden", "--art", "zu-streng", "--titel", "Probe", "--text-datei", str(rep)]
     r = normen(repo, *m, "--stufe", "hoch", env=env)
     check("E: melden --stufe hoch", r.returncode == 0, r.stdout + r.stderr)

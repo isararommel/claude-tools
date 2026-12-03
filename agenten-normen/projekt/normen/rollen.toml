@@ -50,7 +50,7 @@ verantwortet = [
   "Ergebnisse prüfen: Diff lesen, Testbefehl und `normen.py pruefen --diff` selbst ausführen – Teams nie ungeprüft glauben",
   "Arbeitet auf einem eigenen Branch (commit und push dort); Merge nach main per PR über `normen.py merge <PR>` (Prüftor: Testbefehl, `pruefen --diff origin/main`), vorher Diff-Review; direkt nur mit Rückfrage ({inhaberin})",
 ]
-faehigkeiten = { schreiben = "ja", tests-aendern = "ja", loeschen = "fragen", pakete = "fragen", git-commit = "ja", git-push = "ja", main = "fragen", sperrpfade-lesen = "ja", ausserhalb-schreiben = "fragen", einstellungen = "fragen", einstellungen-lesen = "ja", rueckmelden = "fragen" }
+faehigkeiten = { schreiben = "ja", tests-aendern = "ja", loeschen = "fragen", pakete = "fragen", git-commit = "ja", git-push = "ja", main = "fragen", sperrpfade-lesen = "ja", ausserhalb-schreiben = "fragen", einstellungen = "fragen", einstellungen-lesen = "ja", rueckmelden = "ja" }
 # Löschen im Projekt ohne Rückfrage, wenn alle Ziele aus git wiederherstellbar sind (getrackt, unverändert);
 # sonst sperrt der Hook mit "erst committen". Außerhalb des Projekts, Globs, Variablen, sudo, git reset/clean: wie "loeschen".
 loeschen_wiederherstellbar = true

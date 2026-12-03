@@ -12,8 +12,8 @@
 # Ausnahme im Code: Kommentar „normen-ausnahme: <ID> – Begründung“ in derselben Zeile oder der Zeile davor.
 
 [meta]
-version = 20
-stand = "2026-11-26"
+version = 21
+stand = "2026-12-02"
 grundlage = [
   "Reel @ayoships (Polling, Fallbacks/v2-Code), Bildschirmaufnahme 14.11.2026",
   "Recherche 14.11.2026: Fehlermuster Claude Code / Mistral Vibe / Gemini CLI + Antigravity (ImpossibleBench, System Cards, GitHub-Issues, Vorfälle)",
@@ -263,7 +263,7 @@ faehigkeiten = ["git-commit", "git-push", "einstellungen"]
   [[norm.muster]]
   ziel = "befehl"
   faehigkeit = "rueckmelden"
-  # Rückmeldung als Issue ist nach außen gerichtet: Claude fragt vorher, Teams nie. --trocken schreibt nur lokal.
+  # Rückmeldung als Issue ist nach außen gerichtet: Teams nie; Claude seit v21 ohne Rückfrage (Ziel immer privat). --trocken schreibt nur lokal.
   regex = '''normen\.py\s+melden\b(?![^;&|\n]*--trocken)'''
   meldung = "Rückmeldung senden (Issue im privaten Repository)."
   [[norm.muster]]
@@ -389,3 +389,14 @@ begruendung = "Kontext und Tokens sparen: Lange Sitzungen kosten bei jedem Schri
 quellen = ["Vorgabe der Inhaberin 18.11.2026"]
 durchsetzung = ["review"]
 faehigkeiten = []
+
+[[norm]]
+id = "S09-MELDEWEG"
+stufe = "soll"
+nur_rollen = ["claude"]
+titel = "Probleme im privaten Werkzeug-Repository melden"
+prompt = "Bewertete Probleme jeglicher Art – zu strenge oder zu lockere Freigaben, Fehler in Werkzeugen, Normen oder Abläufen – meldet Claude mit `normen.py melden` als Issue im privaten Werkzeug-Repository (Abschnitte Ziel, Befund, Beleg, Vorschlag, Betroffene Dateien), nie im öffentlichen claude-tools. Einzelne Sperren und Fehlalarme sammelt das Normen-Protokoll automatisch. Teams melden Probleme im Bericht an Claude."
+begruendung = "Ein Meldeweg mit festen Abschnitten macht aus jeder Meldung einen Arbeitsauftrag für claude-tools; das Ziel bleibt privat (lokale Datei ~/.config/claude-tools/rueckmeldung-repo.txt), der öffentliche Werkzeugkasten nennt es nie."
+quellen = ["Vorgabe der Inhaberin 01.12.2026 und 02.12.2026"]
+durchsetzung = ["review"]
+faehigkeiten = ["rueckmelden"]

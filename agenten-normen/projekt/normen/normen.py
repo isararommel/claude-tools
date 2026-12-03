@@ -3644,16 +3644,77 @@ def _datenschutz_funde(cfg, text: str) -> list[str]:
     return funde
 
 
+MELDE_ABSCHNITTE = ("Ziel", "Befund", "Beleg", "Vorschlag", "Betroffene Dateien")  # v21 (S09): Pflichtabschnitte
+RUECKMELDE_DATEI = "~/.config/claude-tools/rueckmeldung-repo.txt"  # v21: privates Ziel, nur lokal, nie in einem Repository
+REPO_MUSTER = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+")  # kein führendes `-` (gh läse es als Option)
+RUECKMELDE_VORLAGE = "docs/rueckmeldung-vorlage.md (Quelle: claude-tools/multi-ki/projekt/docs/)"
+# Vorlagen-Platzhalter: eine Zeile `<…>` mit Leerzeichen darin; nicht `<!--`, `<https:…>`, `<details>`
+_PLATZHALTER = re.compile(r"^[ \t]*<(?!!--|[A-Za-z][A-Za-z0-9+.-]*:)[^>\n]*\s[^>\n]*>[ \t]*$", re.MULTILINE)
+
+
+def _ohne_codebloecke(text: str) -> str:
+    """Review TD1: Fenced Code Blocks zeilenweise entschärfen – ihr Inhalt zählt als Inhalt des Abschnitts, aber eine
+    `##`-Zeile darin ist keine Überschrift (eingerückt). Öffnend ist nur eine Zeile aus ≥ 3 ` oder ~ plus Info-Text
+    ohne weiteres `; schließend eine Zeile nur aus demselben Zeichen, mindestens so lang; ohne Schluss bis zum Ende.
+    Die Zaunzeilen selbst zählen nicht (ein leerer Block ist leer)."""
+    aus, zaun = [], None
+    for z in text.split("\n"):
+        if zaun is None:
+            m = re.fullmatch(r"[ \t]{0,3}(`{3,}|~{3,})([^`]*)", z)
+            if m:
+                zaun = m.group(1)
+            else:
+                aus.append(z)
+        elif re.fullmatch(rf"[ \t]{{0,3}}{re.escape(zaun[0])}{{{len(zaun)},}}[ \t]*", z):
+            zaun = None
+        else:
+            aus.append("\t" + z)
+    return "\n".join(aus)
+
+
+def _fehlende_abschnitte(text: str) -> list[str]:
+    """v21 (S09): Pflichtabschnitte `## <Abschnitt>`, die fehlen oder an keiner Stelle Inhalt haben (Review TD1:
+    Zeilenenden vereinheitlicht, Überschriften in Codeblöcken zählen nicht, doppelte Überschrift: eine mit Inhalt
+    genügt; `## Ziel:`, `## Ziel ##` und Groß-/Kleinschreibung gleich). Platzhalterzeilen der Vorlage zählen nicht."""
+    text = _ohne_codebloecke(text.replace("\r\n", "\n").replace("\r", "\n"))
+    teile = re.split(r"^##[ \t]+(.+?)[ \t]*$", text, flags=re.MULTILINE)
+    gefuellt = {re.sub(r"[ \t]*(#+|:)$", "", teile[i].strip()).casefold() for i in range(1, len(teile) - 1, 2)
+                if _PLATZHALTER.sub("", teile[i + 1]).strip()}
+    return [f"## {n}" for n in MELDE_ABSCHNITTE if n.casefold() not in gefuellt]
+
+
+def _rueckmelde_ziel(pj: dict) -> tuple[str, str]:
+    """v21: (repo, fehler). `[rueckmeldung].repo` in projekt.toml ist eine ausdrückliche Abweichung je Projekt;
+    sonst genau eine Zeile `<besitzer>/<repo>` aus der lokalen Datei. Beide Wege prüfen dasselbe Muster; Fehler nennen
+    nur die Herkunft, nie den Inhalt."""
+    repo = str(pj.get("rueckmeldung", {}).get("repo", "")).strip()
+    if repo:
+        if not REPO_MUSTER.fullmatch(repo):
+            return "", "Ungültiges Ziel in [rueckmeldung].repo (normen/projekt.toml): erwartet <besitzer>/<repo>."
+        return repo, ""
+    datei = Path(RUECKMELDE_DATEI).expanduser()
+    if not datei.is_file():
+        return "", (f"Kein Ziel: {RUECKMELDE_DATEI} fehlt (eine Zeile <besitzer>/<repo>, ein PRIVATES Repository); "
+                    "abweichend je Projekt [rueckmeldung].repo in normen/projekt.toml.")
+    zeilen = [z.strip() for z in datei.read_text(encoding="utf-8-sig").splitlines() if z.strip()]
+    if len(zeilen) != 1 or not REPO_MUSTER.fullmatch(zeilen[0]):
+        return "", f"Ungültiges Ziel in {RUECKMELDE_DATEI}: erwartet genau eine Zeile <besitzer>/<repo>."
+    return zeilen[0], ""
+
+
 def cmd_melden(a) -> int:
     cfg = laden()
-    pj = cfg["projekt"]
-    repo = pj.get("rueckmeldung", {}).get("repo", "")
     text = Path(a.text_datei).read_text(encoding="utf-8")
     funde = _datenschutz_funde(cfg, a.titel + "\n" + text)
     if funde:
         print("Nicht gesendet – Text enthält möglicherweise Geheimnisse oder personenbezogene Daten:\n  " +
               "\n  ".join(funde), file=sys.stderr)
         return 1
+    fehlend = _fehlende_abschnitte(text)
+    if fehlend:
+        print(f"Nicht gesendet – Abschnitte fehlen oder sind leer (S09, Vorlage {RUECKMELDE_VORLAGE}):\n  " +
+              "\n  ".join(fehlend), file=sys.stderr)
+        return 64
     body = "\n".join([
         f"**Art:** {a.art}  ",
         f"**Projekt:** {ROOT.name}  ",
@@ -3671,16 +3732,17 @@ def cmd_melden(a) -> int:
     if a.trocken:
         print("Trocken – nichts gesendet.")
         return 0
-    if not repo:
-        print("Kein Ziel: [rueckmeldung].repo in normen/projekt.toml eintragen (ein PRIVATES Repository).", file=sys.stderr)
+    repo, fehler = _rueckmelde_ziel(cfg["projekt"])
+    if fehler:
+        print(fehler, file=sys.stderr)
         return 1
     r = subprocess.run(["gh", "repo", "view", repo, "--json", "visibility", "-q", ".visibility"],
                        capture_output=True, text=True)
-    if r.returncode != 0:
-        print(f"Ziel {repo} nicht prüfbar: {r.stderr.strip()}", file=sys.stderr)
+    if r.returncode != 0:  # Review TD1: den privaten Namen nie ausgeben, auch nicht aus der gh-Meldung
+        print(f"Ziel nicht prüfbar: {r.stderr.strip().replace(repo, '<Ziel>')}", file=sys.stderr)
         return 1
     if r.stdout.strip() != "PRIVATE":
-        print(f"Nicht gesendet: {repo} ist nicht privat ({r.stdout.strip()}). Rückmeldungen nur an private Repositories.",
+        print(f"Nicht gesendet: Ziel ist nicht privat ({r.stdout.strip()}). Rückmeldungen nur an private Repositories.",
               file=sys.stderr)
         return 1
     basis = ["gh", "issue", "create", "--repo", repo, "--title", a.titel, "--body-file", str(kopie)]
@@ -3692,9 +3754,10 @@ def cmd_melden(a) -> int:
             print(f"Hinweis: Labels fehlen im Ziel ({', '.join(labels)}; `gh label create` im Rückmelde-Repository) – "
                   "Issue ohne Labels angelegt.")
     if r.returncode != 0:
-        print(f"Senden fehlgeschlagen: {r.stderr.strip()} – Text liegt in {kopie.relative_to(ROOT)}.", file=sys.stderr)
+        print(f"Senden fehlgeschlagen: {r.stderr.strip().replace(repo, '<Ziel>')} – Text liegt in {kopie.relative_to(ROOT)}.",
+              file=sys.stderr)
         return 1
-    print("Gesendet: " + r.stdout.strip())
+    print("Gesendet: " + r.stdout.strip().replace(repo, "<Ziel>"))
     return 0
 
 
@@ -4212,7 +4275,8 @@ def main() -> int:
     p = sub.add_parser("aktualisieren", help="Normen aus der Quelle (claude-tools) neu einspielen")
     p.add_argument("--quelle", default=None, help="Quellordner (Standard: [quelle].pfad aus projekt.toml)")
     p.set_defaults(f=cmd_aktualisieren)
-    p = sub.add_parser("melden", help="Rückmeldung als Issue an das private Repository aus [rueckmeldung].repo")
+    p = sub.add_parser("melden", help="Rückmeldung als Issue an das private Repository aus "
+                       f"{RUECKMELDE_DATEI} (Abweichung: [rueckmeldung].repo)")
     p.add_argument("--art", required=True, choices=MELDE_ARTEN, help="Art der Rückmeldung")
     p.add_argument("--titel", required=True, help="Titel der Rückmeldung")
     p.add_argument("--text-datei", required=True, help="Datei mit dem Rückmeldungstext")

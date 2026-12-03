@@ -61,8 +61,8 @@ versionsdateien = []
 pfad = "~/Documents/Projekte/claude-tools"
 
 [rueckmeldung]
-# Ziel-Repository für Rückmeldungen (meldungen werden per gh issue erstellt).
-# Muss ein PRIVATES Repository sein. Leer = Rückmeldung nicht möglich.
+# Ziel-Repository für Rückmeldungen (per gh issue). v21: leer = Ziel aus ~/.config/claude-tools/rueckmeldung-repo.txt;
+# hier nur als ausdrückliche Abweichung je Projekt eintragen. Muss ein PRIVATES Repository sein.
 repo = ""
 
 # Projektabweichungen von rollen.toml, z. B.:

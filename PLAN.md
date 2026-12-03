@@ -4,11 +4,12 @@
 hier alles, was eine frische Sitzung zum Weiterarbeiten braucht: Stand, nächste Aufgaben mit genug Einzelheiten, offene Fragen.
 Nach jeder erledigten Aufgabe wird diese Datei aktualisiert (abhaken, nächste Aufgabe ausformulieren) und mitcommittet.
 
-*Stand: 02.12.2026 (**v20 auf main**; Paket auf Branch `paket-qs`: **QS** mit vier Büros (design, ux,
-architektur, fue), Korrekturen nach den Gutachten (QS-K), Anleitung „Gutachter-Büros konsultieren“ (QS-A) –
-**abgenommen mit der Inhaberin, Merge per PR**; danach Projektsitzungen informieren (neuer Abschnitt in
-`multi-ki-ablauf.md` kommt dort als `.vorlage` an → Übernahme ausdrücklich nennen); nächste Pakete: **TD1** (zuerst
-Rückmelde-Repository aus lokaler Datei), **QS-S** (Büros selbstständig, Fragen an die Inhaberin offen), dann **VL**
+*Stand: 02.12.2026 (**v20 auf main**; **QS gemergt** (PR #51, main f0f14fa, `--klein` mit Begründung): vier Büros
+(design, ux, architektur, fue), Korrekturen QS-K, Anleitung QS-A; acht Projektsitzungen per SendMessage informiert
+(einrichten.sh, `.vorlage` von multi-ki-ablauf übernehmen). Offen bei der Inhaberin: 12 `.bak` (3 davon in
+`~/.claude/agents/`) entfernen, danach echte Büros auf die Nachträge aus 7859822 bringen (deny Bash/Agent/NotebookEdit);
+offene Büro-Sitzungen neu starten; F&E-Gutachten ans auftraggebende Projekt geben? Branch `paket-td1`: **TD1 umgesetzt (v21 committet, f1d8fe0), offen: Review-Bericht und
+Merge**, danach **QS-S** (Büros selbstständig, Fragen an die Inhaberin offen), dann **VL**
 (eine Quelle `vorlage/`), dann **DT** (Design-Team, Fragen an die Inhaberin offen); **HD** (Skriptdateien wie Befehle zerlegen, Folgepaket aus HT) – Platz in der Reihenfolge entscheidet die
 Inhaberin; danach D2 nach Entscheidung der Inhaberin, sonst E; Kandidat für die nächste Normen-Version: `_cd_basis` folgt
 wirkungslosem `cd` (Befund unter V15b-2) und G9/Sitzungsprobe-Befunde (a)/(b) aus dem Beweislauf unter R; offen: A2 Punkte 4–6, G, H)*
@@ -36,8 +37,8 @@ wirkungslosem `cd` (Befund unter V15b-2) und G9/Sitzungsprobe-Befunde (a)/(b) au
   Handarbeit (CLAUDE-Abschnitt wird nicht ersetzt: PLAN-, Fable-Zeile und Regel 8 von Hand; `docs/multi-ki-ablauf.md` kommt als `.vorlage`).
 - Bekannte Grenzen: `disallowedTools: advisor` wirkt nicht (Probe 16.11., Sperre nur per Anweisung); `~/.vibe/config.toml`
   braucht vollständige Modelleinträge (Server-Liste lieferte nur GLM-5.3 Flash); N03 sperrt `*.secret` auch in Temp (entschieden).
-- Rückmeldungen der Projekte: offene Issues im privaten Rückmelde-Repository (`[rueckmeldung].repo` der Projekte) und lokale
-  Kopien unter `<projekt>/.normen/rueckmeldungen/`. Kommentieren/Schließen nur nach Rückfrage.
+- Rückmeldungen der Projekte: offene Issues im privaten Rückmelde-Repository (Ziel aus `~/.config/claude-tools/rueckmeldung-repo.txt`) und lokale
+  Kopien unter `<projekt>/.normen/rueckmeldungen/`. Seit v21: zu Sitzungsbeginn übertragen und kommentieren (CLAUDE.md); Schließen nur nach Rückfrage.
 - Nach jedem Normen-Release die anderen Claude-Code-Sitzungen per `ListAgents`/`SendMessage` informieren.
 - Bekannter Hook-Fehlalarm: Liegt der Arbeitsordner einer *anderen* Projektsitzung hier, sperrt deren Hook Befehle mit `>`.
 - **`normen.py aktualisieren` liest den Arbeitsbaum dieses Ordners** (`[quelle].pfad`), also den gerade ausgecheckten Branch,
@@ -918,7 +919,13 @@ festlegen, Kosten je Lauf), warten, Gutachten ins Projekt kopieren. Vorher klär
 Rückmelde-Repository), wirken `agent`/`deny`/Schreibsperre auch mit `-p` (bisher nur interaktiv gemessen), fehlendes
 Recht → Fehler statt Wiederholung mit mehr Rechten, S06/N07 (Skript startet Claude) – ggf. Normfrage. Rechte je Rolle:
 Lesen nur `//<gegenstand>/**` je Auftrag; F&E `allow` WebSearch/WebFetch, dafür kein Projektzugriff (Abflussweg); UX
-Chrome-Seitenfreigaben bleiben bei der Inhaberin (nie ganz unbeaufsichtigt). Fragen an die Inhaberin: siehe Bericht.
+Chrome-Seitenfreigaben bleiben bei der Inhaberin (nie ganz unbeaufsichtigt).
+**Entschieden (Inhaberin 02.12.):** (1) **Stufe 2 bauen** (Startwerkzeug für den Büro-Weg ohne die Inhaberin, eigenes
+Paket nach TD1). (2) F&E bekommt **keinen** Projektzugriff, nur Web. (3) Im F&E-Büro kamen nach ihrer Erinnerung keine
+Rückfragen – **Anforderung: es soll immer so sein** (Abnahmekriterium für Stufe 2: ein Lauf je Rolle ohne eine
+einzige Rückfrage, gemessen mit `claude -p`; jede Rückfrage = Fehler, Ursache als enge `allow`-Regel beheben).
+(4) `.bak` gelöscht, echte Büros auf 7859822 gebracht (nur settings.json, Unterschied = neue deny-Einträge; Nachlauf
+Exit 0, keine `.vorlage`/`.bak`). (6) F&E-Gutachten per SendMessage an die auftraggebende Projektsitzung (Pfad + Kurzfassung).
 **Messung 02.12. (Büro ux, Desktop-App, Inhaberin):** ✅ Edit an `CLAUDE.md` gesperrt („denied by your permission
 settings“, deny-Regel A1), ✅ `ausgang/probe.txt` geschrieben (danach von Claude entfernt), ✅ Write nach
 `~/.claude/` gesperrt (A2 geschlossen). Das Büro meinte, in seiner `settings.json` stehe nur
@@ -956,6 +963,85 @@ Nachträgen (deny ohne Bash/Agent/NotebookEdit) – Aktualisieren braucht erst d
    fragt nur, wenn die Datei fehlt; `normen.py melden` nennt sie in der Fehlermeldung. Datei anlegen außerhalb des
    Projekts → Freigabe der Inhaberin (Besitzer-Kennung erfragen). Bestehende Projekte mit leerem `repo` beim
    nächsten Versionsschritt nachtragen. Änderung an der Normen-Quelle → Versionsschritt, Zustimmung der Inhaberin.
+   **✅ 02.12.:** Inhaberin nannte den Besitzer (wie überall: der GitHub-Name der Inhaberin); lokale Datei
+   `~/.config/claude-tools/rueckmeldung-repo.txt` mit ihrer Freigabe angelegt (Inhalt nur dort, nicht im Repository).
+   Offen: Skript-, Doku- und `melden`-Änderung umsetzen (Paket TD1, Branch `paket-td1`).
+
+**TD1 – Entscheidungen der Inhaberin (02.12.):** TD1-1 „Kopien, nur wenn unverändert“: `einrichten-hier.sh` löscht am
+Ende einer erfolgreichen Einrichtung sich selbst und `NEUES-REPOSITORY.md` im Projekt, **nur** wenn byte-gleich mit
+claude-tools (aus der Quelle wiederherstellbar); geänderte Kopien bleiben mit Hinweis. TD1-2 „feste Abschnitte“:
+`normen.py melden` verlangt im Text die Abschnitte Ziel, Befund, Beleg, Vorschlag, Betroffene Dateien.
+**TD1 – Entwurf Schnittstellen (vor Advisor):** eine Normen-Version **v21** für alle drei Teile.
+(A) Rückmelde-Repository (**nach Advisor geändert**: `normen/projekt.toml` ist eingecheckt – der private Name darf
+dort nicht hinein, sonst steht er in jedem öffentlichen Projekt): `normen.py melden` liest das Ziel zur Laufzeit aus
+`~/.config/claude-tools/rueckmeldung-repo.txt` (eine Zeile `<besitzer>/<repo>`, Muster prüfen); `[rueckmeldung].repo`
+in `projekt.toml` nur als ausdrückliche Abweichung je Projekt (Rangfolge wie `$CLAUDE_TOOLS`, keine Altlast). Privat-
+Prüfung per `gh` bleibt. `NEUES-REPOSITORY.md` Frage 6 nur, wenn die Datei fehlt. Gilt sofort auch für bestehende
+Projekte und claude-tools selbst. Tests, die `melden`/`einrichten.sh` starten, brauchen ein Temp-HOME.
+(B) Aufräumen: am Ende von `einrichten-hier.sh` nach Exit 0 des Installationsskripts: je Datei unverändert gegenüber
+**irgendeiner eingecheckten Fassung** der Quelle (`git -C <quelle> hash-object` der Kopie + `cat-file -e`, so zählen
+auch ältere unveränderte Kopien) → `rm -- "${ZIEL:?}/<datei>"`, sonst Hinweis „geändert, bleibt liegen“. Kopf
+„mehrfach ausführbar“ anpassen (nach dem Aufräumen ist das Skript weg; erneut aus claude-tools kopieren). Schritt in
+`NEUES-REPOSITORY.md` beschreiben („danach darf es weg“ entfällt). Keine Tests vorhanden → neuer Test.
+(C) Meldeweg: `melden` prüft vor dem Senden (auch `--trocken`) die Überschriften `## Ziel`, `## Befund`, `## Beleg`,
+`## Vorschlag`, `## Betroffene Dateien` (je nicht leer), sonst Exit 64 mit Liste der fehlenden; Vorlage
+`docs/rueckmeldung-vorlage.md` (multi-ki) zum Kopieren. Normtext: neue Soll-Norm **S09-MELDEWEG** („Probleme jeglicher
+Art – Fehlalarme, zu strenge oder zu lockere Freigaben, Fehler in Werkzeugen, Normen oder Abläufen – meldet Claude mit
+`normen.py melden` als Issue im privaten Werkzeug-Repository aus `[rueckmeldung].repo`, mit den Abschnitten …; nie im
+öffentlichen claude-tools. Teams melden Probleme im Bericht an Claude.“; nur Hauptsitzung), dazu Verweise in
+`multi-ki-ablauf.md`, `NEUES-REPOSITORY.md`, CLAUDE.md-Vorlage, Agent-Vorlagen. Tests: `test_v4.py`/`test_hook_luecken.py`
+nutzen `melden` mit freiem Text → Testtexte um die Abschnitte ergänzen (Claude; Teständerung wegen Entscheidung).
+**Advisor 02.12. (S07-1/-5), offen bei der Inhaberin:** (1) Wortlaut S09 bestätigen; S09 nur für *bewertete*
+Probleme – Fehlalarme/Sperren sammelt schon das Normen-Protokoll automatisch (462 Einträge unausgewertet), kein zweiter
+Kanal; ein Verweis in `multi-ki-ablauf.md` genügt (S09 erreicht über `kurz.md` jede Sitzung). (2) `rueckmelden =
+fragen` für Claude in `rollen.toml`: jede echte Meldung löst eine Rückfrage aus – so lassen (S09 beschreibt dann
+`--trocken` + gesammeltes Senden) oder auf `ja` stellen (nur Inhaberin). (3) Zweite Hälfte TD1-2 fehlt: Wer leitet
+Issues aus dem privaten Repository als Arbeitsauftrag an claude-tools weiter, in welcher Form, neutralisiert für das
+öffentliche PLAN.md? (Vorschlag: die claude-tools-Sitzung liest offene Issues per `gh`, schreibt je Issue einen
+neutralen Eintrag unter „Rückmeldungen“ in PLAN.md und kommentiert das Issue mit dem Verweis.) v21 enthält nur TD1;
+übrige Kandidaten → v22. Nach dem Merge die beiden heute verteilten Einrichtungskopien (zwei neue Projekte) mit
+Freigabe ersetzen.
+**✅ Antworten der Inhaberin (02.12.):** (1) S09-MELDEWEG im Wortlaut bestätigt: „Bewertete Probleme jeglicher Art –
+zu strenge oder zu lockere Freigaben, Fehler in Werkzeugen, Normen oder Abläufen – meldet Claude mit `normen.py
+melden` als Issue im privaten Werkzeug-Repository (Abschnitte Ziel, Befund, Beleg, Vorschlag, Betroffene Dateien),
+nie im öffentlichen claude-tools. Einzelne Sperren und Fehlalarme sammelt das Normen-Protokoll automatisch. Teams
+melden Probleme im Bericht an Claude.“ (Soll, nur Hauptsitzung). (2) `rueckmelden = ja` für die Rolle claude in
+`rollen.toml` (Ziel immer privat, `gh`-Prüfung und Datenschutz-Filter bleiben; Hook-Regel zu `rueckmelden` prüfen).
+(3) Weiterleitung durch die claude-tools-Sitzung: zu Sitzungsbeginn offene Issues des privaten Repositorys per `gh`
+lesen, je Issue neutraler Eintrag unter „Rückmeldungen“ in PLAN.md (ohne private Namen), Issue mit Verweis
+kommentieren (→ Satz in `CLAUDE.md` von claude-tools „Zu Beginn jeder Sitzung …“, Ziel aus der lokalen Datei).
+**✅ Umsetzung 02.12. (Branch `paket-td1`, v21 committet, nicht gemergt):** `normen.py melden`: Ziel aus der lokalen
+Datei (`_rueckmelde_ziel`, streng eine Zeile, Fehler nennen nur den Pfad; `projekt.toml` hat Vorrang),
+Pflichtabschnitte (`_fehlende_abschnitte`, Exit 64, nach Datenschutz-Prüfung, vor der Kopie); `einrichten-hier.sh`
+räumt auf (`main "$@"; exit $?`, Vergleich ohne Pipe – `| grep -q` + pipefail gab sporadisch SIGPIPE-Fehlschlag,
+gefunden im Test); S09 in `normen.toml`, `rueckmelden = ja`, `docs/rueckmeldung-vorlage.md` (multi-ki/einrichten.sh legt
+sie an), CHANGELOG v21, Weiterleitungssatz in `CLAUDE.md`. Tests: `test_einrichten_hier.py` neu (eigene Temp-Quelle),
+`test_v4.py`/`test_hook_luecken.py` mit Temp-HOME (sonst echtes Issue!) und Abschnitten. Doku (NEUES-REPOSITORY,
+multi-ki-ablauf, Agent-Vorlagen) von gemini-analyst, geprüft. Abnahme: `make test` Exit 0, `pruefen --diff` 0 Fehler.
+Advisor vor der Kernlogik ✅ (S07-2).
+**✅ Review 03.12.:** Bericht `docs/reviews/2026-12-02-paket-td1.md` (23 Befunde, Code-Befunde behoben mit Tests;
+Mistral fiel aus: Modell nicht verfügbar/HTTP 502), Advisor vor Merge ✅. **Entscheidungen der Inhaberin 03.12.:** (1) Sitzungsname
+in Commit-Texten → **entschieden: zusammenfassen** (erledigt). (2) NEUES-REPOSITORY nach
+Schritt 4 löschen + Verweis: **entschieden, so lassen**. (3) Inhaberin: keine wiederkehrende Frage nach dem Ziel → in der Ankündigung `[rueckmeldung].repo` leeren lassen (lokale Datei gilt).
+`Mergereif: ja` gesetzt.
+**Nächster Schritt:** PR, `normen.py merge <PR>` → hier `main` auschecken und pullen (Quelle = Arbeitsbaum) → Sitzungen informieren (mit **Quell-Commit und Version** in der Ankündigung) → die zwei heute
+verteilten Einrichtungskopien mit Freigabe ersetzen; bestehende Projekte mit gesetztem `[rueckmeldung].repo` prüfen
+(Eintrag ist jetzt Abweichung – leeren, damit der Name nicht eingecheckt bleibt? Inhaberin fragen).
+**Befund 02.12. (Projektsitzung):** Eine Projektsitzung hat während der Umsetzung aus diesem Arbeitsbaum eingerichtet und
+dabei den unfertigen v21-Stand bekommen (bekannte Grenze: Quelle = ausgecheckter Branch); sie hat selbst auf v20
+zurückgesetzt. Vorschläge von dort → Kandidaten v22: (a) `einrichten.sh`/`aktualisieren` warnen oder verweigern, wenn
+die Quelle nicht auf `main` steht oder ungecommittete Änderungen hat; (b) Option „nur Ablauf/Doku, ohne Normen“;
+(c) `.geminiignore.vorlage` enthält keine Projekt-Sperrpfade – wer sie blind übernimmt, verliert sie (Hinweis in der
+Ausgabe oder Sperrpfade einsetzen); (d) aus dem Review: `einrichten-hier.sh` erkennt `--test=…` nicht und hält ` --test ` in einem Wert für die Option (vorbestehend seit v18). **Halte-Hinweis** an sieben Projektsitzungen geschickt (nicht einrichten/aktualisieren
+bis zur Ankündigung; wer seit ~20:15 v21 hat, meldet sich). Nach dem Merge: Freigabe-Ankündigung an alle; Antworten
+auswerten. Nacharbeit nach Advisor (8ecb998): Platzhalterzeilen `<…>` zählen nicht als Inhalt, KONZEPT/PLAN-Verweise.
+**Antworten auf den Halte-Hinweis:** alle sieben; sechs auf v20. **Ausnahme (eine Projektsitzung):** eine frühere Sitzung
+hat um 21:27 aus dem damaligen Arbeitsbaum (HEAD 4aba614 plus ungecommittete v21-Änderungen) eingespielt und mit
+Freigabe der Inhaberin nach main gemergt (dortiger PR #6). Unterschied zum jetzigen v21: im Wesentlichen nur die
+Platzhalter-Prüfung aus 8ecb998. **Entschieden (Inhaberin 02.12.):** Zwischenstand behalten, nach dem Merge dort `aktualisieren`.
+Zusatz zu v22-(a): auch `pruefen` in Projekten liest den Arbeitsbaum („Quelle hat Normen v21“ vor dem Merge).
+Selbst umgesetzt statt mistral-team: `melden` und Aufräumen sind heikle Kernlogik (Datenschutz, Löschen), Tests darf
+nur Claude ändern.
 
 ### Rückmeldungen 27.11. (noch nicht eingeplant)
 

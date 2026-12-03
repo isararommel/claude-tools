@@ -14,6 +14,13 @@ Sprache: **Deutsch**. Konzept: `KONZEPT.md`. Testbefehl: `make test`.
   `~/.config/claude-tools/privat-begriffe.txt` (liegt bewusst nicht im Repository).
 - Die Inhaberin heißt in den Normen nur `inhaberin` bzw. `{inhaberin}`; der Anzeigename steht in der projekt.toml jedes Projekts.
 - Rückmeldungen aus Projekten (`normen.py melden`) kommen nie als Issue in dieses Repository, sondern in ein privates.
+- **Weiterleitung (v21):** Zu Beginn jeder Sitzung die offenen Issues des privaten Rückmelde-Repositorys lesen
+  (`gh issue list --repo "$(cat ~/.config/claude-tools/rueckmeldung-repo.txt)" --state open --json number,title,body,comments`;
+  fehlt die Datei, den Schritt überspringen und es im Bericht nennen). Issues mit einem Kommentar „In PLAN.md übertragen“
+  überspringen. Für jedes übrige Issue einen neutralen Eintrag unter „Rückmeldungen“ in PLAN.md schreiben (Ziel, Befund,
+  Vorschlag, betroffene Dateien – ohne private Namen von Projekten, Servern oder Personen) und auf dem aktuellen Branch
+  committen. Danach das Issue kommentieren: „In PLAN.md übertragen (claude-tools, <Datum>, Abschnitt Rückmeldungen)“.
+  Schließen nur nach Rückfrage.
 
 ## Quelle und Kopie
 - `agenten-normen/` und `multi-ki/` sind die **Quelle**. `normen/`, `.claude/`, `.vibe/`, `.githooks/`, `AGENTS.md`,
