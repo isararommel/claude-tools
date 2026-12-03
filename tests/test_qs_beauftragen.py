@@ -169,6 +169,9 @@ def main():
             deny = liste(argv, "--disallowedTools")
             check("1 deny geheim", all(f"Read({g}/{m})" in deny for m in GEHEIM), deny)
             check("1 deny index", f"Read({rp(b / 'ausgang' / 'INDEX.md')})" in deny, deny)
+            check("1 deny web", "WebSearch" in deny and "WebFetch" in deny, deny)
+            i = argv.index("--max-budget-usd")
+            check("1 budget standard 2", argv[i + 1] == "2.0", argv[i + 1])
 
         # 2. Datei als Gegenstand → ohne /**; fremde Aufträge des Büros sind verboten
         r = u.lauf("architektur", "datei", "--gegenstand", str(u.gegenstand / "app.py"))
@@ -300,7 +303,7 @@ def main():
         check("11 rolle exit 1", r.returncode == 1, r.stderr)
         r = u.lauf("architektur", "kein-gegenstand")
         check("11 ohne gegenstand exit 64", r.returncode == 64, r.stderr)
-        for wert in ("0", "inf", "nan", "21"):
+        for wert in ("0", "inf", "nan", "10.5"):
             r = u.lauf("architektur", "budget-x", "--gegenstand", str(u.gegenstand), "--budget", wert)
             check(f"11 budget {wert} exit 64", r.returncode == 64, r.stderr)
         r = u.lauf("architektur", "zeit-x", "--gegenstand", str(u.gegenstand), "--zeitlimit", "7201")
@@ -403,6 +406,25 @@ def main():
         r = u.lauf("architektur", "belegt", "--gegenstand", str(u.gegenstand))
         check("15 büro belegt exit 1", r.returncode == 1 and "arbeitet gerade" in r.stderr, r.stderr)
         os.close(sperre)
+        # 16. Advisor vor dem Merge: Projektwurzel als Gegenstand, viele harte Links, F&E ohne Projektpfad
+        r = u.lauf("architektur", "wurzel", "--gegenstand", str(u.projekt))
+        check("16 projektwurzel exit 0", r.returncode == 0, r.stderr)
+        a = u.aufrufe()
+        check("16 .git gesperrt", a and f"Read({rp(u.projekt)}/**/.git/**)" in liste(a[0]["argv"], "--disallowedTools"))
+        viele = u.projekt / "viele"
+        viele.mkdir()
+        for i in range(201):
+            os.link(aussen, viele / f"d{i}.txt")
+        vorher = sorted(p.name for p in (b / "eingang").iterdir())
+        r = u.lauf("architektur", "viele-links", "--gegenstand", str(viele))
+        check("16 viele harte links exit 64", r.returncode == 64 and "harten Links" in r.stderr, r.stderr)
+        check("16 titel frei", sorted(p.name for p in (b / "eingang").iterdir()) == vorher)
+        for i in range(201):
+            (viele / f"d{i}.txt").unlink()
+        r = u.lauf("fue", "ohne-pfad")
+        auftrag = (u.buero("fue") / "eingang" / f"{DATUM}-ohne-pfad" / "auftrag.md").read_text(encoding="utf-8")
+        check("16 fue ohne projektpfad", r.returncode == 0 and str(u.projekt) not in auftrag, auftrag)
+
         check("15 nichts draußen", sorted(p.name for p in (u.basis / "draussen").iterdir()) == ["f.md", "geheim.txt"],
               sorted(p.name for p in (u.basis / "draussen").iterdir()))
 

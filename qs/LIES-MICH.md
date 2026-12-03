@@ -63,7 +63,7 @@ aufrufen, genau so wie in der allow-Regel unten – sonst greift die Regel nicht
 | `--fragen` | ja | Textdatei **im Projekt**, höchstens 20 000 Byte, z. B. `1. Ist die Anmeldung sicher?` je Zeile; nur `fue` ruft hier genannte URLs ab, die anderen Rollen sehen sie nur als Text |
 | `--gegenstand` | außer `fue` | Datei oder Ordner **im Projekt**, mehrfach möglich; bei `fue` verboten |
 | `--modell` | nein | Standard `sonnet` |
-| `--budget` | nein | Obergrenze in USD, Standard 5, höchstens 20 |
+| `--budget` | nein | Obergrenze in USD, Standard 2, höchstens 10 |
 | `--zeitlimit` | nein | Sekunden, Standard 1800, höchstens 7200 |
 
 - **Rechte je Lauf:** Lesen nur im Gegenstand, ohne Geheimnis-Muster (`.env*`, `*.pem`, `*.key`, `*.secret`, `*.p12`,
@@ -98,7 +98,10 @@ aufrufen, genau so wie in der allow-Regel unten – sonst greift die Regel nicht
   ```
 
   Zweitens entscheidet danach die eigene Berechtigungsprüfung von Claude Code. Ohne Rückfrage geht es nur mit einer
-  allow-Regel in `.claude/settings.json` des Projekts (absoluter Pfad):
+  allow-Regel in `.claude/settings.json` des Projekts (absoluter Pfad). Sie wirkt nur in einem Ordner, dem Claude Code
+  vertraut (Vertrauensdialog einmal bestätigt); gemessen: Die Regel selbst lässt den Aufruf durch, in einem nie
+  bestätigten Ordner griffen allow-Regeln aus der Projektdatei dagegen gar nicht. Ein `cd` in ein anderes
+  Repository vor dem Aufruf bleibt eine Rückfrage, also abgelehnt – die Sitzung erreicht nur ihr eigenes Projekt.
 
   ```json
   { "permissions": { "allow": ["Bash(/Users/<name>/Projekte/claude-tools/qs/beauftragen.py auftrag:*)"] } }

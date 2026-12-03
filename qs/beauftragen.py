@@ -36,15 +36,17 @@ VERBOTENE_ZEICHEN = set("*?[]{}()\\,\"'!:\x7f")
 SPERRORTE = (".claude", ".claude.json", ".ssh", ".config", ".aws", ".gnupg", ".netrc", "Library")  # relativ zu HOME
 GEHEIM_MUSTER = ("**/.env*", "**/*.pem", "**/*.key", "**/*.secret", "**/*.p12", "**/*.pfx", "**/*.tfstate*",
                  "**/id_rsa*", "**/id_ed25519*", "**/id_ecdsa*", "**/.npmrc", "**/.pypirc", "**/.netrc",
-                 "**/.git-credentials", "**/credentials*.json", "**/.git/**")
-GEHEIM_DATEI = re.compile(r"(\.env.*|.*\.(pem|key|secret|p12|pfx)|.*\.tfstate.*|id_(rsa|ed25519|ecdsa).*|\.npmrc|\.pypirc"
-                          r"|\.netrc|\.git-credentials|credentials.*\.json)", re.IGNORECASE)
+                 "**/.git-credentials", "**/credentials*.json", "**/*.kdbx", "**/.htpasswd", "**/*.tfvars",
+                 "**/.git/**")
+GEHEIM_DATEI = re.compile(r"(\.env.*|.*\.(pem|key|secret|p12|pfx|kdbx|tfvars)|.*\.tfstate.*|id_(rsa|ed25519|ecdsa).*"
+                          r"|\.npmrc|\.pypirc|\.netrc|\.git-credentials|\.htpasswd|credentials.*\.json)", re.IGNORECASE)
 ANLAGE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,100}")
 STEUERDATEI = {"claude.md", "claude.local.md", "agents.md", "gemini.md"}
 MAX_KOPIE = 5_000_000
+MAX_HARTE_LINKS = 200
 PFLICHT_DENY = ("Bash", "Agent", "NotebookEdit", "Edit(~/.claude/**)", "Edit(~/.claude.json)")
 DATENVOLUME = Path("/System/Volumes/Data")  # macOS-Firmlinks: /Users liegt auch unter diesem Pfad
-MAX_BUDGET, MAX_ZEIT, MAX_FRAGEN = 20.0, 7200, 20_000
+MAX_BUDGET, MAX_ZEIT, MAX_FRAGEN = 10.0, 7200, 20_000  # gemessen je Lauf mit sonnet höchstens ≈ 0,75 USD
 
 
 class Abbruch(Exception):
@@ -126,6 +128,7 @@ def harte_links(ordner: Path) -> list[Path]:
     """Dateien mit mehreren harten Links im Gegenstand: können Inhalte von außerhalb sein (Gemini F1)."""
     aus = []
     for wurzel, ordner_namen, dateien in os.walk(ordner):  # folgt keinen Symlinks
+        ordner_namen[:] = [n for n in ordner_namen if n.lower() != ".git"]  # .git ist ohnehin gesperrt
         for name in dateien:
             p = Path(wurzel) / name
             try:
@@ -134,6 +137,9 @@ def harte_links(ordner: Path) -> list[Path]:
                 continue
             if not os.path.islink(p) and st.st_nlink > 1:
                 aus.append(p)
+                if len(aus) > MAX_HARTE_LINKS:  # z. B. pnpm-node_modules: Befehlszeile liefe über
+                    raise Abbruch(64, f"Gegenstand {ordner} enthält mehr als {MAX_HARTE_LINKS} Dateien mit mehreren "
+                                      "harten Links – engeren Gegenstand wählen (z. B. ohne node_modules)")
     return aus
 
 
@@ -210,6 +216,8 @@ def regeln(rolle: str, gegenstaende: list[Path], buero: Path, ordner: str) -> tu
     erlaubt.append(f"Edit({_regelpfad(buero / 'ausgang' / ordner)}/**)")
     if rolle == "fue":
         erlaubt += ["WebSearch", "WebFetch"]
+    else:  # kein Abflussweg für Rollen mit Projektzugriff, auch wenn ein Agent die Werkzeuge einmal hätte
+        verboten += ["WebSearch", "WebFetch"]
     for fach in ("eingang", "ausgang"):  # andere Aufträge und Gutachten im Büro bleiben unsichtbar
         for e in sorted((buero / fach).iterdir()):
             if e.name in (ordner, ".gitkeep"):
@@ -259,13 +267,13 @@ def gesamturteil(text: str) -> str:
     return "(nicht gefunden)"
 
 
-def auftrag_text(titel, gegenstaende, fragen, projekt, ordner):
+def auftrag_text(titel, gegenstaende, fragen, einreicher, ordner):
     pfade = "\n".join(f"  - `{g}`" for g in gegenstaende) if gegenstaende else "  keiner (nur Web)"
     return (f"# Titel: {titel}\n\n## Gegenstand\n- **Pfad oder Unterlage:**\n{pfade}\n- **Commit:** nicht angegeben\n\n"
             f"## Fragestellung\n{fragen.strip()}\n\n## Rahmen\n- **Grenzen:** Lauf ohne Rückfragen über "
             f"qs/beauftragen.py. Lesen nur im Gegenstand, Schreiben nur nach ausgang/{ordner}/. ausgang/INDEX.md "
             "ergänzt das Werkzeug. Was eine Freigabe bräuchte, ist gesperrt – im Gutachten unter „Nicht geprüft“ "
-            f"nennen.\n\n## Einreicher\nProjekt {projekt} (über qs/beauftragen.py)\n")
+            f"nennen.\n\n## Einreicher\n{einreicher} (über qs/beauftragen.py)\n")
 
 
 def _im_projekt(p: Path, projekt: Path) -> bool:
@@ -273,7 +281,8 @@ def _im_projekt(p: Path, projekt: Path) -> bool:
 
 
 def lies_fragen(roh: str, home: Path, qs: Path, projekt: Path) -> str:
-    """Erst öffnen (ohne Symlink), dann prüfen, dass genau diese Datei im Projekt liegt (Gemini F3)."""
+    """Erst öffnen, dann prüfen, dass genau die geöffnete Datei (Kennung) im Projekt liegt und nur einen harten Link
+    hat; gelesen wird aus dem geöffneten Deskriptor (Gemini F3)."""
     p = Path(os.path.abspath(roh))
     try:
         fd = os.open(os.path.realpath(p), os.O_RDONLY | os.O_NOFOLLOW)
@@ -385,10 +394,13 @@ def cmd_auftrag(a) -> int:
         if os.path.lexists(p) and not _im_projekt(p, projekt):
             raise Abbruch(64, f"{p} zeigt aus dem Projekt hinaus")
 
+    regelwerk = regeln(a.rolle, gegenstaende, buero, ordner)  # vor dem Anlegen: Exit 64 hier verbraucht den Titel nicht
+    einreicher = "Ein Projekt (Name bleibt bei F&E ungenannt)" if a.rolle == "fue" else f"Projekt {projekt}"
     eingang.mkdir(parents=False, exist_ok=False)
-    (eingang / "auftrag.md").write_text(auftrag_text(a.titel, gegenstaende, fragen, projekt, ordner), encoding="utf-8")
+    (eingang / "auftrag.md").write_text(auftrag_text(a.titel, gegenstaende, fragen, einreicher, ordner),
+                                        encoding="utf-8")
     try:
-        return _laufen(a, buero, ordner, gegenstaende, projekt, ziel)
+        return _laufen(a, buero, ordner, regelwerk, projekt, ziel)
     except Abbruch as e:
         e.ordner = f"{eingang} und {ausgang}"
         raise
@@ -398,11 +410,13 @@ def cmd_auftrag(a) -> int:
         raise fehler
 
 
-def _laufen(a, buero: Path, ordner: str, gegenstaende: list[Path], projekt: Path, ziel: Path) -> int:
+def _laufen(a, buero: Path, ordner: str, regelwerk: tuple[list[str], list[str]], projekt: Path, ziel: Path) -> int:
     eingang, ausgang = buero / "eingang" / ordner, buero / "ausgang" / ordner
-    erlaubt, verboten = regeln(a.rolle, gegenstaende, buero, ordner)
+    erlaubt, verboten = regelwerk
     startsatz = (f"Bearbeite den Auftrag eingang/{ordner}/auftrag.md nach der Büroordnung. Schreibe das Gutachten nach "
-                 f"ausgang/{ordner}/gutachten.md. ausgang/INDEX.md nicht lesen und nicht ändern – das ergänzt das "
+                 f"ausgang/{ordner}/gutachten.md; Anlagen nur als einfache Dateien direkt in ausgang/{ordner}/anlagen/ "
+                 "(Namen aus Buchstaben, Ziffern, Punkt, Binde- und Unterstrich, keine CLAUDE.md oder AGENTS.md). "
+                 "ausgang/INDEX.md nicht lesen und nicht ändern – das ergänzt das "
                  "Startwerkzeug.")
     befehl = ["claude", "-p", "--model", a.modell, "--setting-sources", "project", "--strict-mcp-config",
               "--permission-prompts", "none", "--output-format", "json", "--max-budget-usd", str(a.budget),
@@ -470,7 +484,7 @@ def main() -> int:
     p.add_argument("--fragen", required=True, help="Textdatei im Projekt mit den nummerierten Fragen")
     p.add_argument("--gegenstand", action="append", default=[], help="Pfad im Projekt (mehrfach); nicht bei fue")
     p.add_argument("--modell", default="sonnet")
-    p.add_argument("--budget", type=float, default=5.0, help=f"Obergrenze in USD (höchstens {MAX_BUDGET:g})")
+    p.add_argument("--budget", type=float, default=2.0, help=f"Obergrenze in USD (höchstens {MAX_BUDGET:g})")
     p.add_argument("--zeitlimit", type=int, default=1800, help=f"Sekunden (höchstens {MAX_ZEIT})")
     p.set_defaults(f=cmd_auftrag)
     a = ap.parse_args()

@@ -1002,6 +1002,17 @@ nach Tausenden Aufträgen – ggf. alte Aufträge archivieren), Doppelberechnung
 Dateien von außerhalb hart ins Projekt verlinken darf, kann sie nur für die Dauer eines Laufs nicht verstecken – harte
 Links werden beim Start erkannt, nicht während des Laufs. **Kontroll-Lauf** mit haiku nach den Korrekturen: Exit 0,
 0,02 USD, Kopie über Ordner-Deskriptoren und INDEX durch das Werkzeug funktionieren.
+**Vor dem Merge (Advisor S07-4, 03.12.):** Korrekturen: Regeln vor dem Anlegen des Auftrags (Exit 64 verbraucht den
+Titel nicht), harte Links ohne `.git` und mit Obergrenze 200 (pnpm), F&E-Auftrag ohne Projektpfad, Web für Nicht-F&E
+gesperrt, Budget Standard 2/höchstens 10 USD, Geheimnis-Muster erweitert, Anlagen-Regel im Startsatz; 124 Tests.
+Anlagen-Namen aller echten Abnahmeläufe erfüllen die neue Namensregel (gelesen). **Messung Aufruferseite** (Testprojekt
+im Scratchpad per `einrichten.sh`, beide Freigaben wörtlich nach LIES-MICH, `claude -p --permission-prompts none`):
+Normen-Hook gibt frei; `Bash(<abs>/qs/beauftragen.py auftrag:*)` lässt den Aufruf durch (über `--allowedTools` und
+`--settings` gemessen, Exit 64 des Werkzeugs wie erwartet); aus `.claude/settings.json` griff im nie bestätigten
+Scratchpad-Ordner keine allow-Regel (auch die vorhandene `Bash(vibe:*)` nicht) → wirkt nur in vertrauten Ordnern
+(in echten Projekten bestätigt die Inhaberin den Dialog; dort nicht gemessen). `cd <anderes Repo> && …` → abgelehnt
+(cd außerhalb des Arbeitsordners braucht Freigabe) → Reichweite bleibt das eigene Projekt. Angehängtes `; echo` →
+abgelehnt (zusammengesetzte Befehle brauchen je Teil eine Regel).
 **Stand der Fragen an die Inhaberin:** ✅ (1) `qs-ort.txt` angelegt, ✅ (2) Büros aktualisiert (zweimal), ✅ (3) Abnahme
 je Rolle (Runde 1 und 2, Kriterium „keine Ablehnung“ erfüllt). Offen (4): Für Projekte, die das Werkzeug nutzen sollen,
 Vertraut-Eintrag in `normen/projekt.toml` und allow-Regel `Bash(<absoluter pfad>/qs/beauftragen.py auftrag:*)` in
