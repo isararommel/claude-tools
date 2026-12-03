@@ -4,12 +4,13 @@
 hier alles, was eine frische Sitzung zum Weiterarbeiten braucht: Stand, nächste Aufgaben mit genug Einzelheiten, offene Fragen.
 Nach jeder erledigten Aufgabe wird diese Datei aktualisiert (abhaken, nächste Aufgabe ausformulieren) und mitcommittet.
 
-*Stand: 02.12.2026 (**v20 auf main**; **QS gemergt** (PR #51, main f0f14fa, `--klein` mit Begründung): vier Büros
-(design, ux, architektur, fue), Korrekturen QS-K, Anleitung QS-A; acht Projektsitzungen per SendMessage informiert
-(einrichten.sh, `.vorlage` von multi-ki-ablauf übernehmen). Offen bei der Inhaberin: 12 `.bak` (3 davon in
+*Stand: 03.12.2026 (**v21 auf main** (PR #52, main 3dd4a45, TD1: Meldeweg S09, Rückmelde-Ziel aus lokaler Datei,
+Aufräumen nach Einrichtung; Review `docs/reviews/2026-12-02-paket-td1.md`); acht Projektsitzungen informiert
+(aktualisieren, `[rueckmeldung].repo` leeren). Hier ist `main` ausgecheckt bzw. Branch `paket-qs-s` – vor dem Arbeiten an
+Normen-Quellen beachten: Projekte spielen aus diesem Arbeitsbaum ein (v22-Kandidat (a) unter TD1). Früher: **QS gemergt**
+(PR #51): vier Büros, Korrekturen QS-K, Anleitung QS-A. Offen bei der Inhaberin: 12 `.bak` (3 davon in
 `~/.claude/agents/`) entfernen, danach echte Büros auf die Nachträge aus 7859822 bringen (deny Bash/Agent/NotebookEdit);
-offene Büro-Sitzungen neu starten; F&E-Gutachten ans auftraggebende Projekt geben? Branch `paket-td1`: **TD1 umgesetzt (v21 committet, f1d8fe0), offen: Review-Bericht und
-Merge**, danach **QS-S** (Büros selbstständig, Fragen an die Inhaberin offen), dann **VL**
+offene Büro-Sitzungen neu starten. Nächste Pakete: **QS-S** (Branch `paket-qs-s`) (Büros selbstständig, Fragen an die Inhaberin offen), dann **VL**
 (eine Quelle `vorlage/`), dann **DT** (Design-Team, Fragen an die Inhaberin offen); **HD** (Skriptdateien wie Befehle zerlegen, Folgepaket aus HT) – Platz in der Reihenfolge entscheidet die
 Inhaberin; danach D2 nach Entscheidung der Inhaberin, sonst E; Kandidat für die nächste Normen-Version: `_cd_basis` folgt
 wirkungslosem `cd` (Befund unter V15b-2) und G9/Sitzungsprobe-Befunde (a)/(b) aus dem Beweislauf unter R; offen: A2 Punkte 4–6, G, H)*
@@ -1024,9 +1025,11 @@ Mistral fiel aus: Modell nicht verfügbar/HTTP 502), Advisor vor Merge ✅. **En
 in Commit-Texten → **entschieden: zusammenfassen** (erledigt). (2) NEUES-REPOSITORY nach
 Schritt 4 löschen + Verweis: **entschieden, so lassen**. (3) Inhaberin: keine wiederkehrende Frage nach dem Ziel → in der Ankündigung `[rueckmeldung].repo` leeren lassen (lokale Datei gilt).
 `Mergereif: ja` gesetzt.
-**Nächster Schritt:** PR, `normen.py merge <PR>` → hier `main` auschecken und pullen (Quelle = Arbeitsbaum) → Sitzungen informieren (mit **Quell-Commit und Version** in der Ankündigung) → die zwei heute
-verteilten Einrichtungskopien mit Freigabe ersetzen; bestehende Projekte mit gesetztem `[rueckmeldung].repo` prüfen
-(Eintrag ist jetzt Abweichung – leeren, damit der Name nicht eingecheckt bleibt? Inhaberin fragen).
+**✅ 03.12.: gemergt** (PR #52, main 3dd4a45, Branch zuvor zu einem Commit zusammengefasst), hier `main` ausgecheckt,
+acht Projektsitzungen mit Commit und Version informiert. Rückmeldungen: eine hat v21 eingespielt (Vorlage und Leeren
+folgen), drei warten auf die Freigabe der Inhaberin in ihrem Projekt; übrige ausstehend. Offen: die zwei am 02.12.
+verteilten `einrichten-hier.sh`-Kopien (neue Projekte) durch die v21-Fassung ersetzen – nur mit Freigabe.
+**TD1 abgeschlossen.**
 **Befund 02.12. (Projektsitzung):** Eine Projektsitzung hat während der Umsetzung aus diesem Arbeitsbaum eingerichtet und
 dabei den unfertigen v21-Stand bekommen (bekannte Grenze: Quelle = ausgecheckter Branch); sie hat selbst auf v20
 zurückgesetzt. Vorschläge von dort → Kandidaten v22: (a) `einrichten.sh`/`aktualisieren` warnen oder verweigern, wenn
