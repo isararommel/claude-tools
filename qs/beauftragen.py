@@ -28,6 +28,7 @@ class Abbruch(Exception):
     def __init__(self, code: int, text: str):
         super().__init__(text)
         self.code = code
+        self.ordner = ""  # nach dem Anlegen des Auftrags: wo Auftrag und Lauf liegen
 
 
 def qs_ort(home: Path) -> Path:
@@ -147,6 +148,15 @@ def cmd_auftrag(a) -> int:
 
     eingang.mkdir(parents=False, exist_ok=False)
     (eingang / "auftrag.md").write_text(auftrag_text(a.titel, gegenstaende, fragen, projekt, ordner), encoding="utf-8")
+    try:
+        return _laufen(a, buero, ordner, gegenstaende, ziel)
+    except Abbruch as e:
+        e.ordner = f"{eingang} und {ausgang}"
+        raise
+
+
+def _laufen(a, buero: Path, ordner: str, gegenstaende: list[Path], ziel: Path) -> int:
+    eingang, ausgang = buero / "eingang" / ordner, buero / "ausgang" / ordner
     startsatz = (f"Bearbeite den Auftrag eingang/{ordner}/auftrag.md nach der Büroordnung. Schreibe das Gutachten nach "
                  f"ausgang/{ordner}/gutachten.md und ergänze ausgang/INDEX.md.")
     befehl = ["claude", "-p", "--model", a.modell, "--setting-sources", "project,local", "--strict-mcp-config",
@@ -155,7 +165,8 @@ def cmd_auftrag(a) -> int:
     print(f"Büro {a.rolle} arbeitet (Modell {a.modell}, Budget {a.budget} USD, Zeitlimit {a.zeitlimit} s) …",
           file=sys.stderr)
     try:
-        lauf = subprocess.run(befehl, cwd=buero, capture_output=True, text=True, timeout=a.zeitlimit)
+        lauf = subprocess.run(befehl, cwd=buero, stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                              timeout=a.zeitlimit)
     except subprocess.TimeoutExpired as e:
         (eingang / "lauf.json").write_text(e.stdout if isinstance(e.stdout, str) else "", encoding="utf-8")
         raise Abbruch(3, f"Zeitlimit {a.zeitlimit} s überschritten")
@@ -218,6 +229,9 @@ def main() -> int:
         return a.f(a)
     except Abbruch as e:
         print(f"Fehler: {e}", file=sys.stderr)
+        if e.ordner:
+            print(f"Auftrag und Lauf liegen unter {e.ordner} (Titel für heute vergeben; ein Gutachten dort wurde nicht "
+                  "kopiert – die Inhaberin entscheidet).", file=sys.stderr)
         return e.code
 
 

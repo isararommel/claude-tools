@@ -954,6 +954,27 @@ dann Kopie nach `<projekt>/docs/gutachten/<datum>-<rolle>-<titel>/` (Ordner, dam
 die Fragen). Büroordnung: Startsatz kann einen Auftrag nennen. Doku `qs/LIES-MICH.md`, zuletzt `multi-ki-ablauf.md`.
 Außerhalb des Projekts (eine gebündelte Frage an die Inhaberin): `qs-ort.txt` anlegen, echte Büros aktualisieren,
 Abnahmeläufe dort, Vertraut-Eintrag je Projekt.
+**QS-S Stufe 2 – Umsetzung 03.12. (Commit 45d847e + Nachträge):** `qs/beauftragen.py`, `tests/test_qs_beauftragen.py`
+(Stub-`claude`, Temp-HOME, 74 ok), Makefile, `qs/buero/CLAUDE.md` (Startsatz darf einen Auftrag nennen), `qs/LIES-MICH.md`
+(Abschnitt Startwerkzeug). **Mistral-Ausfall** (dritter in Folge nach zwei in TD1): Vibe mit glm-5-3 lief 1200 s bis
+`deadline`, 14 Schritte nur Lesen, keine Datei angelegt → nach S03 nicht wiederholt, Claude hat Werkzeug und Tests
+selbst geschrieben (Kernlogik Gegenstand → allow-Regeln war ohnehin für Claude vorgesehen). Kein Team-Review des Codes.
+**Messung nach Advisor (S07-4) 03.12.:** (g) echter Lauf mit sonnet und genau der Argumentliste des Werkzeugs im
+Scratchpad-Büro architektur (Gegenstand 3 Dateien, Fragen erzwingen Suche): Exit 0, `success`, 16 Runden, 0,18 USD,
+`permission_denials` leer, Gutachten mit `anlagen/` und `INDEX.md` geschrieben, Befunde fachlich richtig (SQL- und
+Shell-Injection gefunden). Einzige Warnung: stdin → Werkzeug setzt jetzt `stdin=DEVNULL`. (h) Symlink im Gegenstand nach
+außen (Ordner- und Dateilink): Read abgelehnt („outside allowed working directories“), Grep folgt nicht → Lesen bleibt im
+Gegenstand. (i) Hook-Probe mit voller Befehlszeile (absolute Pfade außerhalb, Umleitung, fue) und Vertraut-Eintrag mit
+`~`-Pfad: frei. **Grenze:** „frei“ heißt nur, dass der Normen-Hook schweigt; Claude Codes eigene Berechtigungsprüfung
+fragt ohne allow-Regel in den Projekt-Einstellungen weiterhin (nicht gemessen, Einstellungen nur durch die Inhaberin).
+Nach Exit 2/3 bleibt der Auftrag liegen (Meldung nennt den Ordner).
+**Offen – gebündelte Frage an die Inhaberin (blockiert die Abnahme und den Merge):** (1) `~/.config/claude-tools/qs-ort.txt`
+mit dem Pfad des echten QS-Ordners anlegen. (2) Echte Büros mit `bash qs/einrichten.sh <qs>` aktualisieren → Exit 3
+(Büroordnung geändert), `.vorlage` übernehmen. (3) Abnahme: ein Lauf je Rolle (architektur, design, ux ohne Browser,
+fue) mit sonnet, je ≈ 0,2–1 USD; Kriterium: `permission_denials` leer. (4) Für Projekte, die das Werkzeug nutzen sollen:
+Vertraut-Eintrag in `projekt.toml` und allow-Regel `Bash(<pfad>/qs/beauftragen.py auftrag:*)` in den Projekt-Einstellungen.
+Danach: Advisor (S07-4), Doku in `multi-ki/multi-ki-ablauf.md` (Ablage-Regel, zuletzt, weil Projekte aus diesem
+Arbeitsbaum einspielen), PR, `normen.py merge`.
 **Messung 02.12. (Büro ux, Desktop-App, Inhaberin):** ✅ Edit an `CLAUDE.md` gesperrt („denied by your permission
 settings“, deny-Regel A1), ✅ `ausgang/probe.txt` geschrieben (danach von Claude entfernt), ✅ Write nach
 `~/.claude/` gesperrt (A2 geschlossen). Das Büro meinte, in seiner `settings.json` stehe nur

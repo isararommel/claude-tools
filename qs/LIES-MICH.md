@@ -61,13 +61,21 @@ bräuchte, wird automatisch abgelehnt (`--permission-prompts none`), und der Lau
   und Dateien. Eine Prüfung im Browser bleibt beim Büro-Weg, weil die Inhaberin dort die Seitenfreigaben erteilt.
 - **Ergebnis:** Das Gutachten landet unter `<projekt>/docs/gutachten/<datum>-<rolle>-<titel>/` (mit `anlagen/`), es wird
   nie überschrieben. Die Rohausgabe des Laufs liegt im Büro unter `eingang/<datum>-<titel>/lauf.json`.
-- **Exit-Codes:** `0` Gutachten kopiert. `2` mindestens eine Ablehnung, die Ursache wird als enge Regel im Werkzeug
-  behoben und der Lauf nicht mit mehr Rechten wiederholt. `3` Lauf gescheitert (Budget, Zeitlimit, kein Gutachten).
+- **Exit-Codes:** `0` Gutachten kopiert. `2` mindestens eine Ablehnung; den Lauf nicht mit mehr Rechten wiederholen,
+  sondern die Ursache melden. `3` Lauf gescheitert (Budget, Zeitlimit, kein Gutachten).
   `1` Umgebung (QS-Ort, Büro, `claude`). `64` Aufruf.
-- **Aufruf aus einer Projektsitzung:** Der Normen-Hook fragt bei Skripten nach. Ohne Rückfrage geht es nur mit einem
-  Eintrag in der `projekt.toml` des Projekts (Freigabe der Inhaberin):
+- **Aufruf aus einer Projektsitzung:** Ohne Rückfrage geht es nur mit zwei Freigaben je Projekt, beide gibt die
+  Inhaberin. Erstens: Der Normen-Hook fragt bei Skripten nach. Er gibt den Aufruf frei, wenn die `projekt.toml` des
+  Projekts diesen Eintrag enthält:
   `[werkzeuge] vertraut = [{pfad = "~/Projekte/claude-tools/qs/beauftragen.py", unterbefehle = ["auftrag"]}]`.
-  Das Werkzeug wird dann direkt aufgerufen, nicht über `python3`. Der Lauf dauert Minuten, deshalb im Hintergrund starten.
+  Zweitens: Schweigt der Hook, entscheidet die eigene Berechtigungsprüfung von Claude Code. Dafür braucht es in den
+  Einstellungen des Projekts eine allow-Regel für genau diesen Aufruf. Das Werkzeug wird direkt aufgerufen, nicht über
+  `python3`. Der Lauf dauert Minuten, deshalb im Hintergrund starten.
+- **Symlinks im Gegenstand:** Ein Link, der aus dem Gegenstand hinauszeigt, wird nicht gelesen (gemessen: Read
+  abgelehnt, Grep folgt ihm nicht). Versucht der Gutachter es trotzdem, endet der Lauf mit Exit 2.
+- **Nach Exit 2 oder 3:** Auftrag und Lauf bleiben im Büro liegen, die Meldung nennt den Ordner. Der Titel ist damit
+  für diesen Tag vergeben. Liegt dort ein brauchbares Gutachten, entscheidet die Inhaberin, ob es verwendet wird; die
+  Regeln werden dafür nicht geweitet.
 - **Kosten:** Modell `--modell` (Standard `sonnet`), Obergrenze `--budget` in USD (Standard 5), `--zeitlimit` in
   Sekunden (Standard 1800).
 

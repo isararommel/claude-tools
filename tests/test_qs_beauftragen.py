@@ -182,6 +182,7 @@ def main():
         r = u.lauf("architektur", "ablehnung", "--gegenstand", str(u.gegenstand), modus="ablehnung")
         check("6 exit 2", r.returncode == 2, r.stderr)
         check("6 meldung", "abgelehnt: Read /x" in r.stderr, r.stderr)
+        check("6 ordner genannt", f"{b / 'eingang' / (DATUM + '-ablehnung')}" in r.stderr, r.stderr)
         check("6 keine kopie", not (u.projekt / "docs" / "gutachten" / f"{DATUM}-architektur-ablehnung").exists())
 
         # 7. Budget → 3
@@ -237,8 +238,10 @@ def main():
         check("11 nie aufgerufen", not u.aufrufe())
 
         # 12. claude nicht im PATH
-        r = u.lauf("architektur", "ohne-claude", "--gegenstand", str(u.gegenstand),
-                   path=f"{Path(sys.executable).parent}:/usr/bin:/bin")
+        nur_python = u.basis / "nur-python"  # nie ein echtes claude neben python3 (Homebrew) erreichen
+        nur_python.mkdir()
+        (nur_python / "python3").symlink_to(sys.executable)
+        r = u.lauf("architektur", "ohne-claude", "--gegenstand", str(u.gegenstand), path=str(nur_python))
         check("12 exit 1", r.returncode == 1 and "claude" in r.stderr, r.stderr)
 
         # 13. Zeitlimit
