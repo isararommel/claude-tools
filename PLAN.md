@@ -4,12 +4,13 @@
 hier alles, was eine frische Sitzung zum Weiterarbeiten braucht: Stand, nächste Aufgaben mit genug Einzelheiten, offene Fragen.
 Nach jeder erledigten Aufgabe wird diese Datei aktualisiert (abhaken, nächste Aufgabe ausformulieren) und mitcommittet.
 
-*Stand: 02.12.2026 (**v20 auf main**; **QS gemergt** (PR #51, main f0f14fa, `--klein` mit Begründung): vier Büros
-(design, ux, architektur, fue), Korrekturen QS-K, Anleitung QS-A; acht Projektsitzungen per SendMessage informiert
-(einrichten.sh, `.vorlage` von multi-ki-ablauf übernehmen). Offen bei der Inhaberin: 12 `.bak` (3 davon in
+*Stand: 03.12.2026 (**v21 auf main** (PR #52, main 3dd4a45, TD1: Meldeweg S09, Rückmelde-Ziel aus lokaler Datei,
+Aufräumen nach Einrichtung; Review `docs/reviews/2026-12-02-paket-td1.md`); acht Projektsitzungen informiert
+(aktualisieren, `[rueckmeldung].repo` leeren). Hier ist `main` ausgecheckt bzw. Branch `paket-qs-s` – vor dem Arbeiten an
+Normen-Quellen beachten: Projekte spielen aus diesem Arbeitsbaum ein (v22-Kandidat (a) unter TD1). Früher: **QS gemergt**
+(PR #51): vier Büros, Korrekturen QS-K, Anleitung QS-A. Offen bei der Inhaberin: 12 `.bak` (3 davon in
 `~/.claude/agents/`) entfernen, danach echte Büros auf die Nachträge aus 7859822 bringen (deny Bash/Agent/NotebookEdit);
-offene Büro-Sitzungen neu starten; F&E-Gutachten ans auftraggebende Projekt geben? Branch `paket-td1`: **TD1 umgesetzt (v21 committet, f1d8fe0), offen: Review-Bericht und
-Merge**, danach **QS-S** (Büros selbstständig, Fragen an die Inhaberin offen), dann **VL**
+offene Büro-Sitzungen neu starten. Nächste Pakete: **QS-S** (Branch `paket-qs-s`) (Büros selbstständig, Fragen an die Inhaberin offen), dann **VL**
 (eine Quelle `vorlage/`), dann **DT** (Design-Team, Fragen an die Inhaberin offen); **HD** (Skriptdateien wie Befehle zerlegen, Folgepaket aus HT) – Platz in der Reihenfolge entscheidet die
 Inhaberin; danach D2 nach Entscheidung der Inhaberin, sonst E; Kandidat für die nächste Normen-Version: `_cd_basis` folgt
 wirkungslosem `cd` (Befund unter V15b-2) und G9/Sitzungsprobe-Befunde (a)/(b) aus dem Beweislauf unter R; offen: A2 Punkte 4–6, G, H)*
@@ -926,6 +927,98 @@ Rückfragen – **Anforderung: es soll immer so sein** (Abnahmekriterium für St
 einzige Rückfrage, gemessen mit `claude -p`; jede Rückfrage = Fehler, Ursache als enge `allow`-Regel beheben).
 (4) `.bak` gelöscht, echte Büros auf 7859822 gebracht (nur settings.json, Unterschied = neue deny-Einträge; Nachlauf
 Exit 0, keine `.vorlage`/`.bak`). (6) F&E-Gutachten per SendMessage an die auftraggebende Projektsitzung (Pfad + Kurzfassung).
+**QS-S Stufe 2 – Messung 03.12. (Claude, `claude -p` 2.1.333, Modell haiku, Test-QS im Scratchpad per `qs/einrichten.sh`):**
+(a) Büro architektur: Agent lädt (Werkzeuge Read/Grep/Glob/Write/Edit/advisor, kein Bash). `--permission-prompts none`
+lehnt jede Rückfrage sofort ab („no approval surface … denied automatically“), steht im JSON unter
+`permission_denials`. Ohne allow-Regel wird auch Write nach `ausgang/` abgelehnt, Lesen außerhalb ebenso. (b) Mit
+`--allowedTools "Read(//<g>/**)" … "Write(//<büro>/ausgang/**)"`: Lesen des Gegenstands und Schreiben in `ausgang/`
+erlaubt; Write nach `eingang/` von der deny-Regel gesperrt („denied by your permission settings“), Read `~/.zshrc`
+automatisch abgelehnt. **Nicht gemessen:** Write außerhalb und Edit an `CLAUDE.md` – das Modell hat beides nicht
+versucht (nur in der Desktop-App am 02.12. gemessen). (c) `--max-budget-usd` überschritten → Exit 1, `is_error: true`,
+`subtype: error_max_budget_usd`. (d) Büro fue mit `--setting-sources project,local`: Agent lädt, WebSearch/WebFetch
+mit allow ohne Ablehnung, `permission_denials` leer; MCP-Hinweistexte der claude.ai-Konnektoren kamen noch an.
+(e) Büro ux mit `--strict-mcp-config`: keine `mcp__`-Werkzeuge, keine MCP-Hinweise – Chrome ist in diesem Weg
+ganz weg (statt Ablehnung). (f) Aufruferseite (Hook, Testprojekt): Skript direkt → „fragen“ (S06, Schreibziel/
+`claude -p` nicht statisch); mit `[werkzeuge].vertraut`-Eintrag und Unterbefehl `auftrag` → frei, anderer
+Unterbefehl oder `python3 <werkzeug>` → gesperrt. **Keine Normänderung nötig**; je Projekt ein Vertraut-Eintrag
+(Freigabe der Inhaberin). Offen: Abnahme mit echtem Modell (sonnet) je Rolle.
+**QS-S Stufe 2 – Plan (Advisor S07-1, 03.12.):** Werkzeug `qs/beauftragen.py auftrag <rolle> --titel <slug> --fragen
+<datei> --projekt <abs> [--gegenstand <abs>]… [--modell sonnet] [--budget 5] [--zeitlimit 1800]`; QS-Ort aus
+`~/.config/claude-tools/qs-ort.txt` (kein Rückfall); legt `eingang/<datum>-<titel>/auftrag.md` an, startet
+`claude -p --setting-sources project,local --strict-mcp-config --permission-prompts none --output-format json` mit
+engen `--allowedTools` (Gegenstand lesen; `ausgang/<ordner>/**` und `ausgang/INDEX.md` schreiben; fue nur Web, kein
+Gegenstand); Erfolg nur bei Exit 0, kein `is_error`, leere `permission_denials`, neues nicht leeres `gutachten.md`;
+dann Kopie nach `<projekt>/docs/gutachten/<datum>-<rolle>-<titel>/` (Ordner, damit `anlagen/`-Links stimmen; nie
+überschreiben). Gegenstand: realpath, nicht `/`, HOME, Vorfahren von HOME/QS-Ort/`~/.claude`, nicht in QS-Ort,
+`~/.claude`, `~/.ssh`, `~/.config`; keine Glob-/Sonderzeichen; Argumente als Liste. `--url` entfällt (S02, URLs in
+die Fragen). Büroordnung: Startsatz kann einen Auftrag nennen. Doku `qs/LIES-MICH.md`, zuletzt `multi-ki-ablauf.md`.
+Außerhalb des Projekts (eine gebündelte Frage an die Inhaberin): `qs-ort.txt` anlegen, echte Büros aktualisieren,
+Abnahmeläufe dort, Vertraut-Eintrag je Projekt.
+**QS-S Stufe 2 – Umsetzung 03.12. (Commit 45d847e + Nachträge):** `qs/beauftragen.py`, `tests/test_qs_beauftragen.py`
+(Stub-`claude`, Temp-HOME, 74 ok), Makefile, `qs/buero/CLAUDE.md` (Startsatz darf einen Auftrag nennen), `qs/LIES-MICH.md`
+(Abschnitt Startwerkzeug). **Mistral-Ausfall** (dritter in Folge nach zwei in TD1): Vibe mit glm-5-3 lief 1200 s bis
+`deadline`, 14 Schritte nur Lesen, keine Datei angelegt → nach S03 nicht wiederholt, Claude hat Werkzeug und Tests
+selbst geschrieben (Kernlogik Gegenstand → allow-Regeln war ohnehin für Claude vorgesehen). Kein Team-Review des Codes.
+**Messung nach Advisor (S07-4) 03.12.:** (g) echter Lauf mit sonnet und genau der Argumentliste des Werkzeugs im
+Scratchpad-Büro architektur (Gegenstand 3 Dateien, Fragen erzwingen Suche): Exit 0, `success`, 16 Runden, 0,18 USD,
+`permission_denials` leer, Gutachten mit `anlagen/` und `INDEX.md` geschrieben, Befunde fachlich richtig (SQL- und
+Shell-Injection gefunden). Einzige Warnung: stdin → Werkzeug setzt jetzt `stdin=DEVNULL`. (h) Symlink im Gegenstand nach
+außen (Ordner- und Dateilink): Read abgelehnt („outside allowed working directories“), Grep folgt nicht → Lesen bleibt im
+Gegenstand. (i) Hook-Probe mit voller Befehlszeile (absolute Pfade außerhalb, Umleitung, fue) und Vertraut-Eintrag mit
+`~`-Pfad: frei. **Grenze:** „frei“ heißt nur, dass der Normen-Hook schweigt; Claude Codes eigene Berechtigungsprüfung
+fragt ohne allow-Regel in den Projekt-Einstellungen weiterhin (nicht gemessen, Einstellungen nur durch die Inhaberin).
+Nach Exit 2/3 bleibt der Auftrag liegen (Meldung nennt den Ordner).
+**Abnahme Runde 1 (03.12., Freigabe der Inhaberin: qs-ort.txt, Büros aktualisiert – `CLAUDE.md.bak` je Büro liegt,
+vier Läufe):** alle Exit 0, keine Ablehnung, zusammen ≈ 1,41 USD (architektur 0,39, design 0,13, ux 0,24, fue 0,66);
+Probeaufträge `<datum>-abnahme-qs-s` liegen in den echten Büros (nicht gelöscht), Gutachten im Scratchpad.
+**Gutachten architektur über `qs/` (gültig für das alte Werkzeug):** kritisch: Pfadprüfung als Text – auf macOS
+(ohne Groß-/Kleinunterscheidung) besteht `~/.SSH` (bestätigt: realpath behält die Schreibweise) oder ein Firmlink-Pfad;
+hoch: Sperrliste statt Erlaubnis (`~/Library`, `~/.aws` …), andere Aufträge im Büro lesbar (der Gutachter hat ein
+fremdes Gutachten gelesen – „Lesen nur im Gegenstand“ stimmte nicht); mittel: `settings.local.json` mitgeladen, Ziel-
+Elternordner als Symlink, `--fragen`/`--projekt`/`--budget` ungeprüft, Büro-Vollständigkeit ungeprüft, `.env` im
+Gegenstand lesbar; niedrig: INDEX überschreibbar, QS-Pfad ungeprüft, Ausgaben ungefiltert, Timeout-Bytes.
+**Gutachten ux über LIES-MICH:** TOML-Eintrag einzeilig ungültig, allow-Regel ohne Wortlaut, Parameter und Fragen-
+Format nicht erklärt, wer `qs-ort.txt` anlegt, Startwerkzeug fehlt in der Übersicht, Exit-Folgen unklar.
+**Messung 03.12. (Runde 2, haiku, Scratchpad):** (j) `--disallowedTools "Read(//…/**)"` sperrt auch Grep-Treffer und
+Glob-Listen (Köder in fremdem `ausgang/`, `eingang/<x>/lauf.json`, `G/x.geheim` mit `**/*.geheim`, `G/.git/config`
+nicht gefunden, Read „denied by your permission settings“). (k) **`Write(…)`-allow-Regeln wirken nicht** – Schreiben
+läuft nur über `Edit(…)` (drei Gegenproben abgelehnt, mit `Edit(…/ausgang/<o>/**)` geschrieben inkl. Unterordner).
+(l) `--setting-sources project` allein: Agent und Werkzeuge laden. (m) `Read(//G/**)` genügt für Grep und Glob in G.
+**Umbau (Advisor S07-2):** Identitätsvergleich (`st_dev`/`st_ino`) entlang der Elternkette für Gegenstand, Fragen,
+Projekt, Ziel; Projekt = git-Wurzel des Arbeitsordners (kein `--projekt` mehr); Gegenstand und Fragen im Projekt;
+deny je Lauf für fremde `eingang/`/`ausgang/`-Einträge, `ausgang/INDEX.md` und Geheimnis-Muster im Gegenstand;
+INDEX ergänzt das Werkzeug; nur `--setting-sources project`; Regeln nur `Read` + `Edit`; Grenzen für Budget/Zeitlimit/
+Fragen; Büro-Vollständigkeit; danach Abnahme Runde 2 und Review durch gemini-analyst.
+**Abnahme Runde 2 (03.12., Freigabe der Inhaberin: alte `.bak` gelöscht, Büroordnung übernommen – neue
+`CLAUDE.md.bak` je Büro liegt):** umgebautes Werkzeug (fc524a6), Scratchpad-Projekt mit Kopien, vier Läufe sonnet: alle
+Exit 0, keine Ablehnung, zusammen ≈ 1,32 USD (architektur 0,26, design 0,12, ux 0,19, fue 0,74). **Gemini-Review**
+(zweiter Versuch; erster brach ab, weil agy einen nicht freigegebenen Shell-Befehl wollte → Auftrag „nur read_file“):
+10 Befunde aus Code-Lesen – harte Links, Wettlauf Fragen/Kopie, `GIT_WORK_TREE`/`core.worktree`, Firmlink-Wurzel,
+`.git`/Schreibweise bei Geheimnissen, toter Symlink in Sperrorten, parallele Läufe, Zeichen `!:`, Büro-Felder, Tests.
+**Architektur Runde 2** zusätzlich: Steuerdateien (`anlagen/CLAUDE.md`) im kopierten Ausgang, allow/hooks in den
+Büro-Einstellungen, weitere Geheimnis-Muster, C1-/Bidi-Zeichen, Ausnahmen statt Exit-Code. Alle eingebaut (0e4e9ff,
+117 Tests). Nicht umgesetzt (niedrig): Deny-Liste wächst mit der Zahl früherer Aufträge (Befehlszeile; Grenze erst
+nach Tausenden Aufträgen – ggf. alte Aufträge archivieren), Doppelberechnungen. Grenze: Ein Aufrufer, der selbst
+Dateien von außerhalb hart ins Projekt verlinken darf, kann sie nur für die Dauer eines Laufs nicht verstecken – harte
+Links werden beim Start erkannt, nicht während des Laufs. **Kontroll-Lauf** mit haiku nach den Korrekturen: Exit 0,
+0,02 USD, Kopie über Ordner-Deskriptoren und INDEX durch das Werkzeug funktionieren.
+**Vor dem Merge (Advisor S07-4, 03.12.):** Korrekturen: Regeln vor dem Anlegen des Auftrags (Exit 64 verbraucht den
+Titel nicht), harte Links ohne `.git` und mit Obergrenze 200 (pnpm), F&E-Auftrag ohne Projektpfad, Web für Nicht-F&E
+gesperrt, Budget Standard 2/höchstens 10 USD, Geheimnis-Muster erweitert, Anlagen-Regel im Startsatz; 124 Tests.
+Anlagen-Namen aller echten Abnahmeläufe erfüllen die neue Namensregel (gelesen). **Messung Aufruferseite** (Testprojekt
+im Scratchpad per `einrichten.sh`, beide Freigaben wörtlich nach LIES-MICH, `claude -p --permission-prompts none`):
+Normen-Hook gibt frei; `Bash(<abs>/qs/beauftragen.py auftrag:*)` lässt den Aufruf durch (über `--allowedTools` und
+`--settings` gemessen, Exit 64 des Werkzeugs wie erwartet); aus `.claude/settings.json` griff im nie bestätigten
+Scratchpad-Ordner keine allow-Regel (auch die vorhandene `Bash(vibe:*)` nicht) → wirkt nur in vertrauten Ordnern
+(in echten Projekten bestätigt die Inhaberin den Dialog; dort nicht gemessen). `cd <anderes Repo> && …` → abgelehnt
+(cd außerhalb des Arbeitsordners braucht Freigabe) → Reichweite bleibt das eigene Projekt. Angehängtes `; echo` →
+abgelehnt (zusammengesetzte Befehle brauchen je Teil eine Regel).
+**Stand der Fragen an die Inhaberin:** ✅ (1) `qs-ort.txt` angelegt, ✅ (2) Büros aktualisiert (zweimal), ✅ (3) Abnahme
+je Rolle (Runde 1 und 2, Kriterium „keine Ablehnung“ erfüllt). Offen (4): Für Projekte, die das Werkzeug nutzen sollen,
+Vertraut-Eintrag in `normen/projekt.toml` und allow-Regel `Bash(<absoluter pfad>/qs/beauftragen.py auftrag:*)` in
+`.claude/settings.json` – Entscheidung der Inhaberin je Projekt, nach dem Merge. Offen (5): Probeaufträge
+`*-abnahme*-qs-s`, `*-kontrolle-qs-s` und die `CLAUDE.md.bak` in den echten Büros – Inhaberin entscheidet über Löschen.
+`multi-ki/multi-ki-ablauf.md` hat die Ablage-Regel und das Startwerkzeug (Projekte spielen es mit `aktualisieren` ein).
 **Messung 02.12. (Büro ux, Desktop-App, Inhaberin):** ✅ Edit an `CLAUDE.md` gesperrt („denied by your permission
 settings“, deny-Regel A1), ✅ `ausgang/probe.txt` geschrieben (danach von Claude entfernt), ✅ Write nach
 `~/.claude/` gesperrt (A2 geschlossen). Das Büro meinte, in seiner `settings.json` stehe nur
@@ -1024,9 +1117,11 @@ Mistral fiel aus: Modell nicht verfügbar/HTTP 502), Advisor vor Merge ✅. **En
 in Commit-Texten → **entschieden: zusammenfassen** (erledigt). (2) NEUES-REPOSITORY nach
 Schritt 4 löschen + Verweis: **entschieden, so lassen**. (3) Inhaberin: keine wiederkehrende Frage nach dem Ziel → in der Ankündigung `[rueckmeldung].repo` leeren lassen (lokale Datei gilt).
 `Mergereif: ja` gesetzt.
-**Nächster Schritt:** PR, `normen.py merge <PR>` → hier `main` auschecken und pullen (Quelle = Arbeitsbaum) → Sitzungen informieren (mit **Quell-Commit und Version** in der Ankündigung) → die zwei heute
-verteilten Einrichtungskopien mit Freigabe ersetzen; bestehende Projekte mit gesetztem `[rueckmeldung].repo` prüfen
-(Eintrag ist jetzt Abweichung – leeren, damit der Name nicht eingecheckt bleibt? Inhaberin fragen).
+**✅ 03.12.: gemergt** (PR #52, main 3dd4a45, Branch zuvor zu einem Commit zusammengefasst), hier `main` ausgecheckt,
+acht Projektsitzungen mit Commit und Version informiert. Rückmeldungen: eine hat v21 eingespielt (Vorlage und Leeren
+folgen), drei warten auf die Freigabe der Inhaberin in ihrem Projekt; übrige ausstehend. Offen: die zwei am 02.12.
+verteilten `einrichten-hier.sh`-Kopien (neue Projekte) durch die v21-Fassung ersetzen – nur mit Freigabe.
+**TD1 abgeschlossen.**
 **Befund 02.12. (Projektsitzung):** Eine Projektsitzung hat während der Umsetzung aus diesem Arbeitsbaum eingerichtet und
 dabei den unfertigen v21-Stand bekommen (bekannte Grenze: Quelle = ausgecheckter Branch); sie hat selbst auf v20
 zurückgesetzt. Vorschläge von dort → Kandidaten v22: (a) `einrichten.sh`/`aktualisieren` warnen oder verweigern, wenn
