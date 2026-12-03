@@ -40,6 +40,37 @@ Einen Gutachter kannst du direkt aus jeder Projektsitzung heraus ansprechen, z. 
 - `gutachter-ux` nutzt zusätzlich die Chrome-Erweiterung **inklusive Klicken und Tippen im angemeldeten Browser der Inhaberin, aus jeder Sitzung** (bewusst so entschieden).
 - `gutachter-fue` nutzt zusätzlich Websuche und Webseitenabruf (`WebSearch`, `WebFetch`).
 
+## Auftrag einreichen: Startwerkzeug (ohne Rückfragen)
+
+Eine Projektsitzung kann ein Büro selbst beauftragen. Das Werkzeug legt den Auftrag in `eingang/`, lässt das Büro per
+`claude -p` laufen und kopiert das fertige Gutachten ins Projekt. Rückfragen gibt es dabei keine: Was eine Freigabe
+bräuchte, wird automatisch abgelehnt (`--permission-prompts none`), und der Lauf gilt dann als gescheitert.
+
+```bash
+~/Projekte/claude-tools/qs/beauftragen.py auftrag architektur --titel api-pruefen --fragen fragen.md \
+  --projekt ~/Projekte/mein-projekt --gegenstand ~/Projekte/mein-projekt/src
+```
+
+- **QS-Ort:** steht in `~/.config/claude-tools/qs-ort.txt` (eine Zeile, absoluter Pfad, liegt nicht im Repository).
+  Ohne diese Datei bricht das Werkzeug ab.
+- **Rechte je Lauf:** Lesen nur im Gegenstand (`--gegenstand`, mehrfach möglich), Schreiben nur nach
+  `ausgang/<datum>-<titel>/` und `ausgang/INDEX.md`. F&E (`fue`) bekommt keinen Gegenstand, nur Websuche und
+  Webseitenabruf. Abgelehnt werden als Gegenstand `/`, das Home-Verzeichnis und seine Vorfahren, der QS-Ordner,
+  `~/.claude`, `~/.ssh` und `~/.config` sowie Pfade mit Leer- oder Glob-Zeichen.
+- **Ohne Browser:** Das Werkzeug startet ohne MCP-Server (`--strict-mcp-config`). UX prüft auf diesem Weg nur Konzepte
+  und Dateien. Eine Prüfung im Browser bleibt beim Büro-Weg, weil die Inhaberin dort die Seitenfreigaben erteilt.
+- **Ergebnis:** Das Gutachten landet unter `<projekt>/docs/gutachten/<datum>-<rolle>-<titel>/` (mit `anlagen/`), es wird
+  nie überschrieben. Die Rohausgabe des Laufs liegt im Büro unter `eingang/<datum>-<titel>/lauf.json`.
+- **Exit-Codes:** `0` Gutachten kopiert. `2` mindestens eine Ablehnung, die Ursache wird als enge Regel im Werkzeug
+  behoben und der Lauf nicht mit mehr Rechten wiederholt. `3` Lauf gescheitert (Budget, Zeitlimit, kein Gutachten).
+  `1` Umgebung (QS-Ort, Büro, `claude`). `64` Aufruf.
+- **Aufruf aus einer Projektsitzung:** Der Normen-Hook fragt bei Skripten nach. Ohne Rückfrage geht es nur mit einem
+  Eintrag in der `projekt.toml` des Projekts (Freigabe der Inhaberin):
+  `[werkzeuge] vertraut = [{pfad = "~/Projekte/claude-tools/qs/beauftragen.py", unterbefehle = ["auftrag"]}]`.
+  Das Werkzeug wird dann direkt aufgerufen, nicht über `python3`. Der Lauf dauert Minuten, deshalb im Hintergrund starten.
+- **Kosten:** Modell `--modell` (Standard `sonnet`), Obergrenze `--budget` in USD (Standard 5), `--zeitlimit` in
+  Sekunden (Standard 1800).
+
 ## Einrichten (einmalig)
 
 > **Pflicht vor dem ersten Auftrag:** Öffne den QS-Ordner (also die Git-Wurzel über den Büros, z. B. `~/Projekte/qs`) einmal in Claude Code und bestätige den Vertrauensdialog („Trust this folder?“). Ohne dieses Vertrauen gelten die Sicherheitseinstellungen der Büros nicht.

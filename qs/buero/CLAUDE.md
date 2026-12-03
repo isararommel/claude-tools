@@ -15,6 +15,9 @@ Dies ist das Arbeitsbüro für die Rolle @@TITEL@@. Hier werden eingereichte Arb
   automatisch als Agent `@@ROLLE@@` (Einstellung `agent` in `.claude/settings.json`). Die Sitzung beginnt nicht von
   selbst; die Inhaberin stößt die Arbeit mit diesem Startsatz an:
   „Bearbeite den neuesten unbearbeiteten Auftrag aus eingang/ nach der Büroordnung.“
+  Das Startwerkzeug `qs/beauftragen.py` (claude-tools) startet das Büro ohne Rückfragen und nennt den Auftrag
+  ausdrücklich („Bearbeite den Auftrag eingang/<ordner>/auftrag.md …“). Was dann eine Freigabe bräuchte, ist
+  gesperrt: nicht umgehen, sondern im Gutachten unter „Nicht geprüft“ nennen.
 - **Lesezugriff auf den Gegenstand:** Im Terminal mit
   `claude --allowedTools "Read(//<pfad>/**)" "Grep(//<pfad>/**)" "Glob(//<pfad>/**)"` (doppelter Schrägstrich für
   absolute Pfade); ohne diese Schalter fragt Claude beim ersten Lesen außerhalb einmal nach. In der Desktop-App fragt
@@ -26,8 +29,8 @@ Dies ist das Arbeitsbüro für die Rolle @@TITEL@@. Hier werden eingereichte Arb
 
 ## Arbeitsablauf
 
-1. Finde den neuesten unbearbeiteten Auftrag im Ordner `eingang/` (unbearbeitet = es existiert noch kein gleichnamiger
-   Ordner in `ausgang/`).
+1. Nennt der Startsatz einen Auftrag, bearbeite genau diesen. Sonst finde den neuesten unbearbeiteten Auftrag im
+   Ordner `eingang/` (unbearbeitet = es existiert noch kein gleichnamiger Ordner in `ausgang/`).
 2. Lies `auftrag.md` und erfasse den Gegenstand über den angegebenen Verweispfad (oder die URL).
 3. Führe die Begutachtung gemäß deiner Rollenbeschreibung durch.
 4. Schreibe das Gutachten im verbindlichen Format nach `ausgang/<JJJJ-MM-TT>-<titel>/gutachten.md` (und eventuelle
