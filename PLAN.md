@@ -968,6 +968,27 @@ Gegenstand. (i) Hook-Probe mit voller Befehlszeile (absolute Pfade außerhalb, U
 `~`-Pfad: frei. **Grenze:** „frei“ heißt nur, dass der Normen-Hook schweigt; Claude Codes eigene Berechtigungsprüfung
 fragt ohne allow-Regel in den Projekt-Einstellungen weiterhin (nicht gemessen, Einstellungen nur durch die Inhaberin).
 Nach Exit 2/3 bleibt der Auftrag liegen (Meldung nennt den Ordner).
+**Abnahme Runde 1 (03.12., Freigabe der Inhaberin: qs-ort.txt, Büros aktualisiert – `CLAUDE.md.bak` je Büro liegt,
+vier Läufe):** alle Exit 0, keine Ablehnung, zusammen ≈ 1,41 USD (architektur 0,39, design 0,13, ux 0,24, fue 0,66);
+Probeaufträge `<datum>-abnahme-qs-s` liegen in den echten Büros (nicht gelöscht), Gutachten im Scratchpad.
+**Gutachten architektur über `qs/` (gültig für das alte Werkzeug):** kritisch: Pfadprüfung als Text – auf macOS
+(ohne Groß-/Kleinunterscheidung) besteht `~/.SSH` (bestätigt: realpath behält die Schreibweise) oder ein Firmlink-Pfad;
+hoch: Sperrliste statt Erlaubnis (`~/Library`, `~/.aws` …), andere Aufträge im Büro lesbar (der Gutachter hat ein
+fremdes Gutachten gelesen – „Lesen nur im Gegenstand“ stimmte nicht); mittel: `settings.local.json` mitgeladen, Ziel-
+Elternordner als Symlink, `--fragen`/`--projekt`/`--budget` ungeprüft, Büro-Vollständigkeit ungeprüft, `.env` im
+Gegenstand lesbar; niedrig: INDEX überschreibbar, QS-Pfad ungeprüft, Ausgaben ungefiltert, Timeout-Bytes.
+**Gutachten ux über LIES-MICH:** TOML-Eintrag einzeilig ungültig, allow-Regel ohne Wortlaut, Parameter und Fragen-
+Format nicht erklärt, wer `qs-ort.txt` anlegt, Startwerkzeug fehlt in der Übersicht, Exit-Folgen unklar.
+**Messung 03.12. (Runde 2, haiku, Scratchpad):** (j) `--disallowedTools "Read(//…/**)"` sperrt auch Grep-Treffer und
+Glob-Listen (Köder in fremdem `ausgang/`, `eingang/<x>/lauf.json`, `G/x.geheim` mit `**/*.geheim`, `G/.git/config`
+nicht gefunden, Read „denied by your permission settings“). (k) **`Write(…)`-allow-Regeln wirken nicht** – Schreiben
+läuft nur über `Edit(…)` (drei Gegenproben abgelehnt, mit `Edit(…/ausgang/<o>/**)` geschrieben inkl. Unterordner).
+(l) `--setting-sources project` allein: Agent und Werkzeuge laden. (m) `Read(//G/**)` genügt für Grep und Glob in G.
+**Umbau (Advisor S07-2):** Identitätsvergleich (`st_dev`/`st_ino`) entlang der Elternkette für Gegenstand, Fragen,
+Projekt, Ziel; Projekt = git-Wurzel des Arbeitsordners (kein `--projekt` mehr); Gegenstand und Fragen im Projekt;
+deny je Lauf für fremde `eingang/`/`ausgang/`-Einträge, `ausgang/INDEX.md` und Geheimnis-Muster im Gegenstand;
+INDEX ergänzt das Werkzeug; nur `--setting-sources project`; Regeln nur `Read` + `Edit`; Grenzen für Budget/Zeitlimit/
+Fragen; Büro-Vollständigkeit; danach Abnahme Runde 2 und Review durch gemini-analyst.
 **Offen – gebündelte Frage an die Inhaberin (blockiert die Abnahme und den Merge):** (1) `~/.config/claude-tools/qs-ort.txt`
 mit dem Pfad des echten QS-Ordners anlegen. (2) Echte Büros mit `bash qs/einrichten.sh <qs>` aktualisieren → Exit 3
 (Büroordnung geändert), `.vorlage` übernehmen. (3) Abnahme: ein Lauf je Rolle (architektur, design, ux ohne Browser,

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tests für qs/beauftragen.py (QS-S Stufe 2): Auftrag ins Büro, `claude -p` ohne Rückfragen, Gutachten ins Projekt.
 Läuft ohne echtes claude: ein Stub im PATH protokolliert Argumente und spielt Ergebnisse nach $STUB_MODUS.
-HOME ist ein Temp-Ordner (qs-ort.txt dort), nie die echte Datei."""
+HOME ist ein Temp-Ordner (qs-ort.txt dort), nie die echte Datei; nie am echten ~/.ssh gemessen."""
 import json
 import os
 import subprocess
@@ -15,6 +15,7 @@ WERKZEUG = ROOT / "qs" / "beauftragen.py"
 os.environ.setdefault("NORMEN_PROTOKOLL", os.path.join(tempfile.gettempdir(), "normen-test-protokoll/protokoll.jsonl"))
 OK = FAIL = 0
 DATUM = date.today().isoformat()
+GEHEIM = ("**/.env*", "**/*.pem", "**/*.key", "**/*.secret", "**/.git/config")
 
 STUB = r'''#!/usr/bin/env python3
 import json, os, re, sys, time
@@ -32,7 +33,7 @@ erg = {"type": "result", "subtype": "success", "is_error": False, "result": "ok"
 if modus in ("erfolg", "ablehnung"):
     a = Path("ausgang") / ordner
     (a / "anlagen").mkdir(parents=True)
-    (a / "gutachten.md").write_text("# Gutachten\n\n## Gesamturteil\nTaugt.\n", encoding="utf-8")
+    (a / "gutachten.md").write_text("# Gutachten\n\n## Gesamturteil\nTaugt | gut.\x1b[31m\n", encoding="utf-8")
     (a / "anlagen" / "a.txt").write_text("x", encoding="utf-8")
 if modus == "ablehnung":
     erg["permission_denials"] = [{"tool_name": "Read", "tool_input": {"file_path": "/x"}}]
@@ -52,26 +53,32 @@ def check(name, bedingung, info=""):
         print(f"FAIL {name} {info}")
 
 
+def git_init(d: Path):
+    subprocess.run(["git", "init", "-q", "-b", "main"], cwd=d, check=True)
+
+
 class Umgebung:
     def __init__(self, basis: Path):
         self.basis = Path(os.path.realpath(basis))
         self.heim = self.basis / "heim"
         self.qs = self.basis / "qs"
         self.projekt = self.basis / "projekt"
-        self.gegenstand = self.basis / "gegenstand"
         self.bin = self.basis / "bin"
         self.protokoll = self.basis / "stub.jsonl"
-        for d in (self.heim, self.qs, self.projekt, self.gegenstand, self.bin):
+        for d in (self.heim, self.qs, self.projekt, self.bin):
             d.mkdir()
+        self.gegenstand = self.projekt / "src"
+        self.gegenstand.mkdir()
         (self.gegenstand / "app.py").write_text('print("hallo")\n', encoding="utf-8")
-        subprocess.run(["git", "init", "-q", "-b", "main"], cwd=self.qs, check=True)
+        git_init(self.projekt)
+        git_init(self.qs)
         r = subprocess.run(["bash", str(ROOT / "qs" / "einrichten.sh"), str(self.qs)], capture_output=True, text=True,
                            env={**os.environ, "HOME": str(self.heim)})
         assert r.returncode == 0, r.stderr
         (self.bin / "claude").write_text(STUB, encoding="utf-8")
         (self.bin / "claude").chmod(0o755)
         self.ort(f"{self.qs}\n")
-        self.fragen = self.basis / "fragen.md"
+        self.fragen = self.projekt / "fragen.md"
         self.fragen.write_text("1. Ist das sicher?\n", encoding="utf-8")
 
     def ort(self, inhalt: str | None, bom=False):
@@ -82,13 +89,12 @@ class Umgebung:
         else:
             (d / "qs-ort.txt").write_text(("﻿" if bom else "") + inhalt, encoding="utf-8")
 
-    def lauf(self, rolle, titel, *extra, modus="erfolg", fragen=None, path=None):
+    def lauf(self, rolle, titel, *extra, modus="erfolg", fragen=None, path=None, cwd=None):
         self.protokoll.unlink(missing_ok=True)
         env = {**os.environ, "HOME": str(self.heim), "STUB_MODUS": modus, "STUB_PROTOKOLL": str(self.protokoll),
                "PATH": path if path is not None else f"{self.bin}:{os.environ['PATH']}"}
-        args = [str(WERKZEUG), "auftrag", rolle, "--titel", titel, "--fragen", str(fragen or self.fragen),
-                "--projekt", str(self.projekt), *extra]
-        return subprocess.run(args, capture_output=True, text=True, env=env)
+        args = [str(WERKZEUG), "auftrag", rolle, "--titel", titel, "--fragen", str(fragen or self.fragen), *extra]
+        return subprocess.run(args, capture_output=True, text=True, env=env, cwd=cwd or self.projekt)
 
     def aufrufe(self):
         if not self.protokoll.exists():
@@ -99,13 +105,26 @@ class Umgebung:
         return self.qs / f"buero-{rolle}"
 
 
-def regeln_aus(argv):
-    i = argv.index("--allowedTools")
-    return argv[i + 1:argv.index("--")]
+def liste(argv, schalter):
+    i = argv.index(schalter)
+    aus = []
+    for x in argv[i + 1:]:
+        if x.startswith("--"):
+            break
+        aus.append(x)
+    return aus
 
 
 def rp(p: Path) -> str:
     return "//" + str(p).lstrip("/")
+
+
+def gross_klein_gleich(d: Path) -> bool:
+    probe = d / "Probe-Gross"
+    probe.mkdir()
+    gleich = (d / "probe-gross").exists()
+    probe.rmdir()
+    return gleich
 
 
 def main():
@@ -113,47 +132,55 @@ def main():
         u = Umgebung(Path(t))
         b = u.buero("architektur")
 
-        # 1. Erfolg mit Verzeichnis als Gegenstand
-        r = u.lauf("architektur", "api-pruefen", "--gegenstand", str(u.gegenstand))
+        # 1. Erfolg mit Verzeichnis als Gegenstand, aufgerufen aus einem Unterordner des Projekts
+        r = u.lauf("architektur", "api-pruefen", "--gegenstand", str(u.gegenstand), cwd=u.gegenstand)
         check("1 exit 0", r.returncode == 0, r.stderr)
         ziel = u.projekt / "docs" / "gutachten" / f"{DATUM}-architektur-api-pruefen"
         check("1 kopie gutachten", (ziel / "gutachten.md").is_file())
         check("1 kopie anlage", (ziel / "anlagen" / "a.txt").is_file())
-        check("1 gesamturteil", "Gesamturteil: Taugt." in r.stdout, r.stdout)
+        check("1 gesamturteil ohne steuerzeichen", "Taugt | gut." in r.stdout and "\x1b" not in r.stdout, r.stdout)
         ordner = f"{DATUM}-api-pruefen"
         check("1 auftrag.md", (b / "eingang" / ordner / "auftrag.md").is_file())
         check("1 lauf.json", (b / "eingang" / ordner / "lauf.json").is_file())
+        idx = (b / "ausgang" / "INDEX.md").read_text(encoding="utf-8") if (b / "ausgang" / "INDEX.md").exists() else ""
+        check("1 index ergänzt", f"[Gutachten]({ordner}/gutachten.md)" in idx and "Taugt / gut." in idx, idx)
         a = u.aufrufe()
         check("1 ein aufruf", len(a) == 1)
         if a:
             argv = a[0]["argv"]
             check("1 cwd büro", Path(a[0]["cwd"]).resolve() == b.resolve(), a[0]["cwd"])
-            for teil in (["--permission-prompts", "none"], ["--setting-sources", "project,local"]):
-                i = argv.index(teil[0]) if teil[0] in argv else -1
-                check(f"1 {teil[0]}", i >= 0 and argv[i + 1] == teil[1])
+            for schalter, wert in (("--permission-prompts", "none"), ("--setting-sources", "project")):
+                i = argv.index(schalter) if schalter in argv else -1
+                check(f"1 {schalter}", i >= 0 and argv[i + 1] == wert)
             check("1 strict-mcp", "--strict-mcp-config" in argv)
-            for verboten in ("--dangerously-skip-permissions", "bypassPermissions", "acceptEdits"):
+            for verboten in ("--dangerously-skip-permissions", "bypassPermissions", "acceptEdits", "project,local"):
                 check(f"1 kein {verboten}", verboten not in argv)
-            g = rp(u.gegenstand) + "/**"
-            aus = rp(b / "ausgang" / ordner) + "/**"
-            idx = rp(b / "ausgang" / "INDEX.md")
-            soll = [f"Read({g})", f"Grep({g})", f"Glob({g})", f"Write({aus})", f"Edit({aus})", f"Write({idx})",
-                    f"Edit({idx})"]
-            check("1 regeln exakt", regeln_aus(argv) == soll, regeln_aus(argv))
+            g = rp(u.gegenstand)
+            soll = [f"Read({g}/**)", f"Edit({rp(b / 'ausgang' / ordner)}/**)"]
+            check("1 allow exakt", liste(argv, "--allowedTools") == soll, liste(argv, "--allowedTools"))
+            deny = liste(argv, "--disallowedTools")
+            check("1 deny geheim", all(f"Read({g}/{m})" in deny for m in GEHEIM), deny)
+            check("1 deny index", f"Read({rp(b / 'ausgang' / 'INDEX.md')})" in deny, deny)
 
-        # 2. Datei als Gegenstand → ohne /**
+        # 2. Datei als Gegenstand → ohne /**; fremde Aufträge des Büros sind verboten
         r = u.lauf("architektur", "datei", "--gegenstand", str(u.gegenstand / "app.py"))
         check("2 exit 0", r.returncode == 0, r.stderr)
         a = u.aufrufe()
-        check("2 regel datei", a and f"Read({rp(u.gegenstand / 'app.py')})" in regeln_aus(a[0]["argv"]))
+        if a:
+            argv = a[0]["argv"]
+            check("2 regel datei", f"Read({rp(u.gegenstand / 'app.py')})" in liste(argv, "--allowedTools"))
+            deny = liste(argv, "--disallowedTools")
+            check("2 fremder eingang verboten", f"Read({rp(b / 'eingang' / ordner)}/**)" in deny, deny)
+            check("2 fremder ausgang verboten", f"Read({rp(b / 'ausgang' / ordner)}/**)" in deny, deny)
+            check("2 eigener nicht verboten", not any(f"{DATUM}-datei" in x for x in deny), deny)
 
         # 3. fue ohne Gegenstand: nur Web
         r = u.lauf("fue", "vergleich")
         check("3 exit 0", r.returncode == 0, r.stderr)
         a = u.aufrufe()
-        rg = regeln_aus(a[0]["argv"]) if a else []
+        rg = liste(a[0]["argv"], "--allowedTools") if a else []
         check("3 web", "WebSearch" in rg and "WebFetch" in rg, rg)
-        check("3 kein read", not any(x.startswith(("Read(", "Grep(", "Glob(")) for x in rg), rg)
+        check("3 kein read", not any(x.startswith("Read(") for x in rg), rg)
 
         # 4. fue mit Gegenstand → 64
         r = u.lauf("fue", "mitpfad", "--gegenstand", str(u.gegenstand))
@@ -162,14 +189,14 @@ def main():
 
         # 5. Gegenstände, die abgelehnt werden
         (u.heim / ".ssh").mkdir()
-        (u.heim / ".claude").mkdir(exist_ok=True)
-        (u.heim / ".claude" / "x").mkdir()
-        (u.basis / "mit leer").mkdir()
+        (u.basis / "draussen").mkdir()
+        (u.projekt / "mit leer").mkdir()
         (u.gegenstand / "link").symlink_to(u.heim / ".ssh")
+        (u.projekt / ".env").write_text("x", encoding="utf-8")
         faelle = {"home": str(u.heim), "wurzel": "/", "eltern": str(u.basis), "qs": str(b / "eingang"),
-                  "ssh": str(u.heim / ".ssh"), "claude": str(u.heim / ".claude" / "x"), "relativ": "gegenstand",
-                  "leer": str(u.basis / "mit leer"), "glob": str(u.gegenstand) + "/*", "fehlt": str(u.basis / "nix"),
-                  "symlink": str(u.gegenstand / "link")}
+                  "ssh": str(u.heim / ".ssh"), "relativ-aussen": "../draussen", "leer": str(u.projekt / "mit leer"),
+                  "glob": str(u.gegenstand) + "/*", "fehlt": str(u.projekt / "nix"), "symlink": str(u.gegenstand / "link"),
+                  "ausserhalb": str(u.basis / "draussen"), "geheim": str(u.projekt / ".env")}
         vorher = sorted(p.name for p in (b / "eingang").iterdir())
         for name, g in faelle.items():
             r = u.lauf("architektur", f"abgelehnt-{name}", "--gegenstand", g)
@@ -178,7 +205,41 @@ def main():
         check("5 eingang unverändert", sorted(p.name for p in (b / "eingang").iterdir()) == vorher)
         (u.gegenstand / "link").unlink()
 
-        # 6. Ablehnung im Lauf → 2, keine Kopie
+        # 5b. Groß-/Kleinschreibung: Projekt in ~/.SSH (nur prüfbar, wenn das Dateisystem sie nicht unterscheidet)
+        if gross_klein_gleich(u.basis):
+            versteckt = u.heim / ".ssh" / "repo"
+            versteckt.mkdir()
+            git_init(versteckt)
+            (versteckt / "f.md").write_text("1. x\n", encoding="utf-8")
+            r = u.lauf("architektur", "schreibweise", "--gegenstand", str(u.heim / ".SSH" / "repo"),
+                       fragen=u.heim / ".SSH" / "repo" / "f.md", cwd=u.heim / ".SSH" / "repo")
+            check("5b schreibweise exit 64", r.returncode == 64, f"{r.returncode} {r.stderr}")
+            check("5b kein aufruf", not u.aufrufe())
+
+        # 5c. Fragen-Datei außerhalb des Projekts oder zu groß; Projekt ohne git; docs als Symlink nach außen
+        aussen = u.basis / "draussen" / "f.md"
+        aussen.write_text("1. x\n", encoding="utf-8")
+        r = u.lauf("architektur", "fragen-aussen", "--gegenstand", str(u.gegenstand), fragen=aussen)
+        check("5c fragen außen exit 64", r.returncode == 64, r.stderr)
+        gross = u.projekt / "gross.md"
+        gross.write_text("x" * 20_001, encoding="utf-8")
+        r = u.lauf("architektur", "fragen-gross", "--gegenstand", str(u.gegenstand), fragen=gross)
+        check("5c fragen groß exit 64", r.returncode == 64, r.stderr)
+        r = u.lauf("architektur", "ohne-git", "--gegenstand", str(u.basis / "draussen"), fragen=aussen,
+                   cwd=u.basis / "draussen")
+        check("5c ohne git exit 64", r.returncode == 64, r.stderr)
+        p2 = u.basis / "projekt2"
+        p2.mkdir()
+        git_init(p2)
+        (p2 / "src").mkdir()
+        (p2 / "f.md").write_text("1. x\n", encoding="utf-8")
+        (p2 / "docs").symlink_to(u.basis / "draussen")
+        r = u.lauf("architektur", "docs-link", "--gegenstand", str(p2 / "src"), fragen=p2 / "f.md", cwd=p2)
+        check("5c docs-symlink exit 64", r.returncode == 64, r.stderr)
+        check("5c nie aufgerufen", not u.aufrufe())
+        check("5c nichts draußen", not (u.basis / "draussen" / "gutachten").exists())
+
+        # 6. Ablehnung im Lauf → 2, keine Kopie, Ordner genannt
         r = u.lauf("architektur", "ablehnung", "--gegenstand", str(u.gegenstand), modus="ablehnung")
         check("6 exit 2", r.returncode == 2, r.stderr)
         check("6 meldung", "abgelehnt: Read /x" in r.stderr, r.stderr)
@@ -223,7 +284,7 @@ def main():
         for titel in ("Groß", "a b", "a" * 61, "-a", "a--b"):
             r = u.lauf("architektur", titel, "--gegenstand", str(u.gegenstand))
             check(f"11 titel {titel[:8]!r} exit 64", r.returncode == 64, r.stderr)
-        leer = u.basis / "leer.md"
+        leer = u.projekt / "leer.md"
         leer.write_text("  \n", encoding="utf-8")
         r = u.lauf("architektur", "leer", "--gegenstand", str(u.gegenstand), fragen=leer)
         check("11 leere fragen exit 64", r.returncode == 64, r.stderr)
@@ -231,22 +292,43 @@ def main():
         check("11 rolle exit 1", r.returncode == 1, r.stderr)
         r = u.lauf("architektur", "kein-gegenstand")
         check("11 ohne gegenstand exit 64", r.returncode == 64, r.stderr)
-        r = u.lauf("architektur", "budget-null", "--gegenstand", str(u.gegenstand), "--budget", "0")
-        check("11 budget 0 exit 64", r.returncode == 64, r.stderr)
+        for wert in ("0", "inf", "nan", "21"):
+            r = u.lauf("architektur", "budget-x", "--gegenstand", str(u.gegenstand), "--budget", wert)
+            check(f"11 budget {wert} exit 64", r.returncode == 64, r.stderr)
+        r = u.lauf("architektur", "zeit-x", "--gegenstand", str(u.gegenstand), "--zeitlimit", "7201")
+        check("11 zeitlimit exit 64", r.returncode == 64, r.stderr)
+        r = u.lauf("architektur", "modell-x", "--gegenstand", str(u.gegenstand), "--modell=--dangerously-x")
+        check("11 modell exit 64", r.returncode == 64, r.stderr)
         r = u.lauf("architektur", "falsch", "--gegenstand", str(u.gegenstand), "--unbekannt")
         check("11 unbekannte option exit 64", r.returncode == 64, r.stderr)
         check("11 nie aufgerufen", not u.aufrufe())
 
-        # 12. claude nicht im PATH
-        nur_python = u.basis / "nur-python"  # nie ein echtes claude neben python3 (Homebrew) erreichen
-        nur_python.mkdir()
-        (nur_python / "python3").symlink_to(sys.executable)
-        r = u.lauf("architektur", "ohne-claude", "--gegenstand", str(u.gegenstand), path=str(nur_python))
+        # 12. claude nicht im PATH (Ordner nur mit python3 und git, nie ein echtes claude erreichen)
+        nur = u.basis / "nur-python"
+        nur.mkdir()
+        (nur / "python3").symlink_to(sys.executable)
+        (nur / "git").symlink_to(subprocess.run(["which", "git"], capture_output=True, text=True).stdout.strip())
+        r = u.lauf("architektur", "ohne-claude", "--gegenstand", str(u.gegenstand), path=str(nur))
         check("12 exit 1", r.returncode == 1 and "claude" in r.stderr, r.stderr)
 
         # 13. Zeitlimit
         r = u.lauf("architektur", "schlaf", "--gegenstand", str(u.gegenstand), "--zeitlimit", "1", modus="schlaf")
         check("13 exit 3", r.returncode == 3 and "Zeitlimit" in r.stderr, r.stderr)
+
+        # 14. Büro unvollständig: offene .vorlage, fehlende deny-Regel
+        (b / "CLAUDE.md.vorlage").write_text("x", encoding="utf-8")
+        r = u.lauf("architektur", "vorlage", "--gegenstand", str(u.gegenstand))
+        check("14 vorlage exit 1", r.returncode == 1 and ".vorlage" in r.stderr, r.stderr)
+        (b / "CLAUDE.md.vorlage").unlink()
+        einst = b / ".claude" / "settings.json"
+        alt_einst = einst.read_text(encoding="utf-8")
+        daten = json.loads(alt_einst)
+        daten["permissions"]["deny"].remove("Bash")
+        einst.write_text(json.dumps(daten), encoding="utf-8")
+        r = u.lauf("architektur", "veraltet", "--gegenstand", str(u.gegenstand))
+        check("14 veraltet exit 1", r.returncode == 1, r.stderr)
+        einst.write_text(alt_einst, encoding="utf-8")
+        check("14 nie aufgerufen", not u.aufrufe())
 
     print(f"test_qs_beauftragen: {OK} ok, {FAIL} fehlgeschlagen")
     return 1 if FAIL else 0
