@@ -77,11 +77,13 @@ with tempfile.TemporaryDirectory() as t:
     check("kurz.md: Kennzeichnung Hauptsitzung", len(zeilen) == 2 and all("_(nur Hauptsitzung/Orchestrator)_" in z for z in zeilen),
           str(zeilen)[:300])
     check("kurz.md: S05 ohne Kennzeichnung", "_(nur Hauptsitzung" not in next(z for z in kurz.splitlines() if "S05-" in z))
-    rollen = kurz.split("## Rollen", 1)[1].split("## Durchsetzung", 1)[0]
-    check("kurz.md: Rollenkette", "Fable (Advisor) prüft → Claude/Opus entscheidet" in rollen and "{inhaberin}" not in rollen,
-          rollen[:300])
-    check("kurz.md: Rolle fable in der Tabelle", "| fable |" in rollen)
-    check("kurz.md: Regelsatz skript nicht in der Tabelle", "| skript |" not in rollen)
+    # v22 (S11): kurz.md nennt nur die Rollenkette, die Tabelle steht im AGENTS.md-Block
+    rollen = next((z for z in kurz.splitlines() if z.startswith("**Rollen:**")), "")
+    check("kurz.md: Rollenkette", "Fable (Advisor) prüft → Claude (Hauptsitzung) entscheidet" in rollen
+          and "{inhaberin}" not in rollen, rollen[:300])
+    tabelle = agents.split("## Rollen", 1)[1].split("## Durchsetzung", 1)[0]
+    check("AGENTS.md: Rolle fable in der Tabelle", "| fable |" in tabelle)
+    check("AGENTS.md: Regelsatz skript nicht in der Tabelle", "| skript |" not in tabelle)
     for rolle in ("fable", "skript"):
         r = sh(sys.executable, "normen/normen.py", "auftrag", "--rolle", rolle, cwd=repo)
         check(f"auftrag --rolle {rolle}: Exit 64", r.returncode == 64 and "bekommt keine Aufträge" in r.stderr + r.stdout,
@@ -203,8 +205,10 @@ for a in ("mistral-team", "gemini-analyst", "Explore"):
     text = (ROOT / "multi-ki/benutzer/agents" / f"{a}.md").read_text(encoding="utf-8")
     check(f"{a}.md: Advisor nie aufrufen", "**Den Advisor nie aufrufen.**" in text)
 check("PLAN-Vorlage vorhanden", (ROOT / "multi-ki/projekt/PLAN.md").exists())
-check("CLAUDE-Abschnitt: PLAN.md lesen", "Zu Beginn jeder Sitzung `PLAN.md` lesen." in
-      (ROOT / "multi-ki/projekt/CLAUDE-abschnitt.md").read_text(encoding="utf-8"))
+abschnitt = (ROOT / "multi-ki/projekt/CLAUDE-abschnitt.md").read_text(encoding="utf-8")
+check("CLAUDE-Abschnitt: PLAN-Kopf lesen (v22, S08)", "Sitzungsbeginn: nur den Kopf von `PLAN.md` lesen." in abschnitt)
+check("CLAUDE-Abschnitt: beide Marken (v22)", abschnitt.startswith("<!-- multi-ki-abschnitt -->")
+      and abschnitt.rstrip().endswith("<!-- /multi-ki-abschnitt -->"))
 with tempfile.TemporaryDirectory() as t:
     ziel = Path(t) / "p"
     ziel.mkdir()
@@ -214,6 +218,37 @@ with tempfile.TemporaryDirectory() as t:
     (ziel / "PLAN.md").write_text("eigen\n")
     r = sh("bash", str(ROOT / "multi-ki/einrichten.sh"), str(ziel), "--test", "make test")
     check("PLAN.md wird nie überschrieben", r.returncode == 0 and (ziel / "PLAN.md").read_text() == "eigen\n", r.stdout)
+
+    # v22 (S11): Abschnitt zwischen den Marken ersetzen; alte Fassung ohne Endmarke bis zur nächsten Überschrift
+    c = ziel / "CLAUDE.md"
+    check("CLAUDE.md mit beiden Marken", "<!-- /multi-ki-abschnitt -->" in c.read_text(encoding="utf-8"))
+    c.write_text("# Projekt\n\nEigenes vorn\n\n<!-- multi-ki-abschnitt -->\n## Multi-KI-Orchestrierung\n\nALTER TEXT\n"
+                 "1. alte Regel\n#### Unterpunkt alt\n\n## Eigener Abschnitt\n\nbleibt hinten\n", encoding="utf-8")
+    r = sh("bash", str(ROOT / "multi-ki/einrichten.sh"), str(ziel), "--test", "make test")
+    neu = c.read_text(encoding="utf-8")
+    check("alter Abschnitt ersetzt", r.returncode == 0 and "ersetzt    CLAUDE.md" in r.stdout and "ALTER TEXT" not in neu
+          and "Unterpunkt alt" not in neu and "<!-- /multi-ki-abschnitt -->" in neu, r.stdout + r.stderr + neu)
+    check("eigener Text bleibt", neu.startswith("# Projekt\n\nEigenes vorn\n") and "## Eigener Abschnitt\n\nbleibt hinten" in neu,
+          neu)
+    check("Sicherung angelegt", any(p.name.startswith("CLAUDE.md.bak-") for p in ziel.iterdir()))
+    r = sh("bash", str(ROOT / "multi-ki/einrichten.sh"), str(ziel), "--test", "make test")
+    check("zweiter Lauf: Abschnitt gleich", r.returncode == 0 and "gleich     CLAUDE.md (Abschnitt aktuell)" in r.stdout
+          and c.read_text(encoding="utf-8") == neu, r.stdout)
+
+# v22 (S11): pruefen meldet zu große CLAUDE.md samt Importen und zu lange PLAN.md
+with tempfile.TemporaryDirectory() as t:
+    repo = Path(t) / "s11"
+    repo.mkdir()
+    sh("git", "init", "-q", cwd=repo)
+    r = sh("bash", str(ROOT / "einrichten.sh"), str(repo), "--test", "true")
+    aus = sh(sys.executable, "normen/normen.py", "pruefen", cwd=repo).stdout
+    check("S11: frisch eingerichtet ohne Hinweis", r.returncode == 0 and "S11-KURZER-KONTEXT" not in aus, r.stderr + aus)
+    (repo / "PLAN.md").write_text("x\n" * 301, encoding="utf-8")
+    with open(repo / "CLAUDE.md", "a", encoding="utf-8") as f:
+        f.write("y" * 6000 + "\n")
+    aus = sh(sys.executable, "normen/normen.py", "pruefen", cwd=repo).stdout
+    check("S11: PLAN.md zu lang", "PLAN.md [S11-KURZER-KONTEXT] hinweis: 301 Zeilen" in aus, aus)
+    check("S11: CLAUDE.md zu groß", "CLAUDE.md [S11-KURZER-KONTEXT] hinweis:" in aus, aus)
 
 print(f"{OK} ok, {FAIL} Fehler")
 sys.exit(1 if FAIL else 0)

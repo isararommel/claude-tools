@@ -77,7 +77,32 @@ if [ -e "$C" ] && grep -qE '<!-- [a-z]+-vorlage: multi-ki-claude-gemini-mistral 
   sed -i.bak-"$HEUTE" -E "s/<!-- [a-z]+-vorlage: multi-ki-claude-gemini-mistral -->/$MARKE/" "$C"
   echo "  umgestellt CLAUDE.md (Marke des Multi-KI-Abschnitts)"
 fi
-if [ -e "$C" ] && grep -qF "$MARKE" "$C"; then echo "  gleich     CLAUDE.md (Abschnitt schon vorhanden – bei Änderungen von Hand anpassen)"
+if [ -e "$C" ] && grep -qF "$MARKE" "$C"; then
+  # v22 (S11): Abschnitt ersetzen – zwischen den Marken, bei alten Fassungen ohne Endmarke bis zur nächsten Überschrift
+  fuelle "$QUELLE/projekt/CLAUDE-abschnitt.md" "$TMP/abschnitt.md"
+  ergebnis=0
+  python3 - "$C" "$TMP/abschnitt.md" "$TMP/claude-neu.md" <<'PY' || ergebnis=$?
+import sys
+alt_pfad, abschnitt_pfad, neu_pfad = sys.argv[1:4]
+ANFANG, ENDE = "<!-- multi-ki-abschnitt -->", "<!-- /multi-ki-abschnitt -->"
+alt = open(alt_pfad, encoding="utf-8").read()
+abschnitt = open(abschnitt_pfad, encoding="utf-8").read()
+vor, rest = alt.split(ANFANG, 1)
+if ENDE in rest:
+    nach = rest.split(ENDE, 1)[1].lstrip("\n")
+else:  # alte Fassung: Abschnitt endet vor der nächsten Überschrift nach der eigenen
+    zeilen = rest.split("\n")
+    i = next((k for k, z in enumerate(zeilen) if k > 1 and z.startswith("#") and not z.startswith("####")), len(zeilen))
+    nach = "\n".join(zeilen[i:])
+neu = vor + abschnitt + ("\n" + nach if nach.strip() else "")
+open(neu_pfad, "w", encoding="utf-8").write(neu)
+sys.exit(0 if neu != alt else 3)
+PY
+  if [ "$ergebnis" -eq 0 ]; then cp -p "$C" "$C.bak-$HEUTE"; cp "$TMP/claude-neu.md" "$C"
+    echo "  ersetzt    CLAUDE.md (Abschnitt „Arbeitsweise“, Sicherung CLAUDE.md.bak-$HEUTE – eigene Ergänzungen im alten Abschnitt prüfen)"
+  elif [ "$ergebnis" -eq 3 ]; then echo "  gleich     CLAUDE.md (Abschnitt aktuell)"
+  else echo "Fehler beim Ersetzen des Abschnitts in CLAUDE.md (Exit $ergebnis)" >&2; exit 1
+  fi
 else
   fuelle "$QUELLE/projekt/CLAUDE-abschnitt.md" "$TMP/abschnitt.md"
   [ -e "$C" ] && cp -p "$C" "$C.bak-$HEUTE"

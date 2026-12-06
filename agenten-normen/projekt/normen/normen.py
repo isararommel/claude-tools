@@ -3095,8 +3095,25 @@ def _diff_zeilen(basis: str | None, staged: bool) -> tuple[dict[str, list[str]],
 
 
 def erzeugt_kurz(cfg: dict, fuer_agents: bool = False) -> str:
-    """kurz.md; fuer_agents=True: Block für AGENTS.md (Vibe/agy) ohne Normen mit nur_rollen."""
+    """kurz.md (v22, S11: knapp, wird in jeder Claude-Sitzung über CLAUDE.md geladen) bzw. mit fuer_agents=True der
+    vollständige Block für AGENTS.md (Vibe/agy haben teils keine Hooks) ohne Normen mit nur_rollen."""
     meta, pj = cfg["meta"], cfg["projekt"]
+    if not fuer_agents:
+        gesperrt = ", ".join(f"`{s}`" for s in pj.get("pfade", {}).get("gesperrt", [])) or "–"
+        z = [f"# Agenten-Normen v{meta['version']} (Kurzfassung)", "",
+             "Volltext: `normen/normen.toml`, Rollen: `normen/rollen.toml`; Aufträge an Teams enthalten den Volltext. "
+             "Bei Widerspruch gilt die strengere Regel.",
+             "", "**Muss (Hooks):** " + ", ".join(n["id"] for n in cfg["normen"] if n["stufe"] == "muss") + ".",
+             "", "**Soll:**"]
+        # Claude-Sub-Agenten laden kurz.md mit: Normen nur für die Hauptsitzung kennzeichnen
+        z += [f"- {n['id']}:{' _(nur Hauptsitzung/Orchestrator)_' if 'nur_rollen' in n else ''} "
+              f"{n.get('kurz', n['titel'])}" for n in cfg["normen"] if n["stufe"] == "soll"]
+        if meta.get("rollen_kette"):
+            z += ["", f"**Rollen:** {meta['rollen_kette']}"]
+        z += ["", f"**Prüfen:** `{pj['projekt']['testbefehl']}` und `python3 normen/normen.py pruefen --diff`. "
+              f"Gesperrte Pfade (nie an externe Teams): {gesperrt}. Ausnahme im Code: "
+              f"`{meta['ausnahme_marker']} <ID> – Begründung`.", ""]
+        return "\n".join(z)
     z = [f"# Agenten-Normen (Kurzfassung, v{meta['version']}, Stand {meta['stand']})", "",
          "Gilt für alle Agenten in diesem Projekt (Claude Code, Mistral Vibe, Antigravity/Gemini, lokale Modelle). "
          "Volltext mit Begründungen und Quellen: `normen/normen.toml`; Zuständigkeiten: `normen/rollen.toml`; "
@@ -3304,7 +3321,35 @@ def pruefen(cfg, diff: bool, basis: str | None, staged: bool) -> tuple[int, int,
             melde(pfad.relative_to(ROOT).as_posix(), "NORMEN", "fehler", "veraltet – `python3 normen/normen.py sync` ausführen")
     for text in _herkunft_befunde(cfg):
         melde("normen/herkunft.toml", "NORMEN", "hinweis", text)
+    for ort, text in _kontext_befunde():
+        melde(ort, "S11-KURZER-KONTEXT", "hinweis", text)
     return fehler, hinweise, ausnahmen, zeilen_out
+
+
+KONTEXT_MAX_BYTES, PLAN_MAX_ZEILEN = 6000, 300  # S11 (v22)
+
+
+def _kontext_befunde() -> list[tuple[str, str]]:
+    """S11: CLAUDE.md samt @-Importen (eine Ebene) und PLAN.md werden in jeder Sitzung geladen – Größe melden."""
+    aus = []
+    claude_md = ROOT / "CLAUDE.md"
+    if claude_md.is_file():
+        text = claude_md.read_text(encoding="utf-8", errors="replace")
+        groesse = len(text.encode("utf-8"))
+        for zeile in text.splitlines():
+            if zeile.startswith("@") and len(zeile) > 1:
+                ziel = (ROOT / zeile[1:].strip()).resolve()
+                if ziel.is_file() and ROOT.resolve() in ziel.parents:
+                    groesse += ziel.stat().st_size
+        if groesse > KONTEXT_MAX_BYTES:
+            aus.append(("CLAUDE.md", f"{groesse} Byte samt Importen (Ziel höchstens {KONTEXT_MAX_BYTES}) – kürzen, "
+                                     "Einzelheiten nach docs/"))
+    plan = ROOT / "PLAN.md"
+    if plan.is_file():
+        n = len(plan.read_text(encoding="utf-8", errors="replace").splitlines())
+        if n > PLAN_MAX_ZEILEN:
+            aus.append(("PLAN.md", f"{n} Zeilen (Ziel höchstens {PLAN_MAX_ZEILEN}) – Erledigtes nach archiv/"))
+    return aus
 
 
 # ---------------------------------------------------------------- Herkunft, Aktualisieren

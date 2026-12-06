@@ -112,7 +112,7 @@ for pfad in rollen:
         dateien[Path(home) / ".claude" / "agents" / f"gutachter-{name}.md"] = (
             f"---\nname: gutachter-{name}\n"
             f"description: QS-Gutachter ({w['titel']}), schreibt keine Dateien, liefert ein Gutachten als Antwort: {w['description']}\n"
-            f"tools: {w['tools-gutachter']}\nomitClaudeMd: true\n---\n"
+            f"tools: {w['tools-gutachter']}\nmodel: sonnet\nomitClaudeMd: true\n---\n"  # S10 (v22)
             f"{EINLEITUNG}\n\n{rollentext}\n\n{format_text}\n")
 
 reste = [str(p) for p, inhalt in dateien.items() if "@@" in inhalt]

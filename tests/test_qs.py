@@ -147,6 +147,7 @@ try:
         k = agent_kopf(inhalt)
         check(f"Sub-Agent name ({name})", k.get("name") == f"gutachter-{name}", str(k.get("name")))
         check(f"Sub-Agent omitClaudeMd ({name})", k.get("omitClaudeMd") == "true", str(k.get("omitClaudeMd")))
+        check(f"Sub-Agent model sonnet, S10 ({name})", k.get("model") == "sonnet", str(k.get("model")))
         check(f"Sub-Agent tools ({name})", k.get("tools") == werte.get("tools-gutachter"), str(k.get("tools")))
         check(f"Sub-Agent nur Werkzeuge aus der Erlaubnisliste ({name})",
               all(erlaubt(t, ERLAUBT_GUTACHTER) for t in k.get("tools", "").split(",")), str(k.get("tools")))
