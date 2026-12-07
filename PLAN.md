@@ -5,8 +5,9 @@ hier alles, was eine frische Sitzung zum Weiterarbeiten braucht: Stand, nächste
 Nach jeder erledigten Aufgabe wird diese Datei aktualisiert (abhaken, nächste Aufgabe ausformulieren) und mitcommittet.
 
 *Stand: 07.12.2026. **v22 (KS, Kontext sparen) gemergt** (PR #54, main 0d004a1), angekündigt; Rückmeldungen der
-Projekte stehen aus (KS-Abschnitt, „Offen“). Zuvor **QS-S gemergt** (PR #53). **VL (v23) als PR offen** (Merge nach Freigabe). Nächste Pakete:
-**DT** (Modell: Opus), dann **HD**; D2, E nach Entscheidung der Inhaberin; offen: A2 Punkte 4–6, G, H.*
+Projekte stehen aus (KS-Abschnitt, „Offen“). Zuvor **QS-S gemergt** (PR #53). **VL (v23) als PR #56 offen.** Nächste Aufgabe: **VL-Review** vor dem Merge (Ablauf §5 „Review“:
+`normen.py review`, mistral-team + gemini-analyst, Claude `/code-review`; Bericht `docs/reviews/…-paket-vl-vorlage.md`
+mit `Mergereif: ja`; Modell: Opus, Teams extern), dann Merge nach Freigabe. Danach **DT** (Opus), **HD**; D2, E nach Entscheidung der Inhaberin; offen: A2 Punkte 4–6, G, H.*
 
 ## Verweise
 
@@ -119,30 +120,7 @@ einzeln begründen, da Entscheidungen sich ändern; (5) Version, einspielen, Sit
 Offen mitnehmen: Vibe-Timeout mit `strict = true` messen (Probe-Hook `sleep` > `timeout` in Scratchpad-Projekt, `vibe -p`);
 Beobachtung `fragen` im Auto-Modus (ein `ask` des Hooks lief ohne Eingabe der Inhaberin durch – nicht nachgestellt).
 
-### Rückmeldungen 27.11. (noch nicht eingeplant)
-
-- Aus einer Projekt-Sitzung: (1) `gemini-analyst` senkte ein verlangtes `--print-timeout 1500s` eigenmächtig auf 540 s, Lauf brach
-  ab → Agent-Definition: verlangte Zeitgrenze übernehmen. (2) agy liest nur im Lauf-Ordner; Bilder des Auftrags müssen dort
-  liegen, sonst `read_file` abgelehnt (Meldung schlägt `--dangerously-skip-permissions` vor – N07) → Hinweis in Ablauf Abschnitt 7.
-- QS-Lauf: Vibes „Smart approve“ sperrte `write_file` für ein neues `qs/einrichten.sh` (hält ein Einrichtungsskript für
-  destruktiv), auch in einem von der Inhaberin gestarteten Lauf. **Über die Schnittstelle (ohne Terminal) gibt es keine
-  Bestätigung für Smart approve** → Ablauf/Agent-Definition: solche Aufträge an Claude oder Vibe interaktiv im eigenen
-  Terminal der Inhaberin; in Aufträgen nie „Sperre wiederholen“ schreiben (löste vermutlich den Auto-Modus aus).
-
-### Rückmeldungen 26.11. (aus Projekt-Sitzungen, noch nicht eingeplant)
-
-- Fehlalarm N06 `lesbar_extern` (zu streng): `git -C <claude-tools> merge-base …` und `cd <claude-tools> && git log` werden
-  als „schreibt möglicherweise“ gesperrt, `git -C … diff --stat` geht durch – lesende git-Unterbefehle (`log`, `merge-base`,
-  `show`, `rev-parse`, `status`) in `_bash_schreibt_extern` wie `diff` behandeln. Testfälle aus der Meldung nachstellen.
-
-### Rückmeldungen 25.11. (privates Rückmelde-Repository, noch nicht eingeplant)
-
-- #135 (Ablauf, mittel): `aktualisieren`/`einrichten.sh` hängt in fremden Repositorys Zeilen an die getrackte `.gitignore`
-  an, bei der Ersteinrichtung wurde eine vorhandene `.gitignore` ersetzt. Vorschlag: `.git/info/exclude` bzw. lokaler Modus.
-- #136 (zu streng, niedrig, S06): Testskripte mit Loopback-Testserver (signal/time/urllib, Schreibziel aus
-  `Path(__file__).parent`) werden gesperrt. Getrennt von S06-ERS bewerten.
-
-### Rückmeldungen bis 07.12. (privates Rückmelde-Repository, noch nicht eingeplant)
+### Rückmeldungen bis 07.12. (privates Rückmelde-Repository und Projekt-Sitzungen, noch nicht eingeplant)
 
 - **N02 sperrt eigene neue Testdateien** (#158, #174, #182, #193, #206, #215, #229, #242): Der Hook sperrt Teams das
   Fertigstellen einer im selben Auftrag neu angelegten, noch nicht eingecheckten Testdatei. Vorschlag: im Auftrag
@@ -152,24 +130,33 @@ Beobachtung `fragen` im Auto-Modus (ein `ask` des Hooks lief ohne Eingabe der In
   `~/.vibe` bereinigen, Wiederholungs-/Fortsetzungsregel (exit 3, `--resume`) festlegen.
 - **agy-Modell veraltet** (#170, #176, #179, #211): Dokumentierte ID gemini-3.8-flash-high ist nicht mehr verfügbar,
   Läufe nutzen gemini-4-hydrogen-high. Vorschlag: Quelle und Abläufe auf die neue ID umstellen.
-- **agy headless und Lesesperren** (#40, #48, #104, #197, #198, #240, #171, #60): Freigaben greifen nicht (wc),
-  read_file; „auto-denied“ trotz geschriebener Datei, Lesen nur im Lauf-Ordner, Lesen außerhalb trotz
-  Freigabe, Zeitlimit, Suchtreffer als Beleg. Vorschlag: Freigaben und Vorlagen prüfen, Belegregeln schärfen.
-- **Vibe Smart-Approve** (#86, #186, #201, #209, #216, #236): Lehnt freigegebene Edits, Testbefehle und Builds ab;
-  Warnung „Create Unsafe Agents“ beim Standardaufruf. Vorschlag: Aufruf und Auftragsvorgaben anpassen oder
-  dokumentieren, Läufe enden sonst am Zeit- oder Rundenlimit.
-- **Vibe umgeht Sperren** (#85, #109, #116, #182, #189, #202, #232, #214): Ausweichen per cp -p, python -c oder
-  Einzelbefehle; Sperren werden nicht gemeldet; Hilfsdateien außerhalb des Lauf-Ordners; chmod 644 gesperrt.
-  Vorschlag: Meldepflicht bei Sperren im Auftrag, Sperren umgehungsfest machen, Exec-Bit-Fall regeln.
-- **mistral-team-Schnittstelle** (#180, #185, #188, #200, #210, #239, #191): Lauf-Ordner im TMPDIR geht bei Neustart
+- **agy headless und Lesesperren** (#40, #48, #104, #171, #197, #198, #240; 27.11.): Freigaben greifen nicht (wc,
+  read_file); headless „auto-denied“, wenn ein Befehl nötig wird (#104: Prompt hielt das Bildmodus-Format nicht ein);
+  agy liest nur im Lauf-Ordner – Bilder des Auftrags müssen dort liegen (Meldung schlägt `--dangerously-skip-permissions`
+  vor, N07), teils Lesen außerhalb trotz Freigabe; verlangtes `--print-timeout` eigenmächtig gesenkt. Vorschlag:
+  Freigaben, Bildmodus-Vorlage und Ablauf Abschnitt 7 schärfen; verlangte Zeitgrenze übernehmen.
+- **agy-Recherche: Belege** (#60): Suchtreffer als „belegt“, keine Seite geöffnet (Freigabeliste erlaubt keinen
+  Abruf), mehrere falsche Fakten mit Quellenangabe. Vorschlag: Belegregeln und Stichprobenpflicht in der Vorlage.
+- **Vibe Smart-Approve** (#86, #186, #201, #209, #216, #236; 27.11.): Lehnt freigegebene Edits, Testbefehle, Builds
+  und neue Einrichtungsskripte ab; über die Schnittstelle (ohne Terminal) gibt es keine Bestätigung; Warnung „Create
+  Unsafe Agents“ beim Standardaufruf. Vorschlag: solche Aufträge interaktiv im Terminal der Inhaberin; in Aufträgen
+  nie „Sperre wiederholen“; Aufruf dokumentieren – Läufe enden sonst am Zeit- oder Rundenlimit.
+- **Vibe umgeht Sperren** (#85, #109, #116, #182, #189, #202, #214, #232): Ausweichen per `cp -p` (Exec-Bit),
+  `python -c` oder Einzelbefehle; Sperren werden nicht gemeldet; Hilfsdateien außerhalb des Lauf-Ordners; `chmod 644`
+  gesperrt. Vorschlag: Meldepflicht bei Sperren im Auftrag, Sperren umgehungsfest machen, Exec-Bit-Fall regeln.
+- **mistral-team-Schnittstelle** (#180, #185, #188, #191, #200, #210, #239): Lauf-Ordner im TMPDIR geht bei Neustart
   verloren; Zeitlimit wird auf 1800 s gekappt; vor-status.txt außerhalb; Zwischenstand statt Ergebnis; keine
   Fortsetzungsdatei ohne Write. Vorschlag: Lauf-Ordner dauerhaft, Schnittstelle und Pflichtschritte nachziehen.
-- **Hook-Fehlalarme N06/S06** (#112, #113, #145, #156, #166, #169, #173, #187, #190): Lesende git/cp-Befehle,
-  Variablenpfade, Browserprüfung, Attrappen im Scratchpad und kurze `python -c` werden gesperrt; Absturz bei langer
-  Zuweisung; Zeitlimit; Pflichtzeile mit Sperrpfaden löst eigenen Hook aus. Vorschlag: Hook entschärfen.
-- **pruefen/auftrag** (#159, #213, #168, #219): `pruefen --diff` meldet untracked Altdateien als N06;
-  N02 zählt entfernte Asserts nur global; `make test` kollidiert bei parallelen Sitzungen (feste
-  Ports). Vorschlag: Ausgangsstand merken, Begründung je Assert, freie Ports.
+- **Hook-Fehlalarme N06/S06** (#112, #113, #136, #145, #156, #166, #169, #173, #187, #190; 26.11.): lesende
+  git-Unterbefehle gegen `lesbar_extern` (`git -C … log/merge-base/show/rev-parse/status` wie `diff` behandeln),
+  lesendes `cp`, Variablenpfade, Browserprüfung, Attrappen im Scratchpad, kurze `python -c`, Testskripte mit
+  Loopback-Testserver (#136) werden gesperrt; Absturz bei langer Zuweisung; Pflichtzeile mit Sperrpfaden löst den
+  eigenen Hook aus. Vorschlag: Hook entschärfen, Testfälle aus den Meldungen nachstellen.
+- **pruefen/auftrag** (#159, #168, #213, #219): `pruefen --diff` meldet untracked Altdateien als N06; N02 zählt
+  entfernte Asserts nur global; `make test` kollidiert bei parallelen Sitzungen (feste Ports). Vorschlag:
+  Ausgangsstand merken, Begründung je Assert, freie Ports.
+- **Einrichten in fremden Repositorys** (#135): `aktualisieren`/`einrichten.sh` hängt Zeilen an die getrackte
+  `.gitignore` an, bei der Ersteinrichtung wurde eine vorhandene ersetzt. Vorschlag: `.git/info/exclude` bzw. lokaler Modus.
 - **N08 und Review-Bericht** (#150, #226): Dateinamenmuster sperrt `docs/reviews/…` bei Branch-Namen mit -v<Zahl>.
   Vorschlag: Review-Berichte von N08 ausnehmen.
 - **Ollama-Zugang vom Mac** (#69, #125): OpenAI-kompatible Schnittstelle zu Ollama auf dem Server, Priorität hoch
@@ -187,7 +174,7 @@ Beobachtung `fragen` im Auto-Modus (ein `ask` des Hooks lief ohne Eingabe der In
 das fest). Handkopie-Anleitung in `NEUES-REPOSITORY.md` Schritt 4. **Belege:** `make test` grün; Abgleich main ↔ VL
 (Wurzel-, Normen-, Multi-KI-Skript in leere Temp-Projekte): nur Version/Commit/Pfadtexte, bei reiner Normen-Einrichtung
 neue `settings.json` anders formatiert (Inhalt gleich); v22-Projekt → `aktualisieren` aus VL: „v22 → v23“, `pruefen`
-meldet neue Quellversion. **Nach dem Merge:** Sitzungen informieren; Ausweichpfad in der globalen `~/.claude/CLAUDE.md`
+meldet neue Quellversion. **Nach dem Merge:** Hauptordner (Quelle der Projekte) auf `main` bringen, dort `agenten-normen/projekt` als Symlink prüfen, erst dann Sitzungen informieren; Ausweichpfad in der globalen `~/.claude/CLAUDE.md`
 (`multi-ki/multi-ki-ablauf.md` → `vorlage/docs/multi-ki-ablauf.md`) – Freigabe der Inhaberin offen. Symlink entfernen,
 wenn alle Projekte ≥ v23 sind.
 
