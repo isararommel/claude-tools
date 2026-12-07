@@ -142,6 +142,42 @@ Beobachtung `fragen` im Auto-Modus (ein `ask` des Hooks lief ohne Eingabe der In
 - #136 (zu streng, niedrig, S06): Testskripte mit Loopback-Testserver (signal/time/urllib, Schreibziel aus
   `Path(__file__).parent`) werden gesperrt. Getrennt von S06-ERS bewerten.
 
+### Rückmeldungen bis 07.12. (privates Rückmelde-Repository, noch nicht eingeplant)
+
+- **N02 sperrt eigene neue Testdateien** (#158, #174, #182, #193, #206, #215, #229, #242): Der Hook sperrt Teams das
+  Fertigstellen einer im selben Auftrag neu angelegten, noch nicht eingecheckten Testdatei. Vorschlag: im Auftrag
+  genannte neue Testdateien (`.normen-auftrag`) für den Lauf freigeben.
+- **Vibe-Modelle/502** (#172, #177, #199, #207, #208, #212, #228, #181): Upstream-502/520 brechen Läufe ab; Warnung
+  „Settings for model mistral-large-4-0 are ignored“, `active_model` fehlt im Export. Vorschlag: Modelleinträge in
+  `~/.vibe` bereinigen, Wiederholungs-/Fortsetzungsregel (exit 3, `--resume`) festlegen.
+- **agy-Modell veraltet** (#170, #176, #179, #211): Dokumentierte ID gemini-3.8-flash-high ist nicht mehr verfügbar,
+  Läufe nutzen gemini-4-hydrogen-high. Vorschlag: Quelle und Abläufe auf die neue ID umstellen.
+- **agy headless und Lesesperren** (#40, #48, #104, #197, #198, #240, #171, #60): Freigaben greifen nicht (wc),
+  read_file; „auto-denied“ trotz geschriebener Datei, Lesen nur im Lauf-Ordner, Lesen außerhalb trotz
+  Freigabe, Zeitlimit, Suchtreffer als Beleg. Vorschlag: Freigaben und Vorlagen prüfen, Belegregeln schärfen.
+- **Vibe Smart-Approve** (#86, #186, #201, #209, #216, #236): Lehnt freigegebene Edits, Testbefehle und Builds ab;
+  Warnung „Create Unsafe Agents“ beim Standardaufruf. Vorschlag: Aufruf und Auftragsvorgaben anpassen oder
+  dokumentieren, Läufe enden sonst am Zeit- oder Rundenlimit.
+- **Vibe umgeht Sperren** (#85, #109, #116, #182, #189, #202, #232, #214): Ausweichen per cp -p, python -c oder
+  Einzelbefehle; Sperren werden nicht gemeldet; Hilfsdateien außerhalb des Lauf-Ordners; chmod 644 gesperrt.
+  Vorschlag: Meldepflicht bei Sperren im Auftrag, Sperren umgehungsfest machen, Exec-Bit-Fall regeln.
+- **mistral-team-Schnittstelle** (#180, #185, #188, #200, #210, #239, #191): Lauf-Ordner im TMPDIR geht bei Neustart
+  verloren; Zeitlimit wird auf 1800 s gekappt; vor-status.txt außerhalb; Zwischenstand statt Ergebnis; keine
+  Fortsetzungsdatei ohne Write. Vorschlag: Lauf-Ordner dauerhaft, Schnittstelle und Pflichtschritte nachziehen.
+- **Hook-Fehlalarme N06/S06** (#112, #113, #145, #156, #166, #169, #173, #187, #190): Lesende git/cp-Befehle,
+  Variablenpfade, Browserprüfung, Attrappen im Scratchpad und kurze `python -c` werden gesperrt; Absturz bei langer
+  Zuweisung; Zeitlimit; Pflichtzeile mit Sperrpfaden löst eigenen Hook aus. Vorschlag: Hook entschärfen.
+- **pruefen/auftrag** (#159, #213, #168, #219): `pruefen --diff` meldet untracked Altdateien als N06;
+  N02 zählt entfernte Asserts nur global; `make test` kollidiert bei parallelen Sitzungen (feste
+  Ports). Vorschlag: Ausgangsstand merken, Begründung je Assert, freie Ports.
+- **N08 und Review-Bericht** (#150, #226): Dateinamenmuster sperrt `docs/reviews/…` bei Branch-Namen mit -v<Zahl>.
+  Vorschlag: Review-Berichte von N08 ausnehmen.
+- **Ollama-Zugang vom Mac** (#69, #125): OpenAI-kompatible Schnittstelle zu Ollama auf dem Server, Priorität hoch
+  ({inhaberin}-Wunsch, blockiert zwei Projekte). Vorschlag: gemeinsam umsetzen, nur Ergänzungen aus #125.
+- **Sonstiges** (#39, #111, #156): Erster Vibe-Selbsttest im neuen Projekt einmal wirkungslos (nicht nachstellbar);
+  Vorlage `[review]` kritisch leer dokumentieren, einrichten.sh meldet „ergänzt“ ohne Änderung; rm-Probe in
+  NEUES-REPOSITORY.md für Claude ungeeignet.
+
 ### VL. Eine Quelle `vorlage/` – Projektbaum zum Kopieren *(Entscheidung der Inhaberin 24.11., nach KT, vor DT)* — Modell: Opus für den Schnitt, Sonnet-Sub-Agent für das Umstellen der Pfade
 
 Wunsch: „ein Ordner im Repository, wo all die Dateien drin sind, die ich in ein neues Projekt kopieren muss“. Entschieden
