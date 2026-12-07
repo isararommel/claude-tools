@@ -4,10 +4,8 @@
 hier alles, was eine frische Sitzung zum Weiterarbeiten braucht: Stand, nächste Aufgaben mit genug Einzelheiten, offene Fragen.
 Nach jeder erledigten Aufgabe wird diese Datei aktualisiert (abhaken, nächste Aufgabe ausformulieren) und mitcommittet.
 
-*Stand: 06.12.2026. **KS (Normen v22, Kontext sparen)** läuft im Worktree `.claude/worktrees/ks`, Branch `paket-ks`
-(Haupt-Arbeitsbaum bleibt auf `paket-vl` = main + PLAN, damit Projekte kein halbes v22 einspielen). Zuvor **QS-S gemergt**
-(PR #53). Offen bei der Inhaberin aus QS-S: Freigaben je Projekt für `qs/beauftragen.py`, Probeaufträge und
-`CLAUDE.md.bak` in den Büros. Nächste Pakete nach KS: **VL** (Modell: Opus für den Schnitt, Sonnet für das Umstellen
+*Stand: 07.12.2026. **v22 (KS, Kontext sparen) gemergt** (PR #54, main 0d004a1), angekündigt; Rückmeldungen der
+Projekte stehen aus (KS-Abschnitt, „Offen“). Zuvor **QS-S gemergt** (PR #53). Nächste Pakete: **VL** (Modell: Opus für den Schnitt, Sonnet für das Umstellen
 der Pfade), dann **DT**, **HD**; D2, E nach Entscheidung der Inhaberin; offen: A2 Punkte 4–6, G, H.*
 
 ## Verweise
@@ -43,7 +41,7 @@ der Pfade), dann **DT**, **HD**; D2, E nach Entscheidung der Inhaberin; offen: A
 
 ## Nächste Aufgaben (in dieser Reihenfolge; nach jeder Aufgabe /clear, S08)
 
-### KS. Kontext sparen (Normen v22) *(Auftrag der Inhaberin 05.12., Branch `paket-ks` im Worktree `.claude/worktrees/ks`, läuft)*
+### KS. Kontext sparen (Normen v22) *(✅ gemergt 07.12., PR #54; Rückmeldungen offen)*
 
 Drei Vorgaben der Inhaberin als Grundvoraussetzung in allen Repositories: /clear zwischen Aufgaben, Sonnet für leichte
 Arbeit, kurze CLAUDE.md. **Entscheidungen der Inhaberin 05.12.:** Claude leert die Sitzung selbst; Claude stellt das
@@ -69,11 +67,17 @@ Betrieb noch nicht gemessen.
 **Gemini-Review (07.12.):** 14 Befunde, eingearbeitet (robuste Ersetzung, Sicherung, S10-Vorrang der Teams, S08 nicht
 auf main, Kurzsätze, Doku); Advisor vor dem Merge: Sperrpfad-Prüfung beim Ersetzen, Meldung zu agy (Leseumfang) gesendet.
 Review-Bericht `docs/reviews/2026-12-07-paket-ks.md`, PR #54 (Label `meilenstein`).
-**Rest nach dem Merge:** Haupt-Arbeitsbaum per Fast-Forward auf main (Version 22 prüfen); globale CLAUDE.md nach
-Zustimmung der Inhaberin ersetzen; Ankündigung an die Projektsitzungen (aktualisieren + `multi-ki/einrichten.sh` mit
-denselben Angaben, PLAN kürzen, Modell je Aufgabe, Messwerte erbeten); Worktree `.claude/worktrees/ks` nach Rückfrage
-ohne `--force` entfernen. Erste Messung des Selbst-Leerens: in PLAN „ausgelöst am …“ notieren, nächste Sitzung trägt
-das Ergebnis ein. Modell: Opus (Abnahme).
+**✅ Gemergt 07.12.** (PR #54, main 0d004a1); Haupt-Arbeitsbaum per Fast-Forward auf 0d004a1 (Version 22, `kurz.md`
+4901 Byte). Globale `~/.claude/CLAUDE.md` nach Zustimmung ersetzt (≈ 1,6 KB, alte als `.bak-2026-12-07`); auf Wunsch der
+Inhaberin mit Haiku für sehr Einfaches (Suchen, Auflisten, Zusammenfassen ohne Urteil; Haiku 5.5: 1 Mio. Kontext,
+≈ 1/20 der Sonnet-Kosten laut Modellreferenz). QS-S-Entscheidungen 07.12.: Startwerkzeug in allen eingerichteten
+Projekten freischalten (in der Ankündigung), Probeaufträge und `CLAUDE.md.bak` in den Büros gelöscht (INDEX-Zeilen
+bleiben). Ankündigung an 10 Projektsitzungen (aktualisieren, `multi-ki/einrichten.sh` mit denselben Angaben, PLAN
+kürzen, Modell je Aufgabe, QS-Freigaben, Messwerte erbeten); Rückmeldungen hier eintragen.
+**Offen:** (a) v23-Kandidat: Haiku-Stufe auch in S10/`kurz.md` aufnehmen (heute nur global). (b) Erste Messung des
+Selbst-Leerens: vor dem Aufruf hier „ausgelöst am …“ notieren, die nächste Sitzung trägt das Ergebnis ein.
+(c) Worktree `.claude/worktrees/ks` nach Rückfrage ohne `--force` entfernen. (d) Rückmeldungen der Projekte
+(Bytes vorher/nachher, PLAN-Zeilen, clear_session). Modell: Sonnet für das Eintragen, Opus für (a).
 
 ### A2. agy-Freigaben: Nacharbeiten — Modell: Opus (Freigaben, Sicherheit)
 
