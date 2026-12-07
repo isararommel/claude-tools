@@ -15,7 +15,7 @@ der Pfade), dann **DT**, **HD**; D2, E nach Entscheidung der Inhaberin; offen: A
 | Datei | Wofür |
 |---|---|
 | [KONZEPT.md](KONZEPT.md) | Ziel und Aufbau von claude-tools |
-| [CHANGELOG.md](CHANGELOG.md) | Normen-Versionen (aktuell v22; Einzelheiten aller früheren Pakete stehen dort) |
+| [CHANGELOG.md](CHANGELOG.md) | Normen-Versionen (aktuell v23; Einzelheiten aller früheren Pakete stehen dort) |
 | [agenten-normen/](agenten-normen/LIES-MICH.md) | Quelle der Normen, Hooks, normen.py |
 | [multi-ki/multi-ki-ablauf.md](multi-ki/multi-ki-ablauf.md) | Ablauf mit mistral-team / gemini-analyst |
 | [NEUES-REPOSITORY.md](NEUES-REPOSITORY.md) | Neues Projekt einrichten |
@@ -26,6 +26,9 @@ der Pfade), dann **DT**, **HD**; D2, E nach Entscheidung der Inhaberin; offen: A
 
 - **Kontext sparen (v22):** nach jeder Aufgabe Stand hier committen, dann Sitzung leeren (S08); Leichtes an Sonnet (S10);
   diese Datei höchstens 300 Zeilen, Erledigtes nach `archiv/` (S11). Jede Aufgabe nennt ihr Modell.
+- **Teilsitzungen (v23, S12):** eigenständige Teilaufgaben (eigener Branch/PR, anderes Repository) als untergeordnete
+  Sitzung im eigenen Worktree starten; laufende Teilsitzungen hier mit Name, Branch und erwartetem Ergebnis eintragen;
+  ohne Werkzeug letzte Zeile „Neue Sitzung möglich – Aufgabe X, Modell Y“. **TS (v23) gemergt** am 07.12.2026.
 - Öffentliches Repository: keine Namen, Server, privaten Projekte oder Pfade; Inhaberin nur als `{inhaberin}`.
 - Eigener Branch je Aufgabe, PR, Merge über `python3 normen/normen.py merge <PR>`; Testbefehl `make test`.
 - Normen nur in der Quelle (`agenten-normen/`, `multi-ki/`) ändern, `meta.version` erhöhen, CHANGELOG ergänzen, dann

@@ -7,7 +7,7 @@ Alle wesentlichen Änderungen an `claude-tools` (Agenten-Normen, Multi-KI-Ablauf
 ## v23 – Teilsitzungen für eigenständige Teilaufgaben – 2026-12-07
 
 **Aktualisieren nötig:** `python3 normen/normen.py aktualisieren` (`normen.toml`, `normen/kurz.md`) und
-`docs/multi-ki-ablauf.md.vorlage` aus `multi-ki/einrichten.sh` übernehmen (neuer Abschnitt 11). Der CLAUDE-Abschnitt
+`multi-ki/einrichten.sh` (legt `docs/multi-ki-ablauf.md.vorlage` mit dem neuen Abschnitt 11 an; übernehmen). Der CLAUDE-Abschnitt
 ist unverändert.
 
 ### Neu (Vorgabe der Inhaberin 07.12.: „untergeordnete Projekte starten für Teilaufgaben“)
@@ -16,7 +16,8 @@ ist unverändert.
   untergeordnete Sitzung im eigenen Worktree (Desktop-Code-Tab: `start_session`) und bleibt selbst im Gespräch.
   Kleinigkeiten und Teile, deren Ergebnis sie im selben Zug braucht, bleiben bei Sub-Agenten und Teams (S10).
   Kurzauftrag mit Ziel, Dateien, Abnahme, Modell, Normen-Hinweis und Merge-Erlaubnis; nie zwei schreibende Sitzungen
-  auf denselben Dateien; Teilsitzungen haben eigene Advisor-Pflichtstellen; Freigaben nur als wörtliches Zitat; die
+  auf denselben Dateien; Teilsitzungen haben eigene Advisor-Pflichtstellen; Freigaben nur als wörtliches Zitat; lässt
+  die App keinen Start zu, wird die Sitzung vorgeschlagen; die
   Hauptsitzung prüft Diff, PR und Tests vor dem „fertig“. Laufende Teilsitzungen stehen in `PLAN.md` und sperren das
   Leeren (S08), solange ihre Rückmeldung erwartet wird (Zustellung an eine geleerte Sitzung nicht gemessen).
   **Ohne Werkzeug** (Zed, Terminal): ausformulierte PLAN-Aufgabe, letzte Zeile „Neue Sitzung möglich – Aufgabe X,
