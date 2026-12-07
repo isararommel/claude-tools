@@ -28,7 +28,9 @@ der Pfade), dann **DT**, **HD**; D2, E nach Entscheidung der Inhaberin; offen: A
   diese Datei höchstens 300 Zeilen, Erledigtes nach `archiv/` (S11). Jede Aufgabe nennt ihr Modell.
 - **Teilsitzungen (v23, S12):** eigenständige Teilaufgaben (eigener Branch/PR, anderes Repository) als untergeordnete
   Sitzung im eigenen Worktree starten; laufende Teilsitzungen hier mit Name, Branch und erwartetem Ergebnis eintragen;
-  ohne Werkzeug letzte Zeile „Neue Sitzung möglich – Aufgabe X, Modell Y“. **TS (v23) gemergt** am 07.12.2026.
+  ohne Werkzeug letzte Zeile „Neue Sitzung möglich – Aufgabe X, Modell Y“. Paket **TS (v23)**: PR #55; nach dem
+  Merge Haupt-Arbeitsbaum per Fast-Forward auf main (Version 23 prüfen), dann Ankündigung an die Projektsitzungen.
+  Offen: globale CLAUDE.md um S12 ergänzen (Zustimmung der Inhaberin), Zustellung an geleerte Sitzung messen.
 - Öffentliches Repository: keine Namen, Server, privaten Projekte oder Pfade; Inhaberin nur als `{inhaberin}`.
 - Eigener Branch je Aufgabe, PR, Merge über `python3 normen/normen.py merge <PR>`; Testbefehl `make test`.
 - Normen nur in der Quelle (`agenten-normen/`, `multi-ki/`) ändern, `meta.version` erhöhen, CHANGELOG ergänzen, dann

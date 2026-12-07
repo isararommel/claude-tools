@@ -23,7 +23,9 @@ ist unverändert.
   **Ohne Werkzeug** (Zed, Terminal): ausformulierte PLAN-Aufgabe, letzte Zeile „Neue Sitzung möglich – Aufgabe X,
   Modell Y“ (mit S08 zusammen in einer Zeile).
 - **Multi-KI-Ablauf:** Abschnitt 11 „Teilsitzungen (S12)“ mit Abgrenzung zu Sub-Agenten, Zeile in „Welche Aufgabe an wen?“.
-- **Redaktionell:** Kurzfelder von S06–S11 ohne Inhaltsänderung gekürzt, damit `normen/kurz.md` trotz S12 unter
+- **Redaktionell:** Kurzfelder (`kurz`) von S03 und S06–S11 sprachlich gekürzt (die vollständige Regel steht
+  unverändert im `prompt`; in den Kurzzeilen entfallen nur Beispiele und Zusätze wie bei S08 „vor dem Merge“, S09 die
+  Aufzählung der Problemarten), damit `normen/kurz.md` trotz S12 unter
   5000 Byte bleibt (S11).
 
 ---
