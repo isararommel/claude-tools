@@ -71,7 +71,7 @@ vorziehen und Version prüfen, dann globale CLAUDE.md ersetzen und Ankündigung 
 `multi-ki/einrichten.sh`, PLAN.md kürzen; Commit, Prüfsummen und Liste der Sitzungen hier festhalten, bevor geleert
 wird). Modell für den Rest: Opus (Abnahme).
 
-### A2. agy-Freigaben: Nacharbeiten
+### A2. agy-Freigaben: Nacharbeiten — Modell: Opus (Freigaben, Sicherheit)
 
 Paket A ist gemergt (PR #19, Bericht `docs/plaene/agy-freigaben-spike.md`). Entscheidungen der Inhaberin 18.11.:
 - ✅ Kopie nach `~/.claude/agents/gemini-analyst.md`: erledigt 18.11. (vorher identisch mit der alten Repo-Fassung).
@@ -96,7 +96,7 @@ Offen:
    `einrichten.sh`/`aktualisieren` spielen nur von sauberem `main` ein (sonst Abbruch mit Hinweis) und `herkunft.toml`
    speichert den Commit der Quelle; `aktualisieren` meldet „gleiche Version, anderer Stand“. Kandidat für die nächste Version.
 
-### HD. Skriptdateien wie Befehle zerlegen (Zitate, `$(…)`, Heredocs) *(Folgepaket aus HT, 26.11.; Reihenfolge: Inhaberin)*
+### HD. Skriptdateien wie Befehle zerlegen (Zitate, `$(…)`, Heredocs) *(Folgepaket aus HT, 26.11.; Reihenfolge: Inhaberin)* — Modell: Opus (Hook-Kernlogik)
 
 Ziel: `bash -n`/`bash x.sh` auf große Skriptdateien (370 KB, base64-Heredoc) in < 2 s und ohne Scheingründe prüfen.
 Befund (HT): `_maskiert`/`_segmente_pos` kennen `$(…)` in `"…"` nicht (`V="$(curl … | sed -n 's/.*"versi…'`), ein
@@ -134,7 +134,7 @@ Beobachtung `fragen` im Auto-Modus (ein `ask` des Hooks lief ohne Eingabe der In
 - #136 (zu streng, niedrig, S06): Testskripte mit Loopback-Testserver (signal/time/urllib, Schreibziel aus
   `Path(__file__).parent`) werden gesperrt. Getrennt von S06-ERS bewerten.
 
-### VL. Eine Quelle `vorlage/` – Projektbaum zum Kopieren *(Entscheidung der Inhaberin 24.11., nach KT, vor DT)*
+### VL. Eine Quelle `vorlage/` – Projektbaum zum Kopieren *(Entscheidung der Inhaberin 24.11., nach KT, vor DT)* — Modell: Opus für den Schnitt, Sonnet-Sub-Agent für das Umstellen der Pfade
 
 Wunsch: „ein Ordner im Repository, wo all die Dateien drin sind, die ich in ein neues Projekt kopieren muss“. Entschieden
 (Variante a): `agenten-normen/projekt/` und `multi-ki/projekt/` zu **einem** Ordner `vorlage/` zusammenlegen, der genau den
@@ -148,7 +148,7 @@ gemini-analyst; (3) `git mv` + Pfade anpassen (mistral-team nach Spezifikation);
 (5) Normen-Version, einspielen, **`aktualisieren` in Projekten muss mit dem neuen Quellpfad funktionieren** (Test mit
 Projekt auf alter Version); Sitzungen informieren.
 
-### DT. Design-Team (Ersteller + Kritiker) als Sub-Agenten *(Wunsch der Inhaberin 23.11., nach P)*
+### DT. Design-Team (Ersteller + Kritiker) als Sub-Agenten *(Wunsch der Inhaberin 23.11., nach P)* — Modell: Opus
 
 Ziel: ein Designer-Team analog zu `mistral-team`/`gemini-analyst` – zwei Rollen: **Design-Ersteller** (experimentierfreudig,
 kreativ: Entwürfe, Varianten, Mock-ups) und **Design-Kritiker** (kritisch: prüft Entwürfe auf Gestaltung, Lesbarkeit,
@@ -162,7 +162,7 @@ aus `.normen-auftrag`), Abschnitt im Ablauf (`multi-ki-ablauf.md`: wann delegier
 `CLAUDE.md`-Vorlage; (4) Tests (Rollen, Hook-Rechte); (5) Normen-Version, einspielen, Sitzungen informieren.
 Offene Fragen an die Inhaberin: Anbieter je Rolle; nur Web-/UI-Design oder auch Grafik/Logos; Zahl der Kritik-Runden.
 
-### D2. Sandbox einführen? *(Entscheidung der Inhaberin offen)*
+### D2. Sandbox einführen? *(Entscheidung der Inhaberin offen)* — Modell: Opus (Entscheidungsvorlage)
 
 Grundlage: Nachtrag Paket D im Sandbox-Bericht. Weg 2 ist machbar, verlangt aber: (1) Sandbox-Block mit
 `excludedCommands: ["vibe *", "agy *"]` in den **Benutzer-Einstellungen** (`~/.claude/settings.json`; Einstellungsänderung →
@@ -176,18 +176,18 @@ Nebenbei offen: Skill `fewer-permission-prompts` (häufige lesende Befehle → A
 Treiber zum Nachmessen: Python-`pty`, `CLAUDE_CODE_FORCE_SESSION_PERSISTENCE=1`, `--permission-mode` ausdrücklich setzen,
 Vertrauens-Dialog steht auf „No“ (Pfeil runter + Enter), Bildschirmtext ohne Leerzeichen vergleichen.
 
-### E. `meta.ebenen` *(Frage 5, eingeplant)*
+### E. `meta.ebenen` *(Frage 5, eingeplant)* — Modell: Sonnet
 
 Entwurf in `docs/plaene/guardrails-v7-entwurf.md` Abschnitt 6: `[meta].ebenen` (Hooks / Sandbox / nachgelagert / Restgefahr)
 in `normen.toml`, Ausgabe in `kurz.md`. Text an den Stand nach Paket D anpassen (Sandbox weiter „geplant“?). Normänderung:
 Advisor vorher (S07 Punkt 5), Freigabe der Inhaberin.
 
-### F. Worktree je Team-Lauf *(Frage 5, eingeplant, nach A–E)*
+### F. Worktree je Team-Lauf *(Frage 5, eingeplant, nach A–E)* — Modell: Opus
 
 Grundlage `docs/plaene/worktree-spike.md` (nur innerhalb unter `.worktrees/`). Vorbedingungen aus den offenen Fragen: echter
 Vibe-Lauf im Worktree, getrackte Sperrpfade/sparse-checkout, normales `git worktree remove` löscht git-ignorierte Dateien.
 
-### G. Projekte auf v13 bringen *(Frage 2, läuft)*
+### G. Projekte auf v13 bringen *(Frage 2, läuft)* — Modell: Sonnet
 
 18.11.: vier Projektsitzungen gefragt (Version, Prüfbefehl aus `.vibe/hooks.toml` → „gültig: 9“, Selbsttest). Antworten 3 von 4:
 alle v12, „gültig: 9“, Selbsttest claude/vibe gesperrt; die vierte Sitzung arbeitet nicht in einem Normen-Projekt (oder antwortet
@@ -199,7 +199,7 @@ PR im Projekt am 18.11. gemergt (durch die Inhaberin); dort noch die
 `.vorlage`-Dateien (`docs/multi-ki-ablauf.md`, `.geminiignore`) zusammenführen. Nach dem v13-Merge alle Sitzungen informiert.
 Rückmeldung mistral-team-Zeitlimit 540 s: in v14 geändert (Umsetzungsläufe 1200 s im Hintergrund), Wirkung offen – der einzige 1200-s-Lauf (v14) endete ebenfalls am Zeitlimit; Issue offen lassen.
 
-### H. Entschlacken und Archiv *(Wunsch der Inhaberin 18.11.)*
+### H. Entschlacken und Archiv *(Wunsch der Inhaberin 18.11.)* — Modell: Sonnet (teilweise erledigt durch das Archiv in KS)
 
 PLAN.md und ähnliche Dateien regelmäßig entschlacken: Erledigtes wandert in passende Dateien unter `./archiv/`; ebenso
 alle anderen alten, nicht mehr benötigten Daten (z. B. erledigte Spikes und Entwürfe in `docs/plaene/`). Schritte:

@@ -59,5 +59,23 @@ with tempfile.TemporaryDirectory() as t:
     check("pruefen ohne Fehler", "— 0 Fehler" in aus, aus[-600:])
     check("S11 ohne Hinweis", "S11-KURZER-KONTEXT" not in aus, aus[-600:])
 
+with tempfile.TemporaryDirectory() as t:
+    # Sperrpfad nur von Hand im alten Abschnitt (nicht in projekt.toml): Abbruch ohne Änderung statt stillem Verlust
+    alt, proj = Path(t) / "v21", Path(t) / "projekt"
+    alt.mkdir()
+    proj.mkdir()
+    archiv = subprocess.run(["git", "-C", str(ROOT), "archive", V21], capture_output=True)
+    subprocess.run(["tar", "-x", "-C", str(alt)], input=archiv.stdout, check=True)
+    sh("git", "init", "-q", "-b", "main", cwd=proj)
+    sh("bash", str(alt / "einrichten.sh"), str(proj), "--test", "true", "--sperre", "daten/")
+    c = proj / "CLAUDE.md"
+    vorher = c.read_text(encoding="utf-8").replace("  - `daten/`\n", "  - `daten/`\n  - `privat/`\n")
+    c.write_text(vorher, encoding="utf-8")
+    r = sh("bash", str(ROOT / "multi-ki/einrichten.sh"), str(proj), "--test", "true")
+    check("Handeintrag: Abbruch", r.returncode != 0 and "privat/" in r.stderr, r.stdout + r.stderr)
+    check("Handeintrag: CLAUDE.md unverändert", c.read_text(encoding="utf-8") == vorher)
+    check("Handeintrag: keine Sicherung angelegt", not any(p.name.startswith("CLAUDE.md.bak-") and
+                                                          p.read_text(encoding="utf-8") == vorher for p in proj.iterdir()))
+
 print(f"test_umstieg: {OK} ok, {FAIL} fehlgeschlagen")
 sys.exit(1 if FAIL else 0)

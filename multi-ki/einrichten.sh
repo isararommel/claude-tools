@@ -97,7 +97,7 @@ if len(anf) != 1 or len(end) > 1 or (end and end[0] < anf[0]):
     sys.exit(2)
 a = anf[0]
 if end:
-    nach = zeilen[end[0] + 1:]
+    i = end[0] + 1
 else:  # alte Fassung: ab der eigenen Überschrift bis zur nächsten Überschrift (#–###) außerhalb von Codeblöcken
     k = a + 1
     while k < len(zeilen) and not zeilen[k].strip():
@@ -109,7 +109,23 @@ else:  # alte Fassung: ab der eigenen Überschrift bis zur nächsten Überschrif
         elif not im_code and re.match(r"#{1,3} ", zeilen[j]):
             i = j
             break
-    nach = zeilen[i:]
+nach = zeilen[i:]
+# Sperrpfade des alten Abschnitts (Zeilen „  - `pfad`“) müssen in normen/projekt.toml stehen – der neue Abschnitt
+# verweist nur noch dorthin; sonst ginge ein von Hand eingetragener Pfad still verloren.
+alte_sperren = [m.group(1) for z in zeilen[a:i] if (m := re.fullmatch(r"\s*- `([^`]+)`\s*", z))]
+if alte_sperren:
+    import os
+    import tomllib
+    pj = os.path.join(os.path.dirname(os.path.abspath(alt_pfad)), "normen", "projekt.toml")
+    try:
+        gesperrt = tomllib.load(open(pj, "rb")).get("pfade", {}).get("gesperrt", [])
+    except (OSError, tomllib.TOMLDecodeError):
+        gesperrt = []
+    fehlt = [s for s in alte_sperren if s not in gesperrt]
+    if fehlt:
+        print("CLAUDE.md: gesperrte Pfade im alten Abschnitt fehlen in normen/projekt.toml [pfade].gesperrt: "
+              + ", ".join(fehlt) + " – erst dort eintragen (oder mit --sperre einrichten), nichts geändert", file=sys.stderr)
+        sys.exit(2)
 while nach and not nach[0].strip():
     nach = nach[1:]
 vor = "\n".join(zeilen[:a])
