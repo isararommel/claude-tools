@@ -80,7 +80,7 @@ denselben Angaben, PLAN kürzen, Modell je Aufgabe, Messwerte erbeten); Worktree
 ohne `--force` entfernen. Erste Messung des Selbst-Leerens: in PLAN „ausgelöst am …“ notieren, nächste Sitzung trägt
 das Ergebnis ein. Modell: Opus (Abnahme).
 
-### CQ. Code-Qualität je Sprache (Normen nach v23) *(Zustimmung der Inhaberin zur Normänderung 07.12.; Branch `paket-cq`, Worktree `.claude/worktrees/cq`; **Plan wartet auf OK**)* — Modell: Opus (Kern, Abnahme), Sonnet (Web-Prüfung), mistral-team (Sets, Vorlagen, Tests)
+### CQ. Code-Qualität je Sprache (Normen nach v23) *(Zustimmung der Inhaberin zur Normänderung 07.12.; Branch `paket-cq`, Worktree `.claude/worktrees/cq`; **Plan freigegeben 07.12., Umsetzung läuft**)* — Modell: Opus (Kern, Abnahme), Sonnet (Web-Prüfung), mistral-team (Sets, Vorlagen, Tests)
 
 Plan: [docs/plaene/code-qualitaet-plan.md](docs/plaene/code-qualitaet-plan.md) (Advisor vorab befragt). Kurz: eine neue
 Norm **N12-QUALITAETSTOR** (fix nach jedem Edit, `make check` vor „fertig“, keine neuen Unterdrückungen ohne Begründung,
@@ -89,8 +89,9 @@ Sprach-Sets (Python, TS/TSX, Browser, Shell, Swift, SQL) als Daten in `normen/qu
 `normen.py qualitaet fix|check` hinter `make fix`/`make check`, Hooks für Claude (PostToolUse/Stop), Vibe
 (post_tool/post_agent), Gemini CLI nur als (V)-Vorlage; agy hat keine Hooks → Abnahme über `stop`.
 **Reihenfolge:** erst nach dem Merge von v23 (TS) rebasen und Versionsnummer festlegen.
-**Offen – Freigabefragen 1–8** stehen in Abschnitt 8 des Plans (Werkzeuge, Fehler bei fehlendem Werkzeug, Schwere neuer
-Abhängigkeiten, Gemini-Vorlage, Aktivierung in claude-tools, prek/jscpd, Kontextbudget 7855/8000 Byte, Makefile).
+**Entscheidungen 07.12.** (Abschnitt 8 des Plans): Werkzeug-Vorschlag von Claude; fehlendes Werkzeug = Fehler; neue
+Abhängigkeiten = Hinweis; Gemini nur beschreiben; Aktivierung in claude-tools = Folgepaket; prek/jscpd/Opengrep kommen
+mit; S11-Grenze 8500 Byte; Makefile ungeschützt. Bis zum v23-Merge nur Code, Sets, Tests (nicht normen.toml/Ablauf/CHANGELOG).
 
 ### A2. agy-Freigaben: Nacharbeiten — Modell: Opus (Freigaben, Sicherheit)
 

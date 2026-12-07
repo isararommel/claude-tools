@@ -36,7 +36,7 @@ gehört claude-tools); Vorlagen kommen als `<datei>.vorlage` nur, wenn die Proje
 | **swift** | `swift format format -i`, `swiftlint lint --strict` (Datei) | `swift format lint --strict --recursive Sources Tests`, `swiftlint lint --strict` | `.swiftlint.yml` (Layout-Regeln aus – swift-format besitzt das Layout; `missing_docs`, `force_cast`, `force_try` an) |
 | **sql** (PostgreSQL/Alembic) | `squawk <datei>` nur für Dateien unter `[qualitaet].migrationen` | `squawk` über die Migrationen, `alembic check` falls Alembic | `.squawk.toml` (PostgreSQL-Version) |
 
-Übergreifend (nicht in diesem Paket, Freigabefrage 6): jscpd (Duplikate), Opengrep-Regeln, prek.
+Übergreifend (Entscheidung 6, optional je Projekt): jscpd (Duplikate), Opengrep (eigene Regeln), prek (Läufer).
 
 Alle Versionen und Regelnamen der Tabelle sind aus der Recherche teils **(V)** – vor dem Pinnen gegen die offizielle Doku
 bzw. Release-Seite prüfen (Ruff, ty, Biome 2.6 Regelgruppen, Knip 6, shfmt, SwiftLint, swift-format, Squawk/Alembic,
@@ -97,22 +97,32 @@ Modelle: Opus für 1–2 und Abnahme; Sonnet für die Web-Prüfung; `mistral-tea
 ## 7. Kontextbudget (S11)
 
 Gemessen auf main: `CLAUDE.md` 2954 + `normen/kurz.md` 4901 = **7855 von 8000 Byte**. v23 bringt `S12`, dieses Paket N12
-(≈ 200 Byte) – zusammen über der Grenze. Vorschlag: die Projekt-CLAUDE.md von claude-tools um ≈ 500 Byte kürzen
-(Wiederholungen zu `kurz.md` streichen) – Freigabefrage 7.
+(≈ 200 Byte) – zusammen über der Grenze. Entscheidung 7: Grenze auf 8500 Byte anheben; S11 ändert sich mit.
 
-## 8. Freigabefragen an die Inhaberin
+## 8. Entscheidungen der Inhaberin (07.12.2026)
 
-1. **Werkzeuge (N05):** Auf diesem Rechner ist keines installiert. Dieses Paket installiert nichts; es beschreibt die Sets
-   und testet mit Stellvertretern. Welche Werkzeuge gelten als Pflicht je Set? Vorschlag: Python Ruff + ty; TS Biome + tsc +
-   Knip; Browser Stylelint + Baseline-Plugin + html-validate; Shell ShellCheck + shfmt; Swift swift-format + SwiftLint; SQL Squawk.
-   Optional: deptry, vulture, Oxlint, mypy als Rückfall. Bezugsweg: Python über die Dev-Gruppe des Projekts (uv.lock),
-   JS über devDependencies (Lockfile), ShellCheck/shfmt/SwiftLint/Squawk über Homebrew – je Projekt mit Freigabe.
-2. **Fehlendes Werkzeug** bei aktivierter Sprache: Fehler (Vorschlag) oder nur Hinweis?
-3. **Neue Abhängigkeiten im Diff:** Hinweis mit Namensliste (Vorschlag; Merge-Tor zeigt sie) oder Fehler?
-4. **Gemini CLI:** `.gemini/settings.json` (Hooks + `context.fileName`) mit einspielen, obwohl hier nicht testbar, oder nur in
-   LIES-MICH beschreiben (Vorschlag: nur beschreiben, bis Gemini CLI genutzt wird)?
-5. **claude-tools selbst:** Qualitätstor hier noch nicht aktivieren (Vorschlag; `normen.py` hat 4300 Zeilen ohne Ruff-Lauf –
-   eigenes Folgepaket mit Bestandsaufnahme) oder gleich `sprachen = ["python", "shell"]`?
-6. **Übergreifend:** prek/pre-commit, jscpd, Opengrep jetzt nicht (Vorschlag) – der vorhandene `.githooks/pre-commit` ruft `qualitaet check`.
-7. **Kontextbudget:** Projekt-CLAUDE.md von claude-tools kürzen, um Platz für N12 zu schaffen (Vorschlag)?
-8. **Makefile** nicht schreibschützen (Vorschlag: Hooks und Tore rufen `normen.py` direkt, eine Makefile-Änderung schwächt nichts ab)?
+1. **Werkzeuge:** Claude schlägt vor (Tabelle unten); dieses Paket installiert nichts, Tests laufen mit Stellvertretern.
+2. Fehlendes Werkzeug bei aktivierter Sprache = **Fehler** mit Installationshinweis.
+3. Neue Abhängigkeiten im Diff = **Hinweis** mit Namensliste.
+4. Gemini CLI: **nur in LIES-MICH beschreiben**, keine `.gemini/settings.json` einspielen.
+5. Aktivierung in claude-tools selbst: **Folgepaket**.
+6. prek, jscpd und Opengrep **kommen mit** (Set `uebergreifend`, optional je Projekt).
+7. S11-Grenze **um 500 Byte auf 8500 Byte erweitern** (`KONTEXT_MAX_BYTES`, S11-Text, Ablauf Abschnitt 10). Die globale
+   `~/.claude/CLAUDE.md` nennt ebenfalls 8000 – die ändert nur die Inhaberin.
+8. Makefile bleibt ungeschützt.
+
+### Vorschlag zu 1: Werkzeuge je Set und Bezugsweg
+
+| Set | Pflicht | Optional (`[qualitaet].zusatz`) | Bezugsweg (je Projekt mit Freigabe, N05) |
+|---|---|---|---|
+| python | ruff, ty | deptry, vulture, mypy (Rückfall bei Plugin-Lücken, z. B. SQLAlchemy) | mit `pyproject.toml`: Dev-Gruppe (`uv.lock`), Aufruf `uv run …`; sonst `uv tool install <werkzeug>==<version>` |
+| ts | biome, typescript (`tsc`), knip | oxlint (typbewusst) | devDependencies (Lockfile), Aufruf `pnpm exec …` |
+| browser | stylelint + stylelint-plugin-use-baseline, html-validate | biome (JS/CSS-Format) | devDependencies (Lockfile) |
+| shell | shellcheck, shfmt | bats-core | Homebrew |
+| swift | swift-format (Toolchain), swiftlint | – | Toolchain bzw. Homebrew |
+| sql | squawk | sqlfluff; `alembic check`, wenn Alembic im Projekt | Homebrew oder `uv tool install` |
+| uebergreifend | – | jscpd (`--threshold 3`), opengrep (Regeln in `.opengrep/`), prek (`.pre-commit-config.yaml` ruft nur `make fix`/`make check`) | jscpd per npm, opengrep als Release-Binary, prek per `uv tool install` |
+
+Gepinnte Versionen stehen in `sets.toml` (nach Web-Prüfung); `normen.py qualitaet werkzeuge` meldet fehlende Werkzeuge
+als Fehler und abweichende Versionen als Hinweis. `.githooks/pre-commit` der Normen bleibt der Pflichtweg; prek ist ein
+zusätzlicher Läufer für Projekte, die pre-commit-Konfigurationen nutzen.
