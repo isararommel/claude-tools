@@ -66,10 +66,14 @@ Umstellen nicht möglich); Gutachter: Modell legt der Aufruf fest, Agent-Dateien
 aktualisiert, Sperrpfad bleibt), Muss-Normen mit Kurzsatz, Sperrliste im Abschnitt nur noch aus `projekt.toml`, S08-Ausweg
 (Werkzeug fehlt/abgelehnt) und Bericht vorher in PLAN, Grenze 8000 Byte (6000 war Claudes Zahl). Selbst-Leeren im
 Betrieb noch nicht gemessen.
-**Rest:** Gemini-Review (läuft), Review-Bericht (Meilenstein), PR, `normen.py merge`, Haupt-Arbeitsbaum auf main
-vorziehen und Version prüfen, dann globale CLAUDE.md ersetzen und Ankündigung an die Projektsitzungen (aktualisieren +
-`multi-ki/einrichten.sh`, PLAN.md kürzen; Commit, Prüfsummen und Liste der Sitzungen hier festhalten, bevor geleert
-wird). Modell für den Rest: Opus (Abnahme).
+**Gemini-Review (07.12.):** 14 Befunde, eingearbeitet (robuste Ersetzung, Sicherung, S10-Vorrang der Teams, S08 nicht
+auf main, Kurzsätze, Doku); Advisor vor dem Merge: Sperrpfad-Prüfung beim Ersetzen, Meldung zu agy (Leseumfang) gesendet.
+Review-Bericht `docs/reviews/2026-12-07-paket-ks.md`, PR #54 (Label `meilenstein`).
+**Rest nach dem Merge:** Haupt-Arbeitsbaum per Fast-Forward auf main (Version 22 prüfen); globale CLAUDE.md nach
+Zustimmung der Inhaberin ersetzen; Ankündigung an die Projektsitzungen (aktualisieren + `multi-ki/einrichten.sh` mit
+denselben Angaben, PLAN kürzen, Modell je Aufgabe, Messwerte erbeten); Worktree `.claude/worktrees/ks` nach Rückfrage
+ohne `--force` entfernen. Erste Messung des Selbst-Leerens: in PLAN „ausgelöst am …“ notieren, nächste Sitzung trägt
+das Ergebnis ein. Modell: Opus (Abnahme).
 
 ### A2. agy-Freigaben: Nacharbeiten — Modell: Opus (Freigaben, Sicherheit)
 
