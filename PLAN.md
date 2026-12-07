@@ -57,12 +57,19 @@ PLAN.md ≈ 200 Zeilen (Archiv `archiv/PLAN-bis-2026-12-05.md`, per Sonnet-Agent
 CLAUDE.md nach dem Merge ≈ 1 KB.
 **Umgesetzt (Advisor S07-1/S07-5 vorab):** S08 neu, S10, S11 (nur Hauptsitzung, Feld `kurz`), `kurz.md`-Generator knapp
 (AGENTS-Block voll), S11-Hinweise in `pruefen`, CLAUDE-Abschnitt mit Endmarke und Ersetzen in `multi-ki/einrichten.sh`,
-Ablauf Abschnitt 10, Gutachter-Sub-Agenten `model: sonnet`, S07 modellneutral, CHANGELOG v22; Tests angepasst/ergänzt,
+Ablauf Abschnitt 10, S07 modellneutral, CHANGELOG v22; Tests angepasst/ergänzt,
 `make test` grün. **Zurückgestellt:** compact-Hook gibt `kurz.md` nach Kompaktierung doppelt aus (≈ 3 KB, Test hält
 ihn bewusst) – in einem Projekt messen, dann entscheiden.
-**Rest:** Advisor vor Merge (S07-4), Review-Bericht (Meilenstein), PR, `normen.py merge`, globale CLAUDE.md ersetzen,
-Gutachter-Sub-Agenten neu einspielen (`qs/einrichten.sh <qs> --benutzer-agents`, `.vorlage` übernehmen), Ankündigung an
-die Projektsitzungen (aktualisieren + `multi-ki/einrichten.sh`, PLAN.md kürzen). Modell für den Rest: Opus (Abnahme).
+**Entscheidungen der Inhaberin 07.12.:** S10 bleibt „Sonnet-Sub-Agenten + Modell-Empfehlung je Aufgabe“ (Selbst-
+Umstellen nicht möglich); Gutachter: Modell legt der Aufruf fest, Agent-Dateien ohne festes Modell.
+**Nachträge nach Advisor (S07-4, 7d8db9b):** Umstiegstest v21→v22 (`tests/test_umstieg.py`, altes `normen.py`
+aktualisiert, Sperrpfad bleibt), Muss-Normen mit Kurzsatz, Sperrliste im Abschnitt nur noch aus `projekt.toml`, S08-Ausweg
+(Werkzeug fehlt/abgelehnt) und Bericht vorher in PLAN, Grenze 8000 Byte (6000 war Claudes Zahl). Selbst-Leeren im
+Betrieb noch nicht gemessen.
+**Rest:** Gemini-Review (läuft), Review-Bericht (Meilenstein), PR, `normen.py merge`, Haupt-Arbeitsbaum auf main
+vorziehen und Version prüfen, dann globale CLAUDE.md ersetzen und Ankündigung an die Projektsitzungen (aktualisieren +
+`multi-ki/einrichten.sh`, PLAN.md kürzen; Commit, Prüfsummen und Liste der Sitzungen hier festhalten, bevor geleert
+wird). Modell für den Rest: Opus (Abnahme).
 
 ### A2. agy-Freigaben: Nacharbeiten
 
