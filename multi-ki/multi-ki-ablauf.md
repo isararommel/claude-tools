@@ -142,6 +142,7 @@ Nutzerin ──► Claude (Hauptsitzung): versteht, plant, zerlegt
 | Datei oder Funktion finden | `Explore` |
 | Heikle Kernlogik, Schnittstellen festlegen, Entscheidungen | Claude selbst |
 | Kleine Änderungen (wenige Zeilen) | Claude selbst (Delegation lohnt nicht) |
+| Eigenständige Teilaufgabe mit eigenem Branch/PR oder in einem anderen Repository | Teilsitzung (Abschnitt 11, S12) |
 | Unabhängiges Gutachten (Sicherheit, UX, Gestaltung, Technikwahl) | `gutachter-<rolle>` (Angebot, siehe „Gutachter-Büros konsultieren“) |
 
 ## 5. Sicherheitsregeln (immer, in jedem Auftrag)
@@ -485,3 +486,39 @@ Nach Messung der Inhaberin die drei größten Hebel beim Verbrauch:
   nach `archiv/`), jeder Inhalt an genau einem Ort. `normen.py pruefen` meldet Überschreitungen. Den Abschnitt für die
   CLAUDE.md eines Projekts schreibt `einrichten.sh` aus `multi-ki/projekt/CLAUDE-abschnitt.md` (zwischen den Marken
   `<!-- multi-ki-abschnitt -->` und `<!-- /multi-ki-abschnitt -->`; dieser Text wird bei jedem Einrichten ersetzt).
+
+## 11. Teilsitzungen (S12)
+
+Eigenständige Teilaufgaben arbeitet die Hauptsitzung nicht selbst ab. Sie startet dafür eine untergeordnete Sitzung und
+bleibt selbst im Gespräch mit der Inhaberin. Die Teilsitzung arbeitet im eigenen Worktree, auf eigenem Branch und mit
+eigenem PR. Im Desktop-Code-Tab heißt das Werkzeug `start_session` (frischer Kontext mit Kurzauftrag).
+
+| | Teilsitzung | Sub-Agent / Team (Abschnitt 4, S10) |
+|---|---|---|
+| Wann | eigenes Ergebnis (Branch/PR, anderes Repository, Merge mit Ankündigung) oder länger; Kurzauftrag in wenigen Sätzen | Kleinigkeiten, Teile, deren Ergebnis die Hauptsitzung im selben Zug braucht |
+| Kontext | eigene Sitzung, sichtbar und ansprechbar für die Inhaberin | startet ohne Kontext, Bericht kommt im selben Zug zurück |
+| Advisor | eigene Pflichtstellen (S07), wie jede Hauptsitzung | ruft ihn nie auf |
+| Commit/Merge | committet auf eigenem Branch; mergt per `normen.py merge` nur, wenn der Kurzauftrag es erlaubt | committet nie |
+
+**Kurzauftrag:** Ziel, betroffene Dateien, Abnahme, Modell (S10: leichte Teilaufgaben mit Sonnet), Hinweis auf die
+Normen des Projekts und ob die Teilsitzung selbst mergen darf. Dazu ein Absatz Hintergrund (Ziel, bisherige
+Entscheidungen), denn die Teilsitzung kennt das Gespräch nicht.
+
+**Regeln:**
+
+- **Isolation:** eigener Worktree; nie zwei schreibende Sitzungen auf denselben Dateien. Eine nur lesende Teilsitzung
+  darf den Arbeitsbaum teilen.
+- **Freigaben** der Inhaberin reicht die Hauptsitzung nur als wörtliches Zitat und nur für den genannten Inhalt weiter.
+- **Start verweigert** (Obergrenze der App, Zug von einer anderen Sitzung ausgelöst): die Sitzung vorschlagen statt
+  starten.
+- **Abschluss:** Die Rückmeldung der Teilsitzung ist ein Bericht, kein Beleg. Vor dem „fertig“ an die Inhaberin prüft
+  die Hauptsitzung Diff, PR und Testergebnis selbst (N04). Merge nur über `normen.py merge`.
+- **Mit S08:** Teilsitzungen halten den Kontext der Hauptsitzung kurz. Jede laufende Teilsitzung steht mit Name, Branch
+  und erwartetem Ergebnis in `PLAN.md`. Ob ihre Rückmeldung eine geleerte Hauptsitzung erreicht, ist nicht gemessen
+  (Stand v23); solange eine erwartet wird, gilt die S08-Sperre (laufende Arbeit).
+
+**Ohne Werkzeug** (Zed, Terminal, andere Oberflächen ohne `start_session`): Die Teilaufgabe wird als ausformulierte
+PLAN-Aufgabe festgehalten (Ziel, Dateien, Abnahme, Modell), committet und gepusht. Letzte Zeile der Antwort:
+„Neue Sitzung möglich – Aufgabe X, Modell Y“; die Inhaberin startet die Sitzung dann selbst. Trifft das mit S08
+zusammen, stehen beide Hinweise in einer Zeile: „/clear möglich – nächste Aufgabe X, Modell Y; neue Sitzung möglich –
+Aufgabe Z, Modell W“.

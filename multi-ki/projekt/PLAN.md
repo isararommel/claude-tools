@@ -19,6 +19,7 @@ Nach jeder erledigten Aufgabe wird diese Datei aktualisiert (abhaken, nächste A
 - Eigener Branch je Aufgabe, PR, Merge über `python3 normen/normen.py merge <PR>`; Testbefehl siehe `CLAUDE.md`.
 - Kontext sparen: nach jeder Aufgabe Stand hier committen, dann Sitzung leeren (S08); Leichtes an Sonnet (S10); diese
   Datei höchstens 300 Zeilen, Erledigtes nach `archiv/` (S11). Jede Aufgabe nennt ihr Modell.
+- Eigenständige Teilaufgaben als Teilsitzung (S12); laufende Teilsitzungen hier mit Name und Branch.
 - Projektbesonderheiten (gesperrte Pfade, Server, Abläufe) hier in Stichworten.
 
 ## Erledigt (letzte Schritte)
