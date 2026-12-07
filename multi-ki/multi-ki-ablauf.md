@@ -474,15 +474,18 @@ Nach Messung der Inhaberin die drei größten Hebel beim Verbrauch:
 - **/clear nach jeder Aufgabe (S08):** Ist eine Aufgabe fertig, schreibt Claude Stand, Befunde und die nächste Aufgabe
   (Ziel, Schritte, Abnahme, empfohlenes Modell) in `PLAN.md`, committet und pusht, berichtet kurz und leert dann die
   eigene Sitzung (Desktop-Code-Tab: Werkzeug `clear_session` mit `session_id: "self"`, wirkt nach dem Ende des Zugs; die
-  App fragt je nach Modus nach). Nicht leeren bei offener Frage an die Inhaberin, laufender Hintergrundarbeit oder
-  unvollständigem Commit – dann letzte Zeile „/clear möglich – nächste Aufgabe X, Modell Y“. Eine frische Sitzung liest
+  App fragt je nach Modus nach; Stand v22 nur nach Werkzeugbeschreibung, im Betrieb noch nicht gemessen). Danach ist
+  das Gespräch leer – das Wesentliche des Berichts steht deshalb vorher in `PLAN.md`. Nicht leeren bei offener Frage an
+  die Inhaberin, laufender Hintergrundarbeit (auch erwarteten Antworten anderer Sitzungen) oder unvollständigem Commit;
+  ebenso wenn das Werkzeug fehlt (Terminal, andere Oberflächen) oder abgelehnt wird – dann letzte Zeile
+  „/clear möglich – nächste Aufgabe X, Modell Y“. Eine frische Sitzung liest
   nur den Kopf von `PLAN.md`.
 - **Sonnet für Leichtes (S10):** Das stärkste Modell nur für Planung, Schnittstellen, heikle Kernlogik und Abnahme.
   Suchen, Lesen, Zusammenfassen, Messläufe, mechanische Änderungen und Prüfläufe ohne Rückfrage an einen Sub-Agenten
   mit `model: "sonnet"` (Agent-Werkzeug), Suche an Explore (Haiku); Kleinigkeiten selbst, denn jeder Sub-Agent startet
   ohne Kontext. Die eigene Sitzung kann Claude nicht umstellen (die App verweigert das für die laufende Sitzung) – daher
   steht das Modell an jeder Aufgabe in `PLAN.md`; Sitzungen und Läufe, die Claude selbst startet, bekommen es direkt.
-- **Kurze CLAUDE.md (S11):** CLAUDE.md samt Importen höchstens 6000 Byte, `PLAN.md` höchstens 300 Zeilen (Erledigtes
+- **Kurze CLAUDE.md (S11):** CLAUDE.md samt Importen höchstens 8000 Byte, `PLAN.md` höchstens 300 Zeilen (Erledigtes
   nach `archiv/`), jeder Inhalt an genau einem Ort. `normen.py pruefen` meldet Überschreitungen. Den Abschnitt für die
   CLAUDE.md eines Projekts schreibt `einrichten.sh` aus `multi-ki/projekt/CLAUDE-abschnitt.md` (zwischen den Marken
   `<!-- multi-ki-abschnitt -->` und `<!-- /multi-ki-abschnitt -->`; dieser Text wird bei jedem Einrichten ersetzt).

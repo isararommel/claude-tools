@@ -77,7 +77,7 @@ with tempfile.TemporaryDirectory() as t:
     check("kurz.md ohne Platzhalter", "{inhaberin}" not in kurz)
     # v22 (S11): Rollentabelle nur noch im AGENTS.md-Block, kurz.md nennt die Rollenkette
     check("Rolle inhaberin", "| inhaberin |" in (repo / "AGENTS.md").read_text() and "**Rollen:**" in kurz)
-    check("kurz.md höchstens 4000 Byte (S11)", len(kurz.encode("utf-8")) <= 4000, str(len(kurz.encode("utf-8"))))
+    check("kurz.md höchstens 5000 Byte (S11)", len(kurz.encode("utf-8")) <= 5000, str(len(kurz.encode("utf-8"))))
     r = hook(repo, "claude", "claude", B("rm -rf /tmp/irgendwo-ausserhalb"))
     check("Rückfrage mit Anzeigename", r == "fragen")
     aus = sh(sys.executable, "normen/normen.py", "hook", "--rolle", "claude", "--werkzeug", "claude", cwd=repo,

@@ -245,7 +245,7 @@ with tempfile.TemporaryDirectory() as t:
     check("S11: frisch eingerichtet ohne Hinweis", r.returncode == 0 and "S11-KURZER-KONTEXT" not in aus, r.stderr + aus)
     (repo / "PLAN.md").write_text("x\n" * 301, encoding="utf-8")
     with open(repo / "CLAUDE.md", "a", encoding="utf-8") as f:
-        f.write("y" * 6000 + "\n")
+        f.write("y" * 8000 + "\n")
     aus = sh(sys.executable, "normen/normen.py", "pruefen", cwd=repo).stdout
     check("S11: PLAN.md zu lang", "PLAN.md [S11-KURZER-KONTEXT] hinweis: 301 Zeilen" in aus, aus)
     check("S11: CLAUDE.md zu groß", "CLAUDE.md [S11-KURZER-KONTEXT] hinweis:" in aus, aus)

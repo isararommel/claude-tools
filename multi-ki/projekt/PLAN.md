@@ -17,8 +17,8 @@ Nach jeder erledigten Aufgabe wird diese Datei aktualisiert (abhaken, nächste A
 ## Arbeitsweise (kurz)
 
 - Eigener Branch je Aufgabe, PR, Merge über `python3 normen/normen.py merge <PR>`; Testbefehl siehe `CLAUDE.md`.
-- Pakete so schneiden, dass danach `/clear` möglich ist (S08): Befunde sofort hier festhalten, am Paketende committen und
-  „/clear möglich“ melden. Ausnahme: stark zusammenhängende Pakete (Grund nennen).
+- Kontext sparen: nach jeder Aufgabe Stand hier committen, dann Sitzung leeren (S08); Leichtes an Sonnet (S10); diese
+  Datei höchstens 300 Zeilen, Erledigtes nach `archiv/` (S11). Jede Aufgabe nennt ihr Modell.
 - Projektbesonderheiten (gesperrte Pfade, Server, Abläufe) hier in Stichworten.
 
 ## Erledigt (letzte Schritte)
@@ -30,7 +30,7 @@ Nach jeder erledigten Aufgabe wird diese Datei aktualisiert (abhaken, nächste A
 ### 1. Titel der Aufgabe
 
 Ziel: was am Ende anders ist.
-Branch: `name`. Stand: noch nicht begonnen.
+Branch: `name`. Stand: noch nicht begonnen. Modell: Sonnet (leicht) oder Opus (Planung, heikle Logik, Abnahme).
 Schritte: 1. … 2. … (so ausführlich, dass eine frische Sitzung ohne Rückfrage loslegt: Dateien, Entscheidungen, Fallstricke).
 Abnahme: Testbefehl, `normen.py pruefen --diff`, was sonst geprüft wird.
 

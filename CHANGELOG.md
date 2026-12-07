@@ -21,7 +21,7 @@ Alle wesentlichen Änderungen an `claude-tools` (Agenten-Normen, Multi-KI-Ablauf
   Leichtes ohne Rückfrage an Sub-Agenten mit `model: sonnet` (Suche: Explore/Haiku), Kleinigkeiten inline. Die eigene
   Sitzung kann Claude nicht umstellen (die App verweigert es); daher nennt jede PLAN-Aufgabe ihr Modell.
   Gutachter-Sub-Agenten (`qs/einrichten.sh --benutzer-agents`) laufen mit `model: sonnet`.
-- **S11-KURZER-KONTEXT** (neu, nur Hauptsitzung): CLAUDE.md samt Importen höchstens 6000 Byte, `PLAN.md` höchstens
+- **S11-KURZER-KONTEXT** (neu, nur Hauptsitzung): CLAUDE.md samt Importen höchstens 8000 Byte, `PLAN.md` höchstens
   300 Zeilen, jeder Inhalt an einem Ort; `normen.py pruefen` meldet Überschreitungen als Hinweis.
 - **`normen/kurz.md`** knapp (≈ 3 KB statt ≈ 14 KB): Muss-Normen nur als ID (Hooks setzen sie durch), Soll-Normen mit
   einem Satz (neues Feld `kurz` in `normen.toml`), Rollenkette statt Tabelle. Der AGENTS.md-Block für die Teams bleibt

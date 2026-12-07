@@ -3103,8 +3103,9 @@ def erzeugt_kurz(cfg: dict, fuer_agents: bool = False) -> str:
         z = [f"# Agenten-Normen v{meta['version']} (Kurzfassung)", "",
              "Volltext: `normen/normen.toml`, Rollen: `normen/rollen.toml`; Aufträge an Teams enthalten den Volltext. "
              "Bei Widerspruch gilt die strengere Regel.",
-             "", "**Muss (Hooks):** " + ", ".join(n["id"] for n in cfg["normen"] if n["stufe"] == "muss") + ".",
-             "", "**Soll:**"]
+             "", "**Muss** (Hooks und `pruefen` setzen sie, soweit möglich, durch):"]
+        z += [f"- {n['id']}: {n.get('kurz', n['titel'])}" for n in cfg["normen"] if n["stufe"] == "muss"]
+        z += ["", "**Soll:**"]
         # Claude-Sub-Agenten laden kurz.md mit: Normen nur für die Hauptsitzung kennzeichnen
         z += [f"- {n['id']}:{' _(nur Hauptsitzung/Orchestrator)_' if 'nur_rollen' in n else ''} "
               f"{n.get('kurz', n['titel'])}" for n in cfg["normen"] if n["stufe"] == "soll"]
@@ -3326,7 +3327,7 @@ def pruefen(cfg, diff: bool, basis: str | None, staged: bool) -> tuple[int, int,
     return fehler, hinweise, ausnahmen, zeilen_out
 
 
-KONTEXT_MAX_BYTES, PLAN_MAX_ZEILEN = 6000, 300  # S11 (v22)
+KONTEXT_MAX_BYTES, PLAN_MAX_ZEILEN = 8000, 300  # S11 (v22)
 
 
 def _kontext_befunde() -> list[tuple[str, str]]:
