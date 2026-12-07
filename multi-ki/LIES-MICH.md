@@ -18,7 +18,7 @@ alle Projekte) – vor jeder Delegation lesen, besonders Abschnitt 5 (Pflichtsä
 ## Dateien
 ```text
 multi-ki-ablauf.md                     Hauptanleitung (→ <projekt>/docs/multi-ki-ablauf.md)
-projekt/CLAUDE-abschnitt.md            wird an CLAUDE.md angehängt (Platzhalter @@TESTBEFEHL@@, @@SPERRLISTE@@)
+projekt/CLAUDE-abschnitt.md            Abschnitt „Arbeitsweise“ der CLAUDE.md (zwischen Marken, wird beim Einrichten ersetzt)
 projekt/AGENTS.md                      Regeln, die vibe und agy im Projekt selbst lesen (Pflichtsätze, Sperrliste)
 projekt/.geminiignore                  Pfade, die Gemini nicht lesen soll (Sperrliste + Geheimnis-Muster)
 projekt/.claude/settings.json          Freigabe Bash(agy:*), Bash(vibe:*); Lesesperre für .env, *.secret, ~/.ssh

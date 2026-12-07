@@ -4,13 +4,9 @@
 
 Diese Datei beschreibt, wie Claude Code die Arbeit auf drei Anbieter verteilt: Anthropic (Claude), Mistral (Vibe) und Google (Gemini über Antigravity `agy`). Sie ist so geschrieben, dass Claude Code sie in **jedem** Projekt als Arbeitsanweisung lesen kann. Sie wurde am 12.–14.11.2026 in einem Swift-Projekt erprobt.
 
-**Verwendung in einem anderen Projekt:** Die Datei in das andere Projekt kopieren (z. B. nach `docs/multi-ki-ablauf.md`) und in dessen `CLAUDE.md` eine Zeile setzen:
-
-```
-Arbeitsweise mit externen KI-Teams: siehe docs/multi-ki-ablauf.md (vor jeder Delegation lesen).
-```
-
-Alternativ den Abschnitt „Anweisungen für Claude“ (unten) direkt in die `CLAUDE.md` des Projekts oder in `~/.claude/CLAUDE.md` übernehmen.
+**Verwendung in einem anderen Projekt:** `multi-ki/einrichten.sh` aus claude-tools legt die Datei als
+`docs/multi-ki-ablauf.md` an und schreibt den kurzen Abschnitt „Arbeitsweise“ in die `CLAUDE.md` des Projekts (Quelle
+`multi-ki/projekt/CLAUDE-abschnitt.md`). Die Regeln stehen nur hier, nicht zusätzlich in einer CLAUDE.md (S11).
 
 ---
 

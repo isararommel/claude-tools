@@ -15,7 +15,7 @@ der Pfade), dann **DT**, **HD**; D2, E nach Entscheidung der Inhaberin; offen: A
 | Datei | Wofür |
 |---|---|
 | [KONZEPT.md](KONZEPT.md) | Ziel und Aufbau von claude-tools |
-| [CHANGELOG.md](CHANGELOG.md) | Normen-Versionen (aktuell v18; Einzelheiten aller früheren Pakete stehen dort) |
+| [CHANGELOG.md](CHANGELOG.md) | Normen-Versionen (aktuell v22; Einzelheiten aller früheren Pakete stehen dort) |
 | [agenten-normen/](agenten-normen/LIES-MICH.md) | Quelle der Normen, Hooks, normen.py |
 | [multi-ki/multi-ki-ablauf.md](multi-ki/multi-ki-ablauf.md) | Ablauf mit mistral-team / gemini-analyst |
 | [NEUES-REPOSITORY.md](NEUES-REPOSITORY.md) | Neues Projekt einrichten |
@@ -41,7 +41,7 @@ der Pfade), dann **DT**, **HD**; D2, E nach Entscheidung der Inhaberin; offen: A
 - **`normen.py aktualisieren` liest den Arbeitsbaum dieses Ordners** (`[quelle].pfad`), also den gerade ausgecheckten Branch,
   nicht `main`. Projekte nur aktualisieren lassen, wenn hier `main` (oder ein gemergter Stand) ausgecheckt ist.
 
-## Nächste Aufgaben (in dieser Reihenfolge, je ein Paket = eine Sitzung)
+## Nächste Aufgaben (in dieser Reihenfolge; nach jeder Aufgabe /clear, S08)
 
 ### KS. Kontext sparen (Normen v22) *(Auftrag der Inhaberin 05.12., Branch `paket-ks` im Worktree `.claude/worktrees/ks`, läuft)*
 

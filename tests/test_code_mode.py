@@ -234,6 +234,23 @@ with tempfile.TemporaryDirectory() as t:
     r = sh("bash", str(ROOT / "multi-ki/einrichten.sh"), str(ziel), "--test", "make test")
     check("zweiter Lauf: Abschnitt gleich", r.returncode == 0 and "gleich     CLAUDE.md (Abschnitt aktuell)" in r.stdout
           and c.read_text(encoding="utf-8") == neu, r.stdout)
+    sicherung = next(p for p in ziel.iterdir() if p.name.startswith("CLAUDE.md.bak-")).read_text(encoding="utf-8")
+
+    # Gemini-Review v22: Leerzeile nach der Marke, Codeblock mit „# Kommentar“, Marke mehrfach, Sicherung bleibt
+    c.write_text("<!-- multi-ki-abschnitt -->\n\n## Multi-KI-Orchestrierung\n\nALT\n```bash\n# kein Ende\necho x\n```\n"
+                 "### Unterpunkt alt\n\n## Danach\n\nbleibt\n", encoding="utf-8")
+    r = sh("bash", str(ROOT / "multi-ki/einrichten.sh"), str(ziel), "--test", "make test")
+    neu = c.read_text(encoding="utf-8")
+    check("Leerzeile/Codeblock: alter Abschnitt ganz ersetzt", r.returncode == 0 and "ALT" not in neu
+          and "kein Ende" not in neu and "## Danach\n\nbleibt" in neu and neu.count("multi-ki-abschnitt -->") == 2,
+          r.stderr + neu)
+    check("Sicherung vom selben Tag nicht überschrieben",
+          next(p for p in ziel.iterdir() if p.name.startswith("CLAUDE.md.bak-")).read_text(encoding="utf-8") == sicherung)
+    doppelt = neu + "\n<!-- multi-ki-abschnitt -->\nnoch einmal\n"
+    c.write_text(doppelt, encoding="utf-8")
+    r = sh("bash", str(ROOT / "multi-ki/einrichten.sh"), str(ziel), "--test", "make test")
+    check("Marke doppelt: Abbruch ohne Änderung", r.returncode != 0 and "nicht eindeutig" in r.stderr
+          and c.read_text(encoding="utf-8") == doppelt, r.stdout + r.stderr)
 
 # v22 (S11): pruefen meldet zu große CLAUDE.md samt Importen und zu lange PLAN.md
 with tempfile.TemporaryDirectory() as t:

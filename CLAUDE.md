@@ -29,7 +29,8 @@ Sprache: **Deutsch**. Konzept: `KONZEPT.md`.
 - Rollen: Claude plant, legt Schnittstellen fest, schreibt heikle Kernlogik, prüft und committet; der Advisor (Fable)
   prüft an den Pflichtstellen (S07). `mistral-team` setzt um, `gemini-analyst` analysiert viele Dateien und schreibt
   Doku, Explore sucht; leichte Arbeit an Sub-Agenten mit Sonnet (S10). Sub-Agenten rufen den Advisor nie auf.
-- Vor jeder Delegation `docs/multi-ki-ablauf.md` (Abschnitte 4 und 5) lesen: Auftrag mit
+- Vor jeder Delegation `docs/multi-ki-ablauf.md` lesen (Abschnitte 4 und 5; bei Recherche, Review, Gutachten den
+  jeweiligen Unterabschnitt von 5): Auftrag mit
   `python3 normen/normen.py auftrag`, Prompt-Datei mit dem Write-Werkzeug, `git status --short` vorher und nachher,
   Diff, Testbefehl und `normen.py pruefen --diff` selbst ausführen, danach `normen.py auftrag --ende`.
 - Datenschutz: Geheimnisse an kein Team; Forschungs- und personenbezogene Daten nie an `gemini-analyst`, an

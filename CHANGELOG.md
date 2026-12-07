@@ -9,8 +9,12 @@ Alle wesentlichen Änderungen an `claude-tools` (Agenten-Normen, Multi-KI-Ablauf
 **Aktualisieren nötig:** `python3 normen/normen.py aktualisieren` (`normen.py`, `normen.toml`, erzeugt eine kurze
 `normen/kurz.md`) und `multi-ki/einrichten.sh` (ersetzt den Abschnitt in der CLAUDE.md zwischen
 `<!-- multi-ki-abschnitt -->` und `<!-- /multi-ki-abschnitt -->`; alte Fassungen ohne Endmarke bis zur nächsten
-Überschrift, Sicherung `CLAUDE.md.bak-<datum>` – eigene Ergänzungen im alten Abschnitt danach prüfen). Danach
-`PLAN.md` auf höchstens 300 Zeilen bringen (Erledigtes nach `archiv/`); `normen.py pruefen` meldet es als Hinweis.
+Überschrift, Sicherung `CLAUDE.md.bak-<datum>` – eigene Ergänzungen im alten Abschnitt danach prüfen). Aufruf wie
+beim Einrichten mit demselben `--test` und denselben `--sperre`-Angaben (sonst fehlen sie in `.geminiignore.vorlage`);
+`docs/multi-ki-ablauf.md.vorlage` übernehmen. Danach: `PLAN.md` auf höchstens 300 Zeilen bringen (Erledigtes nach
+`archiv/`), offenen Aufgaben ein Modell geben (S10), eigene Teile der CLAUDE.md kürzen; `normen.py pruefen` meldet zu
+große Dateien als Hinweis. Das Selbst-Leeren (`clear_session`) ist im Betrieb noch nicht gemessen – erste Erfahrungen
+mit `normen.py melden` zurückmelden.
 
 ### Neu und geändert (Vorgabe der Inhaberin 05.12.: die drei größten Hebel beim Verbrauch)
 - **S08** (neu gefasst, „Nach jeder Aufgabe: Stand in PLAN.md, dann /clear“): nach *jeder* abgeschlossenen Aufgabe
