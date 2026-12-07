@@ -77,11 +77,71 @@ if [ -e "$C" ] && grep -qE '<!-- [a-z]+-vorlage: multi-ki-claude-gemini-mistral 
   sed -i.bak-"$HEUTE" -E "s/<!-- [a-z]+-vorlage: multi-ki-claude-gemini-mistral -->/$MARKE/" "$C"
   echo "  umgestellt CLAUDE.md (Marke des Multi-KI-Abschnitts)"
 fi
-if [ -e "$C" ] && grep -qF "$MARKE" "$C"; then echo "  gleich     CLAUDE.md (Abschnitt schon vorhanden – bei Änderungen von Hand anpassen)"
+if [ -e "$C" ] && grep -qF "$MARKE" "$C"; then
+  # v22 (S11): Abschnitt ersetzen – zwischen den Marken, bei alten Fassungen ohne Endmarke bis zur nächsten Überschrift
+  fuelle "$QUELLE/projekt/CLAUDE-abschnitt.md" "$TMP/abschnitt.md"
+  ergebnis=0
+  python3 - "$C" "$TMP/abschnitt.md" "$TMP/claude-neu.md" <<'PY' || ergebnis=$?
+import re
+import sys
+alt_pfad, abschnitt_pfad, neu_pfad = sys.argv[1:4]
+ANFANG, ENDE = "<!-- multi-ki-abschnitt -->", "<!-- /multi-ki-abschnitt -->"
+alt = open(alt_pfad, encoding="utf-8").read()
+abschnitt = open(abschnitt_pfad, encoding="utf-8").read()
+zeilen = alt.split("\n")
+anf = [i for i, z in enumerate(zeilen) if z.strip() == ANFANG]  # Marken zählen nur als ganze Zeile
+end = [i for i, z in enumerate(zeilen) if z.strip() == ENDE]
+if len(anf) != 1 or len(end) > 1 or (end and end[0] < anf[0]):
+    print(f"CLAUDE.md: Marken nicht eindeutig ({len(anf)}× Anfang, {len(end)}× Ende) – von Hand bereinigen, "
+          "nichts geändert", file=sys.stderr)
+    sys.exit(2)
+a = anf[0]
+if end:
+    i = end[0] + 1
+else:  # alte Fassung: ab der eigenen Überschrift bis zur nächsten Überschrift (#–###) außerhalb von Codeblöcken
+    k = a + 1
+    while k < len(zeilen) and not zeilen[k].strip():
+        k += 1
+    im_code, i = False, len(zeilen)
+    for j in range(k + 1, len(zeilen)):
+        if zeilen[j].lstrip().startswith("```"):
+            im_code = not im_code
+        elif not im_code and re.match(r"#{1,3} ", zeilen[j]):
+            i = j
+            break
+nach = zeilen[i:]
+# Sperrpfade des alten Abschnitts (Zeilen „  - `pfad`“) müssen in normen/projekt.toml stehen – der neue Abschnitt
+# verweist nur noch dorthin; sonst ginge ein von Hand eingetragener Pfad still verloren.
+alte_sperren = [m.group(1) for z in zeilen[a:i] if (m := re.fullmatch(r"\s*- `([^`]+)`\s*", z))]
+if alte_sperren:
+    import os
+    import tomllib
+    pj = os.path.join(os.path.dirname(os.path.abspath(alt_pfad)), "normen", "projekt.toml")
+    try:
+        gesperrt = tomllib.load(open(pj, "rb")).get("pfade", {}).get("gesperrt", [])
+    except (OSError, tomllib.TOMLDecodeError):
+        gesperrt = []
+    fehlt = [s for s in alte_sperren if s not in gesperrt]
+    if fehlt:
+        print("CLAUDE.md: gesperrte Pfade im alten Abschnitt fehlen in normen/projekt.toml [pfade].gesperrt: "
+              + ", ".join(fehlt) + " – erst dort eintragen (oder mit --sperre einrichten), nichts geändert", file=sys.stderr)
+        sys.exit(2)
+while nach and not nach[0].strip():
+    nach = nach[1:]
+vor = "\n".join(zeilen[:a])
+neu = (vor + "\n" if vor else "") + abschnitt + ("\n" + "\n".join(nach) if "".join(nach).strip() else "")
+open(neu_pfad, "w", encoding="utf-8").write(neu)
+sys.exit(0 if neu != alt else 3)
+PY
+  if [ "$ergebnis" -eq 0 ]; then [ -e "$C.bak-$HEUTE" ] || cp -p "$C" "$C.bak-$HEUTE"; cp "$TMP/claude-neu.md" "$C"
+    echo "  ersetzt    CLAUDE.md (Abschnitt „Arbeitsweise“, Sicherung CLAUDE.md.bak-$HEUTE – eigene Ergänzungen im alten Abschnitt prüfen)"
+  elif [ "$ergebnis" -eq 3 ]; then echo "  gleich     CLAUDE.md (Abschnitt aktuell)"
+  else echo "Fehler beim Ersetzen des Abschnitts in CLAUDE.md (Exit $ergebnis)" >&2; exit 1
+  fi
 else
   fuelle "$QUELLE/projekt/CLAUDE-abschnitt.md" "$TMP/abschnitt.md"
-  [ -e "$C" ] && cp -p "$C" "$C.bak-$HEUTE"
-  { [ -e "$C" ] && echo; cat "$TMP/abschnitt.md"; } >> "$C"; echo "  ergänzt    CLAUDE.md (Abschnitt „Multi-KI-Orchestrierung“)"
+  if [ -e "$C" ] && [ ! -e "$C.bak-$HEUTE" ]; then cp -p "$C" "$C.bak-$HEUTE"; fi
+  { [ -e "$C" ] && echo; cat "$TMP/abschnitt.md"; } >> "$C"; echo "  ergänzt    CLAUDE.md (Abschnitt „Arbeitsweise“)"
 fi
 if [ -e "$ZIEL/PLAN.md" ]; then echo "  vorhanden  PLAN.md (unverändert)"
 else cp "$QUELLE/projekt/PLAN.md" "$ZIEL/PLAN.md"; echo "  neu        PLAN.md (zentrale Aufgabenliste – ausfüllen)"; fi

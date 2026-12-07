@@ -4,6 +4,38 @@ Alle wesentlichen Änderungen an `claude-tools` (Agenten-Normen, Multi-KI-Ablauf
 
 ---
 
+## v22 – Kontext sparen: /clear nach jeder Aufgabe, Sonnet für Leichtes, kurze CLAUDE.md – 2026-12-06
+
+**Aktualisieren nötig:** `python3 normen/normen.py aktualisieren` (`normen.py`, `normen.toml`, erzeugt eine kurze
+`normen/kurz.md`) und `multi-ki/einrichten.sh` (ersetzt den Abschnitt in der CLAUDE.md zwischen
+`<!-- multi-ki-abschnitt -->` und `<!-- /multi-ki-abschnitt -->`; alte Fassungen ohne Endmarke bis zur nächsten
+Überschrift, Sicherung `CLAUDE.md.bak-<datum>` – eigene Ergänzungen im alten Abschnitt danach prüfen). Aufruf wie
+beim Einrichten mit demselben `--test` und denselben `--sperre`-Angaben (sonst fehlen sie in `.geminiignore.vorlage`);
+`docs/multi-ki-ablauf.md.vorlage` übernehmen. Danach: `PLAN.md` auf höchstens 300 Zeilen bringen (Erledigtes nach
+`archiv/`), offenen Aufgaben ein Modell geben (S10), eigene Teile der CLAUDE.md kürzen; `normen.py pruefen` meldet zu
+große Dateien als Hinweis. Das Selbst-Leeren (`clear_session`) ist im Betrieb noch nicht gemessen – erste Erfahrungen
+mit `normen.py melden` zurückmelden.
+
+### Neu und geändert (Vorgabe der Inhaberin 05.12.: die drei größten Hebel beim Verbrauch)
+- **S08** (neu gefasst, „Nach jeder Aufgabe: Stand in PLAN.md, dann /clear“): nach *jeder* abgeschlossenen Aufgabe
+  Stand und nächste Aufgabe mit Modell-Empfehlung committen und pushen, dann leert Claude die eigene Sitzung selbst
+  (Desktop-Code-Tab: `clear_session` mit `"self"`) – nicht bei offener Frage, laufender Hintergrundarbeit oder
+  fehlendem Commit. Zu Beginn nur den PLAN-Kopf lesen.
+- **S10-MODELLWAHL** (neu, nur Hauptsitzung): Opus nur für Planung, Schnittstellen, heikle Kernlogik, Abnahme;
+  Leichtes ohne Rückfrage an Sub-Agenten mit `model: sonnet` (Suche: Explore/Haiku), Kleinigkeiten inline. Die eigene
+  Sitzung kann Claude nicht umstellen (die App verweigert es); daher nennt jede PLAN-Aufgabe ihr Modell.
+  Bei Gutachter-Sub-Agenten und `claude -p`-Läufen legt der Aufruf das Modell fest (Agent-Dateien ohne festes Modell).
+- **S11-KURZER-KONTEXT** (neu, nur Hauptsitzung): CLAUDE.md samt Importen höchstens 8000 Byte, `PLAN.md` höchstens
+  300 Zeilen, jeder Inhalt an einem Ort; `normen.py pruefen` meldet Überschreitungen als Hinweis.
+- **`normen/kurz.md`** knapp (≈ 3 KB statt ≈ 14 KB): Muss-Normen nur als ID (Hooks setzen sie durch), Soll-Normen mit
+  einem Satz (neues Feld `kurz` in `normen.toml`), Rollenkette statt Tabelle. Der AGENTS.md-Block für die Teams bleibt
+  vollständig.
+- **CLAUDE-Abschnitt** der Projekte ≈ 1,6 KB statt ≈ 3,4 KB, Regeln stehen nur noch in `docs/multi-ki-ablauf.md`
+  (dort neu Abschnitt 10 „Kontext sparen“, doppelter Abschnitt „Anweisungen für Claude“ entfernt).
+- **S07** modellneutral („die Hauptsitzung entscheidet“).
+
+---
+
 ## v21 – Meldeweg S09, Rückmelde-Ziel aus lokaler Datei, Aufräumen nach der Einrichtung – 2026-12-02
 
 **Aktualisieren nötig:** `python3 normen/normen.py aktualisieren` (`normen.py`, `normen.toml`, `rollen.toml`,

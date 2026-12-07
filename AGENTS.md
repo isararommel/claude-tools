@@ -1,5 +1,5 @@
 <!-- normen:anfang (erzeugt von normen/normen.py sync – nicht von Hand ändern) -->
-# Agenten-Normen (Kurzfassung, v21, Stand 2026-12-02)
+# Agenten-Normen (Kurzfassung, v22, Stand 2026-12-06)
 
 Gilt für alle Agenten in diesem Projekt (Claude Code, Mistral Vibe, Antigravity/Gemini, lokale Modelle). Volltext mit Begründungen und Quellen: `normen/normen.toml`; Zuständigkeiten: `normen/rollen.toml`; Projektwerte: `normen/projekt.toml`. Bei Widerspruch gilt die strengere Regel.
 
@@ -25,7 +25,7 @@ Gilt für alle Agenten in diesem Projekt (Claude Code, Mistral Vibe, Antigravity
 
 ## Rollen
 
-**Rollenkette:** Fable (Advisor) prüft → Claude/Opus entscheidet und committet → Teams/Explore arbeiten zu → die Inhaberin gibt frei
+**Rollenkette:** Fable (Advisor) prüft → Claude (Hauptsitzung) entscheidet und committet → Teams/Explore arbeiten zu → die Inhaberin gibt frei
 
 | Rolle | darf | nur mit Rückfrage | verantwortet |
 |---|---|---|---|
