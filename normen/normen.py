@@ -3374,7 +3374,7 @@ def _von_hand_geaendert(herkunft: dict) -> list[str]:
 
 
 def _quell_version(quelle: Path) -> int | None:
-    t = quelle / "agenten-normen" / "projekt" / "normen" / "normen.toml"
+    t = quelle / "vorlage" / "normen" / "normen.toml"
     if not t.exists():
         return None
     return tomllib.loads(t.read_text(encoding="utf-8"))["meta"]["version"]
@@ -3693,7 +3693,7 @@ def _datenschutz_funde(cfg, text: str) -> list[str]:
 MELDE_ABSCHNITTE = ("Ziel", "Befund", "Beleg", "Vorschlag", "Betroffene Dateien")  # v21 (S09): Pflichtabschnitte
 RUECKMELDE_DATEI = "~/.config/claude-tools/rueckmeldung-repo.txt"  # v21: privates Ziel, nur lokal, nie in einem Repository
 REPO_MUSTER = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+")  # kein führendes `-` (gh läse es als Option)
-RUECKMELDE_VORLAGE = "docs/rueckmeldung-vorlage.md (Quelle: claude-tools/multi-ki/projekt/docs/)"
+RUECKMELDE_VORLAGE = "docs/rueckmeldung-vorlage.md (Quelle: claude-tools/vorlage/docs/)"
 # Vorlagen-Platzhalter: eine Zeile `<…>` mit Leerzeichen darin; nicht `<!--`, `<https:…>`, `<details>`
 _PLATZHALTER = re.compile(r"^[ \t]*<(?!!--|[A-Za-z][A-Za-z0-9+.-]*:)[^>\n]*\s[^>\n]*>[ \t]*$", re.MULTILINE)
 

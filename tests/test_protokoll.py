@@ -339,7 +339,7 @@ def test_auswertung(t):
 
 def test_einstellungen(t):
     """Hook-Einträge der Quelle: PostToolUse/PostToolUseFailure → hook-nach, SessionStart startup|clear → --faellig."""
-    s = json.loads((VORLAGE / "projekt" / ".claude" / "settings.json").read_text(encoding="utf-8"))
+    s = json.loads((ROOT / "vorlage" / ".claude" / "settings.json").read_text(encoding="utf-8"))
     hooks = s.get("hooks", {})
     pre = hooks.get("PreToolUse", [{}])[0].get("matcher")
     for ereignis in ("PostToolUse", "PostToolUseFailure"):

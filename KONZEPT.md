@@ -21,12 +21,15 @@ claude-tools/
   LIES-MICH.md            Überblick, Schnellstart
   NEUES-REPOSITORY.md     Schritt-für-Schritt-Anleitung, die eine Claude-Instanz in einem neuen Repo abarbeitet
   KONZEPT.md              dieses Dokument
-  (Version: [meta].version in agenten-normen/projekt/normen/normen.toml; steigt, wenn sich eine Muss-Norm ändert)
+  (Version: [meta].version in vorlage/normen/normen.toml; steigt, wenn sich eine Muss-Norm ändert)
   CHANGELOG.md            was sich je Version ändert, mit Hinweis „Aktualisieren nötig: ja/nein“
   einrichten.sh           ein Einstieg für beides: ruft agenten-normen/ und multi-ki/einrichten.sh nacheinander auf
-  agenten-normen/         QUELLE Normen: einrichten.sh, LIES-MICH.md, projekt/ (normen/*.toml, normen.py, Hooks)
-  multi-ki/               QUELLE Multi-KI: einrichten.sh, multi-ki-ablauf.md, projekt/ (AGENTS.md, .geminiignore, …),
-                          benutzer/agents/ (mistral-team.md, gemini-analyst.md für ~/.claude/agents/)
+  vorlage/                QUELLE (v23): genau der Baum eines eingerichteten Projekts – normen/ (*.toml, normen.py),
+                          .claude/, .vibe/, .githooks/, docs/ (multi-ki-ablauf.md, Vorlagen), AGENTS.md, .geminiignore,
+                          CLAUDE-abschnitt.md, PLAN.md; Platzhalter @@…@@ füllt einrichten.sh
+  vorlage-benutzer/       QUELLE: agents/ (mistral-team.md, gemini-analyst.md, Explore.md für ~/.claude/agents/)
+  agenten-normen/         einrichten.sh (Normen, Hooks), LIES-MICH.md
+  multi-ki/               einrichten.sh (Ablauf, AGENTS.md, CLAUDE-Abschnitt, PLAN), LIES-MICH.md
   qs/                     QUELLE Abteilung Qualitätssicherung: einrichten.sh (Gutachter-Büros in einem eigenen
                           QS-Projekt, gutachter-*.md für ~/.claude/agents/), rollen/, buero/, gutachten-format.md
   tests/                  make test

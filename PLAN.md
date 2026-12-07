@@ -5,8 +5,8 @@ hier alles, was eine frische Sitzung zum Weiterarbeiten braucht: Stand, nächste
 Nach jeder erledigten Aufgabe wird diese Datei aktualisiert (abhaken, nächste Aufgabe ausformulieren) und mitcommittet.
 
 *Stand: 07.12.2026. **v22 (KS, Kontext sparen) gemergt** (PR #54, main 0d004a1), angekündigt; Rückmeldungen der
-Projekte stehen aus (KS-Abschnitt, „Offen“). Zuvor **QS-S gemergt** (PR #53). Nächste Pakete: **VL** (Modell: Opus für den Schnitt, Sonnet für das Umstellen
-der Pfade), dann **DT**, **HD**; D2, E nach Entscheidung der Inhaberin; offen: A2 Punkte 4–6, G, H.*
+Projekte stehen aus (KS-Abschnitt, „Offen“). Zuvor **QS-S gemergt** (PR #53). **VL (v23) als PR offen** (Merge nach Freigabe). Nächste Pakete:
+**DT** (Modell: Opus), dann **HD**; D2, E nach Entscheidung der Inhaberin; offen: A2 Punkte 4–6, G, H.*
 
 ## Verweise
 
@@ -15,7 +15,7 @@ der Pfade), dann **DT**, **HD**; D2, E nach Entscheidung der Inhaberin; offen: A
 | [KONZEPT.md](KONZEPT.md) | Ziel und Aufbau von claude-tools |
 | [CHANGELOG.md](CHANGELOG.md) | Normen-Versionen (aktuell v22; Einzelheiten aller früheren Pakete stehen dort) |
 | [agenten-normen/](agenten-normen/LIES-MICH.md) | Quelle der Normen, Hooks, normen.py |
-| [multi-ki/multi-ki-ablauf.md](multi-ki/multi-ki-ablauf.md) | Ablauf mit mistral-team / gemini-analyst |
+| [vorlage/docs/multi-ki-ablauf.md](vorlage/docs/multi-ki-ablauf.md) | Ablauf mit mistral-team / gemini-analyst |
 | [NEUES-REPOSITORY.md](NEUES-REPOSITORY.md) | Neues Projekt einrichten |
 | [docs/plaene/](docs/plaene/) | Entwürfe und Spikes (v6-Plan, v7-Entwurf, Sandbox-, Worktree-, Recherche-Spike) |
 | [archiv/PLAN-bis-2026-12-05.md](archiv/PLAN-bis-2026-12-05.md) | Erledigte Pakete, Messprotokolle, alte Entscheidungen (aus PLAN.md verschoben) |
@@ -178,19 +178,18 @@ Beobachtung `fragen` im Auto-Modus (ein `ask` des Hooks lief ohne Eingabe der In
   Vorlage `[review]` kritisch leer dokumentieren, einrichten.sh meldet „ergänzt“ ohne Änderung; rm-Probe in
   NEUES-REPOSITORY.md für Claude ungeeignet.
 
-### VL. Eine Quelle `vorlage/` – Projektbaum zum Kopieren *(Entscheidung der Inhaberin 24.11., nach KT, vor DT)* — Modell: Opus für den Schnitt, Sonnet-Sub-Agent für das Umstellen der Pfade
+### VL. Eine Quelle `vorlage/` (Normen v23) *(✅ umgesetzt 07.12., Branch `paket-vl-vorlage`, PR offen – Merge nach Freigabe)* — Modell: Opus
 
-Wunsch: „ein Ordner im Repository, wo all die Dateien drin sind, die ich in ein neues Projekt kopieren muss“. Entschieden
-(Variante a): `agenten-normen/projekt/` und `multi-ki/projekt/` zu **einem** Ordner `vorlage/` zusammenlegen, der genau den
-Baum eines eingerichteten Projekts zeigt (`normen/`, `.claude/`, `.vibe/`, `.githooks/`, `docs/`, `AGENTS.md`,
-`.geminiignore`, `CLAUDE-abschnitt.md`, `PLAN.md`); Benutzer-Agenten (`multi-ki/benutzer/`) als `vorlage-benutzer/` bzw.
-Unterordner – beim Planen entscheiden. Einzige Quelle (N08: keine Kopie daneben), `einrichten.sh` liest von dort.
-Schritte: (1) Advisor zu Schnitt und Namen; (2) Stellen finden, die die alten Pfade nennen (beide `einrichten.sh`,
-`normen.py aktualisieren`/`_quelle`, `herkunft.toml`, Tests, LIES-MICH, NEUES-REPOSITORY, KONZEPT, CLAUDE.md) – Analyse an
-gemini-analyst; (3) `git mv` + Pfade anpassen (mistral-team nach Spezifikation); (4) Platzhalter (`@@SPERRLISTE@@` …) in
-`vorlage/` dokumentieren: „von Hand kopieren“ heißt Platzhalter selbst füllen – `einrichten.sh` bleibt der empfohlene Weg;
-(5) Normen-Version, einspielen, **`aktualisieren` in Projekten muss mit dem neuen Quellpfad funktionieren** (Test mit
-Projekt auf alter Version); Sitzungen informieren.
+`agenten-normen/projekt/` + `multi-ki/projekt/` + `multi-ki/multi-ki-ablauf.md` → `vorlage/` (genau der Projektbaum),
+`multi-ki/benutzer/agents/` → `vorlage-benutzer/agents/`; eine `.claude/settings.json` (Normen-Skript ohne
+`permissions.allow`, das ergänzt nur `multi-ki/einrichten.sh`). Skripte bleiben an ihrem Ort. Altprojekte: Verweis
+`agenten-normen/projekt → ../vorlage` (Symlink), weil ihr altes `normen.py` den alten Pfad liest (`test_umstieg` hielt
+das fest). Handkopie-Anleitung in `NEUES-REPOSITORY.md` Schritt 4. **Belege:** `make test` grün; Abgleich main ↔ VL
+(Wurzel-, Normen-, Multi-KI-Skript in leere Temp-Projekte): nur Version/Commit/Pfadtexte, bei reiner Normen-Einrichtung
+neue `settings.json` anders formatiert (Inhalt gleich); v22-Projekt → `aktualisieren` aus VL: „v22 → v23“, `pruefen`
+meldet neue Quellversion. **Nach dem Merge:** Sitzungen informieren; Ausweichpfad in der globalen `~/.claude/CLAUDE.md`
+(`multi-ki/multi-ki-ablauf.md` → `vorlage/docs/multi-ki-ablauf.md`) – Freigabe der Inhaberin offen. Symlink entfernen,
+wenn alle Projekte ≥ v23 sind.
 
 ### DT. Design-Team (Ersteller + Kritiker) als Sub-Agenten *(Wunsch der Inhaberin 23.11., nach P)* — Modell: Opus
 
@@ -249,7 +248,7 @@ PLAN.md und ähnliche Dateien regelmäßig entschlacken: Erledigtes wandert in p
 alle anderen alten, nicht mehr benötigten Daten (z. B. erledigte Spikes und Entwürfe in `docs/plaene/`). Schritte:
 1. In claude-tools selbst: `archiv/` anlegen (z. B. `archiv/plan-2026-11.md`, `archiv/plaene/`), Erledigt-Abschnitt und
    abgeschlossene Pakete aus PLAN.md dorthin, erledigte Pläne per `git mv`; Verweise (PLAN-Tabelle, CHANGELOG) anpassen.
-2. Für alle Projekte: Regel in die PLAN-Vorlage (`multi-ki/projekt/PLAN.md`) und ggf. als Ergänzung zu S08 – das wäre eine
+2. Für alle Projekte: Regel in die PLAN-Vorlage (`vorlage/PLAN.md`) und ggf. als Ergänzung zu S08 – das wäre eine
    Normänderung (Advisor S07 Punkt 5, Freigabe der Inhaberin). Vorschlag: „Am Paketende Erledigtes nach `archiv/`
    verschieben, PLAN.md enthält nur Offenes und die letzten Schritte“.
 3. Klären: wann „regelmäßig“ (je Paketende? ab N Zeilen?) und ob `archiv/` von `.geminiignore`/Tests ausgenommen wird.

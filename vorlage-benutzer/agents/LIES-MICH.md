@@ -8,4 +8,4 @@ Sperre je Agent ist nicht dokumentiert.
 Abgleich vom Mac in diese Vorlage (wenn die Fassungen in ~/.claude/agents geändert wurden):
 
     cp ~/.claude/agents/mistral-team.md ~/.claude/agents/gemini-analyst.md ~/.claude/agents/Explore.md \
-       ~/Documents/Projekte/claude-tools/multi-ki/benutzer/agents/
+       ~/Documents/Projekte/claude-tools/vorlage-benutzer/agents/

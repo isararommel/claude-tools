@@ -20,7 +20,7 @@ AGENTS.md               Normen-Block zwischen <!-- normen:anfang --> und <!-- no
 .githooks/pre-commit    `normen.py pruefen --staged` (core.hooksPath = .githooks)
 .normen-auftrag         nur während eines Auftrags: erlaubte Pfade für externe Teams (gitignored)
 ```
-„Gemeinsam“ heißt: Quelle ist diese Vorlage, `einrichten.sh` ersetzt die Dateien im Projekt. Projektwerte gehören dem Projekt.
+„Gemeinsam“ heißt: Quelle ist `../vorlage/` (v23), `einrichten.sh` ersetzt die Dateien im Projekt. Projektwerte gehören dem Projekt.
 
 ## Zuständigkeiten (Kurzform, verbindlich ist `rollen.toml`)
 | Rolle | Aufgabe | Grenzen |
@@ -92,7 +92,7 @@ Grenzen (bewusst): Hooks prüfen Befehlstexte per Muster und lassen sich mit Tri
 ausführen). Deshalb zusätzlich: kein Auto-Modus, Teams nur im Projektordner, Snapshots/Time Machine, Diff-Prüfung danach.
 
 ## Pflege
-- Normen ändern **nur hier** (`projekt/normen/*.toml`), `make test` in claude-tools (testet die Vorlage), dann in den Projekten
+- Normen ändern **nur in der Quelle** (`../vorlage/normen/*.toml`), `make test` in claude-tools (testet die Vorlage), dann in den Projekten
   `einrichten.sh` erneut ausführen. `meta.version` erhöhen, wenn sich Inhalte ändern. Änderungen bestätigt die Inhaberin.
 - Nach jedem Update von Claude Code oder Vibe: `python3 normen/normen.py selbsttest` ausführen (prüft per Köder-Befehl durch die echten Werkzeuge, ob die Normen-Hooks greifen).
 - Gemini CLI wurde für Gratisnutzer durch Antigravity ersetzt; falls doch Gemini CLI genutzt wird: `normen.py hook --werkzeug gemini`

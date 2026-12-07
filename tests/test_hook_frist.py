@@ -42,7 +42,7 @@ def hook(repo, tool, eingabe, rolle="claude"):
 
 
 # ---------------------------------------------------------------- Vorlage: PreToolUse sperrt bei Zeitüberschreitung/Fehler
-einst = json.loads((VORLAGE / "projekt" / ".claude" / "settings.json").read_text(encoding="utf-8"))
+einst = json.loads((ROOT / "vorlage" / ".claude" / "settings.json").read_text(encoding="utf-8"))
 pre = [h for e in einst["hooks"]["PreToolUse"] for h in e["hooks"]]
 check("PreToolUse-Hook vorhanden", len(pre) == 1, str(pre))
 for h in pre:

@@ -1,4 +1,4 @@
-<!-- Quelle: claude-tools/multi-ki/multi-ki-ablauf.md. Hier pflegen; Projekte erhalten eine Kopie über einrichten.sh. -->
+<!-- Quelle: claude-tools/vorlage/docs/multi-ki-ablauf.md. Hier pflegen; Projekte erhalten eine Kopie über einrichten.sh. -->
 
 # Multi-KI-Ablauf: Claude als Chef-Architekt, Mistral und Gemini als Teams
 
@@ -6,7 +6,7 @@ Diese Datei beschreibt, wie Claude Code die Arbeit auf drei Anbieter verteilt: A
 
 **Verwendung in einem anderen Projekt:** `multi-ki/einrichten.sh` aus claude-tools legt die Datei als
 `docs/multi-ki-ablauf.md` an und schreibt den kurzen Abschnitt „Arbeitsweise“ in die `CLAUDE.md` des Projekts (Quelle
-`multi-ki/projekt/CLAUDE-abschnitt.md`). Die Regeln stehen nur hier, nicht zusätzlich in einer CLAUDE.md (S11).
+`vorlage/CLAUDE-abschnitt.md`). Die Regeln stehen nur hier, nicht zusätzlich in einer CLAUDE.md (S11).
 
 ---
 
@@ -483,5 +483,5 @@ Nach Messung der Inhaberin die drei größten Hebel beim Verbrauch:
   steht das Modell an jeder Aufgabe in `PLAN.md`; Sitzungen und Läufe, die Claude selbst startet, bekommen es direkt.
 - **Kurze CLAUDE.md (S11):** CLAUDE.md samt Importen höchstens 8000 Byte, `PLAN.md` höchstens 300 Zeilen (Erledigtes
   nach `archiv/`), jeder Inhalt an genau einem Ort. `normen.py pruefen` meldet Überschreitungen. Den Abschnitt für die
-  CLAUDE.md eines Projekts schreibt `einrichten.sh` aus `multi-ki/projekt/CLAUDE-abschnitt.md` (zwischen den Marken
+  CLAUDE.md eines Projekts schreibt `einrichten.sh` aus `vorlage/CLAUDE-abschnitt.md` (zwischen den Marken
   `<!-- multi-ki-abschnitt -->` und `<!-- /multi-ki-abschnitt -->`; dieser Text wird bei jedem Einrichten ersetzt).

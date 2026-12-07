@@ -3,7 +3,7 @@
 #   bash einrichten.sh <ziel-repository> --test "<testbefehl>" [--sperre <pfad>]... [--name <name>] [--inhaberin <Name>]
 #   Beispiel: bash einrichten.sh ~/Documents/Projekte/mein-projekt --test "make test" --sperre "daten/geheim.json"
 #
-# Gemeinsame Dateien (werden ersetzt – Quelle ist diese Vorlage): normen/normen.toml, normen/rollen.toml, normen/normen.py
+# Gemeinsame Dateien (werden ersetzt – Quelle ist ../vorlage/): normen/normen.toml, normen/rollen.toml, normen/normen.py
 # Projektdatei (nur wenn sie fehlt):                             normen/projekt.toml (Testbefehl, Sperrpfade, Prüfgrenzen)
 # Erzeugt (normen.py sync):                                      normen/kurz.md, Normen-Block in AGENTS.md
 # Ergänzt, ohne zu überschreiben:                                .claude/settings.json (Hooks + Lesesperren zusammengeführt),
@@ -25,7 +25,7 @@ esac; done
 python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)' || { echo "Python >= 3.11 nötig (tomllib). Es wurde nichts verändert." >&2; exit 1; }
 ZIEL="$(cd "$ZIEL" && pwd)"; HEUTE="$(date +%F)"; NAME="${NAME:-$(basename "$ZIEL")}"
 [ -d "$ZIEL/.git" ] || echo "Hinweis: $ZIEL ist kein Git-Repository (pruefen --diff und pre-commit brauchen Git)."
-P="$QUELLE/projekt"
+P="$(cd "$QUELLE/../vorlage" && pwd)"  # v23: eine Quelle für den Projektbaum
 echo "Agenten-Normen → $ZIEL (Testbefehl: $TEST)"
 mkdir -p "$ZIEL/normen"
 
@@ -79,7 +79,15 @@ PY
 echo "  geschrieben  normen/herkunft.toml"
 
 S="$ZIEL/.claude/settings.json"; mkdir -p "$ZIEL/.claude"
-if [ ! -e "$S" ]; then cp "$P/.claude/settings.json" "$S"; echo "  neu          .claude/settings.json"
+# Die Vorlage teilen sich beide Einrichtungen: permissions.allow (agy, vibe) ergänzt nur multi-ki/einrichten.sh.
+if [ ! -e "$S" ]; then
+  python3 - "$S" "$P/.claude/settings.json" <<'PY'
+import json, sys
+z, v = sys.argv[1:3]
+b = json.load(open(v)); b.get("permissions", {}).pop("allow", None)
+json.dump(b, open(z, "w"), indent=2, ensure_ascii=False); open(z, "a").write("\n")
+PY
+  echo "  neu          .claude/settings.json"
 else
   cp -p "$S" "$S.bak-$HEUTE"
   python3 - "$S" "$P/.claude/settings.json" <<'PY'
@@ -88,6 +96,8 @@ z, v = sys.argv[1:3]
 a, b = json.load(open(z)), json.load(open(v))
 p = a.setdefault("permissions", {})
 for k, werte in b.get("permissions", {}).items():
+    if k == "allow":  # ergänzt multi-ki/einrichten.sh
+        continue
     alt = p.get(k, []); p[k] = alt + [x for x in werte if x not in alt]
 h = a.setdefault("hooks", {})
 for ereignis, eintraege in b.get("hooks", {}).items():

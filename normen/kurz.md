@@ -1,4 +1,4 @@
-# Agenten-Normen v22 (Kurzfassung)
+# Agenten-Normen v23 (Kurzfassung)
 
 Volltext: `normen/normen.toml`, Rollen: `normen/rollen.toml`; Aufträge an Teams enthalten den Volltext. Bei Widerspruch gilt die strengere Regel.
 

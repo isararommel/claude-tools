@@ -137,7 +137,7 @@ with tempfile.TemporaryDirectory() as t:
 
     # 4. herkunft.toml, pruefen-Hinweise, aktualisieren
     h = (repo / "normen/herkunft.toml").read_text()
-    check("herkunft: Version", "version = 22" in h)
+    check("herkunft: Version", "version = 23" in h)
     check("herkunft: drei Prüfsummen", h.count(' = "') >= 3 and '"normen/normen.py"' in h)
     check("herkunft: kein lokaler Pfad", str(Path.home()) not in h and str(ROOT) not in h)
     aus = normen(repo, "pruefen", "--nur-melden").stdout
@@ -148,7 +148,7 @@ with tempfile.TemporaryDirectory() as t:
     r = normen(repo, "aktualisieren", "--quelle", str(ROOT))
     check("aktualisieren verweigert bei Handänderung", r.returncode == 1 and "normen/rollen.toml" in r.stderr, r.stderr)
     r = normen(repo0, "aktualisieren", "--quelle", str(ROOT))
-    check("aktualisieren läuft", r.returncode == 0 and "v22 → v22" in r.stdout, r.stdout + r.stderr)
+    check("aktualisieren läuft", r.returncode == 0 and "v23 → v23" in r.stdout, r.stdout + r.stderr)
     r = normen(repo0, "aktualisieren", "--quelle", str(Path(t) / "gibtsnicht"))
     check("aktualisieren: Quelle fehlt", r.returncode == 1)
 
@@ -178,7 +178,7 @@ with tempfile.TemporaryDirectory() as t:
     r = normen(repo0, *m, "--trocken", env=env0)
     check("melden: leerer Abschnitt → 64", r.returncode == 64 and "## Vorschlag" in r.stderr and "## Ziel" not in r.stderr,
           r.stdout + r.stderr)
-    shutil.copy(ROOT / "multi-ki/projekt/docs/rueckmeldung-vorlage.md", rep)
+    shutil.copy(ROOT / "vorlage/docs/rueckmeldung-vorlage.md", rep)
     r = normen(repo0, *m, "--trocken", env=env0)
     check("melden: unausgefüllte Vorlage → 64", r.returncode == 64 and "## Ziel" in r.stderr
           and "## Betroffene Dateien" in r.stderr, r.stdout + r.stderr)
