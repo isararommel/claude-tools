@@ -80,6 +80,18 @@ denselben Angaben, PLAN kürzen, Modell je Aufgabe, Messwerte erbeten); Worktree
 ohne `--force` entfernen. Erste Messung des Selbst-Leerens: in PLAN „ausgelöst am …“ notieren, nächste Sitzung trägt
 das Ergebnis ein. Modell: Opus (Abnahme).
 
+### CQ. Code-Qualität je Sprache (Normen nach v23) *(Zustimmung der Inhaberin zur Normänderung 07.12.; Branch `paket-cq`, Worktree `.claude/worktrees/cq`; **Plan wartet auf OK**)* — Modell: Opus (Kern, Abnahme), Sonnet (Web-Prüfung), mistral-team (Sets, Vorlagen, Tests)
+
+Plan: [docs/plaene/code-qualitaet-plan.md](docs/plaene/code-qualitaet-plan.md) (Advisor vorab befragt). Kurz: eine neue
+Norm **N12-QUALITAETSTOR** (fix nach jedem Edit, `make check` vor „fertig“, keine neuen Unterdrückungen ohne Begründung,
+Manifeste/Lockfiles/Linter-Konfiguration nur mit Freigabe), N05 um Lockfiles und Liste neuer Abhängigkeiten erweitert,
+Sprach-Sets (Python, TS/TSX, Browser, Shell, Swift, SQL) als Daten in `normen/qualitaet/`, ein Unterbefehl
+`normen.py qualitaet fix|check` hinter `make fix`/`make check`, Hooks für Claude (PostToolUse/Stop), Vibe
+(post_tool/post_agent), Gemini CLI nur als (V)-Vorlage; agy hat keine Hooks → Abnahme über `stop`.
+**Reihenfolge:** erst nach dem Merge von v23 (TS) rebasen und Versionsnummer festlegen.
+**Offen – Freigabefragen 1–8** stehen in Abschnitt 8 des Plans (Werkzeuge, Fehler bei fehlendem Werkzeug, Schwere neuer
+Abhängigkeiten, Gemini-Vorlage, Aktivierung in claude-tools, prek/jscpd, Kontextbudget 7855/8000 Byte, Makefile).
+
 ### A2. agy-Freigaben: Nacharbeiten — Modell: Opus (Freigaben, Sicherheit)
 
 Paket A ist gemergt (PR #19, Bericht `docs/plaene/agy-freigaben-spike.md`). Entscheidungen der Inhaberin 18.11.:
