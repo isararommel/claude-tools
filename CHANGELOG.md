@@ -4,10 +4,10 @@ Alle wesentlichen Änderungen an `claude-tools` (Agenten-Normen, Multi-KI-Ablauf
 
 ---
 
-## v23 – Eine Quelle `vorlage/`: der Projektbaum zum Kopieren – 2026-12-07
+## v24 – Eine Quelle `vorlage/`: der Projektbaum zum Kopieren – 2026-12-08
 
 **Aktualisieren nötig:** ja, ohne inhaltliche Normänderung: `python3 normen/normen.py aktualisieren` (neues
-`normen.py` mit den neuen Quellpfaden). Projekte vor v23 aktualisieren weiter wie gewohnt – ihr altes `normen.py` findet
+`normen.py` mit den neuen Quellpfaden). Projekte vor v24 aktualisieren weiter wie gewohnt – ihr altes `normen.py` findet
 die Quelle über den Verweis `agenten-normen/projekt → ../vorlage`. Benutzer-Agenten liegen jetzt in
 `vorlage-benutzer/agents/` (Inhalt unverändert).
 
@@ -23,6 +23,32 @@ die Quelle über den Verweis `agenten-normen/projekt → ../vorlage`. Benutzer-A
   Rückmelde-Hinweis) und `[review].kritisch`/`versionsdateien` dieses Repositorys zeigen auf `vorlage/`.
 - `NEUES-REPOSITORY.md` Schritt 4: Anleitung „von Hand kopieren“ (Platzhalter `@@NAME@@`, `@@TESTBEFEHL@@`,
   `@@SPERRLISTE@@`, `@@SPERRLISTE_ROH@@` selbst füllen, `sync`, `core.hooksPath`); empfohlen bleibt `einrichten.sh`.
+
+---
+
+## v23 – Teilsitzungen für eigenständige Teilaufgaben – 2026-12-07
+
+**Aktualisieren nötig:** `python3 normen/normen.py aktualisieren` (`normen.toml`, `normen/kurz.md`) und
+`multi-ki/einrichten.sh` (legt `docs/multi-ki-ablauf.md.vorlage` mit dem neuen Abschnitt 11 an; übernehmen). Der CLAUDE-Abschnitt
+ist unverändert.
+
+### Neu (Vorgabe der Inhaberin 07.12.: „untergeordnete Projekte starten für Teilaufgaben“)
+- **S12-TEILSITZUNGEN** (neu, nur Hauptsitzung): Eigenständige Teilaufgaben (eigenes Ergebnis wie Branch/PR, anderes
+  Repository, Merge mit Ankündigung, oder länger; Kurzauftrag in wenigen Sätzen) startet die Hauptsitzung als
+  untergeordnete Sitzung im eigenen Worktree (Desktop-Code-Tab: `start_session`) und bleibt selbst im Gespräch.
+  Kleinigkeiten und Teile, deren Ergebnis sie im selben Zug braucht, bleiben bei Sub-Agenten und Teams (S10).
+  Kurzauftrag mit Ziel, Dateien, Abnahme, Modell, Normen-Hinweis und Merge-Erlaubnis; nie zwei schreibende Sitzungen
+  auf denselben Dateien; Teilsitzungen haben eigene Advisor-Pflichtstellen; Freigaben nur als wörtliches Zitat; lässt
+  die App keinen Start zu, wird die Sitzung vorgeschlagen; die
+  Hauptsitzung prüft Diff, PR und Tests vor dem „fertig“. Laufende Teilsitzungen stehen in `PLAN.md` und sperren das
+  Leeren (S08), solange ihre Rückmeldung erwartet wird (Zustellung an eine geleerte Sitzung nicht gemessen).
+  **Ohne Werkzeug** (Zed, Terminal): ausformulierte PLAN-Aufgabe, letzte Zeile „Neue Sitzung möglich – Aufgabe X,
+  Modell Y“ (mit S08 zusammen in einer Zeile).
+- **Multi-KI-Ablauf:** Abschnitt 11 „Teilsitzungen (S12)“ mit Abgrenzung zu Sub-Agenten, Zeile in „Welche Aufgabe an wen?“.
+- **Redaktionell:** Kurzfelder (`kurz`) von S03 und S06–S11 sprachlich gekürzt (die vollständige Regel steht
+  unverändert im `prompt`; in den Kurzzeilen entfallen nur Beispiele und Zusätze wie bei S08 „vor dem Merge“, S09 die
+  Aufzählung der Problemarten), damit `normen/kurz.md` trotz S12 unter
+  5000 Byte bleibt (S11).
 
 ---
 

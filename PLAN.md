@@ -4,8 +4,8 @@
 hier alles, was eine frische Sitzung zum Weiterarbeiten braucht: Stand, nächste Aufgaben mit genug Einzelheiten, offene Fragen.
 Nach jeder erledigten Aufgabe wird diese Datei aktualisiert (abhaken, nächste Aufgabe ausformulieren) und mitcommittet.
 
-*Stand: 07.12.2026. **v22 (KS, Kontext sparen) gemergt** (PR #54, main 0d004a1), angekündigt; Rückmeldungen der
-Projekte stehen aus (KS-Abschnitt, „Offen“). Zuvor **QS-S gemergt** (PR #53). **VL (v23) als PR #56 offen.** Nächste Aufgabe: **VL-Review** vor dem Merge (Ablauf §5 „Review“:
+*Stand: 08.12.2026. **v23 (TS, Teilsitzungen) gemergt** (PR #55), angekündigt; davor v22 (KS, PR #54). **VL als v24**
+(v23 war an TS vergeben) **in PR #56 offen**, main eingemergt, Umstieg v22/v23 → v24 belegt. Nächste Aufgabe: **VL-Review** vor dem Merge (Ablauf §5 „Review“:
 `normen.py review`, mistral-team + gemini-analyst, Claude `/code-review`; Bericht `docs/reviews/…-paket-vl-vorlage.md`
 mit `Mergereif: ja`; Modell: Opus, Teams extern), dann Merge nach Freigabe. Danach **DT** (Opus), **HD**; D2, E nach Entscheidung der Inhaberin; offen: A2 Punkte 4–6, G, H.*
 
@@ -14,7 +14,7 @@ mit `Mergereif: ja`; Modell: Opus, Teams extern), dann Merge nach Freigabe. Dana
 | Datei | Wofür |
 |---|---|
 | [KONZEPT.md](KONZEPT.md) | Ziel und Aufbau von claude-tools |
-| [CHANGELOG.md](CHANGELOG.md) | Normen-Versionen (aktuell v22; Einzelheiten aller früheren Pakete stehen dort) |
+| [CHANGELOG.md](CHANGELOG.md) | Normen-Versionen (aktuell v24 auf dem VL-Branch, main v23; Einzelheiten aller früheren Pakete stehen dort) |
 | [agenten-normen/](agenten-normen/LIES-MICH.md) | Quelle der Normen, Hooks, normen.py |
 | [vorlage/docs/multi-ki-ablauf.md](vorlage/docs/multi-ki-ablauf.md) | Ablauf mit mistral-team / gemini-analyst |
 | [NEUES-REPOSITORY.md](NEUES-REPOSITORY.md) | Neues Projekt einrichten |
@@ -25,6 +25,11 @@ mit `Mergereif: ja`; Modell: Opus, Teams extern), dann Merge nach Freigabe. Dana
 
 - **Kontext sparen (v22):** nach jeder Aufgabe Stand hier committen, dann Sitzung leeren (S08); Leichtes an Sonnet (S10);
   diese Datei höchstens 300 Zeilen, Erledigtes nach `archiv/` (S11). Jede Aufgabe nennt ihr Modell.
+- **Teilsitzungen (v23, S12):** eigenständige Teilaufgaben (eigener Branch/PR, anderes Repository) als untergeordnete
+  Sitzung im eigenen Worktree starten; laufende Teilsitzungen hier mit Name, Branch und erwartetem Ergebnis eintragen;
+  ohne Werkzeug letzte Zeile „Neue Sitzung möglich – Aufgabe X, Modell Y“. Paket **TS (v23)**: PR #55; nach dem
+  Merge Haupt-Arbeitsbaum per Fast-Forward auf main (Version 23 prüfen), dann Ankündigung an die Projektsitzungen.
+  Offen: globale CLAUDE.md um S12 ergänzen (Zustimmung der Inhaberin), Zustellung an geleerte Sitzung messen.
 - Öffentliches Repository: keine Namen, Server, privaten Projekte oder Pfade; Inhaberin nur als `{inhaberin}`.
 - Eigener Branch je Aufgabe, PR, Merge über `python3 normen/normen.py merge <PR>`; Testbefehl `make test`.
 - Normen nur in der Quelle (`agenten-normen/`, `multi-ki/`) ändern, `meta.version` erhöhen, CHANGELOG ergänzen, dann
@@ -169,7 +174,7 @@ Beobachtung `fragen` im Auto-Modus (ein `ask` des Hooks lief ohne Eingabe der In
   Vorlage `[review]` kritisch leer dokumentieren, einrichten.sh meldet „ergänzt“ ohne Änderung; rm-Probe in
   NEUES-REPOSITORY.md für Claude ungeeignet.
 
-### VL. Eine Quelle `vorlage/` (Normen v23) *(✅ umgesetzt 07.12., Branch `paket-vl-vorlage`, PR offen – Merge nach Freigabe)* — Modell: Opus
+### VL. Eine Quelle `vorlage/` (Normen v24) *(✅ umgesetzt 07.12., 08.12. auf v24 umnummeriert, Branch `paket-vl-vorlage`, PR offen – Merge nach Freigabe)* — Modell: Opus
 
 `agenten-normen/projekt/` + `multi-ki/projekt/` + `multi-ki/multi-ki-ablauf.md` → `vorlage/` (genau der Projektbaum),
 `multi-ki/benutzer/agents/` → `vorlage-benutzer/agents/`; eine `.claude/settings.json` (Normen-Skript ohne
@@ -177,10 +182,10 @@ Beobachtung `fragen` im Auto-Modus (ein `ask` des Hooks lief ohne Eingabe der In
 `agenten-normen/projekt → ../vorlage` (Symlink), weil ihr altes `normen.py` den alten Pfad liest (`test_umstieg` hielt
 das fest). Handkopie-Anleitung in `NEUES-REPOSITORY.md` Schritt 4. **Belege:** `make test` grün; Abgleich main ↔ VL
 (Wurzel-, Normen-, Multi-KI-Skript in leere Temp-Projekte): nur Version/Commit/Pfadtexte, bei reiner Normen-Einrichtung
-neue `settings.json` anders formatiert (Inhalt gleich); v22-Projekt → `aktualisieren` aus VL: „v22 → v23“, `pruefen`
-meldet neue Quellversion. **Nach dem Merge:** Hauptordner (Quelle der Projekte) auf `main` bringen, dort `agenten-normen/projekt` als Symlink prüfen, erst dann Sitzungen informieren; Ausweichpfad in der globalen `~/.claude/CLAUDE.md`
+neue `settings.json` anders formatiert (Inhalt gleich); Temp-Projekte v22 (KS-Stand) und v23 (TS-Stand) → `aktualisieren`
+aus VL: „v22 → v24“ bzw. „v23 → v24“, `pruefen` 0 Fehler (08.12.). **Nach dem Merge:** Hauptordner (Quelle der Projekte) auf `main` bringen, dort `agenten-normen/projekt` als Symlink prüfen, erst dann Sitzungen informieren; Ausweichpfad in der globalen `~/.claude/CLAUDE.md`
 (`multi-ki/multi-ki-ablauf.md` → `vorlage/docs/multi-ki-ablauf.md`) – Freigabe der Inhaberin offen. Symlink entfernen,
-wenn alle Projekte ≥ v23 sind.
+wenn alle Projekte ≥ v24 sind.
 
 ### DT. Design-Team (Ersteller + Kritiker) als Sub-Agenten *(Wunsch der Inhaberin 23.11., nach P)* — Modell: Opus
 

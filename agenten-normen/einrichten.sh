@@ -25,7 +25,7 @@ esac; done
 python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)' || { echo "Python >= 3.11 nötig (tomllib). Es wurde nichts verändert." >&2; exit 1; }
 ZIEL="$(cd "$ZIEL" && pwd)"; HEUTE="$(date +%F)"; NAME="${NAME:-$(basename "$ZIEL")}"
 [ -d "$ZIEL/.git" ] || echo "Hinweis: $ZIEL ist kein Git-Repository (pruefen --diff und pre-commit brauchen Git)."
-P="$(cd "$QUELLE/../vorlage" && pwd)"  # v23: eine Quelle für den Projektbaum
+P="$(cd "$QUELLE/../vorlage" && pwd)"  # v24: eine Quelle für den Projektbaum
 echo "Agenten-Normen → $ZIEL (Testbefehl: $TEST)"
 mkdir -p "$ZIEL/normen"
 

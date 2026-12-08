@@ -10,7 +10,7 @@
 # --benutzer-agents: kopiert mistral-team.md, gemini-analyst.md und Explore.md nach ~/.claude/agents/ – nur wenn dort noch keine liegen.
 set -euo pipefail
 QUELLE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-V="$(cd "$QUELLE/../vorlage" && pwd)"  # v23: eine Quelle für den Projektbaum
+V="$(cd "$QUELLE/../vorlage" && pwd)"  # v24: eine Quelle für den Projektbaum
 ZIEL=""; TEST=""; SPERREN=(); BENUTZER=0
 while [ $# -gt 0 ]; do case "$1" in
   --test) TEST="${2:?}"; shift 2 ;;

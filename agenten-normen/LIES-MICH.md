@@ -9,7 +9,7 @@ Die Muss-Normen werden deshalb **technisch** durchgesetzt (Hooks, Auftragsdatei,
 
 ## Aufbau (im Projekt)
 ```text
-normen/normen.toml      Regelwerk: Muss N01–N11, Soll S01–S11 – Text für Prompts, Begründung, Quellen, Prüfmuster   (gemeinsam)
+normen/normen.toml      Regelwerk: Muss N01–N11, Soll S01–S12 – Text für Prompts, Begründung, Quellen, Prüfmuster   (gemeinsam)
 normen/rollen.toml      Rollen und Fähigkeiten (ja / fragen / nein) + was jede Rolle verantwortet                      (gemeinsam)
 normen/normen.py        ein Werkzeug für alles: pruefen · hook · stop · auftrag · kurz · sync                           (gemeinsam)
 normen/projekt.toml     Testbefehl, gesperrte Pfade, Geheimnis-Muster, Forschungsdaten, MCP, Rollen-Abweichungen        (Projekt)
@@ -20,7 +20,7 @@ AGENTS.md               Normen-Block zwischen <!-- normen:anfang --> und <!-- no
 .githooks/pre-commit    `normen.py pruefen --staged` (core.hooksPath = .githooks)
 .normen-auftrag         nur während eines Auftrags: erlaubte Pfade für externe Teams (gitignored)
 ```
-„Gemeinsam“ heißt: Quelle ist `../vorlage/` (v23), `einrichten.sh` ersetzt die Dateien im Projekt. Projektwerte gehören dem Projekt.
+„Gemeinsam“ heißt: Quelle ist `../vorlage/` (v24), `einrichten.sh` ersetzt die Dateien im Projekt. Projektwerte gehören dem Projekt.
 
 ## Zuständigkeiten (Kurzform, verbindlich ist `rollen.toml`)
 | Rolle | Aufgabe | Grenzen |

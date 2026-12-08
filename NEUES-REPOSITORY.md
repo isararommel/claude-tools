@@ -81,7 +81,7 @@ Danach die Datei `normen/projekt.toml` prüfen und anpassen:
 - `[quelle].pfad`: Pfad zur lokalen Vorlage (`~/Documents/Projekte/claude-tools`).
 
 **Von Hand kopieren (nur wenn kein Skript laufen kann; empfohlen bleibt `einrichten.sh`):** `claude-tools/vorlage/` zeigt
-genau den Baum eines eingerichteten Projekts (v23). Den Inhalt samt Punktdateien (`.claude/`, `.vibe/`, `.githooks/`,
+genau den Baum eines eingerichteten Projekts (v24). Den Inhalt samt Punktdateien (`.claude/`, `.vibe/`, `.githooks/`,
 `.geminiignore`) ins Projekt kopieren, `vorlage-benutzer/agents/*.md` bei Bedarf nach `~/.claude/agents/`. Dann selbst
 erledigen, was sonst das Skript tut:
 

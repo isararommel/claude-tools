@@ -42,8 +42,8 @@ with tempfile.TemporaryDirectory() as t:
 
     r = sh(sys.executable, "normen/normen.py", "aktualisieren", "--quelle", str(ROOT), cwd=proj)
     kurz = (proj / "normen/kurz.md").read_text(encoding="utf-8")
-    check("aktualisieren mit altem normen.py", r.returncode == 0 and "v21 → v23" in r.stdout, r.stdout + r.stderr)
-    check("kurz.md ist v22 und knapp", kurz.startswith("# Agenten-Normen v23") and len(kurz.encode()) <= 5000,
+    check("aktualisieren mit altem normen.py", r.returncode == 0 and "v21 → v24" in r.stdout, r.stdout + r.stderr)
+    check("kurz.md ist v24 und knapp", kurz.startswith("# Agenten-Normen v24") and len(kurz.encode()) <= 5000,
           f"{len(kurz.encode())} {kurz[:60]!r}")
     check("kurz.md nennt Sperrpfad", "`daten/`" in kurz, kurz[-300:])
 

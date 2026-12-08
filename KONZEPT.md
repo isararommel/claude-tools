@@ -24,7 +24,7 @@ claude-tools/
   (Version: [meta].version in vorlage/normen/normen.toml; steigt, wenn sich eine Muss-Norm ändert)
   CHANGELOG.md            was sich je Version ändert, mit Hinweis „Aktualisieren nötig: ja/nein“
   einrichten.sh           ein Einstieg für beides: ruft agenten-normen/ und multi-ki/einrichten.sh nacheinander auf
-  vorlage/                QUELLE (v23): genau der Baum eines eingerichteten Projekts – normen/ (*.toml, normen.py),
+  vorlage/                QUELLE (v24): genau der Baum eines eingerichteten Projekts – normen/ (*.toml, normen.py),
                           .claude/, .vibe/, .githooks/, docs/ (multi-ki-ablauf.md, Vorlagen), AGENTS.md, .geminiignore,
                           CLAUDE-abschnitt.md, PLAN.md; Platzhalter @@…@@ füllt einrichten.sh
   vorlage-benutzer/       QUELLE: agents/ (mistral-team.md, gemini-analyst.md, Explore.md für ~/.claude/agents/)

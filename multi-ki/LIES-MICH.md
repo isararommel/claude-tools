@@ -17,7 +17,7 @@ alle Projekte) – vor jeder Delegation lesen, besonders Abschnitt 5 (Pflichtsä
 
 ## Dateien
 ```text
-Die Dateien liegen seit v23 in `../vorlage/` (Projektbaum) und `../vorlage-benutzer/`; hier nur das Skript.
+Die Dateien liegen seit v24 in `../vorlage/` (Projektbaum) und `../vorlage-benutzer/`; hier nur das Skript.
 ../vorlage/docs/multi-ki-ablauf.md     Hauptanleitung (→ <projekt>/docs/multi-ki-ablauf.md)
 ../vorlage/CLAUDE-abschnitt.md         Abschnitt „Arbeitsweise“ der CLAUDE.md (zwischen Marken, wird beim Einrichten ersetzt)
 ../vorlage/AGENTS.md                   Regeln, die vibe und agy im Projekt selbst lesen (Pflichtsätze, Sperrliste)

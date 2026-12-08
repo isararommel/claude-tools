@@ -2,8 +2,8 @@
 
 @normen/kurz.md
 
-Werkzeuge für Claude Code und seine Teams: Projektbaum `vorlage/` (Normen, Hooks, Multi-KI-Ablauf), Einrichtung `agenten-normen/`, `multi-ki/`,
-Gutachter-Büros (`qs/`, wird nicht eingespielt), Anleitung für neue Repositories (`NEUES-REPOSITORY.md`).
+Werkzeuge für Claude Code: Projektbaum `vorlage/` (Normen, Hooks, Ablauf), Einrichtung `agenten-normen/`, `multi-ki/`,
+Gutachter-Büros (`qs/`, nicht eingespielt), Anleitung neue Repositories (`NEUES-REPOSITORY.md`).
 Sprache: **Deutsch**. Konzept: `KONZEPT.md`.
 
 ## Das Repository ist ÖFFENTLICH
