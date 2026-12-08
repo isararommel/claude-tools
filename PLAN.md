@@ -79,6 +79,10 @@ kürzen, Modell je Aufgabe, QS-Freigaben, Messwerte erbeten); Rückmeldungen hie
 Selbst-Leerens: vor dem Aufruf hier „ausgelöst am …“ notieren, die nächste Sitzung trägt das Ergebnis ein.
 (c) Worktree `.claude/worktrees/ks` nach Rückfrage ohne `--force` entfernen. (d) Rückmeldungen der Projekte
 (Bytes vorher/nachher, PLAN-Zeilen, clear_session). Modell: Sonnet für das Eintragen, Opus für (a).
+**Rückmeldungen v22:** Projekt 1 (npm, 07.12.): v21 → v22 gemergt, Tests grün, `pruefen` 0 Fehler; CLAUDE.md + kurz.md
+17 891 → 6 988 Byte; PLAN 253 → 250 Zeilen; alter Abschnitt ohne eigene Ergänzungen, `.vorlage` übernommen,
+settings.json „ergänzt“ ohne inhaltliche Änderung (Meldung irreführend, vgl. #111); QS-Startwerkzeug freigeschaltet;
+`clear_session` noch nicht erlebt (Sitzung endete mit offener Frage), `selbsttest --sitzung` steht aus.
 
 ### A2. agy-Freigaben: Nacharbeiten — Modell: Opus (Freigaben, Sicherheit)
 
