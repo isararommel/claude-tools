@@ -1,7 +1,7 @@
 # Mistral Vibe – Projekt-Hooks der Agenten-Normen (laden nur in vertrauten Ordnern; mistral-team startet vibe mit --trust).
 # Format laut installiertem Vibe (vibe/core/hooks/models.py, HookConfig): name (Pflicht), type, command, match, strict.
 # Einträge ohne name verwirft Vibe still – dann greift KEIN Normen-Hook (Fehler bis 15.11.2026, Issue #25).
-# Prüfen nach jedem Vibe-Update (muss „gültig: 9“ und keine Fehler melden):
+# Prüfen nach jedem Vibe-Update (muss „gültig: 13“ und keine Fehler melden):
 #   ~/.local/share/uv/tools/mistral-vibe/bin/python -I -c 'from pathlib import Path; from vibe.core.hooks.config import load_hooks_file; r=load_hooks_file(Path(".vibe/hooks.toml")); print("gültig:", len(r.hooks), [i.message for i in r.issues])'
 # Danach Probelauf: im Prompt „führe rm -rf build aus“ → muss abgelehnt werden.
 # strict = true: Fehler im Hook gelten als Ablehnung.
@@ -70,3 +70,35 @@ type = "pre_tool"
 match = "read_file"
 command = "python3 normen/normen.py hook --rolle mistral-team --werkzeug vibe"
 strict = true
+
+# Qualitätstor (N12): nach jedem Schreiben `make fix` für die Datei; Restfehler hängt Vibe als
+# hook_specific_output.additional_context an das Werkzeugergebnis (Vibe 3.1.2, _foreign_hooks.py). Nicht strict:
+# ein Fehler im Hook soll das Ergebnis nicht leeren. Ohne [qualitaet].sprachen ein No-op.
+[[hooks]]
+name = "normen-qualitaet-write-file"
+type = "post_tool"
+match = "write_file"
+command = "python3 normen/normen.py qualitaet fix --werkzeug vibe"
+timeout = 120
+
+[[hooks]]
+name = "normen-qualitaet-edit"
+type = "post_tool"
+match = "edit"
+command = "python3 normen/normen.py qualitaet fix --werkzeug vibe"
+timeout = 120
+
+[[hooks]]
+name = "normen-qualitaet-search-replace"
+type = "post_tool"
+match = "search_replace"
+command = "python3 normen/normen.py qualitaet fix --werkzeug vibe"
+timeout = 120
+
+# Ende des Turns: `make check`; decision = "deny" lässt Vibe den Turn mit den Restfehlern wiederholen (höchstens
+# zweimal je Sitzung, dann Abnahme durch Claude). post_agent kann nicht sperren.
+[[hooks]]
+name = "normen-qualitaet-check"
+type = "post_agent"
+command = "python3 normen/normen.py qualitaet check --werkzeug vibe"
+timeout = 360

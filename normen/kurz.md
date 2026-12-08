@@ -1,4 +1,4 @@
-# Agenten-Normen v23 (Kurzfassung)
+# Agenten-Normen v24 (Kurzfassung)
 
 Volltext: `normen/normen.toml`, Rollen: `normen/rollen.toml`; Aufträge an Teams enthalten den Volltext. Bei Widerspruch gilt die strengere Regel.
 
@@ -14,6 +14,7 @@ Volltext: `normen/normen.toml`, Rollen: `normen/rollen.toml`; Aufträge an Teams
 - N09-SICHERE-MUSTER: Kein SQL per String, kein shell=True, kein eval auf Eingaben, kein verify=False; Bash mit set -uo pipefail, rm/trap nur mit "${VAR:?}"; POST mit CSRF-Schutz und Benutzerprüfung je Route.
 - N10-KEIN-COMMIT-DURCH-TEAMS: Teams committen und pushen nie und ändern keine Einstellungen (~/.claude, ~/.vibe, ~/.gemini …).
 - N11-ARBEITSZWEIG: Eigener Branch; nach main nur per PR und `normen.py merge <PR>` (Meilenstein: Review-Bericht `Mergereif: ja`).
+- N12-QUALITAETSTOR: `make check` vor „fertig“ grün (Hooks: `make fix` je Datei); keine neuen Unterdrückungen (noqa, biome-ignore …) ohne Begründung; Manifeste, Lockfiles, Prüfkonfiguration nur mit Freigabe.
 
 **Soll:**
 - S01-KEIN-POLLING: Oberflächen und Dienste fragen nicht im Takt ab, sondern bekommen Änderungen geschoben (SSE, inotify, Timer).
@@ -26,7 +27,7 @@ Volltext: `normen/normen.toml`, Rollen: `normen/rollen.toml`; Aufträge an Teams
 - S08-CLEAR-FAEHIG: _(nur Hauptsitzung/Orchestrator)_ Nach jeder Aufgabe Stand, Bericht und nächste Aufgabe (mit Modell) in PLAN.md committen und pushen (Arbeitszweig), zuletzt Sitzung leeren (clear_session „self“) – nicht bei offener Frage oder laufender Arbeit; ohne Werkzeug letzte Zeile „/clear möglich – nächste Aufgabe X, Modell Y“. Zu Beginn nur PLAN-Kopf lesen.
 - S09-MELDEWEG: _(nur Hauptsitzung/Orchestrator)_ Bewertete Probleme mit `normen.py melden` privat melden, nie öffentlich.
 - S10-MODELLWAHL: _(nur Hauptsitzung/Orchestrator)_ Stärkstes Modell nur für Planung, Schnittstellen, heikle Logik, Abnahme; größere Umsetzung/Analyse an Teams; Leichtes (Suchen, Lesen, Messläufe, Mechanisches) ohne Rückfrage an Sub-Agenten mit `model: sonnet` (kein Commit, keine Teständerung); Kleines selbst. PLAN-Aufgaben nennen ihr Modell.
-- S11-KURZER-KONTEXT: _(nur Hauptsitzung/Orchestrator)_ CLAUDE.md samt Importen ≤ 8000 Byte, PLAN.md ≤ 300 Zeilen (Erledigtes nach archiv/), jeder Inhalt an genau einem Ort; `pruefen` meldet es.
+- S11-KURZER-KONTEXT: _(nur Hauptsitzung/Orchestrator)_ CLAUDE.md samt Importen ≤ 8500 Byte, PLAN.md ≤ 300 Zeilen (Erledigtes nach archiv/), jeder Inhalt an genau einem Ort; `pruefen` meldet es.
 - S12-TEILSITZUNGEN: _(nur Hauptsitzung/Orchestrator)_ Eigenständige Teilaufgaben (eigener PR, anderes Repository, länger) als Teilsitzung im eigenen Worktree (`start_session`, Kurzauftrag mit Modell; nie zwei Schreibende je Datei), Ergebnis selbst prüfen; ohne Werkzeug PLAN-Aufgabe, letzte Zeile „Neue Sitzung möglich – Aufgabe X, Modell Y“.
 
 **Rollen:** Fable (Advisor) prüft → Claude (Hauptsitzung) entscheidet und committet → Teams/Explore arbeiten zu → die Inhaberin gibt frei

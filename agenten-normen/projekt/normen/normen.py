@@ -1128,7 +1128,7 @@ GH_API_VERBOTEN = re.compile(r"^(-X|--method|-f|-F|--field|--raw-field|--input)(
 NORMEN_VERBOTEN = {"merge", "auftrag", "melden", "aktualisieren", "review"}
 TEAM_NORMEN_ERLAUBT = {"pruefen", "kurz"}  # v17: alles andere aus normen.py ist für Teams gesperrt (Hook)
 NORMEN_UNTERBEFEHLE = {"pruefen", "hook", "hook-nach", "protokoll", "stop", "merge", "auftrag", "skript", "selbsttest",
-                       "kurz", "sync", "aktualisieren", "melden", "review"}
+                       "kurz", "sync", "aktualisieren", "melden", "review", "qualitaet"}
 _NORMEN_PFAD_RX = re.compile(r"(?<![\w.-])normen(?:\.py|\.normen)\b", re.IGNORECASE)  # nicht test_normen.py
 
 
@@ -3340,7 +3340,7 @@ def pruefen(cfg, diff: bool, basis: str | None, staged: bool) -> tuple[int, int,
     return fehler, hinweise, ausnahmen, zeilen_out
 
 
-KONTEXT_MAX_BYTES, PLAN_MAX_ZEILEN = 8000, 300  # S11 (v22)
+KONTEXT_MAX_BYTES, PLAN_MAX_ZEILEN = 8500, 300  # S11 (v22; v24: 8500 Byte, Entscheidung der Inhaberin 07.12.)
 
 
 def _kontext_befunde() -> list[tuple[str, str]]:

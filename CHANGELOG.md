@@ -4,6 +4,40 @@ Alle wesentlichen Änderungen an `claude-tools` (Agenten-Normen, Multi-KI-Ablauf
 
 ---
 
+## v24 – Qualitätstor je Sprache (N12) – 2026-12-08
+
+**Aktualisieren nötig:** `python3 normen/normen.py aktualisieren` (`normen.toml`, `rollen.toml`, `normen.py`, neu
+`normen/qualitaet/`, `.claude/settings.json` ergänzt, `.vibe/hooks.toml` ersetzt, `.githooks/pre-commit` als `.vorlage` –
+übernehmen) und `multi-ki/einrichten.sh` (`docs/multi-ki-ablauf.md.vorlage` übernehmen). Ohne `[qualitaet].sprachen` in
+`normen/projekt.toml` ändert sich im Projekt nichts außer der Prüfung auf neue Unterdrückungen.
+
+### Neu (Zustimmung der Inhaberin 07.12.; Grundlage: Recherche 07.12.2026 zu Leitplanken für Code-Agenten)
+- **N12-QUALITAETSTOR** (muss): nach jeder Änderung `make fix` je Datei (Hook), vor „fertig“ `make check` grün; keine neuen
+  Unterdrückungen (`# noqa`, `# type: ignore`, `biome-ignore`, `eslint-disable`, `@ts-ignore`, `shellcheck disable`,
+  `swiftlint:disable` …) ohne `normen-ausnahme: N12-QUALITAETSTOR – Begründung` (`pruefen --diff`, Fehler, gilt immer);
+  Manifeste, Lockfiles, Linter-, Typprüfer- und CI-Konfiguration nur mit Freigabe (neue Fähigkeit `konfig-aendern`:
+  Claude fragt, Teams nie; auch beim Neuanlegen und über Bash; nur bei aktivem Qualitätstor).
+- **Sprach-Sets als Daten** in `normen/qualitaet/sets.toml`: python (ruff, ty), ts (biome, tsc, knip), browser (stylelint +
+  use-baseline, html-validate), shell (shfmt, shellcheck), swift (swift format, swiftlint), sql (squawk); Zusätze deptry,
+  vulture, mypy, oxlint, biome-browser, bats, sqlfluff, alembic und übergreifend jscpd, opengrep, prek. Versionen
+  gepinnt nach Prüfung gegen Releases/Registry/Doku (07.12.2026); Konfigurationsvorlagen unter `normen/qualitaet/vorlagen/`.
+- **Ein Einstiegspunkt:** `normen.py qualitaet fix DATEI | check | werkzeuge`; `normen/qualitaet/qualitaet.mk` liefert
+  `make fix FILE=…` und `make check`. Fehlt ein Werkzeug einer aktivierten Sprache: Fehler mit Installationshinweis
+  („nicht selbst installieren, melden“), nie stilles Überspringen.
+- **Hooks:** Claude `PostToolUse` (Edit|Write|MultiEdit|NotebookEdit → `decision: block` mit Restfehlern), Stop-Hook prüft
+  Test und Qualitätstor getrennt (Frist 600 → 900 s; `einrichten.sh` hebt kürzere Fristen der Vorlage an); Vibe
+  `post_tool` (write_file, edit, search_replace → `additional_context`) und `post_agent` (`decision: deny` wiederholt den
+  Turn höchstens zweimal); Pre-Commit und `normen.py merge` rufen `qualitaet check`. agy hat keine Hooks (Abnahme über
+  den Stop-Hook); Gemini CLI nur in `agenten-normen/LIES-MICH.md` beschrieben (nicht installiert, nicht getestet).
+- **N05:** Lockfiles im Dateinamen-Hinweis; `pruefen --diff`/`--staged` nennt neu hinzugekommene Abhängigkeiten mit Namen
+  (package.json, pyproject.toml inkl. dependency-groups und Poetry, requirements*.txt, Package.swift) als Hinweis.
+- **S11:** Grenze für CLAUDE.md samt Importen 8000 → **8500 Byte** (Entscheidung der Inhaberin); `kurz.md` ≤ 5500 Byte.
+- **Teams:** `normen.py qualitaet` ruft nur Claude auf (Liste der Unterbefehle).
+- Tests: `tests/test_qualitaet.py` (Stellvertreter-Werkzeuge, keine Installation nötig).
+
+### Offen (Folgepaket)
+- Qualitätstor in claude-tools selbst aktivieren (python, shell) – Bestandsaufnahme vorher (Entscheidung 5).
+
 ## v23 – Teilsitzungen für eigenständige Teilaufgaben – 2026-12-07
 
 **Aktualisieren nötig:** `python3 normen/normen.py aktualisieren` (`normen.toml`, `normen/kurz.md`) und

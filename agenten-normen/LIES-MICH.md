@@ -96,4 +96,19 @@ ausführen). Deshalb zusätzlich: kein Auto-Modus, Teams nur im Projektordner, S
   `einrichten.sh` erneut ausführen. `meta.version` erhöhen, wenn sich Inhalte ändern. Änderungen bestätigt die Inhaberin.
 - Nach jedem Update von Claude Code oder Vibe: `python3 normen/normen.py selbsttest` ausführen (prüft per Köder-Befehl durch die echten Werkzeuge, ob die Normen-Hooks greifen).
 - Gemini CLI wurde für Gratisnutzer durch Antigravity ersetzt; falls doch Gemini CLI genutzt wird: `normen.py hook --werkzeug gemini`
-  als BeforeTool-Hook eintragen (Exit 2 = sperren) und `context.fileName` auf `["AGENTS.md"]` setzen.
+  als BeforeTool-Hook eintragen (Exit 2 = sperren) und `context.fileName` auf `["AGENTS.md", "GEMINI.md"]` setzen. Für das
+  Qualitätstor (N12) dazu `AfterTool` → `python3 normen/normen.py qualitaet fix --werkzeug gemini` (Matcher z. B.
+  `write_file|replace`) und `AfterAgent` → `… qualitaet check --werkzeug gemini` (beide: Exit 2, Grund auf stderr). Format
+  laut Gemini-CLI-Doku (geprüft 07.12.2026: `hooks.<Ereignis>` = Liste von `{matcher, hooks: [{name, type: "command",
+  command, timeout}]}`, `timeout` in ms); hier nicht installiert und nicht getestet – daher keine `.gemini/settings.json`-Vorlage.
+
+## Qualitätstor je Sprache (N12, v24)
+- **Aktivieren** in `normen/projekt.toml`: `[qualitaet] sprachen = ["python", "shell"]`; optional `zusatz = [...]`
+  (deptry, vulture, mypy, oxlint, biome-browser, bats, sqlfluff, alembic, jscpd, opengrep, prek), `migrationen = [...]` (Set sql)
+  und `aufruf = { python = "uv run" }`. Sets, Befehle und gepinnte Versionen: `normen/qualitaet/sets.toml`.
+- **Werkzeuge** installiert das Projekt nach Freigabe (N05); `python3 normen/normen.py qualitaet werkzeuge` zeigt fehlende und
+  abweichende. Konfigurationsvorlagen liegen unter `normen/qualitaet/vorlagen/*.vorlage` (bewusst übernehmen, nicht überschreiben).
+- **Einstieg:** `include normen/qualitaet/qualitaet.mk` im Makefile → `make fix FILE=…`, `make check`. Hooks (Claude
+  PostToolUse/Stop, Vibe post_tool/post_agent), Pre-Commit und `normen.py merge` rufen `normen.py qualitaet` direkt auf.
+- **Ohne aktivierte Sprache** sind fix, check und der Schreibschutz für `[pfade].konfig` ein No-op; die Diff-Prüfung auf neue
+  Unterdrückungen gilt immer. Bestehende Fehler im Projekt vor dem Aktivieren beheben, sonst blockiert der Stop-Hook.

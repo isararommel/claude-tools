@@ -77,7 +77,7 @@ with tempfile.TemporaryDirectory() as t:
     check("kurz.md ohne Platzhalter", "{inhaberin}" not in kurz)
     # v22 (S11): Rollentabelle nur noch im AGENTS.md-Block, kurz.md nennt die Rollenkette
     check("Rolle inhaberin", "| inhaberin |" in (repo / "AGENTS.md").read_text() and "**Rollen:**" in kurz)
-    check("kurz.md höchstens 5000 Byte (S11)", len(kurz.encode("utf-8")) <= 5000, str(len(kurz.encode("utf-8"))))
+    check("kurz.md höchstens 5500 Byte (S11, v24: +500 Byte)", len(kurz.encode("utf-8")) <= 5500, str(len(kurz.encode("utf-8"))))
     r = hook(repo, "claude", "claude", B("rm -rf /tmp/irgendwo-ausserhalb"))
     check("Rückfrage mit Anzeigename", r == "fragen")
     aus = sh(sys.executable, "normen/normen.py", "hook", "--rolle", "claude", "--werkzeug", "claude", cwd=repo,
@@ -137,7 +137,7 @@ with tempfile.TemporaryDirectory() as t:
 
     # 4. herkunft.toml, pruefen-Hinweise, aktualisieren
     h = (repo / "normen/herkunft.toml").read_text()
-    check("herkunft: Version", "version = 23" in h)
+    check("herkunft: Version", "version = 24" in h)
     check("herkunft: drei Prüfsummen", h.count(' = "') >= 3 and '"normen/normen.py"' in h)
     check("herkunft: kein lokaler Pfad", str(Path.home()) not in h and str(ROOT) not in h)
     aus = normen(repo, "pruefen", "--nur-melden").stdout
@@ -148,7 +148,7 @@ with tempfile.TemporaryDirectory() as t:
     r = normen(repo, "aktualisieren", "--quelle", str(ROOT))
     check("aktualisieren verweigert bei Handänderung", r.returncode == 1 and "normen/rollen.toml" in r.stderr, r.stderr)
     r = normen(repo0, "aktualisieren", "--quelle", str(ROOT))
-    check("aktualisieren läuft", r.returncode == 0 and "v23 → v23" in r.stdout, r.stdout + r.stderr)
+    check("aktualisieren läuft", r.returncode == 0 and "v24 → v24" in r.stdout, r.stdout + r.stderr)
     r = normen(repo0, "aktualisieren", "--quelle", str(Path(t) / "gibtsnicht"))
     check("aktualisieren: Quelle fehlt", r.returncode == 1)
 

@@ -5,7 +5,8 @@
   python3 normen/normen.py hook --rolle ROLLE --werkzeug claude|vibe|gemini   (stdin: JSON des Werkzeugs)
   python3 normen/normen.py hook-nach --werkzeug claude                         (PostToolUse/PostToolUseFailure: Ausgang nachtragen – immer Exit 0, keine Ausgabe)
   python3 normen/normen.py protokoll [--alle|--seit JJJJ-MM-TT] [--gelesen] [--faellig]   (Normen-Protokoll auswerten; --faellig: SessionStart-Hook)
-  python3 normen/normen.py stop --werkzeug claude                             (Claude-Stop-Hook: Test + Diff-Prüfung)
+  python3 normen/normen.py stop --werkzeug claude                             (Claude-Stop-Hook: Test + Qualitätstor + Diff-Prüfung)
+  python3 normen/normen.py qualitaet fix DATEI | check | werkzeuge [--werkzeug claude|vibe|gemini]   (Qualitätstor N12, make fix/check)
   python3 normen/normen.py auftrag --rolle ROLLE [--dateien PFAD …] | --ende  (Pflichtsätze; .normen-auftrag schreiben/entfernen)
   python3 normen/normen.py merge PR                                            (PR nach main – nur mit grünem Prüftor)
   python3 normen/normen.py review [--basis REF] [--gruppe NAME=GLOB,…]…       (Review-Läufe vorbereiten: Ordner, Diff, Pflichtblock – startet keine Teams)
@@ -814,6 +815,8 @@ def bewerten(cfg: dict, rolle: str, tool: str, eingabe: dict, cwd: str, _tiefe: 
                 rel = _echt(ziel).relative_to(ROOT).as_posix()
             except ValueError:
                 continue
+            if _q_konfig(cfg, rel):  # CQ (N12): wie Edit/Write
+                pruefe("konfig-aendern", f"N12-QUALITAETSTOR: Bash schreibt Manifest/Lockfile/Prüfkonfiguration {rel}")
             if any(rel == s.rstrip("/") or rel.startswith(s) for s in GESCHUETZT):
                 pruefe("einstellungen", f"N10-KEIN-COMMIT-DURCH-TEAMS: Bash schreibt in Normen/Agenten-Einstellungen {rel}")
                 break
@@ -913,6 +916,8 @@ def bewerten(cfg: dict, rolle: str, tool: str, eingabe: dict, cwd: str, _tiefe: 
                 gruende.append(("nein", f"N06-NUR-ERLAUBTE-PFADE: {rel} steht nicht in .normen-auftrag"))
         if _vorhanden(ROOT / rel) and any(passt(rel, g) for g in pf.get("tests", [])):
             pruefe("tests-aendern", f"N02-TESTS-SIND-TABU: bestehender Test {rel}")
+        if _q_konfig(cfg, rel):  # CQ (N12): auch Neuanlegen – die erste biome.json legt die Regeln fest
+            pruefe("konfig-aendern", f"N12-QUALITAETSTOR: Manifest/Lockfile/Prüfkonfiguration {rel} – nur mit Freigabe")
 
     if not gruende:
         return "ja", []
@@ -1123,7 +1128,7 @@ GH_API_VERBOTEN = re.compile(r"^(-X|--method|-f|-F|--field|--raw-field|--input)(
 NORMEN_VERBOTEN = {"merge", "auftrag", "melden", "aktualisieren", "review"}
 TEAM_NORMEN_ERLAUBT = {"pruefen", "kurz"}  # v17: alles andere aus normen.py ist für Teams gesperrt (Hook)
 NORMEN_UNTERBEFEHLE = {"pruefen", "hook", "hook-nach", "protokoll", "stop", "merge", "auftrag", "skript", "selbsttest",
-                       "kurz", "sync", "aktualisieren", "melden", "review"}
+                       "kurz", "sync", "aktualisieren", "melden", "review", "qualitaet"}
 _NORMEN_PFAD_RX = re.compile(r"(?<![\w.-])normen(?:\.py|\.normen)\b", re.IGNORECASE)  # nicht test_normen.py
 
 
@@ -3234,6 +3239,14 @@ def pruefen(cfg, diff: bool, basis: str | None, staged: bool) -> tuple[int, int,
                 melde(rel, "S04-KEINE-ERFUNDENEN-APIS", "fehler", f"Python übersetzt nicht: {e}")
 
     if diff or staged:
+        for rel in sorted(geaendert):  # CQ: N05 – neu hinzugekommene Abhängigkeiten mit Namen (Hinweis, Entscheidung 3)
+            if _ist_manifest(rel.rsplit("/", 1)[-1]) and not any(rel.startswith(x) for x in aus):
+                neu, fehlertext = _neue_abhaengigkeiten(rel, basis, staged)
+                if fehlertext:
+                    melde(rel, "N05-KEINE-NEUEN-PAKETE", "hinweis", fehlertext)
+                elif neu:
+                    melde(rel, "N05-KEINE-NEUEN-PAKETE", "hinweis",
+                          f"neue Abhängigkeiten: {', '.join(sorted(neu))} – Freigabe durch {inhaberin(cfg)} nötig.")
         tests = pj.get("pfade", {}).get("tests", [])
         for rel, nz in geaendert.items():
             if nz is not None and any(passt(rel, g) for g in tests):
@@ -3327,7 +3340,7 @@ def pruefen(cfg, diff: bool, basis: str | None, staged: bool) -> tuple[int, int,
     return fehler, hinweise, ausnahmen, zeilen_out
 
 
-KONTEXT_MAX_BYTES, PLAN_MAX_ZEILEN = 8000, 300  # S11 (v22)
+KONTEXT_MAX_BYTES, PLAN_MAX_ZEILEN = 8500, 300  # S11 (v22; v24: 8500 Byte, Entscheidung der Inhaberin 07.12.)
 
 
 def _kontext_befunde() -> list[tuple[str, str]]:
@@ -3837,6 +3850,9 @@ def cmd_stop(a) -> int:
     r = subprocess.run(test, shell=True, cwd=ROOT, capture_output=True, text=True, timeout=540)  # normen-ausnahme: N09-SICHERE-MUSTER – Testbefehl aus projekt.toml
     if r.returncode != 0:
         probleme.append(f"`{test}` schlägt fehl:\n" + "\n".join((r.stdout + r.stderr).splitlines()[-25:]))
+    q = _q_check_text(cfg)  # CQ (N12): Linter/Typprüfung getrennt vom Testbefehl, eigene Frist
+    if q:
+        probleme.append(q)
     fehler, _, _, aus = pruefen(cfg, True, "HEAD", False)
     if fehler:
         probleme.append("`normen.py pruefen --diff` meldet Fehler:\n" + "\n".join(x for x in aus if " fehler: " in x))
@@ -3850,9 +3866,317 @@ def cmd_stop(a) -> int:
     return 0
 
 
+# ---------------------------------------------------------------- Qualitätstor (Paket CQ, N12)
+# Sprach-Sets (Werkzeuge, fix-/check-Befehle, Vorlagen) stehen als Daten in normen/qualitaet/sets.toml; das Projekt
+# aktiviert Sets in projekt.toml [qualitaet].sprachen. Ohne aktivierte Sprache sind fix, check und Schreibschutz ein No-op.
+QUALITAET_SETS = HIER / "qualitaet" / "sets.toml"
+# Vorgabe für [pfade].konfig (projekt.toml wird von `aktualisieren` nicht überschrieben): Manifeste, Lockfiles,
+# Linter-/Prüfkonfiguration, CI. Exakte Namen (Vorlagen heißen *.vorlage und passen nicht).
+QUALITAET_KONFIG = [
+    "pyproject.toml", "requirements*.txt", "package.json", "Package.swift",
+    "uv.lock", "poetry.lock", "package-lock.json", "pnpm-lock.yaml", "yarn.lock", "bun.lock", "bun.lockb", "Package.resolved",
+    "ruff.toml", ".ruff.toml", "setup.cfg", "mypy.ini", "biome.json", "biome.jsonc", "tsconfig.json", "tsconfig.*.json",
+    "knip.json", "knip.jsonc", ".oxlintrc.json", ".stylelintrc", ".stylelintrc.json", ".stylelintrc.yaml", ".stylelintrc.yml",
+    "stylelint.config.js", "stylelint.config.mjs", "stylelint.config.cjs", ".htmlvalidate.json", ".shellcheckrc",
+    ".editorconfig", ".swiftlint.yml", ".swift-format", ".squawk.toml", ".sqlfluff", ".jscpd.json", ".opengrep/**",
+    ".pre-commit-config.yaml", "prek.toml", ".github/workflows/**",
+]
+QUALITAET_AUFRUFE = {"direkt": [], "uv run": ["uv", "run"], "pnpm exec": ["pnpm", "exec"]}
+QUALITAET_FRIST_FIX = 30      # s je fix-Befehl (Edit-Hook: Vorlage-timeout 120 s)
+QUALITAET_FRIST_CHECK = 300   # s für alle check-Befehle zusammen (Stop: Test 540 s + check 300 s < Hook-timeout 900 s)
+QUALITAET_ZEILEN = 25         # Restfehler je Befehl, die an das Modell gehen
+QUALITAET_WIEDERHOLUNGEN = 2  # Vibe post_agent: so oft den Turn mit den Restfehlern wiederholen lassen, dann durchlassen
+_REQ_NAME_RX = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)")
+_SWIFT_PAKET_RX = re.compile(r'\.package\s*\([^)]*?\b(?:url|path)\s*:\s*"([^"]+)"', re.S)
+_DEP_FELDER_NPM = ("dependencies", "devDependencies", "peerDependencies", "optionalDependencies")
+
+
+def _q_projekt(cfg: dict) -> dict:
+    q = cfg["projekt"].get("qualitaet", {})
+    return {"sprachen": list(q.get("sprachen", [])), "zusatz": list(q.get("zusatz", [])),
+            "migrationen": list(q.get("migrationen", [])), "aufruf": dict(q.get("aufruf", {}))}
+
+
+def _q_aktiv(cfg: dict) -> bool:
+    return bool(_q_projekt(cfg)["sprachen"])
+
+
+def _q_konfig(cfg: dict, rel: str) -> bool:
+    """rel passt auf [pfade].konfig (Vorgabe QUALITAET_KONFIG) – Schreibschutz nur bei aktivem Qualitätstor."""
+    globs = cfg["projekt"].get("pfade", {}).get("konfig", QUALITAET_KONFIG)
+    return _q_aktiv(cfg) and any(passt(rel, g) for g in globs)
+
+
+def _q_einheiten(cfg: dict) -> list[dict]:
+    """Aktive Sets und Zusätze als Einheiten {name, dateien, aufruf, werkzeuge, fix, check}. Unbekannte Namen → ValueError
+    (kein stilles Überspringen, N08)."""
+    pj = _q_projekt(cfg)
+    daten = tomllib.loads(QUALITAET_SETS.read_text(encoding="utf-8"))
+    sets, zusatz = daten.get("set", {}), daten.get("zusatz", {})
+    einheiten = []
+    for name in pj["sprachen"]:
+        if name not in sets:
+            raise ValueError(f"[qualitaet].sprachen: unbekanntes Set {name!r} (bekannt: {', '.join(sorted(sets))})")
+        einheiten.append({"name": name, **sets[name]})
+    for name in pj["zusatz"]:
+        if name not in zusatz:
+            raise ValueError(f"[qualitaet].zusatz: unbekannter Zusatz {name!r} (bekannt: {', '.join(sorted(zusatz))})")
+        z = zusatz[name]
+        basis = sets.get(z.get("set", ""), {})
+        if z.get("set") not in pj["sprachen"] and z.get("set") != "uebergreifend":
+            raise ValueError(f"[qualitaet].zusatz: {name!r} gehört zum Set {z.get('set')!r}, das nicht aktiv ist")
+        einheiten.append({"name": name, "dateien": z.get("dateien", basis.get("dateien", ["*"])),
+                          "aufruf": z.get("aufruf", basis.get("aufruf", "direkt")), "werkzeuge": z.get("werkzeuge", []),
+                          "fix": z.get("fix", []), "check": z.get("check", [])})
+    for e in einheiten:
+        e["aufruf"] = pj["aufruf"].get(e["name"], e.get("aufruf", "direkt"))
+        if e["aufruf"] not in QUALITAET_AUFRUFE:
+            raise ValueError(f"{e['name']}: unbekannter Aufruf {e['aufruf']!r} (erlaubt: {', '.join(QUALITAET_AUFRUFE)})")
+        if e.get("dateien_aus") == "migrationen":
+            e["dateien"] = pj["migrationen"]
+    return einheiten
+
+
+def _q_werkzeuge() -> dict:
+    return tomllib.loads(QUALITAET_SETS.read_text(encoding="utf-8")).get("werkzeug", {})
+
+
+def _q_fehlt(cfg: dict, e: dict, werkzeuge: dict) -> list[str]:
+    """Meldungen für fehlende Werkzeuge einer Einheit (direkt: das Werkzeug selbst, sonst uv/pnpm)."""
+    aus = []
+    for w in e.get("werkzeuge", []):
+        prog = w if e["aufruf"] == "direkt" else QUALITAET_AUFRUFE[e["aufruf"]][0]
+        if shutil.which(prog) is None:
+            hinweis = werkzeuge.get(w, {}).get("installation", "siehe normen/qualitaet/sets.toml")
+            aus.append(f"Werkzeug `{prog}` fehlt (Set {e['name']}) – nicht selbst installieren (N05): anhalten und "
+                       f"{inhaberin(cfg)} melden. Installation: {hinweis}")
+    return aus
+
+
+def _q_ausfuehren(argv: list[str], frist: float) -> tuple[int, str]:
+    try:
+        r = subprocess.run(argv, cwd=ROOT, capture_output=True, text=True, timeout=max(1.0, frist))
+    except FileNotFoundError:
+        return 127, f"`{argv[0]}` nicht gefunden"
+    except subprocess.TimeoutExpired:
+        return 124, f"Frist von {int(frist)} s überschritten"
+    return r.returncode, "\n".join((r.stdout + r.stderr).strip().splitlines()[-QUALITAET_ZEILEN:])
+
+
+def _q_dateien(e: dict) -> list[str]:
+    return [f for f in _alle_dateien() if any(passt(f, g) for g in e.get("dateien", []))]
+
+
+def _q_lauf(cfg: dict, art: str, datei: str | None) -> list[str]:
+    """Führt fix (für eine Datei) oder check (alles) für die aktiven Einheiten aus; Rückgabe: Befunde (leer = grün)."""
+    werkzeuge = _q_werkzeuge()
+    aus_praefixe = cfg["projekt"].get("pruefen", {}).get("ausschliessen", [])
+    befunde: list[str] = []
+    ende = time.monotonic() + QUALITAET_FRIST_CHECK
+    for e in _q_einheiten(cfg):
+        if art == "fix":
+            if datei is None or any(datei.startswith(x) for x in aus_praefixe) \
+                    or not any(passt(datei, g) for g in e.get("dateien", [])):
+                continue
+        befehle = e.get(art, [])
+        if not befehle:
+            continue
+        fehlt = _q_fehlt(cfg, e, werkzeuge)
+        if fehlt:
+            befunde.extend(fehlt)
+            continue
+        alle = None
+        for vorlage in befehle:
+            argv = []
+            for t in vorlage:
+                if t == "{dateien}":
+                    alle = _q_dateien(e) if alle is None else alle
+                    argv.extend(alle)
+                else:
+                    argv.append(t.replace("{datei}", datei or ""))
+            if "{dateien}" in vorlage and not alle:
+                continue  # keine Dateien dieser Sprache im Projekt
+            frist = QUALITAET_FRIST_FIX if art == "fix" else ende - time.monotonic()
+            code, text = _q_ausfuehren(QUALITAET_AUFRUFE[e["aufruf"]] + argv, frist)
+            if code != 0:
+                befunde.append(f"[{e['name']}] `{' '.join(vorlage)}` (Exit {code}):\n{text}")
+    return befunde
+
+
+def _q_text(cfg: dict, art: str, datei: str | None, befunde: list[str]) -> str:
+    kopf = (f"Agenten-Normen (N12-QUALITAETSTOR): {datei}: Restfehler nach `make fix`" if art == "fix"
+            else "Agenten-Normen (N12-QUALITAETSTOR): `make check` nicht grün")
+    return (kopf + " – beheben; Unterdrückungen nur mit `normen-ausnahme: N12-QUALITAETSTOR – Begründung`, "
+            f"Manifeste/Lockfiles/Linter-Konfiguration nicht ändern; sonst {inhaberin(cfg)} melden.\n\n" + "\n\n".join(befunde))
+
+
+def _q_check_text(cfg: dict) -> str | None:
+    """Für stop und merge: None = grün oder nicht aktiv, sonst Befundtext."""
+    if not _q_aktiv(cfg):
+        return None
+    try:
+        befunde = _q_lauf(cfg, "check", None)
+    except (ValueError, OSError, tomllib.TOMLDecodeError) as e:
+        befunde = [f"Qualitätstor nicht ausführbar: {e}"]
+    return _q_text(cfg, "check", None, befunde) if befunde else None
+
+
+def _q_hook_datei(data: dict) -> str | None:
+    """Pfad (relativ zum Projekt) aus der Hook-Eingabe von Claude (PostToolUse), Vibe (post_tool) oder Gemini (AfterTool)."""
+    if str(data.get("tool_status") or "") == "failure":
+        return None
+    eingabe = data.get("tool_input") or data.get("arguments") or {}
+    if isinstance(eingabe, str):
+        try:
+            eingabe = json.loads(eingabe)
+        except json.JSONDecodeError:
+            return None
+    pfade: list[str] = []
+    _sammeln(eingabe, {"file_path", "path", "absolute_path", "filePath", "notebook_path", "target_file", "file"}, pfade)
+    if not pfade:
+        return None
+    return _rel(pfade[0], str(data.get("cwd") or os.getcwd()))
+
+
+def _q_wiederholung(session: str) -> int:
+    """Vibe post_agent: zählt die Wiederholungen je Sitzung (Temp-Datei); Rückgabe: Zahl inkl. dieser."""
+    ordner = Path(tempfile.gettempdir()) / "normen-qualitaet"
+    ordner.mkdir(exist_ok=True)
+    datei = ordner / hashlib.sha256(f"{ROOT}\0{session}".encode()).hexdigest()[:16]
+    n = (int(datei.read_text() or "0") if datei.exists() else 0) + 1
+    datei.write_text(str(n))
+    return n
+
+
+def cmd_qualitaet(a) -> int:
+    """fix DATEI | check | werkzeuge. Mit --werkzeug: Hook-Aufruf (stdin-JSON des Werkzeugs, Antwort im Werkzeugformat)."""
+    cfg = laden()
+    data: dict = {}
+    if a.werkzeug:
+        try:
+            roh = sys.stdin.read()
+            data = json.loads(roh) if roh.strip() else {}
+        except json.JSONDecodeError:
+            data = {}
+        data = data if isinstance(data, dict) else {}
+    if a.aktion == "werkzeuge":
+        return _q_werkzeuge_bericht(cfg)
+    if not _q_aktiv(cfg):
+        if not a.werkzeug:
+            print("Qualitätstor: keine Sprachen in normen/projekt.toml [qualitaet].sprachen – nichts zu prüfen.", file=sys.stderr)
+        return 0
+    datei = None
+    if a.aktion == "fix":
+        datei = a.datei if a.datei else _q_hook_datei(data)
+        if datei and Path(datei).is_absolute():
+            datei = _rel(datei, os.getcwd())
+        if not datei or not (ROOT / datei).is_file():
+            return 0  # außerhalb des Projekts, gelöscht oder unbekannt: nichts zu prüfen
+    try:
+        befunde = _q_lauf(cfg, a.aktion, datei)
+    except (ValueError, OSError, tomllib.TOMLDecodeError) as e:
+        befunde = [f"Qualitätstor nicht ausführbar: {e}"]
+    if not befunde:
+        return 0
+    text = _q_text(cfg, a.aktion, datei, befunde)
+    if a.werkzeug == "claude":
+        print(json.dumps({"decision": "block", "reason": text}, ensure_ascii=False))
+        return 0
+    if a.werkzeug == "vibe":
+        if a.aktion == "fix":
+            print(json.dumps({"hook_specific_output": {"additional_context": text}}, ensure_ascii=False))
+        elif _q_wiederholung(str(data.get("session_id") or "")) <= QUALITAET_WIEDERHOLUNGEN:
+            print(json.dumps({"decision": "deny", "reason": text + "\n\nNur Dateien aus deinem Auftrag ändern; "
+                              "Befunde in anderen Dateien im Bericht nennen."}, ensure_ascii=False))
+        else:
+            print(json.dumps({"systemMessage": "Qualitätstor weiter rot – Abnahme durch Claude."}, ensure_ascii=False))
+        return 0
+    if a.werkzeug == "gemini":
+        print(text, file=sys.stderr)
+        return 2
+    print(text)
+    return 1
+
+
+def _q_werkzeuge_bericht(cfg: dict) -> int:
+    """Je aktiver Einheit: Werkzeug vorhanden/fehlt, Version gegen die gepinnte (abweichend = Hinweis)."""
+    if not _q_aktiv(cfg):
+        print("Qualitätstor: keine Sprachen aktiv ([qualitaet].sprachen leer).")
+        return 0
+    werkzeuge = _q_werkzeuge()
+    fehler = 0
+    for e in _q_einheiten(cfg):
+        for w in e.get("werkzeuge", []):
+            info = werkzeuge.get(w, {})
+            fehlt = _q_fehlt(cfg, {**e, "werkzeuge": [w]}, werkzeuge)
+            if fehlt:
+                fehler += 1
+                print(f"fehlt    {e['name']}/{w}: {fehlt[0]}")
+                continue
+            argv = QUALITAET_AUFRUFE[e["aufruf"]] + info.get("version_befehl", [w, "--version"])
+            code, text = _q_ausfuehren(argv, QUALITAET_FRIST_FIX)
+            soll = info.get("version", "?")
+            stand = "ok      " if code == 0 and soll in text else "hinweis "
+            print(f"{stand} {e['name']}/{w}: gepinnt {soll}, gefunden: {text.splitlines()[0] if text else f'Exit {code}'}")
+    return 1 if fehler else 0
+
+
+def _abhaengigkeiten(name: str, text: str) -> set[str]:
+    """Namen der Abhängigkeiten eines Manifests (package.json, pyproject.toml, requirements*.txt, Package.swift).
+    Nicht lesbar → ValueError/JSONDecodeError/TOMLDecodeError an den Aufrufer."""
+    def py(s: str) -> str | None:
+        m = _REQ_NAME_RX.match(s)
+        return re.sub(r"[-_.]+", "-", m.group(1)).lower() if m else None
+
+    if name == "package.json":
+        d = json.loads(text)
+        return {k for f in _DEP_FELDER_NPM for k in (d.get(f) or {})}
+    if name == "pyproject.toml":
+        d = tomllib.loads(text)
+        proj = d.get("project", {})
+        eintraege = list(proj.get("dependencies", []))
+        for v in proj.get("optional-dependencies", {}).values():
+            eintraege += v
+        for v in d.get("dependency-groups", {}).values():
+            eintraege += [x for x in v if isinstance(x, str)]
+        namen = {n for n in map(py, eintraege) if n}
+        poetry = d.get("tool", {}).get("poetry", {})
+        namen |= {py(k) for k in poetry.get("dependencies", {}) if k.lower() != "python"}
+        for g in poetry.get("group", {}).values():
+            namen |= {py(k) for k in g.get("dependencies", {})}
+        return {n for n in namen if n}
+    if name == "Package.swift":
+        return set(_SWIFT_PAKET_RX.findall(text))
+    return {n for z in text.splitlines() if (s := z.split("#")[0].strip()) and not s.startswith("-") for n in [py(s)] if n}
+
+
+def _ist_manifest(name: str) -> bool:
+    return name in ("package.json", "pyproject.toml", "Package.swift") or fnmatch.fnmatchcase(name, "requirements*.txt")
+
+
+def _neue_abhaengigkeiten(rel: str, basis: str | None, staged: bool) -> tuple[set[str], str | None]:
+    """Neu hinzugekommene Abhängigkeiten in rel (alt: HEAD bzw. BASIS, neu: Index bzw. Arbeitsbaum); (Namen, Fehlertext)."""
+    alt_ref = "HEAD" if staged else (basis or "HEAD")
+    r = subprocess.run(["git", "-C", str(ROOT), "show", f"{alt_ref}:{rel}"], capture_output=True, text=True)
+    alt_text = r.stdout if r.returncode == 0 else None
+    if staged:
+        r = subprocess.run(["git", "-C", str(ROOT), "show", f":{rel}"], capture_output=True, text=True)
+        neu_text = r.stdout if r.returncode == 0 else None
+    else:
+        neu_text = (ROOT / rel).read_text(encoding="utf-8") if (ROOT / rel).is_file() else None
+    if neu_text is None:
+        return set(), None
+    name = rel.rsplit("/", 1)[-1]
+    try:
+        alt = _abhaengigkeiten(name, alt_text) if alt_text is not None else set()
+        return _abhaengigkeiten(name, neu_text) - alt, None
+    except (ValueError, tomllib.TOMLDecodeError, AttributeError, TypeError) as e:
+        return set(), f"Manifest nicht lesbar ({type(e).__name__}) – neue Abhängigkeiten nicht prüfbar"
+
+
 # v17 (Paket R2): Review-Tor. Gezählt werden nur Code-Zeilen der Quelle – eingespielte Kopien (einrichten.sh) und Tests nicht.
 REVIEW_KOPIEN = ("normen/normen.py", "normen/normen.toml", "normen/rollen.toml", "normen/herkunft.toml", "normen/kurz.md",
-                 ".claude/settings.json", ".vibe/", ".githooks/")
+                 ".claude/settings.json", ".vibe/", ".githooks/", "normen/qualitaet/")
 REVIEW_CODE = ["*.py", "*.sh", "*.js", "*.ts", "Makefile", "*.json"]
 REVIEW_SCHWELLE = 150  # Code-Zeilen (hinzugefügt + gelöscht) ≈ gemessene Gruppengröße aus Paket R
 REVIEW_LABEL = "meilenstein"
@@ -4000,6 +4324,9 @@ def cmd_merge(a) -> int:
     r = subprocess.run(test, shell=True, cwd=ROOT, capture_output=True, text=True, timeout=1200)  # normen-ausnahme: N09-SICHERE-MUSTER – Testbefehl aus projekt.toml
     if r.returncode != 0:
         return stopp(f"`{test}` schlägt fehl:\n" + "\n".join((r.stdout + r.stderr).splitlines()[-25:]))
+    q = _q_check_text(cfg)
+    if q:
+        return stopp(q)
     fehler, hinweise, _, aus = pruefen(cfg, True, f"origin/{basis}", False)
     if fehler:
         return stopp(f"`pruefen --diff origin/{basis}` meldet {fehler} Fehler:\n" + "\n".join(aus))
@@ -4289,6 +4616,12 @@ def main() -> int:
     p.add_argument("--gelesen", action="store_true")
     p.add_argument("--faellig", action="store_true")
     p.set_defaults(f=cmd_protokoll)
+    p = sub.add_parser("qualitaet", help="Qualitätstor N12: fix DATEI (nach Edit), check (vor Abschluss), werkzeuge")
+    p.add_argument("aktion", choices=["fix", "check", "werkzeuge"])
+    p.add_argument("datei", nargs="?", default=None)
+    p.add_argument("--werkzeug", choices=["claude", "vibe", "gemini"], default=None,
+                   help="Hook-Aufruf: Eingabe als JSON auf stdin, Antwort im Format des Werkzeugs")
+    p.set_defaults(f=cmd_qualitaet)
     p = sub.add_parser("stop")
     p.add_argument("--werkzeug", choices=["claude"], default="claude")
     p.set_defaults(f=cmd_stop)
