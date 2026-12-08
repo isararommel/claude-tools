@@ -5,16 +5,17 @@ hier alles, was eine frische Sitzung zum Weiterarbeiten braucht: Stand, nächste
 Nach jeder erledigten Aufgabe wird diese Datei aktualisiert (abhaken, nächste Aufgabe ausformulieren) und mitcommittet.
 
 *Stand: 08.12.2026. **v23 (TS, Teilsitzungen) gemergt** (PR #55), angekündigt; davor v22 (KS, PR #54). **VL als v24**
-(v23 war an TS vergeben) **in PR #56 offen**, main eingemergt, Umstieg v22/v23 → v24 belegt. Nächste Aufgabe: **VL-Review** vor dem Merge (Ablauf §5 „Review“:
-`normen.py review`, mistral-team + gemini-analyst, Claude `/code-review`; Bericht `docs/reviews/…-paket-vl-vorlage.md`
-mit `Mergereif: ja`; Modell: Opus, Teams extern), dann Merge nach Freigabe. Danach **DT** (Opus), **HD**; D2, E nach Entscheidung der Inhaberin; offen: A2 Punkte 4–6, G, H.*
+(v23 war an TS vergeben) **in PR #56 offen**, main eingemergt, Umstieg v22/v23 → v24 belegt. Review liegt vor
+(`docs/reviews/2026-12-08-paket-vl-vorlage.md`, `Mergereif: ja`, ohne externe Teams). Nächste Aufgabe: **Merge nach
+Freigabe der Inhaberin** (wörtliches Zitat), Hauptordner nachziehen, Ankündigung v24; dann **S12 um Lebensende von
+Teilsitzungen ergänzen** (Zustimmung der Inhaberin 08.12., nächste freie Version; Modell: Opus). Danach **DT** (Opus), **HD**; D2, E nach Entscheidung der Inhaberin; offen: A2 Punkte 4–6, G, H.*
 
 ## Verweise
 
 | Datei | Wofür |
 |---|---|
 | [KONZEPT.md](KONZEPT.md) | Ziel und Aufbau von claude-tools |
-| [CHANGELOG.md](CHANGELOG.md) | Normen-Versionen (aktuell v24 auf dem VL-Branch, main v23; Einzelheiten aller früheren Pakete stehen dort) |
+| [CHANGELOG.md](CHANGELOG.md) | Normen-Versionen (aktuell v24; Einzelheiten aller früheren Pakete stehen dort) |
 | [agenten-normen/](agenten-normen/LIES-MICH.md) | Quelle der Normen, Hooks, normen.py |
 | [vorlage/docs/multi-ki-ablauf.md](vorlage/docs/multi-ki-ablauf.md) | Ablauf mit mistral-team / gemini-analyst |
 | [NEUES-REPOSITORY.md](NEUES-REPOSITORY.md) | Neues Projekt einrichten |

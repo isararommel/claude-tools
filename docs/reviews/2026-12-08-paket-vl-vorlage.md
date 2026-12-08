@@ -18,8 +18,10 @@ Tests (Pfade), Doku, eingespielte Kopien. Entscheidung der Inhaberin 24.11. (Var
 | Sonnet-Sub-Agent (nur lesen) | Skripte, `normen.py`, Tests, Doku, Öffentlichkeit | keine hohen Befunde; 1 mittel (organisatorisch), mehrere niedrig |
 | Claude | Diff, Umstieg, Einrichtungsreihenfolge, Größen | siehe unten |
 
-Externe Teams (mistral-team, gemini-analyst) nicht eingesetzt: Der Code-Anteil sind Pfadersetzungen und zwei kleine
-Python-Blöcke in den Einrichtungsskripten, die durch Läufe in Temp-Projekten belegt sind (wie Review TS).
+**Abweichung vom PLAN** (dort vorgesehen: mistral-team, gemini-analyst, `/code-review`): Externe Teams nicht eingesetzt.
+Anders als TS ändert VL Dateien aus `[review].kritisch` (Vorlage-Pfade) und zwei Python-Blöcke in den
+`einrichten.sh`; deren Verhalten ist stattdessen durch Läufe in Temp-Projekten belegt (Messungen unten). Ob das genügt,
+entscheidet die Inhaberin mit der Merge-Freigabe.
 
 ## Befunde
 
@@ -41,6 +43,8 @@ Python-Blöcke in den Einrichtungsskripten, die durch Läufe in Temp-Projekten b
 - Umstieg: Temp-Projekte auf v22 (Stand KS) und v23 (Stand TS) → `aktualisieren --quelle <VL>`: „v22 → v24“ bzw.
   „v23 → v24“, danach `pruefen` 0 Fehler.
 - Einrichtungsreihenfolge: multi-ki → normen und normen → multi-ki ergeben gleiche `permissions` und Hooks.
+- Vorhandene eigene `settings.json` (eigene `allow`, `model`, Stop-Hook), nur `multi-ki/einrichten.sh`: Ergebnis aus
+  main (v23) und VL identisch – VL übernimmt dort nur `permissions`.
 - `git ls-files -s agenten-normen/projekt`: Modus 120000 (Symlink); keine Dateien mehr unter den alten Pfaden.
 
 ## Grenzen
