@@ -35,7 +35,7 @@ def git(cwd, *args):
 def quelle_anlegen(t):
     q = Path(t) / "quelle"
     q.mkdir()
-    for d in ("agenten-normen", "multi-ki"):
+    for d in ("agenten-normen", "multi-ki", "vorlage", "vorlage-benutzer"):
         shutil.copytree(ROOT / d, q / d, ignore=shutil.ignore_patterns("__pycache__"))
     for f in ("einrichten.sh",) + DATEIEN:
         shutil.copy2(ROOT / f, q / f)

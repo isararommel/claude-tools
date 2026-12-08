@@ -448,7 +448,7 @@ with tempfile.TemporaryDirectory() as t:
     check("G6 eigene Einstellung bleibt", einst.get("enableAllProjectMcpServers") is True)
 
     # v12: Vibe-Hooks prüfen auch `edit` (Vibe 3.1.x); einrichten.sh ersetzt eine reine Normen-hooks.toml, eigene bleiben
-    vorlage_hooks = (VORLAGE / "projekt/.vibe/hooks.toml").read_text()
+    vorlage_hooks = (ROOT / "vorlage/.vibe/hooks.toml").read_text()
     for name in ("edit", "write_file", "bash", "grep", "experimental_bash", "git_bash", "managed_shell"):
         check(f"v12 hooks.toml prüft {name}", f'match = "{name}"' in vorlage_hooks)
     alt_hooks = alt / ".vibe/hooks.toml"

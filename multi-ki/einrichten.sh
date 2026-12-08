@@ -10,6 +10,7 @@
 # --benutzer-agents: kopiert mistral-team.md, gemini-analyst.md und Explore.md nach ~/.claude/agents/ – nur wenn dort noch keine liegen.
 set -euo pipefail
 QUELLE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+V="$(cd "$QUELLE/../vorlage" && pwd)"  # v24: eine Quelle für den Projektbaum
 ZIEL=""; TEST=""; SPERREN=(); BENUTZER=0
 while [ $# -gt 0 ]; do case "$1" in
   --test) TEST="${2:?}"; shift 2 ;;
@@ -41,26 +42,35 @@ lege() {  # $1 fertige Datei, $2 relativer Zielpfad
   else cp "$1" "$z.vorlage"; echo "  vorhanden  $2  → neue Fassung als $2.vorlage daneben (bitte zusammenführen)"; fi
 }
 echo "Multi-KI-Ablauf → $ZIEL (Testbefehl: $TEST)"
-lege "$QUELLE/multi-ki-ablauf.md" docs/multi-ki-ablauf.md
-fuelle "$QUELLE/projekt/AGENTS.md" "$TMP/AGENTS.md"
+lege "$V/docs/multi-ki-ablauf.md" docs/multi-ki-ablauf.md
+fuelle "$V/AGENTS.md" "$TMP/AGENTS.md"
 # AGENTS.md teilen sich Normen-Block (agenten-normen) und diese Regeln: fehlen sie, anhängen statt .vorlage daneben.
 UEBERSCHRIFT="$(head -n 1 "$TMP/AGENTS.md")"
 if [ ! -e "$ZIEL/AGENTS.md" ]; then lege "$TMP/AGENTS.md" AGENTS.md
 elif grep -qxF "$UEBERSCHRIFT" "$ZIEL/AGENTS.md"; then echo "  gleich     AGENTS.md (Regeln schon vorhanden – bei Änderungen von Hand anpassen)"
 else { echo; cat "$TMP/AGENTS.md"; } >> "$ZIEL/AGENTS.md"; echo "  ergänzt    AGENTS.md (Regeln für externe Agenten)"
 fi
-fuelle "$QUELLE/projekt/.geminiignore" "$TMP/.geminiignore";   lege "$TMP/.geminiignore" .geminiignore
-lege "$QUELLE/projekt/docs/uebergabe-vorlage.md" docs/uebergabe-vorlage.md
-lege "$QUELLE/projekt/docs/recherche-auftrag.md" docs/recherche-auftrag.md
-lege "$QUELLE/projekt/docs/recherche-bericht.md" docs/recherche-bericht.md
-lege "$QUELLE/projekt/docs/review-auftrag.md" docs/review-auftrag.md
-lege "$QUELLE/projekt/docs/review-bericht.md" docs/review-bericht.md
-lege "$QUELLE/projekt/docs/rueckmeldung-vorlage.md" docs/rueckmeldung-vorlage.md
+fuelle "$V/.geminiignore" "$TMP/.geminiignore";   lege "$TMP/.geminiignore" .geminiignore
+lege "$V/docs/uebergabe-vorlage.md" docs/uebergabe-vorlage.md
+lege "$V/docs/recherche-auftrag.md" docs/recherche-auftrag.md
+lege "$V/docs/recherche-bericht.md" docs/recherche-bericht.md
+lege "$V/docs/review-auftrag.md" docs/review-auftrag.md
+lege "$V/docs/review-bericht.md" docs/review-bericht.md
+lege "$V/docs/rueckmeldung-vorlage.md" docs/rueckmeldung-vorlage.md
 S="$ZIEL/.claude/settings.json"; mkdir -p "$ZIEL/.claude"
-if [ ! -e "$S" ]; then cp "$QUELLE/projekt/.claude/settings.json" "$S"; echo "  neu        .claude/settings.json"
+# Die Vorlage teilen sich beide Einrichtungen: hier nur permissions.allow/deny, Hooks ergänzt agenten-normen/einrichten.sh.
+if [ ! -e "$S" ]; then
+  python3 - "$S" "$V/.claude/settings.json" <<'PY'
+import json, sys
+z, v = sys.argv[1:3]
+b = json.load(open(v))["permissions"]
+json.dump({"permissions": {k: b[k] for k in ("allow", "deny")}}, open(z, "w"), indent=2, ensure_ascii=False)
+open(z, "a").write("\n")
+PY
+  echo "  neu        .claude/settings.json"
 else
   cp -p "$S" "$S.bak-$HEUTE"
-  python3 - "$S" "$QUELLE/projekt/.claude/settings.json" <<'PY'
+  python3 - "$S" "$V/.claude/settings.json" <<'PY'
 import json, sys
 z, v = sys.argv[1:3]
 a, b = json.load(open(z)), json.load(open(v))
@@ -79,7 +89,7 @@ if [ -e "$C" ] && grep -qE '<!-- [a-z]+-vorlage: multi-ki-claude-gemini-mistral 
 fi
 if [ -e "$C" ] && grep -qF "$MARKE" "$C"; then
   # v22 (S11): Abschnitt ersetzen – zwischen den Marken, bei alten Fassungen ohne Endmarke bis zur nächsten Überschrift
-  fuelle "$QUELLE/projekt/CLAUDE-abschnitt.md" "$TMP/abschnitt.md"
+  fuelle "$V/CLAUDE-abschnitt.md" "$TMP/abschnitt.md"
   ergebnis=0
   python3 - "$C" "$TMP/abschnitt.md" "$TMP/claude-neu.md" <<'PY' || ergebnis=$?
 import re
@@ -139,18 +149,18 @@ PY
   else echo "Fehler beim Ersetzen des Abschnitts in CLAUDE.md (Exit $ergebnis)" >&2; exit 1
   fi
 else
-  fuelle "$QUELLE/projekt/CLAUDE-abschnitt.md" "$TMP/abschnitt.md"
+  fuelle "$V/CLAUDE-abschnitt.md" "$TMP/abschnitt.md"
   if [ -e "$C" ] && [ ! -e "$C.bak-$HEUTE" ]; then cp -p "$C" "$C.bak-$HEUTE"; fi
   { [ -e "$C" ] && echo; cat "$TMP/abschnitt.md"; } >> "$C"; echo "  ergänzt    CLAUDE.md (Abschnitt „Arbeitsweise“)"
 fi
 if [ -e "$ZIEL/PLAN.md" ]; then echo "  vorhanden  PLAN.md (unverändert)"
-else cp "$QUELLE/projekt/PLAN.md" "$ZIEL/PLAN.md"; echo "  neu        PLAN.md (zentrale Aufgabenliste – ausfüllen)"; fi
+else cp "$V/PLAN.md" "$ZIEL/PLAN.md"; echo "  neu        PLAN.md (zentrale Aufgabenliste – ausfüllen)"; fi
 G="$ZIEL/.gitignore"; touch "$G"
 for e in ".claude/settings.local.json" "*.vorlage" "*.bak-*"; do grep -qxF "$e" "$G" || { echo "$e" >> "$G"; echo "  ergänzt    .gitignore: $e"; }; done
 if [ "$BENUTZER" = 1 ]; then
   mkdir -p "$HOME/.claude/agents"
   for a in mistral-team gemini-analyst Explore; do
-    q="$QUELLE/benutzer/agents/$a.md"; [ -f "$q" ] || { echo "  fehlt      Vorlage $a.md"; continue; }
+    q="$QUELLE/../vorlage-benutzer/agents/$a.md"; [ -f "$q" ] || { echo "  fehlt      Vorlage $a.md"; continue; }
     if [ -e "$HOME/.claude/agents/$a.md" ]; then echo "  vorhanden  ~/.claude/agents/$a.md (unverändert)"
     else cp "$q" "$HOME/.claude/agents/$a.md"; echo "  neu        ~/.claude/agents/$a.md (aus $(basename "$q"))"; fi
   done

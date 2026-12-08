@@ -80,6 +80,21 @@ Danach die Datei `normen/projekt.toml` prüfen und anpassen:
 - `[rueckmeldung].repo`: Optionale Abweichung je Projekt für das Ziel-Repository (z. B. `besitzer/werkzeuge-privat`, Vorrang vor der lokalen Datei); Standard ist leer (= Ziel aus `~/.config/claude-tools/rueckmeldung-repo.txt`). **Muss ein privates Repository sein!**
 - `[quelle].pfad`: Pfad zur lokalen Vorlage (`~/Documents/Projekte/claude-tools`).
 
+**Von Hand kopieren (nur wenn kein Skript laufen kann; empfohlen bleibt `einrichten.sh`):** `claude-tools/vorlage/` zeigt
+genau den Baum eines eingerichteten Projekts (v24). Den Inhalt samt Punktdateien (`.claude/`, `.vibe/`, `.githooks/`,
+`.geminiignore`) ins Projekt kopieren, `vorlage-benutzer/agents/*.md` bei Bedarf nach `~/.claude/agents/`. Dann selbst
+erledigen, was sonst das Skript tut:
+
+- Platzhalter füllen: `normen/projekt.toml` – `@@NAME@@`, `@@TESTBEFEHL@@`, `@@SPERRLISTE@@` (je Sperrpfad eine Zeile
+  `  "pfad",`); `AGENTS.md` – `@@SPERRLISTE@@` (je Pfad eine Zeile `` - `pfad` ``); `.geminiignore` – `@@SPERRLISTE_ROH@@`
+  (je Pfad eine Zeile). `CLAUDE-abschnitt.md` an die `CLAUDE.md` anhängen (dann löschen) und `@normen/kurz.md` als
+  zweite Zeile eintragen.
+- `.claude/settings.json` mit einer vorhandenen Fassung zusammenführen, nicht ersetzen.
+- `chmod +x normen/normen.py .githooks/pre-commit`, `git config core.hooksPath .githooks`, `.gitignore` um
+  `.normen-auftrag`, `.normen/`, `*.vorlage`, `*.bak-*`, `.claude/settings.local.json` ergänzen.
+- `python3 normen/normen.py sync` (erzeugt `normen/kurz.md` und den Normen-Block in `AGENTS.md`). Ohne
+  `normen/herkunft.toml` meldet `pruefen` das fehlende Einspielen – beim nächsten `normen.py aktualisieren` entsteht sie.
+
 ---
 
 ## Schritt 5: Richtlinien und Ignorierlisten abgleichen

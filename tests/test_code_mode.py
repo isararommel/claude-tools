@@ -128,7 +128,7 @@ with tempfile.TemporaryDirectory() as t:
                                  capture_output=True, text=True)
             print(repo, len(roh.stdout))
         """))
-    ablauf = (ROOT / "multi-ki" / "multi-ki-ablauf.md").read_text(encoding="utf-8")
+    ablauf = (ROOT / "vorlage" / "docs" / "multi-ki-ablauf.md").read_text(encoding="utf-8")
     m = re.search(r"## 9\. Code Mode.*?```python\n(.*?)```", ablauf, re.S)
     check("Beispielskript in multi-ki-ablauf.md §9", m is not None)
     beispiel_py = skript("auswerten.py", m.group(1) if m else "")
@@ -202,10 +202,10 @@ with tempfile.TemporaryDirectory() as t:
 
 # 5. Agent-Definitionen, Vorlagen
 for a in ("mistral-team", "gemini-analyst", "Explore"):
-    text = (ROOT / "multi-ki/benutzer/agents" / f"{a}.md").read_text(encoding="utf-8")
+    text = (ROOT / "vorlage-benutzer/agents" / f"{a}.md").read_text(encoding="utf-8")
     check(f"{a}.md: Advisor nie aufrufen", "**Den Advisor nie aufrufen.**" in text)
-check("PLAN-Vorlage vorhanden", (ROOT / "multi-ki/projekt/PLAN.md").exists())
-abschnitt = (ROOT / "multi-ki/projekt/CLAUDE-abschnitt.md").read_text(encoding="utf-8")
+check("PLAN-Vorlage vorhanden", (ROOT / "vorlage/PLAN.md").exists())
+abschnitt = (ROOT / "vorlage/CLAUDE-abschnitt.md").read_text(encoding="utf-8")
 check("CLAUDE-Abschnitt: PLAN-Kopf lesen (v22, S08)", "Sitzungsbeginn: nur den Kopf von `PLAN.md` lesen." in abschnitt)
 check("CLAUDE-Abschnitt: beide Marken (v22)", abschnitt.startswith("<!-- multi-ki-abschnitt -->")
       and abschnitt.rstrip().endswith("<!-- /multi-ki-abschnitt -->"))

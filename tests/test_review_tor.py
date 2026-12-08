@@ -290,7 +290,7 @@ def test_merge_cli(t):
                    "grep -n 'def cmd_merge' normen/normen.py",
                    # Advisor 23.11.: keine Fehlalarme bei Tests mit „normen“ im Namen und beim Lesen der Datei
                    "python3 tests/test_normen.py 2>&1 | tail -3", "grep -n x normen/normen.py CHANGELOG.md",
-                   "grep -n review agenten-normen/projekt/normen/normen.toml", "python3 normen/normen.py pruefen --diff origin/main"):
+                   "grep -n review vorlage/normen/normen.toml", "python3 normen/normen.py pruefen --diff origin/main"):
         check(f"hook: vibe `{befehl}` ja", hook(repo, "mistral-team", "vibe", V(befehl)) == "ja")
     lauf = t / "skripte"
     lauf.mkdir()

@@ -17,14 +17,15 @@ alle Projekte) – vor jeder Delegation lesen, besonders Abschnitt 5 (Pflichtsä
 
 ## Dateien
 ```text
-multi-ki-ablauf.md                     Hauptanleitung (→ <projekt>/docs/multi-ki-ablauf.md)
-projekt/CLAUDE-abschnitt.md            Abschnitt „Arbeitsweise“ der CLAUDE.md (zwischen Marken, wird beim Einrichten ersetzt)
-projekt/AGENTS.md                      Regeln, die vibe und agy im Projekt selbst lesen (Pflichtsätze, Sperrliste)
-projekt/.geminiignore                  Pfade, die Gemini nicht lesen soll (Sperrliste + Geheimnis-Muster)
-projekt/.claude/settings.json          Freigabe Bash(agy:*), Bash(vibe:*); Lesesperre für .env, *.secret, ~/.ssh
-projekt/docs/uebergabe-vorlage.md      manueller Weg (Bilder, Deep Research im Browser; Ergebnis „von der Nutzerin erzeugt“)
-projekt/PLAN.md                        zentrale Aufgabenliste je Projekt (nur angelegt, wenn sie fehlt)
-benutzer/agents/                       mistral-team.md, gemini-analyst.md, Explore.md für ~/.claude/agents/ (gelten in allen Projekten)
+Die Dateien liegen seit v24 in `../vorlage/` (Projektbaum) und `../vorlage-benutzer/`; hier nur das Skript.
+../vorlage/docs/multi-ki-ablauf.md     Hauptanleitung (→ <projekt>/docs/multi-ki-ablauf.md)
+../vorlage/CLAUDE-abschnitt.md         Abschnitt „Arbeitsweise“ der CLAUDE.md (zwischen Marken, wird beim Einrichten ersetzt)
+../vorlage/AGENTS.md                   Regeln, die vibe und agy im Projekt selbst lesen (Pflichtsätze, Sperrliste)
+../vorlage/.geminiignore               Pfade, die Gemini nicht lesen soll (Sperrliste + Geheimnis-Muster)
+../vorlage/.claude/settings.json       hieraus nur permissions: Freigabe Bash(agy:*), Bash(vibe:*); Lesesperren
+../vorlage/docs/uebergabe-vorlage.md   manueller Weg (Bilder, Deep Research im Browser; Ergebnis „von der Nutzerin erzeugt“)
+../vorlage/PLAN.md                     zentrale Aufgabenliste je Projekt (nur angelegt, wenn sie fehlt)
+../vorlage-benutzer/agents/            mistral-team.md, gemini-analyst.md, Explore.md für ~/.claude/agents/ (gelten in allen Projekten)
 einrichten.sh                          überträgt alles in ein Projekt, ohne zu überschreiben
 ```
 
@@ -45,10 +46,10 @@ bash ~/Documents/Projekte/claude-tools/multi-ki/einrichten.sh <projekt> \
   nur mit Zustimmung der Inhaberin.
 
 ## Stand der Agent-Dateien
-- Ausnahme seit 18.11.2026: `benutzer/agents/gemini-analyst.md` ist neuer als die Fassung in `~/.claude/agents/`
+- Ausnahme seit 18.11.2026: `../vorlage-benutzer/agents/gemini-analyst.md` ist neuer als die Fassung in `~/.claude/agents/`
   (agy-Freigaben, siehe CHANGELOG), bis die Inhaberin sie kopiert.
-- `benutzer/agents/*.md` sind Kopien der echten Fassungen aus `~/.claude/agents/` (Stand 14.11.2026, inkl. `command(make test)` in der
-  agy-Freigabeliste). Abgleich mit `~/.claude/agents/`: Claude darf lesen (Normen v4), ändern nur mit Zustimmung der Inhaberin; siehe `benutzer/agents/LIES-MICH.md`.
+- `../vorlage-benutzer/agents/*.md` sind Kopien der echten Fassungen aus `~/.claude/agents/` (Stand 14.11.2026, inkl. `command(make test)` in der
+  agy-Freigabeliste). Abgleich mit `~/.claude/agents/`: Claude darf lesen (Normen v4), ändern nur mit Zustimmung der Inhaberin; siehe `../vorlage-benutzer/agents/LIES-MICH.md`.
 - `gemini-analyst.md` enthält seit 14.11.2026 einen **Bildmodus**: agy erzeugt mit `generate_image` 3–5 Kandidaten (JPG, Größe je Seitenverhältnis, z. B. 1:1 → 1024 × 1024, 16:9 → 1376 × 768; seit agy 1.5.9 mit read_file-Freigabe),
   der Agent kopiert sie mit `cp -n` nach `docs/gemini/kandidaten/`.
 

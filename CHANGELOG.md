@@ -4,6 +4,28 @@ Alle wesentlichen Änderungen an `claude-tools` (Agenten-Normen, Multi-KI-Ablauf
 
 ---
 
+## v24 – Eine Quelle `vorlage/`: der Projektbaum zum Kopieren – 2026-12-08
+
+**Aktualisieren nötig:** ja, ohne inhaltliche Normänderung: `python3 normen/normen.py aktualisieren` (neues
+`normen.py` mit den neuen Quellpfaden). Projekte vor v24 aktualisieren weiter wie gewohnt – ihr altes `normen.py` findet
+die Quelle über den Verweis `agenten-normen/projekt → ../vorlage`. Benutzer-Agenten liegen jetzt in
+`vorlage-benutzer/agents/` (Inhalt unverändert).
+
+### Geändert (Entscheidung der Inhaberin 24.11.: „ein Ordner mit allem, was in ein neues Projekt gehört“)
+- **`vorlage/`** ersetzt `agenten-normen/projekt/` und `multi-ki/projekt/` und zeigt genau den Baum eines eingerichteten
+  Projekts: `normen/` (`normen.toml`, `rollen.toml`, `normen.py`, `projekt.toml`), `.claude/settings.json`,
+  `.vibe/hooks.toml`, `.githooks/pre-commit`, `docs/` (jetzt auch `multi-ki-ablauf.md`, bisher `multi-ki/`), `AGENTS.md`,
+  `.geminiignore`, `CLAUDE-abschnitt.md`, `PLAN.md`. Erzeugtes (`kurz.md`, `herkunft.toml`, Normen-Block) gehört nicht hinein.
+- **`vorlage-benutzer/agents/`** ersetzt `multi-ki/benutzer/agents/` (landet in `~/.claude/agents/`, nie im Projekt).
+- **Eine `.claude/settings.json`** statt zweier: `agenten-normen/einrichten.sh` übernimmt Hooks und Lesesperren, nur
+  `multi-ki/einrichten.sh` ergänzt `permissions.allow` (`Bash(agy:*)`, `Bash(vibe:*)`) – Ergebnis wie bisher.
+- Die drei `einrichten.sh` bleiben an ihrem Ort und lesen aus `vorlage/`; `normen.py` (`_quell_version`,
+  Rückmelde-Hinweis) und `[review].kritisch`/`versionsdateien` dieses Repositorys zeigen auf `vorlage/`.
+- `NEUES-REPOSITORY.md` Schritt 4: Anleitung „von Hand kopieren“ (Platzhalter `@@NAME@@`, `@@TESTBEFEHL@@`,
+  `@@SPERRLISTE@@`, `@@SPERRLISTE_ROH@@` selbst füllen, `sync`, `core.hooksPath`); empfohlen bleibt `einrichten.sh`.
+
+---
+
 ## v23 – Teilsitzungen für eigenständige Teilaufgaben – 2026-12-07
 
 **Aktualisieren nötig:** `python3 normen/normen.py aktualisieren` (`normen.toml`, `normen/kurz.md`) und

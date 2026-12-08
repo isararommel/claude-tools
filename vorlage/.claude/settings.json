@@ -5,6 +5,10 @@
       "Read(./**/.env)",
       "Read(./**/*.secret)",
       "Read(~/.ssh/**)"
+    ],
+    "allow": [
+      "Bash(agy:*)",
+      "Bash(vibe:*)"
     ]
   },
   "hooks": {

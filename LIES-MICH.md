@@ -12,8 +12,9 @@ Das Repository bündelt zwei Kernkomponenten:
 
 | Pfad | Zweck | Art |
 |---|---|---|
-| `agenten-normen/` | Regelwerk (`normen.toml`), Rollen (`rollen.toml`), Prüfskript (`normen.py`), Hooks für Claude Code und Vibe | Quelle |
-| `multi-ki/` | Ablaufanleitung (`multi-ki-ablauf.md`), Vorlagen für `AGENTS.md`, `.geminiignore`, Agent-Definitionen | Quelle |
+| `vorlage/` | Projektbaum zum Kopieren: Regelwerk, Rollen, `normen.py`, Hooks, `multi-ki-ablauf.md`, `AGENTS.md`, `.geminiignore`, Vorlagen | Quelle |
+| `vorlage-benutzer/` | Agent-Definitionen für `~/.claude/agents/` | Quelle |
+| `agenten-normen/`, `multi-ki/` | Einrichtungsskripte (Normen und Hooks bzw. Ablauf) mit Dokumentation | Werkzeug |
 | `einrichten.sh` | Zentrales Einrichtungsskript, ruft die Installer von Normen und Multi-KI auf | Werkzeug |
 | `NEUES-REPOSITORY.md` | Schritt-für-Schritt-Arbeitsanweisung für Claude Code in neuen Projekten | Dokumentation |
 | `KONZEPT.md` | Detaillierte Architektur, Grundsätze und Sicherheitskonzept | Dokumentation |

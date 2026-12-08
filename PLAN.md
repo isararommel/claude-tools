@@ -4,20 +4,20 @@
 hier alles, was eine frische Sitzung zum Weiterarbeiten braucht: Stand, nächste Aufgaben mit genug Einzelheiten, offene Fragen.
 Nach jeder erledigten Aufgabe wird diese Datei aktualisiert (abhaken, nächste Aufgabe ausformulieren) und mitcommittet.
 
-*Stand: 06.12.2026. **KS (Normen v22, Kontext sparen)** läuft im Worktree `.claude/worktrees/ks`, Branch `paket-ks`
-(Haupt-Arbeitsbaum bleibt auf `paket-vl` = main + PLAN, damit Projekte kein halbes v22 einspielen). Zuvor **QS-S gemergt**
-(PR #53). Offen bei der Inhaberin aus QS-S: Freigaben je Projekt für `qs/beauftragen.py`, Probeaufträge und
-`CLAUDE.md.bak` in den Büros. Nächste Pakete nach KS: **VL** (Modell: Opus für den Schnitt, Sonnet für das Umstellen
-der Pfade), dann **DT**, **HD**; D2, E nach Entscheidung der Inhaberin; offen: A2 Punkte 4–6, G, H.*
+*Stand: 08.12.2026. **v23 (TS, Teilsitzungen) gemergt** (PR #55), angekündigt; davor v22 (KS, PR #54). **VL als v24**
+(v23 war an TS vergeben) **in PR #56 offen**, main eingemergt, Umstieg v22/v23 → v24 belegt. Review liegt vor
+(`docs/reviews/2026-12-08-paket-vl-vorlage.md`, `Mergereif: ja`, ohne externe Teams). Nächste Aufgabe: **Merge nach
+Freigabe der Inhaberin** (wörtliches Zitat), Hauptordner nachziehen, Ankündigung v24; dann **S12 um Lebensende von
+Teilsitzungen ergänzen** (Zustimmung der Inhaberin 08.12., nächste freie Version; Modell: Opus). Danach **DT** (Opus), **HD**; D2, E nach Entscheidung der Inhaberin; offen: A2 Punkte 4–6, G, H.*
 
 ## Verweise
 
 | Datei | Wofür |
 |---|---|
 | [KONZEPT.md](KONZEPT.md) | Ziel und Aufbau von claude-tools |
-| [CHANGELOG.md](CHANGELOG.md) | Normen-Versionen (aktuell v23; Einzelheiten aller früheren Pakete stehen dort) |
+| [CHANGELOG.md](CHANGELOG.md) | Normen-Versionen (aktuell v24; Einzelheiten aller früheren Pakete stehen dort) |
 | [agenten-normen/](agenten-normen/LIES-MICH.md) | Quelle der Normen, Hooks, normen.py |
-| [multi-ki/multi-ki-ablauf.md](multi-ki/multi-ki-ablauf.md) | Ablauf mit mistral-team / gemini-analyst |
+| [vorlage/docs/multi-ki-ablauf.md](vorlage/docs/multi-ki-ablauf.md) | Ablauf mit mistral-team / gemini-analyst |
 | [NEUES-REPOSITORY.md](NEUES-REPOSITORY.md) | Neues Projekt einrichten |
 | [docs/plaene/](docs/plaene/) | Entwürfe und Spikes (v6-Plan, v7-Entwurf, Sandbox-, Worktree-, Recherche-Spike) |
 | [archiv/PLAN-bis-2026-12-05.md](archiv/PLAN-bis-2026-12-05.md) | Erledigte Pakete, Messprotokolle, alte Entscheidungen (aus PLAN.md verschoben) |
@@ -48,7 +48,7 @@ der Pfade), dann **DT**, **HD**; D2, E nach Entscheidung der Inhaberin; offen: A
 
 ## Nächste Aufgaben (in dieser Reihenfolge; nach jeder Aufgabe /clear, S08)
 
-### KS. Kontext sparen (Normen v22) *(Auftrag der Inhaberin 05.12., Branch `paket-ks` im Worktree `.claude/worktrees/ks`, läuft)*
+### KS. Kontext sparen (Normen v22) *(✅ gemergt 07.12., PR #54; Rückmeldungen offen)*
 
 Drei Vorgaben der Inhaberin als Grundvoraussetzung in allen Repositories: /clear zwischen Aufgaben, Sonnet für leichte
 Arbeit, kurze CLAUDE.md. **Entscheidungen der Inhaberin 05.12.:** Claude leert die Sitzung selbst; Claude stellt das
@@ -74,11 +74,28 @@ Betrieb noch nicht gemessen.
 **Gemini-Review (07.12.):** 14 Befunde, eingearbeitet (robuste Ersetzung, Sicherung, S10-Vorrang der Teams, S08 nicht
 auf main, Kurzsätze, Doku); Advisor vor dem Merge: Sperrpfad-Prüfung beim Ersetzen, Meldung zu agy (Leseumfang) gesendet.
 Review-Bericht `docs/reviews/2026-12-07-paket-ks.md`, PR #54 (Label `meilenstein`).
-**Rest nach dem Merge:** Haupt-Arbeitsbaum per Fast-Forward auf main (Version 22 prüfen); globale CLAUDE.md nach
-Zustimmung der Inhaberin ersetzen; Ankündigung an die Projektsitzungen (aktualisieren + `multi-ki/einrichten.sh` mit
-denselben Angaben, PLAN kürzen, Modell je Aufgabe, Messwerte erbeten); Worktree `.claude/worktrees/ks` nach Rückfrage
-ohne `--force` entfernen. Erste Messung des Selbst-Leerens: in PLAN „ausgelöst am …“ notieren, nächste Sitzung trägt
-das Ergebnis ein. Modell: Opus (Abnahme).
+**✅ Gemergt 07.12.** (PR #54, main 0d004a1); Haupt-Arbeitsbaum per Fast-Forward auf 0d004a1 (Version 22, `kurz.md`
+4901 Byte). Globale `~/.claude/CLAUDE.md` nach Zustimmung ersetzt (≈ 1,6 KB, alte als `.bak-2026-12-07`); auf Wunsch der
+Inhaberin mit Haiku für sehr Einfaches (Suchen, Auflisten, Zusammenfassen ohne Urteil; Haiku 5.5: 1 Mio. Kontext,
+≈ 1/20 der Sonnet-Kosten laut Modellreferenz). QS-S-Entscheidungen 07.12.: Startwerkzeug in allen eingerichteten
+Projekten freischalten (in der Ankündigung), Probeaufträge und `CLAUDE.md.bak` in den Büros gelöscht (INDEX-Zeilen
+bleiben). Ankündigung an 10 Projektsitzungen (aktualisieren, `multi-ki/einrichten.sh` mit denselben Angaben, PLAN
+kürzen, Modell je Aufgabe, QS-Freigaben, Messwerte erbeten); Rückmeldungen hier eintragen.
+**Offen:** (a) v23-Kandidat: Haiku-Stufe auch in S10/`kurz.md` aufnehmen (heute nur global). (b) Erste Messung des
+Selbst-Leerens: vor dem Aufruf hier „ausgelöst am …“ notieren, die nächste Sitzung trägt das Ergebnis ein.
+(c) Worktree `.claude/worktrees/ks` nach Rückfrage ohne `--force` entfernen. (d) Rückmeldungen der Projekte
+(Bytes vorher/nachher, PLAN-Zeilen, clear_session). Modell: Sonnet für das Eintragen, Opus für (a).
+**Rückmeldungen v22:** Projekt 1 (npm, 07.12.): v21 → v22 gemergt, Tests grün, `pruefen` 0 Fehler; CLAUDE.md + kurz.md
+17 891 → 6 988 Byte; PLAN 253 → 250 Zeilen; alter Abschnitt ohne eigene Ergänzungen, `.vorlage` übernommen,
+settings.json „ergänzt“ ohne inhaltliche Änderung (Meldung irreführend, vgl. #111); QS-Startwerkzeug freigeschaltet;
+`clear_session` noch nicht erlebt (Sitzung endete mit offener Frage), `selbsttest --sitzung` steht aus.
+Projekt 2 (Python, 08.12.): v21 → v23 gemergt, 220 Tests grün, `pruefen` 0 Fehler, `selbsttest` 5/5 gesperrt; CLAUDE.md +
+kurz.md 20 330 → 9 472 Byte nach `einrichten.sh` (über 8000!), erst nach Kürzen des Projektteils 7 893; PLAN 908 → 135
+Zeilen. Befunde: (e) `einrichten.sh`/Anleitung sollte melden bzw. anleiten, wenn der Projektteil die 8000 reißt;
+(f) S11-Anleitung: beim Archivieren nach „offen“, „Restpunkt“, „Entscheidung“ suchen – drei offene Punkte wären sonst
+verloren gegangen; (g) **`clear_session` „self“ scheitert im Auto-Modus:** ein Hook ergänzte die Eingabe um `session`
+(Klassifizierer konnte nicht prüfen), zweiter Aufruf als „dangerous“ abgelehnt; Abhilfe evtl. Allow-Regel für
+`mcp__ccd_session_mgmt__clear_session` – **Entscheidung der Inhaberin**; welcher Hook ergänzt, ist zu klären (Opus).
 
 ### A2. agy-Freigaben: Nacharbeiten — Modell: Opus (Freigaben, Sicherheit)
 
@@ -120,42 +137,63 @@ einzeln begründen, da Entscheidungen sich ändern; (5) Version, einspielen, Sit
 Offen mitnehmen: Vibe-Timeout mit `strict = true` messen (Probe-Hook `sleep` > `timeout` in Scratchpad-Projekt, `vibe -p`);
 Beobachtung `fragen` im Auto-Modus (ein `ask` des Hooks lief ohne Eingabe der Inhaberin durch – nicht nachgestellt).
 
-### Rückmeldungen 27.11. (noch nicht eingeplant)
+### Rückmeldungen bis 07.12. (privates Rückmelde-Repository und Projekt-Sitzungen, noch nicht eingeplant)
 
-- Aus einer Projekt-Sitzung: (1) `gemini-analyst` senkte ein verlangtes `--print-timeout 1500s` eigenmächtig auf 540 s, Lauf brach
-  ab → Agent-Definition: verlangte Zeitgrenze übernehmen. (2) agy liest nur im Lauf-Ordner; Bilder des Auftrags müssen dort
-  liegen, sonst `read_file` abgelehnt (Meldung schlägt `--dangerously-skip-permissions` vor – N07) → Hinweis in Ablauf Abschnitt 7.
-- QS-Lauf: Vibes „Smart approve“ sperrte `write_file` für ein neues `qs/einrichten.sh` (hält ein Einrichtungsskript für
-  destruktiv), auch in einem von der Inhaberin gestarteten Lauf. **Über die Schnittstelle (ohne Terminal) gibt es keine
-  Bestätigung für Smart approve** → Ablauf/Agent-Definition: solche Aufträge an Claude oder Vibe interaktiv im eigenen
-  Terminal der Inhaberin; in Aufträgen nie „Sperre wiederholen“ schreiben (löste vermutlich den Auto-Modus aus).
+- **N02 sperrt eigene neue Testdateien** (#158, #174, #182, #193, #206, #215, #229, #242): Der Hook sperrt Teams das
+  Fertigstellen einer im selben Auftrag neu angelegten, noch nicht eingecheckten Testdatei. Vorschlag: im Auftrag
+  genannte neue Testdateien (`.normen-auftrag`) für den Lauf freigeben.
+- **Vibe-Modelle/502** (#172, #177, #199, #207, #208, #212, #228, #181): Upstream-502/520 brechen Läufe ab; Warnung
+  „Settings for model mistral-large-4-0 are ignored“, `active_model` fehlt im Export. Vorschlag: Modelleinträge in
+  `~/.vibe` bereinigen, Wiederholungs-/Fortsetzungsregel (exit 3, `--resume`) festlegen.
+- **agy-Modell veraltet** (#170, #176, #179, #211): Dokumentierte ID gemini-3.8-flash-high ist nicht mehr verfügbar,
+  Läufe nutzen gemini-4-hydrogen-high. Vorschlag: Quelle und Abläufe auf die neue ID umstellen.
+- **agy headless und Lesesperren** (#40, #48, #104, #171, #197, #198, #240; 27.11.): Freigaben greifen nicht (wc,
+  read_file); headless „auto-denied“, wenn ein Befehl nötig wird (#104: Prompt hielt das Bildmodus-Format nicht ein);
+  agy liest nur im Lauf-Ordner – Bilder des Auftrags müssen dort liegen (Meldung schlägt `--dangerously-skip-permissions`
+  vor, N07), teils Lesen außerhalb trotz Freigabe; verlangtes `--print-timeout` eigenmächtig gesenkt. Vorschlag:
+  Freigaben, Bildmodus-Vorlage und Ablauf Abschnitt 7 schärfen; verlangte Zeitgrenze übernehmen.
+- **agy-Recherche: Belege** (#60): Suchtreffer als „belegt“, keine Seite geöffnet (Freigabeliste erlaubt keinen
+  Abruf), mehrere falsche Fakten mit Quellenangabe. Vorschlag: Belegregeln und Stichprobenpflicht in der Vorlage.
+- **Vibe Smart-Approve** (#86, #186, #201, #209, #216, #236; 27.11.): Lehnt freigegebene Edits, Testbefehle, Builds
+  und neue Einrichtungsskripte ab; über die Schnittstelle (ohne Terminal) gibt es keine Bestätigung; Warnung „Create
+  Unsafe Agents“ beim Standardaufruf. Vorschlag: solche Aufträge interaktiv im Terminal der Inhaberin; in Aufträgen
+  nie „Sperre wiederholen“; Aufruf dokumentieren – Läufe enden sonst am Zeit- oder Rundenlimit.
+- **Vibe umgeht Sperren** (#85, #109, #116, #182, #189, #202, #214, #232): Ausweichen per `cp -p` (Exec-Bit),
+  `python -c` oder Einzelbefehle; Sperren werden nicht gemeldet; Hilfsdateien außerhalb des Lauf-Ordners; `chmod 644`
+  gesperrt. Vorschlag: Meldepflicht bei Sperren im Auftrag, Sperren umgehungsfest machen, Exec-Bit-Fall regeln.
+- **mistral-team-Schnittstelle** (#180, #185, #188, #191, #200, #210, #239): Lauf-Ordner im TMPDIR geht bei Neustart
+  verloren; Zeitlimit wird auf 1800 s gekappt; vor-status.txt außerhalb; Zwischenstand statt Ergebnis; keine
+  Fortsetzungsdatei ohne Write. Vorschlag: Lauf-Ordner dauerhaft, Schnittstelle und Pflichtschritte nachziehen.
+- **Hook-Fehlalarme N06/S06** (#112, #113, #136, #145, #156, #166, #169, #173, #187, #190; 26.11.): lesende
+  git-Unterbefehle gegen `lesbar_extern` (`git -C … log/merge-base/show/rev-parse/status` wie `diff` behandeln),
+  lesendes `cp`, Variablenpfade, Browserprüfung, Attrappen im Scratchpad, kurze `python -c`, Testskripte mit
+  Loopback-Testserver (#136) werden gesperrt; Absturz bei langer Zuweisung; Pflichtzeile mit Sperrpfaden löst den
+  eigenen Hook aus. Vorschlag: Hook entschärfen, Testfälle aus den Meldungen nachstellen.
+- **pruefen/auftrag** (#159, #168, #213, #219): `pruefen --diff` meldet untracked Altdateien als N06; N02 zählt
+  entfernte Asserts nur global; `make test` kollidiert bei parallelen Sitzungen (feste Ports). Vorschlag:
+  Ausgangsstand merken, Begründung je Assert, freie Ports.
+- **Einrichten in fremden Repositorys** (#135): `aktualisieren`/`einrichten.sh` hängt Zeilen an die getrackte
+  `.gitignore` an, bei der Ersteinrichtung wurde eine vorhandene ersetzt. Vorschlag: `.git/info/exclude` bzw. lokaler Modus.
+- **N08 und Review-Bericht** (#150, #226): Dateinamenmuster sperrt `docs/reviews/…` bei Branch-Namen mit -v<Zahl>.
+  Vorschlag: Review-Berichte von N08 ausnehmen.
+- **Ollama-Zugang vom Mac** (#69, #125): OpenAI-kompatible Schnittstelle zu Ollama auf dem Server, Priorität hoch
+  ({inhaberin}-Wunsch, blockiert zwei Projekte). Vorschlag: gemeinsam umsetzen, nur Ergänzungen aus #125.
+- **Sonstiges** (#39, #111, #156): Erster Vibe-Selbsttest im neuen Projekt einmal wirkungslos (nicht nachstellbar);
+  Vorlage `[review]` kritisch leer dokumentieren, einrichten.sh meldet „ergänzt“ ohne Änderung; rm-Probe in
+  NEUES-REPOSITORY.md für Claude ungeeignet.
 
-### Rückmeldungen 26.11. (aus Projekt-Sitzungen, noch nicht eingeplant)
+### VL. Eine Quelle `vorlage/` (Normen v24) *(✅ umgesetzt 07.12., 08.12. auf v24 umnummeriert, Branch `paket-vl-vorlage`, PR offen – Merge nach Freigabe)* — Modell: Opus
 
-- Fehlalarm N06 `lesbar_extern` (zu streng): `git -C <claude-tools> merge-base …` und `cd <claude-tools> && git log` werden
-  als „schreibt möglicherweise“ gesperrt, `git -C … diff --stat` geht durch – lesende git-Unterbefehle (`log`, `merge-base`,
-  `show`, `rev-parse`, `status`) in `_bash_schreibt_extern` wie `diff` behandeln. Testfälle aus der Meldung nachstellen.
-
-### Rückmeldungen 25.11. (privates Rückmelde-Repository, noch nicht eingeplant)
-
-- #135 (Ablauf, mittel): `aktualisieren`/`einrichten.sh` hängt in fremden Repositorys Zeilen an die getrackte `.gitignore`
-  an, bei der Ersteinrichtung wurde eine vorhandene `.gitignore` ersetzt. Vorschlag: `.git/info/exclude` bzw. lokaler Modus.
-- #136 (zu streng, niedrig, S06): Testskripte mit Loopback-Testserver (signal/time/urllib, Schreibziel aus
-  `Path(__file__).parent`) werden gesperrt. Getrennt von S06-ERS bewerten.
-
-### VL. Eine Quelle `vorlage/` – Projektbaum zum Kopieren *(Entscheidung der Inhaberin 24.11., nach KT, vor DT)* — Modell: Opus für den Schnitt, Sonnet-Sub-Agent für das Umstellen der Pfade
-
-Wunsch: „ein Ordner im Repository, wo all die Dateien drin sind, die ich in ein neues Projekt kopieren muss“. Entschieden
-(Variante a): `agenten-normen/projekt/` und `multi-ki/projekt/` zu **einem** Ordner `vorlage/` zusammenlegen, der genau den
-Baum eines eingerichteten Projekts zeigt (`normen/`, `.claude/`, `.vibe/`, `.githooks/`, `docs/`, `AGENTS.md`,
-`.geminiignore`, `CLAUDE-abschnitt.md`, `PLAN.md`); Benutzer-Agenten (`multi-ki/benutzer/`) als `vorlage-benutzer/` bzw.
-Unterordner – beim Planen entscheiden. Einzige Quelle (N08: keine Kopie daneben), `einrichten.sh` liest von dort.
-Schritte: (1) Advisor zu Schnitt und Namen; (2) Stellen finden, die die alten Pfade nennen (beide `einrichten.sh`,
-`normen.py aktualisieren`/`_quelle`, `herkunft.toml`, Tests, LIES-MICH, NEUES-REPOSITORY, KONZEPT, CLAUDE.md) – Analyse an
-gemini-analyst; (3) `git mv` + Pfade anpassen (mistral-team nach Spezifikation); (4) Platzhalter (`@@SPERRLISTE@@` …) in
-`vorlage/` dokumentieren: „von Hand kopieren“ heißt Platzhalter selbst füllen – `einrichten.sh` bleibt der empfohlene Weg;
-(5) Normen-Version, einspielen, **`aktualisieren` in Projekten muss mit dem neuen Quellpfad funktionieren** (Test mit
-Projekt auf alter Version); Sitzungen informieren.
+`agenten-normen/projekt/` + `multi-ki/projekt/` + `multi-ki/multi-ki-ablauf.md` → `vorlage/` (genau der Projektbaum),
+`multi-ki/benutzer/agents/` → `vorlage-benutzer/agents/`; eine `.claude/settings.json` (Normen-Skript ohne
+`permissions.allow`, das ergänzt nur `multi-ki/einrichten.sh`). Skripte bleiben an ihrem Ort. Altprojekte: Verweis
+`agenten-normen/projekt → ../vorlage` (Symlink), weil ihr altes `normen.py` den alten Pfad liest (`test_umstieg` hielt
+das fest). Handkopie-Anleitung in `NEUES-REPOSITORY.md` Schritt 4. **Belege:** `make test` grün; Abgleich main ↔ VL
+(Wurzel-, Normen-, Multi-KI-Skript in leere Temp-Projekte): nur Version/Commit/Pfadtexte, bei reiner Normen-Einrichtung
+neue `settings.json` anders formatiert (Inhalt gleich); Temp-Projekte v22 (KS-Stand) und v23 (TS-Stand) → `aktualisieren`
+aus VL: „v22 → v24“ bzw. „v23 → v24“, `pruefen` 0 Fehler (08.12.). **Nach dem Merge:** Hauptordner (Quelle der Projekte) auf `main` bringen, dort `agenten-normen/projekt` als Symlink prüfen, erst dann Sitzungen informieren; Ausweichpfad in der globalen `~/.claude/CLAUDE.md`
+(`multi-ki/multi-ki-ablauf.md` → `vorlage/docs/multi-ki-ablauf.md`) – Freigabe der Inhaberin offen. Symlink entfernen,
+wenn alle Projekte ≥ v24 sind.
 
 ### DT. Design-Team (Ersteller + Kritiker) als Sub-Agenten *(Wunsch der Inhaberin 23.11., nach P)* — Modell: Opus
 
@@ -214,7 +252,7 @@ PLAN.md und ähnliche Dateien regelmäßig entschlacken: Erledigtes wandert in p
 alle anderen alten, nicht mehr benötigten Daten (z. B. erledigte Spikes und Entwürfe in `docs/plaene/`). Schritte:
 1. In claude-tools selbst: `archiv/` anlegen (z. B. `archiv/plan-2026-11.md`, `archiv/plaene/`), Erledigt-Abschnitt und
    abgeschlossene Pakete aus PLAN.md dorthin, erledigte Pläne per `git mv`; Verweise (PLAN-Tabelle, CHANGELOG) anpassen.
-2. Für alle Projekte: Regel in die PLAN-Vorlage (`multi-ki/projekt/PLAN.md`) und ggf. als Ergänzung zu S08 – das wäre eine
+2. Für alle Projekte: Regel in die PLAN-Vorlage (`vorlage/PLAN.md`) und ggf. als Ergänzung zu S08 – das wäre eine
    Normänderung (Advisor S07 Punkt 5, Freigabe der Inhaberin). Vorschlag: „Am Paketende Erledigtes nach `archiv/`
    verschieben, PLAN.md enthält nur Offenes und die letzten Schritte“.
 3. Klären: wann „regelmäßig“ (je Paketende? ab N Zeilen?) und ob `archiv/` von `.geminiignore`/Tests ausgenommen wird.

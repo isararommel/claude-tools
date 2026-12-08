@@ -2,8 +2,8 @@
 
 @normen/kurz.md
 
-Werkzeuge für Claude Code und seine Teams: Agenten-Normen (`agenten-normen/`), Multi-KI-Ablauf (`multi-ki/`),
-Gutachter-Büros (`qs/`, wird nicht eingespielt), Anleitung für neue Repositories (`NEUES-REPOSITORY.md`).
+Werkzeuge für Claude Code: Projektbaum `vorlage/` (Normen, Hooks, Ablauf), Einrichtung `agenten-normen/`, `multi-ki/`,
+Gutachter-Büros (`qs/`, nicht eingespielt), Anleitung neue Repositories (`NEUES-REPOSITORY.md`).
 Sprache: **Deutsch**. Konzept: `KONZEPT.md`.
 
 ## Das Repository ist ÖFFENTLICH
@@ -16,7 +16,7 @@ Sprache: **Deutsch**. Konzept: `KONZEPT.md`.
   unter „Rückmeldungen“ in PLAN.md eintragen, committen, Issue so kommentieren; schließen nur nach Rückfrage.
 
 ## Quelle und Kopie
-- Quelle: `agenten-normen/`, `multi-ki/`. Eingespielte Kopie (wie in jedem Projekt): `normen/`, `.claude/`, `.vibe/`,
+- Quelle: `vorlage/`, `vorlage-benutzer/` (Skripte in `agenten-normen/`, `multi-ki/`). Eingespielte Kopie (wie in jedem Projekt): `normen/`, `.claude/`, `.vibe/`,
   `.githooks/`, `AGENTS.md`, `.geminiignore`, `docs/`. Normänderung nur mit Zustimmung der Inhaberin: Quelle ändern,
   `meta.version` erhöhen, CHANGELOG, `bash einrichten.sh . --test "make test"`. Projekte spielen aus diesem Arbeitsbaum
   ein – Normarbeit in einem eigenen Worktree (`.claude/worktrees/`).
