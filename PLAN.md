@@ -88,6 +88,13 @@ Selbst-Leerens: vor dem Aufruf hier „ausgelöst am …“ notieren, die nächs
 17 891 → 6 988 Byte; PLAN 253 → 250 Zeilen; alter Abschnitt ohne eigene Ergänzungen, `.vorlage` übernommen,
 settings.json „ergänzt“ ohne inhaltliche Änderung (Meldung irreführend, vgl. #111); QS-Startwerkzeug freigeschaltet;
 `clear_session` noch nicht erlebt (Sitzung endete mit offener Frage), `selbsttest --sitzung` steht aus.
+Projekt 2 (Python, 08.12.): v21 → v23 gemergt, 220 Tests grün, `pruefen` 0 Fehler, `selbsttest` 5/5 gesperrt; CLAUDE.md +
+kurz.md 20 330 → 9 472 Byte nach `einrichten.sh` (über 8000!), erst nach Kürzen des Projektteils 7 893; PLAN 908 → 135
+Zeilen. Befunde: (e) `einrichten.sh`/Anleitung sollte melden bzw. anleiten, wenn der Projektteil die 8000 reißt;
+(f) S11-Anleitung: beim Archivieren nach „offen“, „Restpunkt“, „Entscheidung“ suchen – drei offene Punkte wären sonst
+verloren gegangen; (g) **`clear_session` „self“ scheitert im Auto-Modus:** ein Hook ergänzte die Eingabe um `session`
+(Klassifizierer konnte nicht prüfen), zweiter Aufruf als „dangerous“ abgelehnt; Abhilfe evtl. Allow-Regel für
+`mcp__ccd_session_mgmt__clear_session` – **Entscheidung der Inhaberin**; welcher Hook ergänzt, ist zu klären (Opus).
 
 ### A2. agy-Freigaben: Nacharbeiten — Modell: Opus (Freigaben, Sicherheit)
 
