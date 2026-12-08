@@ -132,7 +132,7 @@ Swift-Extraktor und wird im Prototyp gegen tree-sitter geprüft.
 | **DOK-2 Sammelskript und Referenz** | Navigation aus der Projektliste, Python/TS/Shell/OpenAPI, DocC als Unterordner | `mistral-team` setzt um, Opus prüft |
 | **DOK-3 Portal-Repository und Lieferweg** | privates Repository, `make build`, Einspielskript, Pilot 1; Server-Teil (vHost) als Auftrag ins Server-Verwaltungs-Repository | Sonnet (Mechanik), Opus für das Einspielskript; Server-Teil bei der dortigen Sitzung |
 | **DOK-4 Erklärende Seiten** | Ablauf aus Abschnitt 4, zuerst für claude-tools | `gemini-analyst` entwirft, Opus prüft |
-| **VIS-1** | Extraktoren (compose, nginx, OpenAPI, Python-Importe, dependency-cruiser), Structurizr-DSL, SVG im Portal, Pilot 2 | Opus für das Schema, `mistral-team` für die Extraktoren |
+| **VIS-1** | Extraktoren (compose, nginx, OpenAPI, Python-Importe, dependency-cruiser), D2 im C4-Stil, SVG im Portal, Pilot 2 | Opus für das Schema, `mistral-team` für die Extraktoren |
 | **VIS-2** | interaktive Seite mit Cytoscape.js, nach Prototyp | `mistral-team` setzt um, `gutachter-ux` prüft, Opus nimmt ab |
 | **VIS-3** | `features.yml`, Vorschlag per Sonnet-Sub-Agent, Prüfung auf tote Pfade | Sonnet (Vorschlag), Opus (Prüfregel) |
 
