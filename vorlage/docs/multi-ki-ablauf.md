@@ -515,7 +515,29 @@ Entscheidungen), denn die Teilsitzung kennt das Gespräch nicht.
   die Hauptsitzung Diff, PR und Testergebnis selbst (N04). Merge nur über `normen.py merge`.
 - **Mit S08:** Teilsitzungen halten den Kontext der Hauptsitzung kurz. Jede laufende Teilsitzung steht mit Name, Branch
   und erwartetem Ergebnis in `PLAN.md`. Ob ihre Rückmeldung eine geleerte Hauptsitzung erreicht, ist nicht gemessen
-  (Stand v23); solange eine erwartet wird, gilt die S08-Sperre (laufende Arbeit).
+  (Stand v25); solange eine erwartet wird, gilt die S08-Sperre (laufende Arbeit).
+- **Besitz:** Jeder Kurzauftrag und jede Übergabe nennt, welche Sitzung welchen Branch und Worktree besitzt. Eine
+  andere Sitzung arbeitet dort nur nach ausdrücklicher Übergabe weiter (Lehre 08.12.: zwei Sitzungen mergten
+  gleichzeitig denselben PR).
+
+**Lebensende (v25):**
+
+1. Die Teilsitzung schließt ihre Arbeit vollständig ab: Merge → Haupt-Arbeitsbaum nachziehen → Ankündigung →
+   Abschlussmeldung an die Hauptsitzung mit „fertig, kann geschlossen werden“. Vorher archiviert oder löscht sie sich
+   nie selbst; danach leert sie sich nicht (S08), bis die Hauptsitzung entschieden hat.
+2. Die Hauptsitzung prüft das Ergebnis (N04) und entscheidet sofort:
+   - **Wiederverwenden**, wenn eine anstehende Aufgabe auf dem Kontext der Teilsitzung aufbaut: umbenennen
+     (`set_session_title`), neuer Kurzauftrag per Nachricht, neuer Branch ab `main`, PLAN-Eintrag anpassen.
+   - **Sonst archivieren** (`archive_session`): Die App fragt per Karte und räumt den Worktree ab. Nur wenn alles
+     committet und gepusht ist, kein PR und keine Frage offen ist, keine Hintergrundarbeit läuft und im Worktree kein
+     Stand einer anderen Sitzung liegt. Archivierte Sitzungen lassen sich wiederherstellen (`unarchive_session`).
+3. **Löschen** (`delete_session`, unwiderruflich) bleibt der Inhaberin vorbehalten.
+4. Lehnt die App das Archivieren ab (etwa im Auto-Modus, nicht gemessen) oder fehlt das Werkzeug: im Bericht
+   „Sitzung X kann geschlossen werden“.
+
+App-Einstellungen (Settings → Claude Code): „Auto-archive sessions when their pull request closes“ bleibt **aus**, weil
+es schon beim Merge archiviert, vor Nachziehen und Ankündigung. „Archive inactive sessions“ (Tage) setzt die Inhaberin
+nach Bedarf selbst; laufende Sitzungen und Worktrees mit uncommitteten Änderungen bleiben dabei erhalten.
 
 **Ohne Werkzeug** (Zed, Terminal, andere Oberflächen ohne `start_session`): Die Teilaufgabe wird als ausformulierte
 PLAN-Aufgabe festgehalten (Ziel, Dateien, Abnahme, Modell), committet und gepusht. Letzte Zeile der Antwort:

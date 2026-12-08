@@ -1,4 +1,4 @@
-# Agenten-Normen v24 (Kurzfassung)
+# Agenten-Normen v25 (Kurzfassung)
 
 Volltext: `normen/normen.toml`, Rollen: `normen/rollen.toml`; Aufträge an Teams enthalten den Volltext. Bei Widerspruch gilt die strengere Regel.
 
@@ -27,7 +27,7 @@ Volltext: `normen/normen.toml`, Rollen: `normen/rollen.toml`; Aufträge an Teams
 - S09-MELDEWEG: _(nur Hauptsitzung/Orchestrator)_ Bewertete Probleme mit `normen.py melden` privat melden, nie öffentlich.
 - S10-MODELLWAHL: _(nur Hauptsitzung/Orchestrator)_ Stärkstes Modell nur für Planung, Schnittstellen, heikle Logik, Abnahme; größere Umsetzung/Analyse an Teams; Leichtes (Suchen, Lesen, Messläufe, Mechanisches) ohne Rückfrage an Sub-Agenten mit `model: sonnet` (kein Commit, keine Teständerung); Kleines selbst. PLAN-Aufgaben nennen ihr Modell.
 - S11-KURZER-KONTEXT: _(nur Hauptsitzung/Orchestrator)_ CLAUDE.md samt Importen ≤ 8000 Byte, PLAN.md ≤ 300 Zeilen (Erledigtes nach archiv/), jeder Inhalt an genau einem Ort; `pruefen` meldet es.
-- S12-TEILSITZUNGEN: _(nur Hauptsitzung/Orchestrator)_ Eigenständige Teilaufgaben (eigener PR, anderes Repository, länger) als Teilsitzung im eigenen Worktree (`start_session`, Kurzauftrag mit Modell; nie zwei Schreibende je Datei), Ergebnis selbst prüfen; ohne Werkzeug PLAN-Aufgabe, letzte Zeile „Neue Sitzung möglich – Aufgabe X, Modell Y“.
+- S12-TEILSITZUNGEN: _(nur Hauptsitzung/Orchestrator)_ Eigenständige Teilaufgaben (eigener PR/Repo, länger) als Teilsitzung im eigenen Worktree (Kurzauftrag mit Modell, Besitz; nie zwei Schreibende je Datei); fertig: prüfen, wiederverwenden oder archivieren; ohne Werkzeug PLAN-Aufgabe, Zeile „Neue Sitzung möglich – Aufgabe X, Modell Y“.
 
 **Rollen:** Fable (Advisor) prüft → Claude (Hauptsitzung) entscheidet und committet → Teams/Explore arbeiten zu → die Inhaberin gibt frei
 
