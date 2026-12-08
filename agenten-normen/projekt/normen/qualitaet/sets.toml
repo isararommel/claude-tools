@@ -1,0 +1,231 @@
+# Sprach-Sets des Qualitätstors (N12-QUALITAETSTOR) – Quelle: claude-tools/agenten-normen/projekt/normen/qualitaet/sets.toml
+# Eingespielt nach normen/qualitaet/ (Kopie, nicht von Hand ändern). Das Projekt aktiviert Sets in normen/projekt.toml:
+#   [qualitaet]
+#   sprachen = ["python", "shell"]          # Namen aus [set.*]
+#   zusatz = ["deptry", "jscpd"]            # Namen aus [zusatz.*] (Set muss aktiv sein; "uebergreifend" immer möglich)
+#   migrationen = ["migrations/versions/*.sql"]   # nur Set sql: Dateien für squawk
+#   aufruf = { python = "uv run" }          # je Set/Zusatz: "direkt" | "uv run" | "pnpm exec" (Vorgabe: Feld aufruf unten)
+#
+# Felder je Set/Zusatz:
+#   dateien    Globs (wie [pfade]): welche Dateien das Set prüft; dateien_aus = "migrationen" nimmt [qualitaet].migrationen
+#   aufruf     Präfix vor jedem Befehl: "direkt" (Werkzeug aus $PATH), "uv run" (Dev-Gruppe des Projekts), "pnpm exec"
+#   werkzeuge  Namen aus [werkzeug.*]; fehlt eines → Fehler mit Installationshinweis (Entscheidung 2), nie still übersprungen
+#   fix        Befehle nach jedem Edit, je Datei; {datei} = Pfad relativ zum Projekt. Schnell (Frist 30 s je Befehl).
+#   check      Befehle für `make check` (Stop-Hook, Pre-Commit, Merge-Tor); {dateien} = alle Projektdateien des Sets
+#              (leer → Befehl entfällt). Frist 300 s für alle zusammen.
+#   vorlagen   Konfigurationsvorlagen unter normen/qualitaet/vorlagen/<name>.vorlage (Projekt übernimmt sie bewusst)
+# Befehle laufen ohne Shell im Projektordner (N09). Versionen geprüft am 07.12.2026 gegen Releases/Registry/Doku.
+
+[meta]
+stand = "2026-12-07"
+
+# ------------------------------------------------------------------------------------------------ Sets
+[set.python]
+dateien = ["*.py", "*.pyi"]
+aufruf = "direkt"
+werkzeuge = ["ruff", "ty"]
+fix = [["ruff", "format", "{datei}"], ["ruff", "check", "--fix", "--output-format", "concise", "{datei}"]]
+check = [["ruff", "format", "--check", "."], ["ruff", "check", "--output-format", "concise", "."], ["ty", "check"]]
+vorlagen = ["ruff.toml"]
+
+[set.ts]
+dateien = ["*.ts", "*.tsx", "*.mts", "*.cts"]
+aufruf = "pnpm exec"
+werkzeuge = ["biome", "typescript", "knip"]
+fix = [["biome", "check", "--write", "{datei}"]]
+check = [["biome", "ci", "."], ["tsc", "--noEmit"], ["knip", "--include", "dependencies,unlisted,files"]]
+vorlagen = ["biome.json", "tsconfig.base.json"]
+
+[set.browser]
+dateien = ["*.html", "*.css", "*.js", "*.mjs"]
+aufruf = "pnpm exec"
+werkzeuge = ["stylelint", "html-validate"]
+fix = []
+check = [["stylelint", "**/*.css"], ["html-validate", "{dateien}"]]
+vorlagen = [".stylelintrc.json", ".htmlvalidate.json"]
+
+[set.shell]
+dateien = ["*.sh", "*.bash"]
+aufruf = "direkt"
+werkzeuge = ["shellcheck", "shfmt"]
+fix = [["shfmt", "-w", "{datei}"], ["shellcheck", "{datei}"]]
+check = [["shfmt", "-d", "{dateien}"], ["shellcheck", "{dateien}"]]
+vorlagen = [".shellcheckrc", ".editorconfig"]
+
+[set.swift]
+dateien = ["*.swift"]
+aufruf = "direkt"
+werkzeuge = ["swift", "swiftlint"]
+fix = [["swift", "format", "format", "-i", "{datei}"], ["swiftlint", "lint", "--strict", "{datei}"]]
+check = [["swift", "format", "lint", "--strict", "--recursive", "{dateien}"], ["swiftlint", "lint", "--strict"]]
+vorlagen = [".swiftlint.yml"]
+
+[set.sql]
+dateien_aus = "migrationen"
+aufruf = "direkt"
+werkzeuge = ["squawk"]
+fix = [["squawk", "{datei}"]]
+check = [["squawk", "{dateien}"]]
+vorlagen = [".squawk.toml"]
+
+# Nur für Zusätze ohne eigenes Sprach-Set (jscpd, opengrep, prek); nicht in [qualitaet].sprachen eintragen.
+[set.uebergreifend]
+dateien = ["*"]
+aufruf = "direkt"
+werkzeuge = []
+fix = []
+check = []
+vorlagen = [".pre-commit-config.yaml", ".jscpd.json"]
+
+# ------------------------------------------------------------------------------------------------ Zusätze (optional)
+[zusatz.deptry]
+set = "python"
+werkzeuge = ["deptry"]
+check = [["deptry", "."]]
+
+[zusatz.vulture]
+set = "python"
+werkzeuge = ["vulture"]
+check = [["vulture", ".", "--min-confidence", "80"]]
+
+[zusatz.mypy]
+set = "python"
+werkzeuge = ["mypy"]
+check = [["mypy", "."]]
+
+[zusatz.oxlint]
+set = "ts"
+werkzeuge = ["oxlint"]
+check = [["oxlint", "--type-aware"]]
+
+[zusatz.biome-browser]
+set = "browser"
+werkzeuge = ["biome"]
+fix = [["biome", "check", "--write", "{datei}"]]
+check = [["biome", "ci", "."]]
+
+[zusatz.bats]
+set = "shell"
+werkzeuge = ["bats"]
+check = [["bats", "tests"]]
+
+[zusatz.sqlfluff]
+set = "sql"
+werkzeuge = ["sqlfluff"]
+check = [["sqlfluff", "lint", "--dialect", "postgres", "{dateien}"]]
+
+[zusatz.alembic]
+set = "sql"
+aufruf = "uv run"
+werkzeuge = ["alembic"]
+check = [["alembic", "check"]]
+
+[zusatz.jscpd]
+set = "uebergreifend"
+aufruf = "pnpm exec"
+werkzeuge = ["jscpd"]
+check = [["jscpd", "."]]   # Schwelle und Ausschlüsse in .jscpd.json (Vorlage: threshold 3)
+
+[zusatz.opengrep]
+set = "uebergreifend"
+werkzeuge = ["opengrep"]
+check = [["opengrep", "scan", "--config", ".opengrep", "--error"]]
+
+[zusatz.prek]
+set = "uebergreifend"
+werkzeuge = ["prek"]
+check = [["prek", "run", "--all-files"]]
+
+# ------------------------------------------------------------------------------------------------ Werkzeuge (gepinnt)
+# version: gepinnte Fassung (Prüfstand 07.12.2026); version_befehl: Aufruf für `normen.py qualitaet werkzeuge`
+# (ohne Aufruf-Präfix); installation: Hinweis für die Inhaberin – installiert wird nur mit Freigabe (N05).
+[werkzeug.ruff]
+version = "0.17.6"
+installation = "uv add --dev ruff==0.17.6 (mit pyproject.toml, dann aufruf = \"uv run\") oder uv tool install ruff==0.17.6"
+
+[werkzeug.ty]
+version = "1.2.0"
+installation = "uv add --dev ty==1.2.0 oder uv tool install ty==1.2.0"
+
+[werkzeug.deptry]
+version = "0.25.1"
+installation = "uv add --dev deptry==0.25.1"
+
+[werkzeug.vulture]
+version = "2.16"
+installation = "uv add --dev vulture==2.16"
+
+[werkzeug.mypy]
+version = "2.4.1"
+installation = "uv add --dev mypy==2.4.1"
+
+[werkzeug.biome]
+version = "2.6.10"
+version_befehl = ["biome", "--version"]
+installation = "pnpm add -D -E @biomejs/biome@2.6.10"
+
+[werkzeug.typescript]
+version = "7.0.2"
+version_befehl = ["tsc", "--version"]
+installation = "pnpm add -D -E typescript@7.0.2"
+
+[werkzeug.knip]
+version = "6.53.0"
+installation = "pnpm add -D -E knip@6.53.0"
+
+[werkzeug.oxlint]
+version = "1.97.0"
+installation = "pnpm add -D -E oxlint@1.97.0 oxlint-tsgolint"
+
+[werkzeug.stylelint]
+version = "18.2.0"
+installation = "pnpm add -D -E stylelint@18.2.0 stylelint-plugin-use-baseline@1.5.0"
+
+[werkzeug.html-validate]
+version = "11.27.0"
+installation = "pnpm add -D -E html-validate@11.27.0"
+
+[werkzeug.shellcheck]
+version = "0.12.0"
+installation = "brew install shellcheck"
+
+[werkzeug.shfmt]
+version = "3.15.0"
+installation = "brew install shfmt"
+
+[werkzeug.bats]
+version = "1.14.0"
+installation = "brew install bats-core"
+
+[werkzeug.swift]
+version = "6"
+version_befehl = ["swift", "--version"]
+installation = "Xcode bzw. Swift-Toolchain ab 6 (enthält swift-format)"
+
+[werkzeug.swiftlint]
+version = "0.65.1"
+installation = "brew install swiftlint"
+
+[werkzeug.squawk]
+version = "2.75.0"
+installation = "brew install squawk oder uv tool install squawk-cli==2.75.0"
+
+[werkzeug.sqlfluff]
+version = "4.6.0"
+installation = "uv tool install sqlfluff==4.6.0"
+
+[werkzeug.alembic]
+version = "1.20.1"
+installation = "im Projekt vorhanden (alembic check ab 1.9)"
+
+[werkzeug.jscpd]
+version = "5.4.3"
+installation = "pnpm add -D -E jscpd@5.4.3"
+
+[werkzeug.opengrep]
+version = "2.1.0"
+installation = "Release-Binary von github.com/opengrep/opengrep (Lizenz LGPL-2.1)"
+
+[werkzeug.prek]
+version = "0.6.1"
+installation = "uv tool install prek==0.6.1"

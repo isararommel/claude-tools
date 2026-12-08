@@ -45,6 +45,13 @@ lege() {  # nur anlegen; abweichende Fassung als .vorlage daneben
 # Gemeinsame Dateien kopieren
 for f in normen.toml rollen.toml normen.py; do ersetze "$P/normen/$f" "normen/$f"; done
 chmod +x "$ZIEL/normen/normen.py"
+# Qualitätstor (N12): Sprach-Sets, Make-Vorlage und Konfigurationsvorlagen (*.vorlage) – gehören claude-tools
+mkdir -p "$ZIEL/normen/qualitaet/vorlagen"
+ersetze "$P/normen/qualitaet/sets.toml" "normen/qualitaet/sets.toml"
+ersetze "$P/normen/qualitaet/qualitaet.mk" "normen/qualitaet/qualitaet.mk"
+for v in "$P"/normen/qualitaet/vorlagen/*.vorlage; do
+  [ -e "$v" ] && ersetze "$v" "normen/qualitaet/vorlagen/${v##*/}"
+done
 
 # projekt.toml nur anlegen, wenn sie fehlt
 if [ ! -e "$ZIEL/normen/projekt.toml" ]; then
@@ -72,7 +79,7 @@ ziel, commit, heute = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
 version = tomllib.loads((ziel / "normen/normen.toml").read_text(encoding="utf-8"))["meta"]["version"]
 z = ["# Von einrichten.sh geschrieben – nicht von Hand ändern.", "[quelle]", 'name = "claude-tools"',
      f"version = {version}", f"commit = {json.dumps(commit)}", f"eingespielt_am = {json.dumps(heute)}", "", "[dateien]"]
-for rel in ("normen/normen.toml", "normen/rollen.toml", "normen/normen.py"):
+for rel in ("normen/normen.toml", "normen/rollen.toml", "normen/normen.py", "normen/qualitaet/sets.toml"):
     z.append(f'"{rel}" = "{hashlib.sha256((ziel / rel).read_bytes()).hexdigest()}"')
 (ziel / "normen/herkunft.toml").write_text("\n".join(z) + "\n", encoding="utf-8")
 PY
@@ -105,6 +112,10 @@ for ereignis, eintraege in b.get("hooks", {}).items():
                     if vk.get("command") == hk.get("command"):
                         for feld, wert in vk.items():
                             hk.setdefault(feld, wert)
+                        # CQ: eine kürzere Frist der Vorlage anheben (Stop braucht Test + Qualitätstor, 600 → 900 s)
+                        if isinstance(vk.get("timeout"), int) and isinstance(hk.get("timeout"), int) \
+                                and hk["timeout"] < vk["timeout"]:
+                            hk["timeout"] = vk["timeout"]
 for k, v in b.items():  # weitere Schlüssel (enableAllProjectMcpServers …) nur setzen, wenn sie fehlen
     if k not in ("permissions", "hooks"):
         a.setdefault(k, v)
@@ -117,7 +128,7 @@ fi
 
 H="$ZIEL/.vibe/hooks.toml"
 if [ -e "$H" ] && ! cmp -s "$P/.vibe/hooks.toml" "$H" && grep -qE '^[[:space:]]*command[[:space:]]*=' "$H" \
-   && ! grep -E '^[[:space:]]*command[[:space:]]*=' "$H" | grep -vqF 'normen/normen.py hook --rolle mistral-team --werkzeug vibe'; then
+   && ! grep -E '^[[:space:]]*command[[:space:]]*=' "$H" | grep -vqE 'python3 normen/normen\.py (hook --rolle mistral-team|qualitaet (fix|check)) --werkzeug vibe'; then
   # enthält nur Normen-Hooks → durch die aktuelle Fassung ersetzen (neue Werkzeugnamen wie `edit` kommen sonst nie an)
   cp -p "$H" "$H.bak-$HEUTE"; cp "$P/.vibe/hooks.toml" "$H"
   echo "  ersetzt      .vibe/hooks.toml (nur Normen-Hooks; Sicherung hooks.toml.bak-$HEUTE)"
