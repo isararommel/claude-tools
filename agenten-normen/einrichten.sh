@@ -49,7 +49,7 @@ chmod +x "$ZIEL/normen/normen.py"
 mkdir -p "$ZIEL/normen/qualitaet/vorlagen"
 ersetze "$P/normen/qualitaet/sets.toml" "normen/qualitaet/sets.toml"
 ersetze "$P/normen/qualitaet/qualitaet.mk" "normen/qualitaet/qualitaet.mk"
-for v in "$P"/normen/qualitaet/vorlagen/*.vorlage; do
+for v in "$P"/normen/qualitaet/vorlagen/*.vorlage "$P"/normen/qualitaet/vorlagen/.*.vorlage; do  # auch Punktdateien
   [ -e "$v" ] && ersetze "$v" "normen/qualitaet/vorlagen/${v##*/}"
 done
 

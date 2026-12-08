@@ -1,0 +1,16 @@
+# swift-format besitzt das Layout, SwiftLint prüft Korrektheit.
+# Vorlage aus claude-tools (Normen v24, N12) – im Projekt als .swiftlint.yml übernehmen und anpassen.
+disabled_rules:
+  - trailing_whitespace
+  - line_length
+  - vertical_whitespace
+  - opening_brace
+  - trailing_comma
+  - colon
+  - comma
+opt_in_rules:
+  - missing_docs
+force_cast: error
+force_try: error
+excluded:
+  - .build

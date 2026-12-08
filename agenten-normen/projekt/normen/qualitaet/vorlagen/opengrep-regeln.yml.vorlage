@@ -1,0 +1,18 @@
+# OpenGrep-Regeln im Semgrep-Format (Zusatz opengrep des Qualitätstors).
+# Vorlage aus claude-tools (Normen v24, N12) – im Projekt als .opengrep/regeln.yml übernehmen und anpassen.
+rules:
+  - id: kein-print-in-bibliothek
+    languages: [python]
+    severity: WARNING
+    message: print() schreibt auf stdout – Bibliothekscode darf nicht drucken, sondern nutzt logging.
+    pattern: print(...)
+    paths: {exclude: ["tests/**", "scripts/**"]}
+  - id: kein-leeres-except
+    languages: [python]
+    severity: ERROR
+    message: Leeres except verschluckt Fehler – Fehler behandeln oder zumindest protokollieren.
+    pattern: |
+      try:
+          ...
+      except:
+          pass

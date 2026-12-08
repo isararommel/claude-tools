@@ -75,7 +75,7 @@ aufruf = "direkt"
 werkzeuge = []
 fix = []
 check = []
-vorlagen = [".pre-commit-config.yaml", ".jscpd.json"]
+vorlagen = [".pre-commit-config.yaml", ".jscpd.json", "opengrep-regeln.yml"]
 
 # ------------------------------------------------------------------------------------------------ Zusätze (optional)
 [zusatz.deptry]

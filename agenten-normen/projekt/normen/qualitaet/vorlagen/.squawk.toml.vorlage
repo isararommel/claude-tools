@@ -1,0 +1,4 @@
+# squawk-Konfiguration: prüft PostgreSQL-Migrationen.
+# Vorlage aus claude-tools (Normen v24, N12) – im Projekt als .squawk.toml übernehmen und anpassen.
+# an die PostgreSQL-Version des Servers anpassen
+pg_version = "16.0"

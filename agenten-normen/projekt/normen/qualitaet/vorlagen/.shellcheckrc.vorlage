@@ -1,0 +1,5 @@
+# shellcheck-Konfiguration: alle Prüfungen an, Bash als Ziel-Shell.
+# Vorlage aus claude-tools (Normen v24, N12) – im Projekt als .shellcheckrc übernehmen und anpassen.
+enable=all
+# disable=SC2312  # nur gezielt und begründet
+shell=bash

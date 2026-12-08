@@ -1,0 +1,11 @@
+# Für prek (`prek run --all-files`) oder pre-commit; Pflichtweg bleibt .githooks/pre-commit der Normen.
+# Vorlage aus claude-tools (Normen v24, N12) – im Projekt als .pre-commit-config.yaml übernehmen und anpassen.
+repos:
+  - repo: local
+    hooks:
+      - id: make-check
+        name: make check
+        entry: make check
+        language: system
+        pass_filenames: false
+        always_run: true

@@ -1,6 +1,7 @@
 .normen-auftrag
 *.bak-*
 *.vorlage
+!agenten-normen/projekt/normen/qualitaet/vorlagen/*.vorlage
 .normen/
 .claude/settings.local.json
 .DS_Store

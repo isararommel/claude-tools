@@ -3,6 +3,7 @@
 Gemini, Stop), Schreibschutz für Manifeste/Lockfiles/Prüfkonfiguration (`konfig-aendern`) und die Liste neuer
 Abhängigkeiten in `pruefen --diff` (N05). Linter werden durch Stellvertreter-Skripte in einem eigenen PATH ersetzt –
 die Tests brauchen keine installierten Werkzeuge."""
+import importlib.util
 import json
 import os
 import subprocess
@@ -62,6 +63,14 @@ def projekt(t: Path) -> tuple[Path, Path, dict]:
 def lauf(repo, env, *args, eingabe=None):
     r = sh(sys.executable, "normen/normen.py", *args, cwd=repo, eingabe=eingabe, env=env)
     return r.returncode, (r.stdout + r.stderr).strip()
+
+
+def _schutz_passt(name: str) -> bool:
+    """Passt der Dateiname auf die Vorgabe QUALITAET_KONFIG der Quelle (wie `passt` im Hook)?"""
+    spec = importlib.util.spec_from_file_location("normen_quelle", VORLAGE / "projekt/normen/normen.py")
+    modul = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modul)
+    return any(modul.passt(name, g) for g in modul.QUALITAET_KONFIG)
 
 
 def js(o: str) -> dict:
@@ -149,6 +158,26 @@ def test_konfiguration(t):
             check(f"sets.toml: Werkzeug {w} ({name}) gepinnt", "version" in daten["werkzeug"].get(w, {}))
     for name, z in daten["zusatz"].items():
         check(f"sets.toml: Zusatz {name} hat bekanntes Set", z.get("set") in daten["set"])
+    vorlagen = VORLAGE / "projekt/normen/qualitaet/vorlagen"
+    genannt = {v for s in daten["set"].values() for v in s.get("vorlagen", [])}
+    vorhanden = {p.name.removesuffix(".vorlage") for p in vorlagen.glob("*.vorlage")} | \
+                {p.name.removesuffix(".vorlage") for p in vorlagen.glob(".*.vorlage")}
+    check("Vorlagen = in sets.toml genannte", genannt == vorhanden, f"{sorted(genannt ^ vorhanden)}")
+    for name in sorted(vorhanden):
+        text = (vorlagen / f"{name}.vorlage").read_text(encoding="utf-8")
+        try:
+            if name.endswith(".json"):
+                json.loads(text)
+            elif name.endswith(".toml"):
+                tomllib.loads(text)
+            gueltig = True
+        except ValueError:
+            gueltig = False
+        check(f"Vorlage {name} gültig", gueltig)
+        check(f"Vorlage {name} nicht schreibgeschützt (Name ≠ Zielname)", not _schutz_passt(name + ".vorlage"))
+    repo = t / "proj"
+    check("einrichten kopiert Vorlagen", sorted(p.name for p in (repo / "normen/qualitaet/vorlagen").iterdir())
+          == sorted(p.name for p in vorlagen.iterdir()))
 
 
 def test_schreibschutz(t):
