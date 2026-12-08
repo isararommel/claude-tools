@@ -1,5 +1,5 @@
 # Normen für Coding-Agenten (Claude Code, Mistral Vibe, Google Antigravity/Gemini, lokale Modelle)
-# Gemeinsames Regelwerk für alle Projekte. Quelle: claude-tools/agenten-normen/projekt/normen/normen.toml
+# Gemeinsames Regelwerk für alle Projekte. Quelle: claude-tools/vorlage/normen/normen.toml
 # Hier ändern, dann mit einrichten.sh in die Projekte bringen. Projektwerte stehen in projekt.toml, Zuständigkeiten in rollen.toml.
 #
 # Felder je Norm:
