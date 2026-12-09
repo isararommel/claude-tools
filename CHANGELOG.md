@@ -4,6 +4,34 @@ Alle wesentlichen Änderungen an `claude-tools` (Agenten-Normen, Multi-KI-Ablauf
 
 ---
 
+## v25 – Lebensende von Teilsitzungen (S12) – 2026-12-08
+
+**Aktualisieren nötig:** `python3 normen/normen.py aktualisieren` (`normen.toml`, `normen/kurz.md`) und
+`multi-ki/einrichten.sh` (legt `docs/multi-ki-ablauf.md.vorlage` mit erweitertem Abschnitt 11 an; übernehmen).
+
+### Geändert (Vorgabe der Inhaberin 08.12.: fertige Teilsitzungen „automatisch entweder neu benannt und für einen anderen Zweck benutzt werden oder archiviert bzw. gelöscht werden“)
+- **S12-TEILSITZUNGEN** um das Lebensende ergänzt: Die Teilsitzung meldet erst nach Merge, Nachziehen des
+  Haupt-Arbeitsbaums und Ankündigung „fertig, kann geschlossen werden“; vorher archiviert oder löscht sie sich nie,
+  danach leert sie sich nicht, bis die Hauptsitzung entschieden hat. Die Hauptsitzung prüft und **verwendet wieder**
+  (`set_session_title`, neuer Kurzauftrag, neuer Branch ab main) oder **archiviert** (`archive_session`, nur wenn alles
+  committet und gepusht, kein PR/keine Frage offen, keine Hintergrundarbeit, kein fremder Stand im Worktree).
+- **Bewusste Einschränkung:** Löschen (`delete_session`, unwiderruflich) bleibt der Inhaberin vorbehalten, obwohl die
+  Vorgabe „gelöscht“ nennt; Archivieren ist umkehrbar und räumt den Worktree ab.
+- **Besitz:** Jeder Kurzauftrag und jede Übergabe nennt, welche Sitzung welchen Branch und Worktree besitzt (Anlass:
+  zwei Sitzungen mergten am 08.12. gleichzeitig denselben PR).
+- App-Einstellung „Auto-archive sessions when their pull request closes“ bleibt aus (greift vor Nachziehen und
+  Ankündigung); vermerkt im Ablauf, Abschnitt 11. Ob `archive_session` im Auto-Modus durchgeht, ist nicht gemessen –
+  Ausweg: „Sitzung X kann geschlossen werden“ im Bericht.
+- Darf die Teilsitzung laut Kurzauftrag nicht mergen, meldet sie nach dem PR ab; Merge, Nachziehen und Ankündigung
+  übernimmt die Hauptsitzung.
+- **Redaktionell (Kurzzeile S12, Byte-Budget `kurz.md`):** „Eigenständige Teilaufgaben (eigener PR, anderes
+  Repository, länger)“ → „Teilaufgaben mit eigenem PR/Repo“; `start_session` und „letzte“ nur noch im `prompt` und im
+  Ablauf; „Ergebnis selbst prüfen“ → „nach Fertigmeldung prüft die Hauptsitzung, verwendet wieder oder archiviert“
+  (macht klar, wer archiviert); „Besitz“ ergänzt.
+- PLAN-Vorlage: laufende Teilsitzungen mit Worktree (Besitz), fertige wiederverwenden oder archivieren.
+
+---
+
 ## v24 – Eine Quelle `vorlage/`: der Projektbaum zum Kopieren – 2026-12-08
 
 **Aktualisieren nötig:** ja, ohne inhaltliche Normänderung: `python3 normen/normen.py aktualisieren` (neues

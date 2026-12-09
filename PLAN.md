@@ -4,11 +4,11 @@
 hier alles, was eine frische Sitzung zum Weiterarbeiten braucht: Stand, nächste Aufgaben mit genug Einzelheiten, offene Fragen.
 Nach jeder erledigten Aufgabe wird diese Datei aktualisiert (abhaken, nächste Aufgabe ausformulieren) und mitcommittet.
 
-*Stand: 08.12.2026. **v23 (TS, Teilsitzungen) gemergt** (PR #55), angekündigt; davor v22 (KS, PR #54). **VL als v24**
-(v23 war an TS vergeben) **in PR #56 offen**, main eingemergt, Umstieg v22/v23 → v24 belegt. Review liegt vor
-(`docs/reviews/2026-12-08-paket-vl-vorlage.md`, `Mergereif: ja`, ohne externe Teams). Nächste Aufgabe: **Merge nach
-Freigabe der Inhaberin** (wörtliches Zitat), Hauptordner nachziehen, Ankündigung v24; dann **S12 um Lebensende von
-Teilsitzungen ergänzen** (Zustimmung der Inhaberin 08.12., nächste freie Version; Modell: Opus). Danach **DT** (Opus), **HD**; D2, E nach Entscheidung der Inhaberin; offen: A2 Punkte 4–6, G, H.*
+*Stand: 08.12.2026. **v24 (VL, eine Quelle `vorlage/`) gemergt** (PR #56), Hauptordner nachgezogen, angekündigt
+(9 Projektsitzungen). Offen aus VL: Ausweichpfad in der globalen `~/.claude/CLAUDE.md` auf `vorlage/docs/multi-ki-ablauf.md`
+(Freigabe der Inhaberin liegt vor, Änderung durch die Hauptsitzung). **In Arbeit: SL – S12 um Lebensende von
+Teilsitzungen** (Abschnitt SL unten; Besitz: Teilsitzung der Hauptsitzung, Branch `paket-sl`, Worktree
+`.claude/worktrees/vl`; Modell: Opus). Danach **DT** (Opus), **HD**; D2, E nach Entscheidung der Inhaberin; offen: A2 Punkte 4–6, G, H.*
 
 ## Verweise
 
@@ -182,7 +182,7 @@ Beobachtung `fragen` im Auto-Modus (ein `ask` des Hooks lief ohne Eingabe der In
   Vorlage `[review]` kritisch leer dokumentieren, einrichten.sh meldet „ergänzt“ ohne Änderung; rm-Probe in
   NEUES-REPOSITORY.md für Claude ungeeignet.
 
-### VL. Eine Quelle `vorlage/` (Normen v24) *(✅ umgesetzt 07.12., 08.12. auf v24 umnummeriert, Branch `paket-vl-vorlage`, PR offen – Merge nach Freigabe)* — Modell: Opus
+### VL. Eine Quelle `vorlage/` (Normen v24) *(✅ umgesetzt 07.12., 08.12. auf v24 umnummeriert, ✅ gemergt 08.12., PR #56)* — Modell: Opus
 
 `agenten-normen/projekt/` + `multi-ki/projekt/` + `multi-ki/multi-ki-ablauf.md` → `vorlage/` (genau der Projektbaum),
 `multi-ki/benutzer/agents/` → `vorlage-benutzer/agents/`; eine `.claude/settings.json` (Normen-Skript ohne
@@ -193,7 +193,28 @@ das fest). Handkopie-Anleitung in `NEUES-REPOSITORY.md` Schritt 4. **Belege:** `
 neue `settings.json` anders formatiert (Inhalt gleich); Temp-Projekte v22 (KS-Stand) und v23 (TS-Stand) → `aktualisieren`
 aus VL: „v22 → v24“ bzw. „v23 → v24“, `pruefen` 0 Fehler (08.12.). **Nach dem Merge:** Hauptordner (Quelle der Projekte) auf `main` bringen, dort `agenten-normen/projekt` als Symlink prüfen, erst dann Sitzungen informieren; Ausweichpfad in der globalen `~/.claude/CLAUDE.md`
 (`multi-ki/multi-ki-ablauf.md` → `vorlage/docs/multi-ki-ablauf.md`) – Freigabe der Inhaberin offen. Symlink entfernen,
-wenn alle Projekte ≥ v24 sind.
+wenn alle Projekte ≥ v24 sind. **Rückmeldungen v24:** Projekt 2 (08.12.): v23 → v24 gemergt, 220 Tests grün, `pruefen`
+0 Fehler/0 Hinweise, Diff nur Versionen und Quellpfade; `multi-ki/einrichten.sh` bewusst nicht ausgeführt (fasst
+CLAUDE-Abschnitt und Einstellungen an, Freigabe der Inhaberin dort offen). Projekt 3 (npm, 08.12.): v21 → v24, PR mit
+Label meilenstein wartet auf Freigabe; 427 Tests grün, `pruefen` 0 Fehler, `selbsttest` bestanden; CLAUDE.md + kurz.md
+17 756 → 6 914 Byte; PLAN 871 → 115 Zeilen. Befunde: (h) Branch `…-v22` ergibt Berichtsnamen, der unter das
+N08-Muster fällt (wie bei v21) – Muster oder Namensregel prüfen; (i) `multi-ki/einrichten.sh` erkennt den Regelblock in
+`AGENTS.md` nur an der Überschrift, neue Sperrpfade landen nicht in „Diese Pfade nicht lesen“; (j) LIES-MICH-Beispielpfad
+`~/Projekte/claude-tools` weicht vom üblichen Ort ab (Beispiel neutral lassen, ggf. „anpassen“ dazuschreiben).
+
+### SL. S12 um das Lebensende von Teilsitzungen ergänzen *(in Arbeit 08.12., Branch `paket-sl`)* — Modell: Opus
+
+Inhaberin wörtlich (08.12., über die Hauptsitzung): „Bitte sorge dafür, dass Teilsitzungen, also verschachtelte
+Sitzungen, die nicht mehr gebraucht werden bzw. fertig sind, automatisch entweder neu benannt und für einen anderen Zweck
+benutzt werden oder archiviert bzw. gelöscht werden.“ – Zustimmung zur Normänderung. Nachtrag: archivieren erst, wenn die
+Arbeit vollständig abgeschlossen ist (inkl. Ankündigung); App-Einstellung „Auto-archive on PR close“ bleibt **aus**.
+Inhalt: Reihenfolge Merge → Hauptordner nachziehen → Ankündigung → Abschlussmeldung „fertig, kann geschlossen werden“ →
+Hauptsitzung prüft → wiederverwenden (`set_session_title` + neuer Auftrag, neuer Branch ab main) oder archivieren
+(`archive_session`, App fragt per Karte; räumt den Worktree ab – nur wenn alles committet/gepusht, kein offener PR,
+keine wartende Frage, keine Hintergrundarbeit, kein fremder Stand im Worktree). Löschen nie selbst (bleibt bei der
+Inhaberin). Teilsitzung archiviert sich nie selbst vor der Abschlussmeldung. Jede Übergabe nennt, wer welchen
+Branch/Worktree besitzt. Ohne Werkzeug: „Sitzung X kann geschlossen werden“. Version: nächste freie (v25, vor dem Merge
+erneut prüfen). Abnahme: Review-Bericht, gebündelte Frage zum Wortlaut an die Hauptsitzung, `normen.py merge`.
 
 ### DT. Design-Team (Ersteller + Kritiker) als Sub-Agenten *(Wunsch der Inhaberin 23.11., nach P)* — Modell: Opus
 
