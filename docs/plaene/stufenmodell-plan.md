@@ -34,8 +34,8 @@ ohne `[freigabe]` ändert sich also nichts.
 | Bash, der nicht nur liest (neu: `_nur_lesen`-Prüfung) | fragen | ja | ja | ja | ja |
 | `tests-aendern` (bestehende Tests) | fragen | fragen | ja | ja | ja |
 | `git-commit` (eigener Branch) | fragen | ja | ja | ja | ja |
-| `git-push` (eigener Branch, `gh pr create`) | fragen | fragen | ja | ja | ja |
-| `merge` (neu: `normen.py merge`, Prüftor) | fragen | fragen | ja | ja | ja |
+| `git-push` (eigener Branch, `gh pr create`) | fragen | ja | ja | ja | ja |
+| `merge` (neu: `normen.py merge`, Prüftor) | fragen | ja | ja | ja | ja |
 | `loeschen_wiederherstellbar` (rm getrackter, unveränderter Dateien im Projekt) | nein → fragen | nein → fragen | ja | ja | ja |
 | `loeschen_projekt` (neu: rm untrackter oder geänderter Dateien im Projekt, außer Sperrpfaden; heute: „erst committen“) | nein | nein | nein | ja | ja |
 | `git-verwerfen` (neu, aus N01 herausgelöst: `reset --hard`, `clean -f`, `checkout --`, `restore`, `branch -D`, nur nicht auf main) | fragen | fragen | fragen | fragen | ja |
@@ -140,7 +140,7 @@ faehigkeiten = { schreiben = "fragen", bash-schreiben = "fragen", tests-aendern 
 loeschen_wiederherstellbar = false
 [freigabestufen.1]
 name = "Begleitet"
-faehigkeiten = { tests-aendern = "fragen", git-push = "fragen", merge = "fragen" }
+faehigkeiten = { tests-aendern = "fragen" }
 loeschen_wiederherstellbar = false
 [freigabestufen.2]
 name = "Standard"
@@ -225,8 +225,8 @@ dafür unberührt, weil der Hook-Prozess selbst schreibt und kein Agenten-Werkze
 | Stufe | allow-Regeln (Vorschlag, Syntax in Schritt 0 bestätigen) |
 |---|---|
 | 0 | keine |
-| 1 | `Edit`/`Write`/`NotebookEdit` im Projekt, `Bash(git add:*)`, `Bash(git commit:*)`, Testbefehl aus `projekt.toml` |
-| 2 | + `Bash(git push:*)`, `Bash(gh pr create:*)`, `Bash(python3 normen/normen.py:*)`, `Bash(rm:*)` (der Hook bremst) |
+| 1 | `Edit`/`Write`/`NotebookEdit` im Projekt, `Bash(git add:*)`, `Bash(git commit:*)`, `Bash(git push:*)`, `Bash(gh pr create:*)`, `Bash(python3 normen/normen.py:*)`, Testbefehl aus `projekt.toml` |
+| 2 | + `Bash(rm:*)` (der Hook bremst) |
 | 3 | + `Bash` allgemein (der Hook bremst Destruktives, Geheimnisse, Pakete außerhalb der Stufe) |
 | 4 | + `Edit`/`Write` auf `[freigabe].aussen`, `[freigabe].mcp` |
 
@@ -360,6 +360,13 @@ Einen manipulationssicheren Schutz gibt es auf diesem Rechner nicht. Das gilt ge
 4. **Wer erhöht?** Vorschlag: nur die Inhaberin. Die Grundstufe ändert sie in `projekt.toml` auf main (PRs mit Erhöhung
    mergt sie selbst). Die Paketstufe setzt sie mit `normen.py stufe --setzen N --branch B` in ihrem eigenen Terminal. Der
    Hook sperrt jede erkennbare Erhöhung durch eine Sitzung, das Merge-Tor fängt den Rest ab (Abschnitt 4).
+
+**Nachtrag 09.12. (Wunsch der Inhaberin, über die Hauptsitzung):** Sitzungen mergen selbst. Der Merge über das Prüftor
+(`normen.py merge`) läuft deshalb **ab Stufe 1** ohne Rückfrage. Ein Merge setzt einen gepushten Branch und einen PR voraus,
+also gilt das auch für `git-push` auf den eigenen Branch und für `gh pr create`. Stufe 1 unterscheidet sich von Stufe 2
+damit nur noch in zwei Punkten: Ab Stufe 2 dürfen bestehende Tests geändert und git-wiederherstellbare Dateien gelöscht
+werden. Direkt auf main zu pushen bleibt eine harte Grenze. Die Klarstellung in N11/S12 kommt mit v25 und wird beim Rebase
+übernommen.
 
 ## 8. Abweichungen vom ersten Entwurf (Korrekturen nach Advisor und Code-Befund)
 
