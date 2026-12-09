@@ -22,9 +22,12 @@ Alle wesentlichen Änderungen an `claude-tools` (Agenten-Normen, Multi-KI-Ablauf
 - App-Einstellung „Auto-archive sessions when their pull request closes“ bleibt aus (greift vor Nachziehen und
   Ankündigung); vermerkt im Ablauf, Abschnitt 11. Ob `archive_session` im Auto-Modus durchgeht, ist nicht gemessen –
   Ausweg: „Sitzung X kann geschlossen werden“ im Bericht.
-- **Redaktionell (Kurzzeile S12, Byte-Budget `kurz.md`):** „anderes Repository“ → „Repo“, `start_session` und
-  „letzte“ nur noch im `prompt` und im Ablauf; „Ergebnis selbst prüfen“ → „fertig: prüfen, wiederverwenden oder
-  archivieren“, „Besitz“ ergänzt.
+- Darf die Teilsitzung laut Kurzauftrag nicht mergen, meldet sie nach dem PR ab; Merge, Nachziehen und Ankündigung
+  übernimmt die Hauptsitzung.
+- **Redaktionell (Kurzzeile S12, Byte-Budget `kurz.md`):** „Eigenständige Teilaufgaben (eigener PR, anderes
+  Repository, länger)“ → „Teilaufgaben mit eigenem PR/Repo“; `start_session` und „letzte“ nur noch im `prompt` und im
+  Ablauf; „Ergebnis selbst prüfen“ → „nach Fertigmeldung prüft die Hauptsitzung, verwendet wieder oder archiviert“
+  (macht klar, wer archiviert); „Besitz“ ergänzt.
 - PLAN-Vorlage: laufende Teilsitzungen mit Worktree (Besitz), fertige wiederverwenden oder archivieren.
 
 ---

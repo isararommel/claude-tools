@@ -195,7 +195,12 @@ aus VL: „v22 → v24“ bzw. „v23 → v24“, `pruefen` 0 Fehler (08.12.). *
 (`multi-ki/multi-ki-ablauf.md` → `vorlage/docs/multi-ki-ablauf.md`) – Freigabe der Inhaberin offen. Symlink entfernen,
 wenn alle Projekte ≥ v24 sind. **Rückmeldungen v24:** Projekt 2 (08.12.): v23 → v24 gemergt, 220 Tests grün, `pruefen`
 0 Fehler/0 Hinweise, Diff nur Versionen und Quellpfade; `multi-ki/einrichten.sh` bewusst nicht ausgeführt (fasst
-CLAUDE-Abschnitt und Einstellungen an, Freigabe der Inhaberin dort offen).
+CLAUDE-Abschnitt und Einstellungen an, Freigabe der Inhaberin dort offen). Projekt 3 (npm, 08.12.): v21 → v24, PR mit
+Label meilenstein wartet auf Freigabe; 427 Tests grün, `pruefen` 0 Fehler, `selbsttest` bestanden; CLAUDE.md + kurz.md
+17 756 → 6 914 Byte; PLAN 871 → 115 Zeilen. Befunde: (h) Branch `…-v22` ergibt Berichtsnamen, der unter das
+N08-Muster fällt (wie bei v21) – Muster oder Namensregel prüfen; (i) `multi-ki/einrichten.sh` erkennt den Regelblock in
+`AGENTS.md` nur an der Überschrift, neue Sperrpfade landen nicht in „Diese Pfade nicht lesen“; (j) LIES-MICH-Beispielpfad
+`~/Projekte/claude-tools` weicht vom üblichen Ort ab (Beispiel neutral lassen, ggf. „anpassen“ dazuschreiben).
 
 ### SL. S12 um das Lebensende von Teilsitzungen ergänzen *(in Arbeit 08.12., Branch `paket-sl`)* — Modell: Opus
 

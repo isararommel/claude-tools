@@ -524,7 +524,8 @@ Entscheidungen), denn die Teilsitzung kennt das Gespräch nicht.
 
 1. Die Teilsitzung schließt ihre Arbeit vollständig ab: Merge → Haupt-Arbeitsbaum nachziehen → Ankündigung →
    Abschlussmeldung an die Hauptsitzung mit „fertig, kann geschlossen werden“. Vorher archiviert oder löscht sie sich
-   nie selbst; danach leert sie sich nicht (S08), bis die Hauptsitzung entschieden hat.
+   nie selbst; danach leert sie sich nicht (S08), bis die Hauptsitzung entschieden hat. Darf sie laut Kurzauftrag
+   nicht mergen, meldet sie nach dem PR ab; Merge, Nachziehen und Ankündigung übernimmt dann die Hauptsitzung.
 2. Die Hauptsitzung prüft das Ergebnis (N04) und entscheidet sofort:
    - **Wiederverwenden**, wenn eine anstehende Aufgabe auf dem Kontext der Teilsitzung aufbaut: umbenennen
      (`set_session_title`), neuer Kurzauftrag per Nachricht, neuer Branch ab `main`, PLAN-Eintrag anpassen.
