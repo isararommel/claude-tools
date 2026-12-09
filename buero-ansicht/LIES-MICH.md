@@ -1,9 +1,17 @@
 # Büro-Ansicht
 
-Live-Ansicht aller Claude-Code-Sitzungen auf diesem Rechner als isometrisches 3D-Büro (Blick schräg von oben): Jedes
-Projekt ist ein Raum, jede Sitzung ein
-Schreibtisch mit Figur. Die QS-Büros (`buero-<rolle>`) bekommen eigene Räume, Sub-Agenten (z. B. `mistral-team`,
-`Explore`) stehen als kleine Helfer neben dem Tisch.
+Live-Ansicht aller Claude-Code-Sitzungen auf diesem Rechner als isometrische 3D-Agentur bei Nacht (Blick schräg von
+oben). Das Gebäude hat drei Abteilungen, jede mit Fluren davor; ein Hauptflur links verbindet sie:
+
+- **Projekte:** ein Büro je Projekt (Ordnername), ein Schreibtisch je Sitzung.
+- **Teams und Zuarbeit:** ein Büro je Sub-Agent-Art (`mistral-team`, `gemini-analyst`, `Explore` …). Übergibt eine
+  Sitzung Arbeit an einen Sub-Agenten, läuft ein Bote mit Papier über die Flure ins Team-Büro; dort sitzt der Helfer,
+  bis er fertig ist, dann bringt ein Bote das Ergebnis zurück.
+- **Qualitätssicherung:** ein Büro je QS-Rolle (`buero-<rolle>`).
+
+Über jedem Platz schwebt ein Namensschild (Titel der Sitzung, „Braucht dein OK“ oder „Gestoppt“); Büros mit Arbeit
+leuchten grün, Büros mit Wartenden orange. Rechts stehen „Wartet auf dich“ und die Aktivität (Übergaben, fertig,
+Fehler, Rückfragen), unten je Büro die Liste mit Werkzeug und Dauer.
 
 | Zustand | Bild | Auslöser (Hook) |
 |---|---|---|

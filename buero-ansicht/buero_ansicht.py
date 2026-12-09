@@ -14,6 +14,7 @@ import os
 import re
 import threading
 import time
+from collections import deque
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -22,6 +23,7 @@ DEFAULT_PORT = 4747
 MAX_BODY = 8 * 1024 * 1024
 ENDED_KEEP_SECONDS = 15 * 60
 HEARTBEAT_SECONDS = 20
+LOG_LENGTH = 40
 CSRF_HEADER = "X-Buero-Ansicht"
 PAGE = Path(__file__).with_name("ansicht.html")
 
@@ -74,6 +76,7 @@ class Office:
 
     def __init__(self) -> None:
         self.sessions: dict[str, dict] = {}
+        self.log: deque[dict] = deque(maxlen=LOG_LENGTH)
         self.version = 0
         self.changed = threading.Condition()
 
@@ -105,6 +108,7 @@ class Office:
                 "seit": now,
             }
             self.sessions[session_id] = desk
+            self._note(desk, now, "neu", "kommt ins Büro")
         desk["letzte"] = now
         previous = desk["zustand"]
 
@@ -148,11 +152,14 @@ class Office:
         elif name == "SubagentStart":
             agent_id = event.get("agent_id")
             if isinstance(agent_id, str):
-                desk["helfer"][agent_id] = str(event.get("agent_type") or "Helfer")
+                art = str(event.get("agent_type") or "Helfer")
+                desk["helfer"][agent_id] = art
+                self._note(desk, now, "uebergabe", f"übergibt Arbeit an {art}")
         elif name == "SubagentStop":
             agent_id = event.get("agent_id")
-            if isinstance(agent_id, str):
-                desk["helfer"].pop(agent_id, None)
+            if isinstance(agent_id, str) and agent_id in desk["helfer"]:
+                art = desk["helfer"].pop(agent_id)
+                self._note(desk, now, "rueckgabe", f"{art} liefert zurück")
         elif name == "SessionEnd":
             desk["zustand"] = "beendet"
             desk["taetigkeit"] = ""
@@ -160,6 +167,24 @@ class Office:
 
         if desk["zustand"] != previous:
             desk["seit"] = now
+            if desk["zustand"] == "wartet":
+                self._note(desk, now, "wartet", f"braucht dein OK – {desk['taetigkeit'] or 'Rückfrage'}")
+            elif desk["zustand"] == "fehler":
+                self._note(desk, now, "fehler", f"konnte nicht fertig werden – {desk['taetigkeit']}")
+            elif desk["zustand"] == "beendet":
+                self._note(desk, now, "beendet", "hat Feierabend")
+            elif desk["zustand"] == "bereit" and previous in ("arbeitet", "wartet"):
+                self._note(desk, now, "fertig", "ist fertig")
+
+    def _note(self, desk: dict, now: float, kind: str, text: str) -> None:
+        self.log.appendleft({
+            "zeit": now,
+            "sitzung": desk["id"],
+            "raum_name": desk["raum_name"],
+            "titel": desk["titel"],
+            "art": kind,
+            "text": text,
+        })
 
     def _prune(self, now: float) -> None:
         for session_id in [
@@ -175,9 +200,13 @@ class Office:
                 "version": self.version,
                 "jetzt": time.time(),
                 "sitzungen": [
-                    {**desk, "helfer": list(desk["helfer"].values())}
+                    {
+                        **desk,
+                        "helfer": [{"id": hid, "art": art} for hid, art in desk["helfer"].items()],
+                    }
                     for desk in self.sessions.values()
                 ],
+                "verlauf": list(self.log),
             }
 
     def wait_for_change(self, seen: int, timeout: float) -> bool:
@@ -199,6 +228,10 @@ def make_handler(office: Office, port: int) -> type[BaseHTTPRequestHandler]:
             self.send_header("Content-Type", ctype)
             self.send_header("Content-Length", str(len(body)))
             self.send_header("X-Content-Type-Options", "nosniff")
+            if status >= 400:
+                # an unread request body must not be parsed as the next request
+                self.send_header("Connection", "close")
+                self.close_connection = True
             self.end_headers()
             self.wfile.write(body)
 

@@ -64,9 +64,21 @@ class OfficeStateTest(unittest.TestCase):
     def test_helpers(self):
         self.office.apply(event("SubagentStart", agent_id="a", agent_type="mistral-team"), now=0)
         self.office.apply(event("SubagentStart", agent_id="b", agent_type="Explore"), now=0)
-        self.assertEqual(sorted(self.desk()["helfer"]), ["Explore", "mistral-team"])
+        self.assertEqual(self.desk()["helfer"], [{"id": "a", "art": "mistral-team"}, {"id": "b", "art": "Explore"}])
         self.office.apply(event("SubagentStop", agent_id="a"), now=1)
-        self.assertEqual(self.desk()["helfer"], ["Explore"])
+        self.assertEqual(self.desk()["helfer"], [{"id": "b", "art": "Explore"}])
+
+    def test_activity_log(self):
+        self.office.apply(event("UserPromptSubmit", prompt="Suche"), now=0)
+        self.office.apply(event("SubagentStart", agent_id="a", agent_type="mistral-team"), now=1)
+        self.office.apply(event("SubagentStop", agent_id="a"), now=2)
+        self.office.apply(event("PermissionRequest", tool_name="Bash", tool_input={"command": "git push"}), now=3)
+        self.office.apply(event("Stop"), now=4)
+        arten = [e["art"] for e in self.office.snapshot()["verlauf"]]
+        self.assertEqual(arten, ["fertig", "wartet", "rueckgabe", "uebergabe", "neu"])
+        self.office.apply(event("PostToolUse"), now=5)
+        self.office.apply(event("PostToolUse"), now=6)
+        self.assertEqual(len(self.office.snapshot()["verlauf"]), 5)  # routine tool calls stay out of the log
 
     def test_rooms(self):
         self.assertEqual(ba.room_of("/u/Projekte/qs-ort/buero-ux"), ("qs-ux", "QS-Büro ux"))
