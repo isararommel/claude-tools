@@ -7,7 +7,9 @@ oben). Das Gebäude hat drei Abteilungen, jede mit Fluren davor; ein Hauptflur l
 - **Teams und Zuarbeit:** ein Büro je Sub-Agent-Art (`mistral-team`, `gemini-analyst`, `Explore` …). Übergibt eine
   Sitzung Arbeit an einen Sub-Agenten, läuft ein Bote mit Papier über die Flure ins Team-Büro; dort sitzt der Helfer,
   bis er fertig ist, dann bringt ein Bote das Ergebnis zurück.
-- **Qualitätssicherung:** ein Büro je QS-Rolle (`buero-<rolle>`).
+- **Qualitätssicherung:** ein Büro je QS-Rolle (`buero-<rolle>`). Reicht eine Projektsitzung mit
+  `qs/beauftragen.py auftrag <rolle> …` einen Auftrag ein, läuft ein Bote ins QS-Büro; ist der Aufruf fertig, bringt
+  ein Bote das Gutachten zurück.
 
 Über jedem Platz schwebt ein Namensschild (Titel der Sitzung, „Braucht dein OK“ oder „Gestoppt“); Büros mit Arbeit
 leuchten grün, Büros mit Wartenden orange. Rechts stehen „Wartet auf dich“ und die Aktivität (Übergaben, fertig,
