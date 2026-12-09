@@ -19,6 +19,7 @@ Teilsitzungen ergänzen** (Zustimmung der Inhaberin 08.12., nächste freie Versi
 | [agenten-normen/](agenten-normen/LIES-MICH.md) | Quelle der Normen, Hooks, normen.py |
 | [vorlage/docs/multi-ki-ablauf.md](vorlage/docs/multi-ki-ablauf.md) | Ablauf mit mistral-team / gemini-analyst |
 | [NEUES-REPOSITORY.md](NEUES-REPOSITORY.md) | Neues Projekt einrichten |
+| [buero-ansicht/](buero-ansicht/LIES-MICH.md) | Live-Büroansicht aller lokalen Sitzungen (Hooks → lokaler Dienst → SSE); Einrichten der Hooks in `~/.claude/settings.json` macht die Inhaberin |
 | [docs/plaene/](docs/plaene/) | Entwürfe und Spikes (v6-Plan, v7-Entwurf, Sandbox-, Worktree-, Recherche-Spike) |
 | [archiv/PLAN-bis-2026-12-05.md](archiv/PLAN-bis-2026-12-05.md) | Erledigte Pakete, Messprotokolle, alte Entscheidungen (aus PLAN.md verschoben) |
 

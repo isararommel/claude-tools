@@ -19,5 +19,6 @@ test:
 	python3 tests/test_einrichten_hier.py
 	python3 tests/test_qs_beauftragen.py
 	python3 tests/test_umstieg.py
+	python3 tests/test_buero_ansicht.py
 
 .PHONY: test

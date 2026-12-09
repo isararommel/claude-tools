@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Büro</title>
+<style>
+  :root {
+    --papier: #f4efe6; --tinte: #2b2a33; --leise: #6f6a75; --wand: #e8e0d2; --boden: #d9c9ae;
+    --arbeitet: #3f8f6b; --wartet: #e0862f; --bereit: #5a77b8; --fehler: #c8443c; --beendet: #a39e98;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --papier: #1f1d24; --tinte: #ece6dc; --leise: #a49eaa; --wand: #2b2832; --boden: #3a3340; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--papier); color: var(--tinte); }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 1.5rem; padding: 1rem 1.5rem .5rem; }
+  h1 { font-size: 1.35rem; margin: 0; letter-spacing: .02em; }
+  .zahlen { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .zahl { display: inline-flex; align-items: center; gap: .35rem; color: var(--leise); }
+  .zahl b { color: var(--tinte); font-variant-numeric: tabular-nums; }
+  .punkt { width: .65rem; height: .65rem; border-radius: 50%; display: inline-block; }
+  .verbindung { margin-left: auto; font-size: .85rem; color: var(--leise); }
+  .verbindung.weg { color: var(--fehler); font-weight: 600; }
+  main { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 1.25rem; padding: .75rem 1.5rem 2rem; }
+  .raum { background: var(--wand); border-radius: 14px; overflow: hidden; box-shadow: 0 1px 0 rgba(0,0,0,.06), 0 6px 18px rgba(0,0,0,.06); border-top: 6px solid var(--farbe); }
+  .raum.ruft { box-shadow: 0 0 0 3px var(--wartet), 0 6px 18px rgba(0,0,0,.08); }
+  .schild { display: flex; justify-content: space-between; align-items: center; padding: .6rem .9rem .3rem; }
+  .schild h2 { font-size: 1rem; margin: 0; }
+  .schild small { color: var(--leise); }
+  .tische { display: flex; flex-wrap: wrap; gap: .75rem 0; padding: .25rem .6rem .8rem; }
+  .tisch { width: 150px; text-align: center; }
+  .tisch > div { padding: 0 6px; }
+  .tisch svg { width: 150px; height: 118px; display: block; overflow: visible; }
+  .name { font-size: .8rem; font-weight: 600; margin-top: .15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tun { font-size: .75rem; color: var(--leise); min-height: 2.1em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .zeit { font-size: .7rem; color: var(--leise); }
+  .tisch.beendet { opacity: .5; }
+  .leer { grid-column: 1 / -1; text-align: center; color: var(--leise); padding: 4rem 1rem; }
+  .leer code { background: var(--wand); padding: .1rem .35rem; border-radius: 4px; }
+
+  /* figure animation */
+  .arm { transform-box: fill-box; transform-origin: 0% 50%; }
+  .arbeitet .arm-l { animation: tippen .35s ease-in-out infinite alternate; }
+  .arbeitet .arm-r { animation: tippen .35s ease-in-out .17s infinite alternate; }
+  @keyframes tippen { from { transform: rotate(-6deg); } to { transform: rotate(8deg); } }
+  .arbeitet .schirm { fill: #bfe6d3; }
+  .wartet .hand { animation: winken 1s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+  @keyframes winken { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+  .blase { animation: pochen 1.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+  @keyframes pochen { 50% { transform: scale(1.12); } }
+  .dampf { animation: steigen 2.4s ease-in infinite; opacity: 0; }
+  .dampf + .dampf { animation-delay: 1.2s; }
+  @keyframes steigen { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: .7; } 100% { opacity: 0; transform: translateY(-12px); } }
+  .rauch { animation: steigen 1.6s ease-out infinite; }
+  .helfer { animation: hopsen 1.8s ease-in-out infinite; }
+  @keyframes hopsen { 50% { transform: translateY(-2px); } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Büro</h1>
+  <div class="zahlen" id="zahlen"></div>
+  <div class="verbindung" id="verbindung">verbinde …</div>
+</header>
+<main id="buero"></main>
+<script>
+"use strict";
+const ZUSTAENDE = {
+  arbeitet: "arbeitet", wartet: "wartet auf dich", bereit: "bereit", fehler: "Fehler", beendet: "beendet",
+};
+const RANG = { wartet: 0, fehler: 1, arbeitet: 2, bereit: 3, beendet: 4 };
+const NS = "http://www.w3.org/2000/svg";
+let stand = null;
+let uhrVersatz = 0;
+
+function el(tag, attrs = {}, kinder = []) {
+  const knoten = tag.startsWith("svg:") ? document.createElementNS(NS, tag.slice(4)) : document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "text") knoten.textContent = v; else knoten.setAttribute(k, v);
+  }
+  for (const kind of kinder) knoten.append(kind);
+  return knoten;
+}
+const s = (tag, attrs, kinder) => el("svg:" + tag, attrs, kinder);
+
+function farbeVon(text) {
+  let h = 0;
+  for (const z of text) h = (h * 31 + z.codePointAt(0)) % 360;
+  return `hsl(${h} 45% 55%)`;
+}
+
+function hautVon(text) {
+  const toene = ["#f1c7a5", "#d9a37c", "#a8714d", "#7a4b31", "#f5d6bd"];
+  let h = 0;
+  for (const z of text) h = (h * 17 + z.codePointAt(0)) % 997;
+  return toene[h % toene.length];
+}
+
+function dauer(sekunden) {
+  if (sekunden < 60) return "gerade eben";
+  const m = Math.floor(sekunden / 60);
+  if (m < 60) return `seit ${m} min`;
+  const h = Math.floor(m / 60);
+  return h < 24 ? `seit ${h} h ${m % 60} min` : `seit ${Math.floor(h / 24)} Tagen`;
+}
+
+function figur(sitzung, farbe) {
+  const z = sitzung.zustand;
+  const haut = hautVon(sitzung.id);
+  const g = s("svg", { viewBox: "0 0 150 118", role: "img", "aria-label": ZUSTAENDE[z] || z });
+  g.classList.add(z);
+  g.append(s("rect", { x: -2, y: 100, width: 154, height: 18, fill: "var(--boden)" }));          // floor
+  g.append(s("rect", { x: 20, y: 68, width: 110, height: 8, rx: 2, fill: "#8a6a4a" }));            // desk top
+  g.append(s("rect", { x: 26, y: 76, width: 6, height: 30, fill: "#6e543a" }));
+  g.append(s("rect", { x: 118, y: 76, width: 6, height: 30, fill: "#6e543a" }));
+  // monitor
+  const schirmFarbe = z === "fehler" ? "#f2b8b3" : z === "beendet" ? "#55505a" : "#d6dbe6";
+  g.append(s("rect", { x: 74, y: 34, width: 44, height: 30, rx: 3, fill: "#3b3842" }));
+  g.append(s("rect", { class: "schirm", x: 77, y: 37, width: 38, height: 24, rx: 2, fill: schirmFarbe }));
+  g.append(s("rect", { x: 93, y: 64, width: 6, height: 5, fill: "#3b3842" }));
+  if (z === "arbeitet") {
+    for (let i = 0; i < 4; i++) {
+      g.append(s("rect", { x: 81, y: 41 + i * 5, width: 10 + ((i * 7 + sitzung.id.length) % 20), height: 2, fill: "#3f8f6b", opacity: .7 }));
+    }
+  }
+  if (z === "fehler") {
+    g.append(s("text", { x: 96, y: 54, "text-anchor": "middle", "font-size": 14, "font-weight": 700, fill: "#c8443c", text: "!" }));
+    g.append(s("circle", { class: "rauch", cx: 100, cy: 30, r: 4, fill: "#9c948f" }));
+  }
+  // chair
+  g.append(s("rect", { x: 34, y: 58, width: 8, height: 30, rx: 3, fill: "#4c4756" }));
+  g.append(s("rect", { x: 34, y: 84, width: 28, height: 6, rx: 3, fill: "#4c4756" }));
+  g.append(s("rect", { x: 46, y: 90, width: 4, height: 14, fill: "#4c4756" }));
+
+  if (z !== "beendet") {
+    const lehnt = z === "bereit";
+    const steht = z === "wartet";
+    const dy = steht ? -10 : 0;
+    const dx = lehnt ? -3 : 0;
+    // body
+    g.append(s("rect", { x: 42 + dx, y: 58 + dy, width: 20, height: 28, rx: 8, fill: farbe }));
+    // head
+    g.append(s("circle", { cx: 52 + dx, cy: 48 + dy, r: 9, fill: haut }));
+    g.append(s("path", { d: `M${43 + dx} ${46 + dy} q9 -12 18 0 q-9 -5 -18 0z`, fill: "#3a2d2a" }));
+    if (steht) {
+      // raised hand + speech bubble
+      g.append(s("rect", { class: "hand", x: 60, y: 30 + dy, width: 5, height: 20, rx: 2.5, fill: haut }));
+      const blase = s("g", { class: "blase" });
+      blase.append(s("rect", { x: 6, y: 4, width: 30, height: 22, rx: 8, fill: "#e0862f" }));
+      blase.append(s("path", { d: "M26 25 l6 7 l-1 -8z", fill: "#e0862f" }));
+      blase.append(s("text", { x: 21, y: 20, "text-anchor": "middle", "font-size": 15, "font-weight": 700, fill: "#fff", text: "?" }));
+      g.append(blase);
+    } else if (lehnt) {
+      // arm resting, coffee mug with steam
+      g.append(s("rect", { x: 58 + dx, y: 66, width: 16, height: 5, rx: 2.5, fill: haut }));
+      g.append(s("rect", { x: 60, y: 58, width: 9, height: 10, rx: 2, fill: "#f4efe6", stroke: "#8a6a4a" }));
+      g.append(s("path", { class: "dampf", d: "M63 55 q-2 -4 1 -8", stroke: "#a39e98", fill: "none" }));
+      g.append(s("path", { class: "dampf", d: "M66 55 q2 -4 -1 -8", stroke: "#a39e98", fill: "none" }));
+    } else {
+      // typing arms towards the keyboard
+      g.append(s("rect", { class: "arm arm-l", x: 58, y: 63, width: 22, height: 5, rx: 2.5, fill: haut }));
+      g.append(s("rect", { class: "arm arm-r", x: 58, y: 68, width: 22, height: 5, rx: 2.5, fill: haut }));
+      g.append(s("rect", { x: 78, y: 66, width: 22, height: 3, rx: 1, fill: "#55505a" }));
+    }
+  }
+  // helper agents (sub-agents) standing next to the desk
+  (sitzung.helfer || []).slice(0, 3).forEach((art, i) => {
+    const x = 128 + i * 9, gruppe = s("g", { class: "helfer" });
+    gruppe.style.animationDelay = `${i * .3}s`;
+    gruppe.append(s("rect", { x: x - 4, y: 84, width: 9, height: 14, rx: 4, fill: farbeVon(art) }));
+    gruppe.append(s("circle", { cx: x, cy: 79, r: 4.5, fill: hautVon(art + i) }));
+    gruppe.append(s("title", { text: art }));
+    g.append(gruppe);
+  });
+  if ((sitzung.helfer || []).length > 3) {
+    g.append(s("text", { x: 146, y: 112, "text-anchor": "end", "font-size": 9, fill: "currentColor", text: `+${sitzung.helfer.length - 3}` }));
+  }
+  return g;
+}
+
+function zeichne() {
+  const buero = document.getElementById("buero");
+  const zahlen = document.getElementById("zahlen");
+  buero.replaceChildren();
+  zahlen.replaceChildren();
+  if (!stand) return;
+  const jetzt = Date.now() / 1000 + uhrVersatz;
+  const zaehler = { arbeitet: 0, wartet: 0, bereit: 0, fehler: 0 };
+  const raeume = new Map();
+  for (const sitzung of stand.sitzungen) {
+    if (sitzung.zustand in zaehler) zaehler[sitzung.zustand]++;
+    if (!raeume.has(sitzung.raum)) raeume.set(sitzung.raum, { name: sitzung.raum_name, sitzungen: [] });
+    raeume.get(sitzung.raum).sitzungen.push(sitzung);
+  }
+  for (const [zustand, anzahl] of Object.entries(zaehler)) {
+    const punkt = el("span", { class: "punkt" });
+    punkt.style.background = `var(--${zustand})`;
+    zahlen.append(el("span", { class: "zahl" }, [punkt, el("b", { text: String(anzahl) }), " " + ZUSTAENDE[zustand]]));
+  }
+  document.title = zaehler.wartet ? `(${zaehler.wartet}) wartet · Büro` : "Büro";
+
+  if (!raeume.size) {
+    buero.append(el("div", { class: "leer" }, [
+      "Noch niemand im Büro. Sobald eine Claude-Code-Sitzung startet, bekommt sie hier einen Schreibtisch. ",
+      "Einrichtung: ", el("code", { text: "buero-ansicht/LIES-MICH.md" }),
+    ]));
+    return;
+  }
+  const sortiert = [...raeume.entries()].sort(([, a], [, b]) => {
+    const ra = Math.min(...a.sitzungen.map((x) => RANG[x.zustand] ?? 9));
+    const rb = Math.min(...b.sitzungen.map((x) => RANG[x.zustand] ?? 9));
+    return ra - rb || a.name.localeCompare(b.name, "de");
+  });
+  for (const [schluessel, raum] of sortiert) {
+    const farbe = farbeVon(schluessel);
+    const aktiv = raum.sitzungen.filter((x) => x.zustand !== "beendet").length;
+    const kopf = el("div", { class: "schild" }, [
+      el("h2", { text: raum.name }),
+      el("small", { text: `${aktiv} ${aktiv === 1 ? "Platz" : "Plätze"} besetzt` }),
+    ]);
+    const tische = el("div", { class: "tische" });
+    raum.sitzungen.sort((a, b) => (RANG[a.zustand] ?? 9) - (RANG[b.zustand] ?? 9) || a.seit - b.seit);
+    for (const sitzung of raum.sitzungen) {
+      const helfer = sitzung.helfer.length ? ` · ${sitzung.helfer.length} Helfer` : "";
+      const tisch = el("div", { class: `tisch ${sitzung.zustand}`, title: sitzung.titel || sitzung.id }, [
+        figur(sitzung, farbe),
+        el("div", { class: "name", text: sitzung.titel || "neue Sitzung" }),
+        el("div", { class: "tun", text: sitzung.taetigkeit || ZUSTAENDE[sitzung.zustand] }),
+        el("div", { class: "zeit", text: `${ZUSTAENDE[sitzung.zustand]} ${dauer(jetzt - sitzung.seit)}${helfer}` }),
+      ]);
+      tische.append(tisch);
+    }
+    const karte = el("section", { class: "raum" + (raum.sitzungen.some((x) => x.zustand === "wartet") ? " ruft" : "") }, [kopf, tische]);
+    karte.style.setProperty("--farbe", farbe);
+    buero.append(karte);
+  }
+}
+
+function verbinde() {
+  const anzeige = document.getElementById("verbindung");
+  const quelle = new EventSource("/strom");
+  quelle.onopen = () => { anzeige.textContent = "live"; anzeige.classList.remove("weg"); };
+  quelle.onmessage = (ereignis) => {
+    stand = JSON.parse(ereignis.data);
+    uhrVersatz = stand.jetzt - Date.now() / 1000;
+    zeichne();
+  };
+  quelle.onerror = () => { anzeige.textContent = "Dienst nicht erreichbar – verbinde neu …"; anzeige.classList.add("weg"); };
+}
+
+verbinde();
+// normen-ausnahme: S01-KEIN-POLLING – fragt nichts ab, zeichnet nur die „seit … min“-Angaben lokal neu; Daten kommen per SSE.
+setInterval(zeichne, 30000);
+</script>
+</body>
+</html>
