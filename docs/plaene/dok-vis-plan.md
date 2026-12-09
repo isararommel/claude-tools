@@ -196,6 +196,13 @@ am 08.12.2026 abgefragt.
   `show_source: false` ist Pflicht. pagefind und Material entfallen.
 - Nächstes Paket ist DOK-1 (Export mit Sperrfilter und Ausgabeprüfung, Fixture als Testfall). Opus schreibt es, der
   Advisor prüft vorher.
+- Wunsch der Inhaberin vom 09.12.2026, gilt für die Planung von DOK-4 und VIS-3:
+  - Vorher die öffentlichen Repositories `anthropics/claude-cookbooks` und `anthropics/claude-quickstarts` auf
+    brauchbare Muster prüfen. Gemeint sind Tool-Use, Agenten-Vorlagen sowie Zusammenfassen und Klassifizieren, etwa
+    für die Zuordnung Feature ↔ Code und für erzeugte Architektur-Seiten. So wird nicht neu gebaut, was es schon gibt.
+  - Lesen per `gh api`, die Lizenz prüfen und als Paket nichts ohne Freigabe einbinden (N05).
+  - Das Ergebnis kommt als kurzer Abschnitt in diesen Plan.
+  - Modell Sonnet für das Lesen, Opus für die Bewertung.
 
 1. **Plattform:** Statische Site, Generator erst nach Prototyp DOK-0. Empfehlung: **ja**, zuerst Zensical, Rückfall
    MkDocs 1.6.1 + Material (gepinnt, Umzug bis 05/2027). MkDocs Material als Dauerlösung ist nicht mehr zu empfehlen.
