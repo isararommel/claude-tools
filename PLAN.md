@@ -182,7 +182,7 @@ Beobachtung `fragen` im Auto-Modus (ein `ask` des Hooks lief ohne Eingabe der In
   Vorlage `[review]` kritisch leer dokumentieren, einrichten.sh meldet „ergänzt“ ohne Änderung; rm-Probe in
   NEUES-REPOSITORY.md für Claude ungeeignet.
 
-### VL. Eine Quelle `vorlage/` (Normen v24) *(✅ umgesetzt 07.12., 08.12. auf v24 umnummeriert, Branch `paket-vl-vorlage`, PR offen – Merge nach Freigabe)* — Modell: Opus
+### VL. Eine Quelle `vorlage/` (Normen v24) *(✅ gemergt 08.12., PR #56; globaler Ausweichpfad geändert)* — Modell: Opus
 
 `agenten-normen/projekt/` + `multi-ki/projekt/` + `multi-ki/multi-ki-ablauf.md` → `vorlage/` (genau der Projektbaum),
 `multi-ki/benutzer/agents/` → `vorlage-benutzer/agents/`; eine `.claude/settings.json` (Normen-Skript ohne
@@ -194,6 +194,19 @@ neue `settings.json` anders formatiert (Inhalt gleich); Temp-Projekte v22 (KS-St
 aus VL: „v22 → v24“ bzw. „v23 → v24“, `pruefen` 0 Fehler (08.12.). **Nach dem Merge:** Hauptordner (Quelle der Projekte) auf `main` bringen, dort `agenten-normen/projekt` als Symlink prüfen, erst dann Sitzungen informieren; Ausweichpfad in der globalen `~/.claude/CLAUDE.md`
 (`multi-ki/multi-ki-ablauf.md` → `vorlage/docs/multi-ki-ablauf.md`) – Freigabe der Inhaberin offen. Symlink entfernen,
 wenn alle Projekte ≥ v24 sind.
+
+### SK. Normabläufe als Skills statt CLAUDE.md-Text *(Wunsch der Inhaberin 09.12.)* — Modell: Opus (Plan, Schnittstellen), Umsetzung Sonnet/mistral-team
+
+Ziel: Wiederkehrende Abläufe (z. B. Normen einspielen und selbst mergen, Teilsitzung starten/abschließen, Delegation an
+ein Team, Gutachten beauftragen) als Claude-Code-Skills bündeln, die erst bei Bedarf geladen werden; CLAUDE.md und
+`kurz.md` verweisen nur noch darauf (S11, weniger Dauer-Kontext). Vorbild: das öffentliche Repository
+`anthropics/skills` (Aufbau `SKILL.md` mit Frontmatter `name`/`description`, Zusatzdateien), dazu `skill-creator`.
+Schritte: 1. Ablauf-Abschnitte in `vorlage/docs/multi-ki-ablauf.md` und Normen-Prompts sichten: Welche sind Abläufe
+(Skill), welche Regeln (bleiben Norm)? 2. Format und Ablageort klären (Projekt `.claude/skills/` über `vorlage/`,
+eingespielt von `einrichten.sh`) – an der Doku der installierten Claude-Code-Version prüfen (S04), auch ob Skills in
+Teilsitzungen und mit `claude -p` laden. 3. Plan mit Advisor (S07), Messung vorher/nachher (Byte immer geladen,
+Auslösetreffer). 4. Pilot mit einem Skill, dann ausrollen. Abnahme: `make test`, `pruefen --diff`, Messwerte im Bericht,
+Merge selbst über `normen.py merge`. Als Teilsitzung starten (S12), nach CQ/SM wegen gemeinsamer Normdateien.
 
 ### DT. Design-Team (Ersteller + Kritiker) als Sub-Agenten *(Wunsch der Inhaberin 23.11., nach P)* — Modell: Opus
 
