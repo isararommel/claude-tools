@@ -52,6 +52,12 @@ class OfficeStateTest(unittest.TestCase):
         self.office.apply(event("UserPromptSubmit", prompt="weiter"), now=1)
         self.assertEqual(self.desk()["titel"], "Normen v24")
 
+    def test_markup_prompt_is_no_title(self):
+        self.office.apply(event("UserPromptSubmit", prompt='  <relay from="x">Auftrag</relay>'), now=0)
+        self.assertEqual(self.desk()["titel"], "")
+        self.office.apply(event("UserPromptSubmit", prompt="Hooks eintragen"), now=1)
+        self.assertEqual(self.desk()["titel"], "Hooks eintragen")
+
     def test_notifications(self):
         self.office.apply(event("Notification", notification_type="permission_prompt",
                                 message="Claude needs your permission"), now=0)

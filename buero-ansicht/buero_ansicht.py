@@ -122,7 +122,8 @@ class Office:
             desk["zustand"] = "arbeitet"
             desk["taetigkeit"] = "denkt nach"
             prompt = event.get("prompt")
-            if not desk["titel"] and isinstance(prompt, str) and prompt.strip():
+            # prompts that open with markup are relayed or system messages, not a title
+            if not desk["titel"] and isinstance(prompt, str) and prompt.strip() and not prompt.lstrip().startswith("<"):
                 desk["titel"] = short(prompt, 70)
         elif name == "PreToolUse":
             desk["zustand"] = "arbeitet"
