@@ -1,16 +1,17 @@
 # Büro-Ansicht
 
-Live-Ansicht aller Claude-Code-Sitzungen auf diesem Rechner als Büro: Jedes Projekt ist ein Raum, jede Sitzung ein
+Live-Ansicht aller Claude-Code-Sitzungen auf diesem Rechner als isometrisches 3D-Büro (Blick schräg von oben): Jedes
+Projekt ist ein Raum, jede Sitzung ein
 Schreibtisch mit Figur. Die QS-Büros (`buero-<rolle>`) bekommen eigene Räume, Sub-Agenten (z. B. `mistral-team`,
 `Explore`) stehen als kleine Helfer neben dem Tisch.
 
 | Zustand | Bild | Auslöser (Hook) |
 |---|---|---|
-| arbeitet | tippt, Bildschirm grün, Sprechzeile zeigt das Werkzeug | `UserPromptSubmit`, `PreToolUse`, `PostToolUse` |
-| wartet auf dich | steht auf, Hand oben, oranges „?“, Raum orange umrandet | `PermissionRequest`, `Notification` (Freigabe, Rückfrage) |
-| bereit | lehnt sich zurück, Kaffee | `SessionStart`, `Stop`, `Notification` `idle_prompt` |
-| Fehler | roter Bildschirm | `StopFailure` |
-| beendet | leerer Stuhl, verschwindet nach 15 Minuten | `SessionEnd` |
+| arbeitet | sitzt am Tisch und wippt, Bildschirm grün mit Zeilen, Liste unter dem Raum zeigt das Werkzeug | `UserPromptSubmit`, `PreToolUse`, `PostToolUse` |
+| wartet auf dich | steht neben dem Stuhl, Hand oben, oranges „?“, Boden und Raum orange | `PermissionRequest`, `Notification` (Freigabe, Rückfrage) |
+| bereit | sitzt, dampfende Tasse auf dem Tisch | `SessionStart`, `Stop`, `Notification` `idle_prompt` |
+| Fehler | roter Bildschirm, rotes „!“, Rauch | `StopFailure` |
+| beendet | leerer, blasser Platz, verschwindet nach 15 Minuten | `SessionEnd` |
 
 Der Tab-Titel zeigt die Zahl der wartenden Sitzungen („(2) wartet · Büro“).
 

@@ -6,11 +6,11 @@
 <title>Büro</title>
 <style>
   :root {
-    --papier: #f4efe6; --tinte: #2b2a33; --leise: #6f6a75; --wand: #e8e0d2; --boden: #d9c9ae;
+    --papier: #f4efe6; --tinte: #2b2a33; --leise: #6f6a75; --karte: #ebe4d7;
     --arbeitet: #3f8f6b; --wartet: #e0862f; --bereit: #5a77b8; --fehler: #c8443c; --beendet: #a39e98;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --papier: #1f1d24; --tinte: #ece6dc; --leise: #a49eaa; --wand: #2b2832; --boden: #3a3340; }
+    :root { --papier: #1f1d24; --tinte: #ece6dc; --leise: #a49eaa; --karte: #2b2832; }
   }
   * { box-sizing: border-box; }
   body { margin: 0; font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--papier); color: var(--tinte); }
@@ -19,42 +19,41 @@
   .zahlen { display: flex; gap: 1rem; flex-wrap: wrap; }
   .zahl { display: inline-flex; align-items: center; gap: .35rem; color: var(--leise); }
   .zahl b { color: var(--tinte); font-variant-numeric: tabular-nums; }
-  .punkt { width: .65rem; height: .65rem; border-radius: 50%; display: inline-block; }
+  .punkt { width: .65rem; height: .65rem; border-radius: 50%; display: inline-block; flex: none; }
   .verbindung { margin-left: auto; font-size: .85rem; color: var(--leise); }
   .verbindung.weg { color: var(--fehler); font-weight: 600; }
-  main { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 1.25rem; padding: .75rem 1.5rem 2rem; }
-  .raum { background: var(--wand); border-radius: 14px; overflow: hidden; box-shadow: 0 1px 0 rgba(0,0,0,.06), 0 6px 18px rgba(0,0,0,.06); border-top: 6px solid var(--farbe); }
+  main { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 1.25rem; padding: .75rem 1.5rem 2rem; align-items: start; }
+  .raum { background: var(--karte); border-radius: 14px; overflow: hidden; box-shadow: 0 1px 0 rgba(0,0,0,.06), 0 6px 18px rgba(0,0,0,.06); border-top: 6px solid var(--farbe); }
   .raum.ruft { box-shadow: 0 0 0 3px var(--wartet), 0 6px 18px rgba(0,0,0,.08); }
-  .schild { display: flex; justify-content: space-between; align-items: center; padding: .6rem .9rem .3rem; }
+  .schild { display: flex; justify-content: space-between; align-items: center; padding: .6rem .9rem 0; }
   .schild h2 { font-size: 1rem; margin: 0; }
   .schild small { color: var(--leise); }
-  .tische { display: flex; flex-wrap: wrap; gap: .75rem 0; padding: .25rem .6rem .8rem; }
-  .tisch { width: 150px; text-align: center; }
-  .tisch > div { padding: 0 6px; }
-  .tisch svg { width: 150px; height: 118px; display: block; overflow: visible; }
-  .name { font-size: .8rem; font-weight: 600; margin-top: .15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .tun { font-size: .75rem; color: var(--leise); min-height: 2.1em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-  .zeit { font-size: .7rem; color: var(--leise); }
-  .tisch.beendet { opacity: .5; }
+  .raum svg.iso { display: block; width: 100%; height: auto; }
+  .liste { list-style: none; margin: 0; padding: .2rem .9rem .8rem; display: grid; gap: .35rem; }
+  .liste li { display: grid; grid-template-columns: 1.4rem 1fr auto; gap: .1rem .5rem; align-items: baseline; font-size: .8rem; }
+  .nr { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--leise); }
+  .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .zeit { color: var(--leise); font-size: .72rem; white-space: nowrap; }
+  .tun { grid-column: 2 / -1; color: var(--leise); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .liste li.beendet { opacity: .5; }
   .leer { grid-column: 1 / -1; text-align: center; color: var(--leise); padding: 4rem 1rem; }
-  .leer code { background: var(--wand); padding: .1rem .35rem; border-radius: 4px; }
+  .leer code { background: var(--karte); padding: .1rem .35rem; border-radius: 4px; }
 
-  /* figure animation */
-  .arm { transform-box: fill-box; transform-origin: 0% 50%; }
-  .arbeitet .arm-l { animation: tippen .35s ease-in-out infinite alternate; }
-  .arbeitet .arm-r { animation: tippen .35s ease-in-out .17s infinite alternate; }
-  @keyframes tippen { from { transform: rotate(-6deg); } to { transform: rotate(8deg); } }
-  .arbeitet .schirm { fill: #bfe6d3; }
-  .wartet .hand { animation: winken 1s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
-  @keyframes winken { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+  /* animation */
+  .figur.arbeitet { animation: wippen .5s ease-in-out infinite alternate; }
+  @keyframes wippen { to { transform: translateY(-1.2px); } }
+  .schirm.arbeitet { animation: flimmern 1.4s steps(2) infinite; }
+  @keyframes flimmern { 50% { opacity: .82; } }
   .blase { animation: pochen 1.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
-  @keyframes pochen { 50% { transform: scale(1.12); } }
+  @keyframes pochen { 50% { transform: scale(1.15); } }
   .dampf { animation: steigen 2.4s ease-in infinite; opacity: 0; }
-  .dampf + .dampf { animation-delay: 1.2s; }
-  @keyframes steigen { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: .7; } 100% { opacity: 0; transform: translateY(-12px); } }
+  .dampf.zwei { animation-delay: 1.2s; }
+  @keyframes steigen { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: .7; } 100% { opacity: 0; transform: translateY(-10px); } }
   .rauch { animation: steigen 1.6s ease-out infinite; }
-  .helfer { animation: hopsen 1.8s ease-in-out infinite; }
-  @keyframes hopsen { 50% { transform: translateY(-2px); } }
+  .helfer { animation: hopsen 1.6s ease-in-out infinite; }
+  @keyframes hopsen { 50% { transform: translateY(-3px); } }
+  .markierung.wartet { animation: leuchten 1.2s ease-in-out infinite alternate; }
+  @keyframes leuchten { from { opacity: .35; } to { opacity: .8; } }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 </style>
 </head>
@@ -72,6 +71,8 @@ const ZUSTAENDE = {
 };
 const RANG = { wartet: 0, fehler: 1, arbeitet: 2, bereit: 3, beendet: 4 };
 const NS = "http://www.w3.org/2000/svg";
+// Isometric projection: world units (x right-down, y left-down, z up) to screen pixels.
+const S = 13, COS = Math.cos(Math.PI / 6), ZELLE = 4, SPALTEN = 3, WANDHOEHE = 3.2;
 let stand = null;
 let uhrVersatz = 0;
 
@@ -85,17 +86,29 @@ function el(tag, attrs = {}, kinder = []) {
 }
 const s = (tag, attrs, kinder) => el("svg:" + tag, attrs, kinder);
 
-function farbeVon(text) {
-  let h = 0;
-  for (const z of text) h = (h * 31 + z.codePointAt(0)) % 360;
-  return `hsl(${h} 45% 55%)`;
+function hash(text, mod) {
+  let h = 7;
+  for (const z of text) h = (h * 31 + z.codePointAt(0)) % 100003;
+  return h % mod;
 }
+const farbeVon = (text) => `hsl(${hash(text, 360)} 45% 55%)`;
+const hautVon = (text) => ["#f1c7a5", "#d9a37c", "#a8714d", "#7a4b31", "#f5d6bd"][hash(text, 5)];
+const haarVon = (text) => ["#3a2d2a", "#6b4a2b", "#c9a15a", "#2a2a35", "#8c3b2a", "#9a9590"][hash(text + "h", 6)];
 
-function hautVon(text) {
-  const toene = ["#f1c7a5", "#d9a37c", "#a8714d", "#7a4b31", "#f5d6bd"];
-  let h = 0;
-  for (const z of text) h = (h * 17 + z.codePointAt(0)) % 997;
-  return toene[h % toene.length];
+function iso(x, y, z = 0) {
+  return [(x - y) * COS * S, ((x + y) / 2 - z) * S];
+}
+const punkte = (...ecken) => ecken.map((e) => iso(...e).map((v) => v.toFixed(1)).join(",")).join(" ");
+
+const dunkler = (farbe, anteil) => `color-mix(in srgb, ${farbe}, black ${anteil}%)`;
+
+// A box with its three visible faces: top, front-left (y max), front-right (x max).
+function quader(x, y, z, b, t, h, farbe, attrs = {}) {
+  const g = s("g", attrs);
+  g.append(s("polygon", { points: punkte([x, y + t, z], [x + b, y + t, z], [x + b, y + t, z + h], [x, y + t, z + h]), fill: dunkler(farbe, 18) }));
+  g.append(s("polygon", { points: punkte([x + b, y, z], [x + b, y + t, z], [x + b, y + t, z + h], [x + b, y, z + h]), fill: dunkler(farbe, 32) }));
+  g.append(s("polygon", { points: punkte([x, y, z + h], [x + b, y, z + h], [x + b, y + t, z + h], [x, y + t, z + h]), fill: farbe }));
+  return g;
 }
 
 function dauer(sekunden) {
@@ -106,78 +119,135 @@ function dauer(sekunden) {
   return h < 24 ? `seit ${h} h ${m % 60} min` : `seit ${Math.floor(h / 24)} Tagen`;
 }
 
-function figur(sitzung, farbe) {
-  const z = sitzung.zustand;
-  const haut = hautVon(sitzung.id);
-  const g = s("svg", { viewBox: "0 0 150 118", role: "img", "aria-label": ZUSTAENDE[z] || z });
-  g.classList.add(z);
-  g.append(s("rect", { x: -2, y: 100, width: 154, height: 18, fill: "var(--boden)" }));          // floor
-  g.append(s("rect", { x: 20, y: 68, width: 110, height: 8, rx: 2, fill: "#8a6a4a" }));            // desk top
-  g.append(s("rect", { x: 26, y: 76, width: 6, height: 30, fill: "#6e543a" }));
-  g.append(s("rect", { x: 118, y: 76, width: 6, height: 30, fill: "#6e543a" }));
-  // monitor
-  const schirmFarbe = z === "fehler" ? "#f2b8b3" : z === "beendet" ? "#55505a" : "#d6dbe6";
-  g.append(s("rect", { x: 74, y: 34, width: 44, height: 30, rx: 3, fill: "#3b3842" }));
-  g.append(s("rect", { class: "schirm", x: 77, y: 37, width: 38, height: 24, rx: 2, fill: schirmFarbe }));
-  g.append(s("rect", { x: 93, y: 64, width: 6, height: 5, fill: "#3b3842" }));
-  if (z === "arbeitet") {
-    for (let i = 0; i < 4; i++) {
-      g.append(s("rect", { x: 81, y: 41 + i * 5, width: 10 + ((i * 7 + sitzung.id.length) % 20), height: 2, fill: "#3f8f6b", opacity: .7 }));
-    }
-  }
-  if (z === "fehler") {
-    g.append(s("text", { x: 96, y: 54, "text-anchor": "middle", "font-size": 14, "font-weight": 700, fill: "#c8443c", text: "!" }));
-    g.append(s("circle", { class: "rauch", cx: 100, cy: 30, r: 4, fill: "#9c948f" }));
-  }
-  // chair
-  g.append(s("rect", { x: 34, y: 58, width: 8, height: 30, rx: 3, fill: "#4c4756" }));
-  g.append(s("rect", { x: 34, y: 84, width: 28, height: 6, rx: 3, fill: "#4c4756" }));
-  g.append(s("rect", { x: 46, y: 90, width: 4, height: 14, fill: "#4c4756" }));
+function blase(x, y, z, farbe, zeichen) {
+  const [px, py] = iso(x, y, z);
+  const g = s("g", { class: "blase" });
+  g.append(s("rect", { x: px - 9, y: py - 22, width: 18, height: 16, rx: 6, fill: farbe }));
+  g.append(s("path", { d: `M${px - 2} ${py - 7} l2 6 l3 -6z`, fill: farbe }));
+  g.append(s("text", { x: px, y: py - 10, "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: "#fff", text: zeichen }));
+  return g;
+}
 
-  if (z !== "beendet") {
-    const lehnt = z === "bereit";
-    const steht = z === "wartet";
-    const dy = steht ? -10 : 0;
-    const dx = lehnt ? -3 : 0;
-    // body
-    g.append(s("rect", { x: 42 + dx, y: 58 + dy, width: 20, height: 28, rx: 8, fill: farbe }));
-    // head
-    g.append(s("circle", { cx: 52 + dx, cy: 48 + dy, r: 9, fill: haut }));
-    g.append(s("path", { d: `M${43 + dx} ${46 + dy} q9 -12 18 0 q-9 -5 -18 0z`, fill: "#3a2d2a" }));
-    if (steht) {
-      // raised hand + speech bubble
-      g.append(s("rect", { class: "hand", x: 60, y: 30 + dy, width: 5, height: 20, rx: 2.5, fill: haut }));
-      const blase = s("g", { class: "blase" });
-      blase.append(s("rect", { x: 6, y: 4, width: 30, height: 22, rx: 8, fill: "#e0862f" }));
-      blase.append(s("path", { d: "M26 25 l6 7 l-1 -8z", fill: "#e0862f" }));
-      blase.append(s("text", { x: 21, y: 20, "text-anchor": "middle", "font-size": 15, "font-weight": 700, fill: "#fff", text: "?" }));
-      g.append(blase);
-    } else if (lehnt) {
-      // arm resting, coffee mug with steam
-      g.append(s("rect", { x: 58 + dx, y: 66, width: 16, height: 5, rx: 2.5, fill: haut }));
-      g.append(s("rect", { x: 60, y: 58, width: 9, height: 10, rx: 2, fill: "#f4efe6", stroke: "#8a6a4a" }));
-      g.append(s("path", { class: "dampf", d: "M63 55 q-2 -4 1 -8", stroke: "#a39e98", fill: "none" }));
-      g.append(s("path", { class: "dampf", d: "M66 55 q2 -4 -1 -8", stroke: "#a39e98", fill: "none" }));
-    } else {
-      // typing arms towards the keyboard
-      g.append(s("rect", { class: "arm arm-l", x: 58, y: 63, width: 22, height: 5, rx: 2.5, fill: haut }));
-      g.append(s("rect", { class: "arm arm-r", x: 58, y: 68, width: 22, height: 5, rx: 2.5, fill: haut }));
-      g.append(s("rect", { x: 78, y: 66, width: 22, height: 3, rx: 1, fill: "#55505a" }));
-    }
-  }
-  // helper agents (sub-agents) standing next to the desk
-  (sitzung.helfer || []).slice(0, 3).forEach((art, i) => {
-    const x = 128 + i * 9, gruppe = s("g", { class: "helfer" });
-    gruppe.style.animationDelay = `${i * .3}s`;
-    gruppe.append(s("rect", { x: x - 4, y: 84, width: 9, height: 14, rx: 4, fill: farbeVon(art) }));
-    gruppe.append(s("circle", { cx: x, cy: 79, r: 4.5, fill: hautVon(art + i) }));
-    gruppe.append(s("title", { text: art }));
-    g.append(gruppe);
-  });
-  if ((sitzung.helfer || []).length > 3) {
-    g.append(s("text", { x: 146, y: 112, "text-anchor": "end", "font-size": 9, fill: "currentColor", text: `+${sitzung.helfer.length - 3}` }));
+// Seated people face their monitor, so the viewer sees the back of the head; standing ones face the viewer.
+function person(x, y, z, sitzung, schluessel, klasse, vonVorn) {
+  const g = s("g", { class: `figur ${klasse}` });
+  g.append(quader(x, y, z, .62, .5, .85, farbeVon(schluessel)));
+  const [kx, ky] = iso(x + .31, y + .25, z + 1.18);
+  const r = .36 * S;
+  if (vonVorn) {
+    g.append(s("circle", { cx: kx, cy: ky, r, fill: hautVon(sitzung.id) }));
+    g.append(s("path", { d: `M${kx - r} ${ky - 1} a${r} ${r} 0 0 1 ${2 * r} 0 q${-r} ${-.15 * S} ${-2 * r} 0z`, fill: haarVon(sitzung.id) }));
+  } else {
+    g.append(s("circle", { cx: kx, cy: ky, r, fill: haarVon(sitzung.id) }));
+    g.append(s("ellipse", { cx: kx - r * .9, cy: ky + 1, rx: 1.6, ry: 2.6, fill: hautVon(sitzung.id) }));
   }
   return g;
+}
+
+// One desk in local cell coordinates (ox, oy are the cell origin in world units).
+function tisch(sitzung, nr, ox, oy, schluessel) {
+  const z = sitzung.zustand;
+  const g = s("g", { opacity: z === "beendet" ? .45 : 1 });
+  g.append(s("title", { text: `${nr}. ${sitzung.titel || "neue Sitzung"} – ${ZUSTAENDE[z] || z}` }));
+  const X = (v) => ox + v, Y = (v) => oy + v;
+  const statusFarbe = `var(--${z})`;
+  // floor marker under the workplace
+  g.append(s("polygon", { class: `markierung ${z}`, points: punkte([X(.3), Y(.3), 0], [X(3.7), Y(.3), 0], [X(3.7), Y(3.7), 0], [X(.3), Y(3.7), 0]), fill: statusFarbe, opacity: z === "wartet" ? .6 : .18 }));
+  // desk: legs, top
+  const holz = "#9a7653";
+  g.append(quader(X(.6), Y(.6), 0, .15, .15, 1, dunkler(holz, 10)));
+  g.append(quader(X(3.25), Y(.6), 0, .15, .15, 1, dunkler(holz, 10)));
+  g.append(quader(X(.6), Y(1.65), 0, .15, .15, 1, dunkler(holz, 10)));
+  g.append(quader(X(3.25), Y(1.65), 0, .15, .15, 1, dunkler(holz, 10)));
+  g.append(quader(X(.5), Y(.5), 1, 3, 1.4, .14, holz));
+  // monitor: stand, case, screen on the front face
+  g.append(quader(X(1.9), Y(.8), 1.14, .2, .2, .3, "#3b3842"));
+  g.append(quader(X(1.2), Y(.75), 1.44, 1.6, .12, 1, "#3b3842"));
+  const schirm = z === "fehler" ? "#f08c84" : z === "arbeitet" ? "#a8e0c4" : z === "wartet" ? "#f4c99b" : z === "beendet" ? "#55505a" : "#c9d2e6";
+  g.append(s("polygon", { class: `schirm ${z}`, points: punkte([X(1.3), Y(.87), 1.52], [X(2.7), Y(.87), 1.52], [X(2.7), Y(.87), 2.36], [X(1.3), Y(.87), 2.36]), fill: schirm }));
+  if (z === "arbeitet") {
+    for (let i = 0; i < 3; i++) {
+      const laenge = .4 + ((nr + i * 3) % 5) * .15;
+      g.append(s("polyline", { points: punkte([X(1.45), Y(.87), 2.2 - i * .22], [X(1.45 + laenge), Y(.87), 2.2 - i * .22]), stroke: "#2f7a57", "stroke-width": 1.4 }));
+    }
+  }
+  // keyboard
+  g.append(quader(X(1.4), Y(1.3), 1.14, 1.2, .35, .05, "#5d5866"));
+  if (z === "bereit") {
+    g.append(quader(X(2.95), Y(1.2), 1.14, .25, .25, .3, "#f4efe6"));
+    const [dx, dy] = iso(X(3.07), Y(1.32), 1.5);
+    g.append(s("path", { class: "dampf", d: `M${dx - 2} ${dy} q-2 -4 1 -8`, stroke: "#a39e98", fill: "none" }));
+    g.append(s("path", { class: "dampf zwei", d: `M${dx + 2} ${dy} q2 -4 -1 -8`, stroke: "#a39e98", fill: "none" }));
+  }
+  if (z === "fehler") {
+    const [rx, ry] = iso(X(2), Y(.8), 2.7);
+    g.append(s("circle", { class: "rauch", cx: rx, cy: ry, r: 4, fill: "#9c948f" }));
+    g.append(s("circle", { class: "rauch", cx: rx + 5, cy: ry - 3, r: 3, fill: "#9c948f", style: "animation-delay:.6s" }));
+  }
+  // chair seat (behind the person seen from the viewer: drawn before the person)
+  const stuhl = "#4c4756";
+  g.append(quader(X(1.92), Y(2.45), 0, .16, .16, .55, stuhl));
+  g.append(quader(X(1.55), Y(2.1), .55, .9, .85, .14, stuhl));
+  if (z === "wartet") {
+    // stands up next to the chair, waves for attention
+    g.append(person(X(3.05), Y(2.3), 0, sitzung, schluessel, "wartet", true));
+    const [hx, hy] = iso(X(3.6), Y(2.55), 1.0);
+    g.append(s("line", { x1: hx, y1: hy, x2: hx + 3, y2: hy - 12, stroke: hautVon(sitzung.id), "stroke-width": 3, "stroke-linecap": "round" }));
+    g.append(blase(X(3.36), Y(2.55), 1.9, "#e0862f", "?"));
+  } else if (z !== "beendet") {
+    g.append(person(X(1.69), Y(2.25), .69, sitzung, schluessel, z, false));
+    if (z === "fehler") g.append(blase(X(2), Y(2.5), 2.4, "#c8443c", "!"));
+  }
+  // chair back in front of the person
+  g.append(quader(X(1.55), Y(2.95), .69, .9, .12, .75, dunkler(stuhl, 5)));
+  // sub-agents as small helpers on the right
+  (sitzung.helfer || []).slice(0, 3).forEach((art, i) => {
+    const hx = X(3.2), hy = Y(.7 + i * .75);
+    const h = s("g", { class: "helfer", style: `animation-delay:${i * .3}s` });
+    h.append(s("title", { text: `Helfer: ${art}` }));
+    h.append(quader(hx, hy, 0, .4, .35, .55, farbeVon(art)));
+    const [kx, ky] = iso(hx + .2, hy + .17, .8);
+    h.append(s("circle", { cx: kx, cy: ky, r: .24 * S, fill: hautVon(art + i) }));
+    g.append(h);
+  });
+  // number tag on the floor, front corner
+  const [nx, ny] = iso(X(3.6), Y(3.6), 0);
+  g.append(s("circle", { cx: nx, cy: ny, r: 7, fill: statusFarbe }));
+  g.append(s("text", { x: nx, y: ny + 3.5, "text-anchor": "middle", "font-size": 9, "font-weight": 700, fill: "#fff", text: String(nr) }));
+  return g;
+}
+
+function raumBild(raum, schluessel) {
+  const anzahl = raum.sitzungen.length;
+  const spalten = Math.min(SPALTEN, anzahl), reihen = Math.ceil(anzahl / SPALTEN);
+  const B = spalten * ZELLE, T = reihen * ZELLE;
+  const links = -T * COS * S - 4, rechts = B * COS * S + 4;
+  const oben = -WANDHOEHE * S - 4, unten = (B + T) / 2 * S + 10;
+  const svg = s("svg", { class: "iso", viewBox: `${links} ${oben} ${rechts - links} ${unten - oben}`, role: "img", "aria-label": `Raum ${raum.name}` });
+  svg.style.maxWidth = `${(rechts - links) * 2.2}px`;
+  svg.style.margin = "0 auto";
+  const farbe = farbeVon(schluessel);
+  // floor with tile grid, two back walls with a window and the room colour as a stripe
+  svg.append(s("polygon", { points: punkte([0, 0, 0], [B, 0, 0], [B, T, 0], [0, T, 0]), fill: "#d8c7a8" }));
+  for (let i = 1; i < B; i++) svg.append(s("polyline", { points: punkte([i, 0, 0], [i, T, 0]), stroke: "#cdbb9a", "stroke-width": .6 }));
+  for (let j = 1; j < T; j++) svg.append(s("polyline", { points: punkte([0, j, 0], [B, j, 0]), stroke: "#cdbb9a", "stroke-width": .6 }));
+  const wand = "#efe7da";
+  svg.append(s("polygon", { points: punkte([0, 0, 0], [B, 0, 0], [B, 0, WANDHOEHE], [0, 0, WANDHOEHE]), fill: dunkler(wand, 6) }));
+  svg.append(s("polygon", { points: punkte([0, 0, 0], [0, T, 0], [0, T, WANDHOEHE], [0, 0, WANDHOEHE]), fill: dunkler(wand, 14) }));
+  svg.append(s("polygon", { points: punkte([0, 0, WANDHOEHE - .35], [B, 0, WANDHOEHE - .35], [B, 0, WANDHOEHE], [0, 0, WANDHOEHE]), fill: farbe }));
+  svg.append(s("polygon", { points: punkte([0, 0, WANDHOEHE - .35], [0, T, WANDHOEHE - .35], [0, T, WANDHOEHE], [0, 0, WANDHOEHE]), fill: dunkler(farbe, 12) }));
+  const fx = Math.max(1, B / 2 - 1);
+  svg.append(s("polygon", { points: punkte([fx, 0, 1.4], [fx + 2, 0, 1.4], [fx + 2, 0, 2.5], [fx, 0, 2.5]), fill: "#bcd9ea", stroke: "#fff", "stroke-width": 1.5 }));
+  // a plant in the back corner
+  svg.append(quader(.15, .15, 0, .5, .5, .5, "#b46a4a"));
+  const [px, py] = iso(.4, .4, 1.05);
+  svg.append(s("ellipse", { cx: px, cy: py, rx: 9, ry: 7, fill: "#5d9a62" }));
+  // desks back to front so nearer objects overlap farther ones
+  raum.sitzungen
+    .map((sitzung, i) => ({ sitzung, nr: i + 1, sp: i % SPALTEN, re: Math.floor(i / SPALTEN) }))
+    .sort((a, b) => (a.sp + a.re) - (b.sp + b.re) || a.sp - b.sp)
+    .forEach(({ sitzung, nr, sp, re }) => svg.append(tisch(sitzung, nr, sp * ZELLE, re * ZELLE, schluessel)));
+  return svg;
 }
 
 function zeichne() {
@@ -214,26 +284,27 @@ function zeichne() {
     return ra - rb || a.name.localeCompare(b.name, "de");
   });
   for (const [schluessel, raum] of sortiert) {
-    const farbe = farbeVon(schluessel);
+    // desks keep their place: the server lists sessions in order of arrival
     const aktiv = raum.sitzungen.filter((x) => x.zustand !== "beendet").length;
     const kopf = el("div", { class: "schild" }, [
       el("h2", { text: raum.name }),
       el("small", { text: `${aktiv} ${aktiv === 1 ? "Platz" : "Plätze"} besetzt` }),
     ]);
-    const tische = el("div", { class: "tische" });
-    raum.sitzungen.sort((a, b) => (RANG[a.zustand] ?? 9) - (RANG[b.zustand] ?? 9) || a.seit - b.seit);
-    for (const sitzung of raum.sitzungen) {
+    const liste = el("ol", { class: "liste" });
+    raum.sitzungen.forEach((sitzung, i) => {
       const helfer = sitzung.helfer.length ? ` · ${sitzung.helfer.length} Helfer` : "";
-      const tisch = el("div", { class: `tisch ${sitzung.zustand}`, title: sitzung.titel || sitzung.id }, [
-        figur(sitzung, farbe),
-        el("div", { class: "name", text: sitzung.titel || "neue Sitzung" }),
-        el("div", { class: "tun", text: sitzung.taetigkeit || ZUSTAENDE[sitzung.zustand] }),
-        el("div", { class: "zeit", text: `${ZUSTAENDE[sitzung.zustand]} ${dauer(jetzt - sitzung.seit)}${helfer}` }),
-      ]);
-      tische.append(tisch);
-    }
-    const karte = el("section", { class: "raum" + (raum.sitzungen.some((x) => x.zustand === "wartet") ? " ruft" : "") }, [kopf, tische]);
-    karte.style.setProperty("--farbe", farbe);
+      const punkt = el("span", { class: "punkt" });
+      punkt.style.background = `var(--${sitzung.zustand})`;
+      liste.append(el("li", { class: sitzung.zustand, title: sitzung.titel || sitzung.id }, [
+        el("span", { class: "nr", text: String(i + 1) }),
+        el("span", { class: "name", text: sitzung.titel || "neue Sitzung" }),
+        el("span", { class: "zeit", text: `${ZUSTAENDE[sitzung.zustand]} ${dauer(jetzt - sitzung.seit)}${helfer}` }),
+        el("span", { class: "tun" }, [punkt, " ", sitzung.taetigkeit || ZUSTAENDE[sitzung.zustand]]),
+      ]));
+    });
+    const karte = el("section", { class: "raum" + (raum.sitzungen.some((x) => x.zustand === "wartet") ? " ruft" : "") },
+      [kopf, raumBild(raum, schluessel), liste]);
+    karte.style.setProperty("--farbe", farbeVon(schluessel));
     buero.append(karte);
   }
 }
