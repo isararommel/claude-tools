@@ -33,6 +33,7 @@ WAITING_NOTIFICATIONS = {
     "elicitation_url_dialog",
     "agent_needs_input",
 }
+QS_ORDER = re.compile(r"beauftragen\.py\s+auftrag\s+([a-z0-9-]+)")
 QS_ROOM = re.compile(r"(?:^|/)buero-([a-z0-9-]+)(?:/|$)")
 
 
@@ -48,6 +49,16 @@ def room_of(cwd: str) -> tuple[str, str]:
         return f"qs-{match.group(1)}", f"QS-Büro {match.group(1)}"
     name = Path(cwd.rstrip("/")).name or cwd or "unbekannt"
     return f"projekt-{name}", name
+
+
+def qs_order_of(event: dict) -> tuple[str, str] | None:
+    """(tool_use_id, room key) when a Bash call submits an order with qs/beauftragen.py."""
+    tool_input = event.get("tool_input")
+    tool_use_id = event.get("tool_use_id")
+    if event.get("tool_name") != "Bash" or not isinstance(tool_input, dict) or not isinstance(tool_use_id, str):
+        return None
+    match = QS_ORDER.search(str(tool_input.get("command") or ""))
+    return (tool_use_id, f"qs-{match.group(1)}") if match else None
 
 
 def activity_of(tool_name: str, tool_input: object) -> str:
@@ -128,8 +139,18 @@ class Office:
         elif name == "PreToolUse":
             desk["zustand"] = "arbeitet"
             desk["taetigkeit"] = activity_of(str(event.get("tool_name", "")), event.get("tool_input"))
+            order = qs_order_of(event)
+            if order:
+                # a project hands an order to a QS office (qs/beauftragen.py): shown like a hand-off to a helper
+                desk["helfer"][order[0]] = order[1]
+                self._note(desk, now, "uebergabe", f"beauftragt QS-Büro {order[1].removeprefix('qs-')}")
         elif name in ("PostToolUse", "PostToolUseFailure"):
             desk["zustand"] = "arbeitet"
+            tool_use_id = event.get("tool_use_id")
+            if isinstance(tool_use_id, str) and str(desk["helfer"].get(tool_use_id, "")).startswith("qs-"):
+                role = desk["helfer"].pop(tool_use_id).removeprefix("qs-")
+                done = "liefert das Gutachten" if name == "PostToolUse" else "bricht den Auftrag ab"
+                self._note(desk, now, "rueckgabe", f"QS-Büro {role} {done}")
         elif name == "PermissionRequest":
             desk["zustand"] = "wartet"
             desk["taetigkeit"] = "Freigabe: " + activity_of(
