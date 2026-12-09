@@ -30,7 +30,7 @@
           {
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/normen/normen.py\" stop --werkzeug claude",
-            "timeout": 600
+            "timeout": 900
           }
         ]
       }
@@ -62,6 +62,16 @@
           {
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/normen/normen.py\" hook-nach --werkzeug claude"
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/normen/normen.py\" qualitaet fix --werkzeug claude",
+            "timeout": 120
           }
         ]
       }

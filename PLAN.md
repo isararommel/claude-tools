@@ -98,6 +98,19 @@ verloren gegangen; (g) **`clear_session` „self“ scheitert im Auto-Modus:** e
 (Klassifizierer konnte nicht prüfen), zweiter Aufruf als „dangerous“ abgelehnt; Abhilfe evtl. Allow-Regel für
 `mcp__ccd_session_mgmt__clear_session` – **Entscheidung der Inhaberin**; welcher Hook ergänzt, ist zu klären (Opus).
 
+### CQ. Code-Qualität je Sprache (Normen nach v23) *(Zustimmung der Inhaberin zur Normänderung 07.12.; Branch `paket-cq`, Worktree `.claude/worktrees/cq`; **Plan freigegeben 07.12., Umsetzung läuft**)* — Modell: Opus (Kern, Abnahme), Sonnet (Web-Prüfung), mistral-team (Sets, Vorlagen, Tests)
+
+Plan: [docs/plaene/code-qualitaet-plan.md](docs/plaene/code-qualitaet-plan.md) (Advisor vorab befragt). Kurz: eine neue
+Norm **N12-QUALITAETSTOR** (fix nach jedem Edit, `make check` vor „fertig“, keine neuen Unterdrückungen ohne Begründung,
+Manifeste/Lockfiles/Linter-Konfiguration nur mit Freigabe), N05 um Lockfiles und Liste neuer Abhängigkeiten erweitert,
+Sprach-Sets (Python, TS/TSX, Browser, Shell, Swift, SQL) als Daten in `normen/qualitaet/`, ein Unterbefehl
+`normen.py qualitaet fix|check` hinter `make fix`/`make check`, Hooks für Claude (PostToolUse/Stop), Vibe
+(post_tool/post_agent), Gemini CLI nur als (V)-Vorlage; agy hat keine Hooks → Abnahme über `stop`.
+**Reihenfolge:** erst nach dem Merge von v23 (TS) rebasen und Versionsnummer festlegen.
+**Entscheidungen 07.12.** (Abschnitt 8 des Plans): Werkzeug-Vorschlag von Claude; fehlendes Werkzeug = Fehler; neue
+Abhängigkeiten = Hinweis; Gemini nur beschreiben; Aktivierung in claude-tools = Folgepaket; prek/jscpd/Opengrep kommen
+mit; S11-Grenze 8500 Byte; Makefile ungeschützt. Bis zum v23-Merge nur Code, Sets, Tests (nicht normen.toml/Ablauf/CHANGELOG).
+
 ### A2. agy-Freigaben: Nacharbeiten — Modell: Opus (Freigaben, Sicherheit)
 
 Paket A ist gemergt (PR #19, Bericht `docs/plaene/agy-freigaben-spike.md`). Entscheidungen der Inhaberin 18.11.:

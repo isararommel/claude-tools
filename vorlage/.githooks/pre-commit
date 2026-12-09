@@ -2,4 +2,6 @@
 # Agenten-Normen: prüft die vorgemerkten Änderungen. Umgehen nur bewusst durch die Inhaberin: git commit --no-verify
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
-exec python3 normen/normen.py pruefen --staged
+python3 normen/normen.py pruefen --staged
+# Qualitätstor (N12): nur mit [qualitaet].sprachen aktiv, sonst sofort grün
+exec python3 normen/normen.py qualitaet check
