@@ -187,6 +187,16 @@ am 08.12.2026 abgefragt.
 
 ## 10. Fragen an die Inhaberin (mit Empfehlung)
 
+**Entschieden am 08.12.2026:**
+- Die Inhaberin hat alle sieben Empfehlungen übernommen. Start mit DOK-0.
+- Freigegeben sind die Pakete für DOK-0: zensical, mkdocs, mkdocs-material, mkdocstrings, mkdocstrings-python und
+  pagefind. Sie werden nur in einer Wegwerf-Umgebung installiert.
+- Pilot 2 ist noch zu benennen.
+- DOK-0 ist erledigt (09.12.2026). Der Generator ist **Zensical**, Messprotokoll: [dok-0/messprotokoll.md](dok-0/messprotokoll.md).
+  `show_source: false` ist Pflicht. pagefind und Material entfallen.
+- Nächstes Paket ist DOK-1 (Export mit Sperrfilter und Ausgabeprüfung, Fixture als Testfall). Opus schreibt es, der
+  Advisor prüft vorher.
+
 1. **Plattform:** Statische Site, Generator erst nach Prototyp DOK-0. Empfehlung: **ja**, zuerst Zensical, Rückfall
    MkDocs 1.6.1 + Material (gepinnt, Umzug bis 05/2027). MkDocs Material als Dauerlösung ist nicht mehr zu empfehlen.
 2. **Lieferweg:** Ein Einspielskript mit eingebetteter Nutzlast, das du auf dem Server startest. Empfehlung: **ja**.
