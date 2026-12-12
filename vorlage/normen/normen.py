@@ -3964,10 +3964,21 @@ def _q_aktiv(cfg: dict) -> bool:
     return bool(_q_projekt(cfg)["sprachen"])
 
 
+def _q_fremder_arbeitsbaum(rel: str) -> bool:
+    """rel liegt in einem eingebetteten Git-Arbeitsbaum (z. B. `.claude/worktrees/<name>`): seine Dateien gehören einer
+    anderen Sitzung mit eigenem Stand und eigener Konfiguration – nicht formatieren, nicht als eigene Konfiguration schützen."""
+    p = (ROOT / rel).parent
+    while p != ROOT and ROOT in p.parents:
+        if (p / ".git").exists():
+            return True
+        p = p.parent
+    return False
+
+
 def _q_konfig(cfg: dict, rel: str) -> bool:
     """rel passt auf [pfade].konfig (Vorgabe QUALITAET_KONFIG) – Schreibschutz nur bei aktivem Qualitätstor."""
     globs = cfg["projekt"].get("pfade", {}).get("konfig", QUALITAET_KONFIG)
-    return _q_aktiv(cfg) and any(passt(rel, g) for g in globs)
+    return _q_aktiv(cfg) and any(passt(rel, g) for g in globs) and not _q_fremder_arbeitsbaum(rel)
 
 
 def _q_einheiten(cfg: dict) -> list[dict]:
@@ -4160,8 +4171,8 @@ def cmd_qualitaet(a) -> int:
         # Immer über _rel (löst Symlinks und `..` auf): nur Dateien innerhalb des Projekts – sonst schriebe ein
         # Formatter (ruff format, shfmt -w) außerhalb, z. B. bei `../x.py` oder einem Symlink nach draußen.
         datei = _rel(a.datei, os.getcwd()) if a.datei else _q_hook_datei(data)
-        if not datei or not (ROOT / datei).is_file():
-            return 0  # außerhalb des Projekts, gelöscht oder unbekannt: nichts zu prüfen
+        if not datei or not (ROOT / datei).is_file() or _q_fremder_arbeitsbaum(datei):
+            return 0  # außerhalb des Projekts, in einem fremden Arbeitsbaum, gelöscht oder unbekannt: nichts zu prüfen
     try:
         befunde = _q_lauf(cfg, a.aktion, datei)
     except (ValueError, OSError, tomllib.TOMLDecodeError) as e:

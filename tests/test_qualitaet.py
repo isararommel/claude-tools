@@ -283,6 +283,18 @@ def test_pfade_und_platzhalter(t):
     c, o = lauf(repo, env, "qualitaet", "fix", "--werkzeug", "claude",
                 eingabe=json.dumps({"tool_input": {"file_path": str(repo / "link.py")}, "cwd": str(repo)}))
     check("fix Hook über Symlink nach draußen: nichts", c == 0 and o == "", o)
+    # CQ2: eingebetteter Arbeitsbaum einer anderen Sitzung (.claude/worktrees/x mit eigener .git-Datei)
+    fremd = repo / ".claude/worktrees/x"
+    fremd.mkdir(parents=True)
+    (fremd / ".git").write_text("gitdir: /irgendwo\n")
+    (fremd / "b.py").write_text("QFEHLERQ\n")
+    c, o = lauf(repo, env, "qualitaet", "fix", "--werkzeug", "claude",
+                eingabe=json.dumps({"tool_input": {"file_path": str(fremd / "b.py")}, "cwd": str(repo)}))
+    check("fix in fremdem Arbeitsbaum: nichts", c == 0 and o == "", o)
+    c, o = lauf(repo, env, "hook", "--rolle", "claude", "--werkzeug", "claude",
+                eingabe=json.dumps({"tool_name": "Edit", "tool_input": {"file_path": str(fremd / "pyproject.toml")},
+                                    "cwd": str(repo)}))
+    check("Schreibschutz nicht für fremden Arbeitsbaum", "N12" not in o, o)
 
 
 def test_frist_und_zaehler(t):
