@@ -2,8 +2,8 @@
 [quelle]
 name = "claude-tools"
 version = 25
-commit = "794d049"
-eingespielt_am = "2026-12-09"
+commit = "b08f08c"
+eingespielt_am = "2026-12-12"
 
 [dateien]
 "normen/normen.toml" = "416c6e2137d23aa1ebad8e67b739b3a3a9bf2975f0ae7256847fc6debcb64685"
