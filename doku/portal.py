@@ -378,7 +378,9 @@ def verboten_sammeln(repo: Path) -> tuple[Filter, Verboten]:
                     v.neu(k, quelle)
             if e.grund == "geheimnis":  # Werte wie `PW=Xk9q2LmZ` sind kürzer als eine Zeilenmarke
                 wert = kanon(re.split(r"[=:]", zeile, maxsplit=1)[-1], tags=False)
-                if MIN_WERT <= len(wert) and wert not in erlaubt_text:
+                # nur gemischte Werte: reine Wörter wie `production`/`localhost` (.env.example) wären Fehlalarme
+                gemischt = any(z.isdigit() for z in wert) and any(z.isalpha() for z in wert)
+                if MIN_WERT <= len(wert) and gemischt and wert not in erlaubt_text:
                     v.kurz.append((wert, quelle))
     return f, v
 

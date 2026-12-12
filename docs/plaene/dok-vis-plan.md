@@ -203,8 +203,14 @@ am 08.12.2026 abgefragt.
     Messlauf, Opus für die Umsetzung.
 - Nächstes Paket ist DOK-2 (Sammelskript und Referenz). `mistral-team` setzt um, Opus prüft. DOK-3 (Portal-Repository,
   Lieferweg) kann parallel laufen.
-  - **Pflicht für DOK-2:** Das Sammelskript baut nur aus `portal.py export`, setzt `show_source: false` fest und lässt
-    nach jedem Bau `portal.py pruefen` laufen. Funde brechen den Bau ab.
+  - **Pflicht für DOK-2:**
+    - Das Sammelskript baut nur aus `portal.py export`.
+    - Es setzt `show_source: false` fest.
+    - Nach jedem Bau lässt es `portal.py pruefen` laufen. Funde brechen den Bau ab.
+    - Es führt die HEAD-SHA aus dem Export mit und bricht ab, wenn sie bei der Prüfung abweicht.
+    - Jedes Repository bekommt seinen eigenen Site-Unterordner, und die Pfadprüfung gilt je Projekt. Das ist eine
+      Erweiterung von `pruefen`.
+    - `--ausfuehrlich` kommt nie in Bau-Protokolle.
 - Wunsch der Inhaberin vom 09.12.2026, gilt für die Planung von DOK-4 und VIS-3:
   - Vorher die öffentlichen Repositories `anthropics/claude-cookbooks` und `anthropics/claude-quickstarts` auf
     brauchbare Muster prüfen. Gemeint sind Tool-Use, Agenten-Vorlagen sowie Zusammenfassen und Klassifizieren, etwa

@@ -6,6 +6,8 @@
 # getrackte Geheimnis-Datei, ignorierte Datei, getrackte und zugleich ignorierte Datei (git add -f), Symlink in den
 # gesperrten Ordner, eine Zeile, die auch in einer erlaubten Datei steht (darf kein Fund sein).
 set -uo pipefail
+# Aus einem git-Hook gestartet, würden diese Variablen git auf das umgebende Repository lenken.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_COMMON_DIR
 
 ziel="${1:?Zielordner fehlt}"
 [ -e "$ziel" ] && { echo "Ziel existiert schon: $ziel" >&2; exit 1; }

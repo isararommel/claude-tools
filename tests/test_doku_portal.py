@@ -18,6 +18,10 @@ sys.path.insert(0, str(WURZEL / "doku"))
 portal = importlib.import_module("portal")
 
 # Git von der Umgebung entkoppeln (globale Excludes, Signaturen, Hooks verändern sonst das Ergebnis).
+# Aus einem git-Hook gestartet, erben die Tests GIT_DIR/GIT_INDEX_FILE/GIT_WORK_TREE – die Fixture träfe sonst das
+# echte Repository. Deshalb alle GIT_* entfernen.
+for _k in [k for k in os.environ if k.startswith("GIT_")]:
+    del os.environ[_k]
 GIT_UMGEBUNG = {"GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1", "GIT_TERMINAL_PROMPT": "0"}
 os.environ.update(GIT_UMGEBUNG)
 
@@ -190,6 +194,10 @@ class ExportTest(Basis):
         self.assertFalse(ziel.exists())
 
     def test_ziel_existiert_oder_liegt_im_repo(self):
+        r = cli("export", self.repo, self.tmp / "fehlt" / "export")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("Elternordner fehlt", r.stderr)
+        self.assertFalse((self.tmp / "fehlt").exists())
         (self.tmp / "export").mkdir()
         self.assertEqual(self.export()[1].returncode, 2)
         r = cli("export", self.repo, self.repo / "docs" / "export")
@@ -358,6 +366,11 @@ class PruefenTest(Basis):
         self.assertEqual(r.returncode, 1, r.stdout)
         self.assertIn("enthält Text aus fx:zugang.secret", r.stdout)
         self.assertNotIn("Xk9q2LmZ", r.stdout + r.stderr)
+
+    def test_kurze_wortwerte_kein_fund(self):
+        self.zusatz(".env.example", "MODE=production\nHOST=localhost\n")
+        (self.site / "w.html").write_text("<p>Läuft in production auf localhost.</p>", encoding="utf-8")
+        self.assertEqual(self.pruefen().returncode, 0)
 
     def test_pfadregel_ganze_segmente(self):
         ok = self.site / "referenz" / "rechenwerk" / "interner_cache" / "index.html"

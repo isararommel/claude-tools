@@ -22,7 +22,7 @@ kommt nicht:
 | `sperrliste` | `normen/projekt.toml` selbst, weil sie die Namen gesperrter Ordner nennt |
 | `symlink`, `submodul` | Links und Submodule |
 | `geheimnis` | Geheimnis-Muster aus `[pfade].geheimnisse` plus eine feste Grundliste, ohne Groß-/Kleinschreibung; ein Muster mit `/` am Ende (`zugang/`) trifft Ordner |
-| `ignoriert` | Dateien aus HEAD, die `.gitignore` trifft (`git check-ignore --no-index`, also nach HEAD, nicht nach dem Index) |
+| `ignoriert` | Dateien aus HEAD, die eine Ignorier-Regel trifft (`git check-ignore --no-index` auf die HEAD-Pfade, nicht nach dem Index). Die Regeln stammen aus der `.gitignore` des Arbeitsbaums und den globalen Excludes des Rechners; das Ergebnis hängt also davon ab, und zusätzliche Regeln schließen nur mehr aus. |
 
 **Sperrlisten** werden aus `normen/projekt.toml` in HEAD **und** im Arbeitsbaum gelesen und vereinigt; es gilt die
 strengere.
@@ -57,7 +57,8 @@ Die Prüfung berechnet die Filter je `--repo` neu und meldet jeden dieser Funde 
   - Verglichen werden mehrere Formen: mit und ohne Tag-Entfernung und mit Tags vor oder nach dem JSON-Dekodieren.
     So fallen auch Zeilen wie `a < b > c` auf, die als `&lt;`/`&gt;` gerendert werden.
   - Nur Zeilen ab 16 solchen Zeichen zählen.
-  - Aus Geheimnis-Dateien zählen zusätzlich Werte nach `=` oder `:` ab 8 Zeichen.
+  - Aus Geheimnis-Dateien zählen zusätzlich Werte nach `=` oder `:` ab 8 Zeichen, wenn sie Buchstaben und Ziffern
+    mischen. Reine Wörter wie `production` aus einer `.env.example` zählen nicht.
   - Zeilen, die auch in exportierten Dateien stehen (Lizenzkopf, Importe), sind kein Fund.
   - `.gz` und `objects.inv` werden vorher entpackt.
 - **Schlüsselformen:** privater PEM-Schlüssel, Token oder Schlüssel von GitHub, AWS, Anthropic, Slack, OpenAI
@@ -83,6 +84,11 @@ Ausgegeben werden nur Fundstellen (Site-Datei, Grund, Quellpfad), nie der gefund
 - **Pfadnennungen im Fließtext:** Namen gesperrter Ordner in Links oder Text werden nicht gesucht, nur Site-Pfade und
   Inhalte.
 - **Base64 und `data:`-URIs** werden nicht dekodiert.
+- **Mehrere Projekte in einer Site:** Sperrlisten und erlaubte Zeilen aller `--repo` gelten für die ganze Site. Sperrt
+  Projekt A `daten/`, ist eine erlaubte Seite `daten/` von Projekt B ein Fund. DOK-2 ordnet dafür jedem Repository
+  seinen Site-Unterordner zu.
+- **Commit:** `pruefen` rechnet mit dem aktuellen HEAD jedes Repositorys. DOK-2 führt die SHA aus dem Export mit und
+  bricht ab, wenn sie abweicht.
 - **Speicher:** Alle Blobs eines Commits werden auf einmal gelesen. Für einige Dutzend Projekte üblicher Größe reicht
   das. Bei großen getrackten Forschungsdaten (GB-Bereich) müsste das Lesen als Strom mit Größengrenze erfolgen
   (Folgeaufgabe).
