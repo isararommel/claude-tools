@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentur</title>
+<style>
+  :root {
+    --papier: #f4efe6; --tinte: #2b2a33; --leise: #6f6a75; --karte: #ebe4d7;
+    --arbeitet: #3f8f6b; --wartet: #e0862f; --bereit: #5a77b8; --fehler: #c8443c; --beendet: #a39e98;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --papier: #1f1d24; --tinte: #ece6dc; --leise: #a49eaa; --karte: #2b2832; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--papier); color: var(--tinte); }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 1.5rem; padding: 1rem 1.5rem .5rem; }
+  h1 { font-size: 1.35rem; margin: 0; letter-spacing: .02em; }
+  .zahlen { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .zahl { display: inline-flex; align-items: center; gap: .35rem; color: var(--leise); }
+  .zahl b { color: var(--tinte); font-variant-numeric: tabular-nums; }
+  .punkt { width: .65rem; height: .65rem; border-radius: 50%; display: inline-block; flex: none; }
+  .verbindung { margin-left: auto; font-size: .85rem; color: var(--leise); }
+  .verbindung.weg { color: var(--fehler); font-weight: 600; }
+  .buehne { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 1rem; padding: 0 1.5rem; align-items: start; }
+  @media (max-width: 900px) { .buehne { grid-template-columns: 1fr; } }
+  #gebaeude { background: radial-gradient(ellipse at 50% 40%, #2a2733 0%, #16151b 75%); border-radius: 16px; padding: .5rem; min-height: 320px; }
+  #gebaeude svg { display: block; width: 100%; height: auto; max-height: 76vh; margin: 0 auto; }
+  #gebaeude .leer { color: #a49eaa; }
+  .schrift { font: 600 10px system-ui, sans-serif; fill: #e9e4f0; paint-order: stroke; stroke: #16151b; stroke-width: 3px; }
+  .abteilung { font: 700 10px system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; fill: #9d97a8; }
+  .namensschild text { font-family: system-ui, sans-serif; font-weight: 600; }
+  #seite { display: grid; gap: 1rem; }
+  #seite section { background: var(--karte); border-radius: 12px; padding: .6rem .8rem .7rem; }
+  #seite h2 { font-size: .9rem; margin: 0 0 .4rem; display: flex; align-items: center; gap: .4rem; }
+  .marke { background: var(--wartet); color: #fff; border-radius: 999px; padding: 0 .45rem; font-size: .75rem; }
+  .freigabe { border-left: 3px solid var(--wartet); padding: .25rem .5rem; margin-bottom: .35rem; font-size: .8rem; background: color-mix(in srgb, var(--wartet) 8%, transparent); border-radius: 4px; }
+  .freigabe b, .eintrag b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .freigabe span, .eintrag span { color: var(--leise); }
+  .verlauf { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; max-height: 46vh; overflow: auto; }
+  .eintrag { font-size: .78rem; padding: .3rem .5rem; border-radius: 6px; background: color-mix(in srgb, var(--papier) 60%, transparent); }
+  .eintrag.wartet { background: color-mix(in srgb, var(--wartet) 14%, transparent); }
+  .eintrag.fehler { background: color-mix(in srgb, var(--fehler) 16%, transparent); }
+  .ruhig { color: var(--leise); font-size: .8rem; }
+  #listen { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; padding: .5rem 1.5rem 2rem; align-items: start; }
+  .karte { background: var(--karte); border-radius: 12px; border-top: 5px solid var(--farbe); padding: .5rem .8rem .7rem; }
+  .karte.ruft { box-shadow: 0 0 0 3px var(--wartet); }
+  .karte h2 { font-size: .95rem; margin: 0 0 .3rem; display: flex; justify-content: space-between; gap: .5rem; }
+  .karte h2 small { color: var(--leise); font-weight: 400; font-size: .75rem; }
+  .liste { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
+  .liste li { display: grid; grid-template-columns: 1.3rem 1fr auto; gap: 0 .5rem; align-items: baseline; font-size: .8rem; }
+  .nr { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--leise); }
+  .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .zeit { color: var(--leise); font-size: .72rem; white-space: nowrap; }
+  .tun { grid-column: 2 / -1; color: var(--leise); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .liste li.beendet { opacity: .5; }
+  .leer { text-align: center; color: var(--leise); padding: 4rem 1rem; }
+  .leer code { background: var(--karte); padding: .1rem .35rem; border-radius: 4px; }
+
+  /* animation */
+  .figur.arbeitet { animation: wippen .5s ease-in-out infinite alternate; }
+  @keyframes wippen { to { transform: translateY(-1.2px); } }
+  .schirm.arbeitet { animation: flimmern 1.4s steps(2) infinite; }
+  @keyframes flimmern { 50% { opacity: .82; } }
+  .blase { animation: pochen 1.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+  @keyframes pochen { 50% { transform: scale(1.15); } }
+  .dampf { animation: steigen 2.4s ease-in infinite; opacity: 0; }
+  .dampf.zwei { animation-delay: 1.2s; }
+  @keyframes steigen { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: .7; } 100% { opacity: 0; transform: translateY(-10px); } }
+  .rauch { animation: steigen 1.6s ease-out infinite; }
+  .markierung.wartet { animation: leuchten 1.2s ease-in-out infinite alternate; }
+  @keyframes leuchten { from { opacity: .35; } to { opacity: .8; } }
+  .bote-koerper { animation: laufen .3s ease-in-out infinite alternate; }
+  @keyframes laufen { to { transform: translateY(-2px); } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Agentur</h1>
+  <div class="zahlen" id="zahlen"></div>
+  <div class="verbindung" id="verbindung">verbinde …</div>
+</header>
+<div class="buehne">
+  <div id="gebaeude"></div>
+  <aside id="seite">
+    <section><h2>Wartet auf dich <span class="marke" id="anzahl-wartet">0</span></h2><div id="freigaben"></div></section>
+    <section><h2>Aktivität</h2><ol class="verlauf" id="verlauf"></ol></section>
+  </aside>
+</div>
+<div id="listen"></div>
+<script>
+"use strict";
+const ZUSTAENDE = {
+  arbeitet: "arbeitet", wartet: "wartet auf dich", bereit: "bereit", fehler: "Fehler", beendet: "beendet",
+};
+const RANG = { wartet: 0, fehler: 1, arbeitet: 2, bereit: 3, beendet: 4 };
+const NS = "http://www.w3.org/2000/svg";
+// Isometric projection: world units (x right-down, y left-down, z up) to screen pixels.
+const S = 13, COS = Math.cos(Math.PI / 6), ZELLE = 4, SPALTEN = 3;
+const GLAS = "#9fd3ea", GLASATTR = { opacity: .32 };
+const AUSSENWAND = 3.2, INNENWAND = 1.0, FRONTWAND = .5, FLUR = 2.6, HAUPTFLUR = 2.6, TUER = 1.4;
+const BOTE_PX_PRO_S = 90;
+let stand = null;
+let uhrVersatz = 0;
+let plan = null;            // last floor plan: office key -> geometry, for couriers
+let bekannteHelfer = null;  // Map helper id -> {art, raum} from the previous snapshot
+
+function el(tag, attrs = {}, kinder = []) {
+  const knoten = tag.startsWith("svg:") ? document.createElementNS(NS, tag.slice(4)) : document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "text") knoten.textContent = v; else knoten.setAttribute(k, v);
+  }
+  for (const kind of kinder) knoten.append(kind);
+  return knoten;
+}
+const s = (tag, attrs, kinder) => el("svg:" + tag, attrs, kinder);
+
+function hash(text, mod) {
+  let h = 7;
+  for (const z of text) h = (h * 31 + z.codePointAt(0)) % 100003;
+  return h % mod;
+}
+const farbeVon = (text) => `hsl(${hash(text, 360)} 45% 55%)`;
+const hautVon = (text) => ["#f1c7a5", "#d9a37c", "#a8714d", "#7a4b31", "#f5d6bd"][hash(text, 5)];
+const haarVon = (text) => ["#3a2d2a", "#6b4a2b", "#c9a15a", "#2a2a35", "#8c3b2a", "#9a9590"][hash(text + "h", 6)];
+const dunkler = (farbe, anteil) => `color-mix(in srgb, ${farbe}, black ${anteil}%)`;
+
+function iso(x, y, z = 0) {
+  return [(x - y) * COS * S, ((x + y) / 2 - z) * S];
+}
+const punkte = (...ecken) => ecken.map((e) => iso(...e).map((v) => v.toFixed(1)).join(",")).join(" ");
+const flaeche = (x, y, b, t, attrs) => s("polygon", { points: punkte([x, y, 0], [x + b, y, 0], [x + b, y + t, 0], [x, y + t, 0]), ...attrs });
+
+// A box with its three visible faces: top, front-left (y max), front-right (x max).
+function quader(x, y, z, b, t, h, farbe, attrs = {}) {
+  const g = s("g", attrs);
+  g.append(s("polygon", { points: punkte([x, y + t, z], [x + b, y + t, z], [x + b, y + t, z + h], [x, y + t, z + h]), fill: dunkler(farbe, 18) }));
+  g.append(s("polygon", { points: punkte([x + b, y, z], [x + b, y + t, z], [x + b, y + t, z + h], [x + b, y, z + h]), fill: dunkler(farbe, 32) }));
+  g.append(s("polygon", { points: punkte([x, y, z + h], [x + b, y, z + h], [x + b, y + t, z + h], [x, y + t, z + h]), fill: farbe }));
+  return g;
+}
+
+function dauer(sekunden) {
+  if (sekunden < 60) return "gerade eben";
+  const m = Math.floor(sekunden / 60);
+  if (m < 60) return `seit ${m} min`;
+  const h = Math.floor(m / 60);
+  return h < 24 ? `seit ${h} h ${m % 60} min` : `seit ${Math.floor(h / 24)} Tagen`;
+}
+
+function blase(x, y, z, farbe, zeichen) {
+  const [px, py] = iso(x, y, z);
+  const g = s("g", { class: "blase" });
+  g.append(s("rect", { x: px - 9, y: py - 22, width: 18, height: 16, rx: 6, fill: farbe }));
+  g.append(s("path", { d: `M${px - 2} ${py - 7} l2 6 l3 -6z`, fill: farbe }));
+  g.append(s("text", { x: px, y: py - 10, "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: "#fff", text: zeichen }));
+  return g;
+}
+
+// Seated people face their monitor, so the viewer sees the back of the head; standing ones face the viewer.
+function person(x, y, z, id, farbe, klasse, vonVorn) {
+  const g = s("g", { class: `figur ${klasse}` });
+  g.append(quader(x, y, z, .62, .5, .85, farbe));
+  const [kx, ky] = iso(x + .31, y + .25, z + 1.18);
+  const r = .36 * S;
+  if (vonVorn) {
+    g.append(s("circle", { cx: kx, cy: ky, r, fill: hautVon(id) }));
+    g.append(s("path", { d: `M${kx - r} ${ky - 1} a${r} ${r} 0 0 1 ${2 * r} 0 q${-r} ${-.15 * S} ${-2 * r} 0z`, fill: haarVon(id) }));
+  } else {
+    g.append(s("circle", { cx: kx, cy: ky, r, fill: haarVon(id) }));
+    g.append(s("ellipse", { cx: kx - r * .9, cy: ky + 1, rx: 1.6, ry: 2.6, fill: hautVon(id) }));
+  }
+  return g;
+}
+
+// One workplace in a 4x4 cell; platz = {id, nr, zustand, titel, farbe}.
+function tisch(platz, ox, oy) {
+  const z = platz.zustand;
+  const g = s("g", { opacity: z === "beendet" ? .45 : 1 });
+  g.append(s("title", { text: `${platz.nr}. ${platz.titel} – ${ZUSTAENDE[z] || z}` }));
+  const X = (v) => ox + v, Y = (v) => oy + v;
+  const statusFarbe = `var(--${z})`;
+  g.append(s("polygon", { class: `markierung ${z}`, points: punkte([X(.3), Y(.3), 0], [X(3.7), Y(.3), 0], [X(3.7), Y(3.7), 0], [X(.3), Y(3.7), 0]), fill: statusFarbe, opacity: z === "wartet" ? .6 : .16 }));
+  const holz = "#9a7653";
+  for (const [lx, ly] of [[.6, .6], [3.25, .6], [.6, 1.65], [3.25, 1.65]]) g.append(quader(X(lx), Y(ly), 0, .15, .15, 1, dunkler(holz, 10)));
+  g.append(quader(X(.5), Y(.5), 1, 3, 1.4, .14, holz));
+  g.append(quader(X(1.9), Y(.8), 1.14, .2, .2, .3, "#3b3842"));
+  g.append(quader(X(1.2), Y(.75), 1.44, 1.6, .12, 1, "#3b3842"));
+  const schirm = { fehler: "#f08c84", arbeitet: "#a8e0c4", wartet: "#f4c99b", beendet: "#55505a" }[z] || "#c9d2e6";
+  g.append(s("polygon", { class: `schirm ${z}`, points: punkte([X(1.3), Y(.87), 1.52], [X(2.7), Y(.87), 1.52], [X(2.7), Y(.87), 2.36], [X(1.3), Y(.87), 2.36]), fill: schirm }));
+  if (z === "arbeitet") {
+    for (let i = 0; i < 3; i++) {
+      const laenge = .4 + ((platz.nr + i * 3) % 5) * .15;
+      g.append(s("polyline", { points: punkte([X(1.45), Y(.87), 2.2 - i * .22], [X(1.45 + laenge), Y(.87), 2.2 - i * .22]), stroke: "#2f7a57", "stroke-width": 1.4 }));
+    }
+  }
+  g.append(quader(X(1.4), Y(1.3), 1.14, 1.2, .35, .05, "#5d5866"));
+  if (z === "bereit") {
+    g.append(quader(X(2.95), Y(1.2), 1.14, .25, .25, .3, "#f4efe6"));
+    const [dx, dy] = iso(X(3.07), Y(1.32), 1.5);
+    g.append(s("path", { class: "dampf", d: `M${dx - 2} ${dy} q-2 -4 1 -8`, stroke: "#a39e98", fill: "none" }));
+    g.append(s("path", { class: "dampf zwei", d: `M${dx + 2} ${dy} q2 -4 -1 -8`, stroke: "#a39e98", fill: "none" }));
+  }
+  if (z === "fehler") {
+    const [rx, ry] = iso(X(2), Y(.8), 2.7);
+    g.append(s("circle", { class: "rauch", cx: rx, cy: ry, r: 4, fill: "#9c948f" }));
+  }
+  const stuhl = "#4c4756";
+  g.append(quader(X(1.92), Y(2.45), 0, .16, .16, .55, stuhl));
+  g.append(quader(X(1.55), Y(2.1), .55, .9, .85, .14, stuhl));
+  if (z === "wartet") {
+    g.append(person(X(3.05), Y(2.3), 0, platz.id, platz.farbe, "wartet", true));
+    const [hx, hy] = iso(X(3.6), Y(2.55), 1.0);
+    g.append(s("line", { x1: hx, y1: hy, x2: hx + 3, y2: hy - 12, stroke: hautVon(platz.id), "stroke-width": 3, "stroke-linecap": "round" }));
+    g.append(blase(X(3.36), Y(2.55), 1.9, "#e0862f", "?"));
+  } else if (z !== "beendet") {
+    g.append(person(X(1.69), Y(2.25), .69, platz.id, platz.farbe, z, false));
+    if (z === "fehler") g.append(blase(X(2), Y(2.5), 2.4, "#c8443c", "!"));
+  }
+  g.append(quader(X(1.55), Y(2.95), .69, .9, .12, .75, dunkler(stuhl, 5)));
+  const [nx, ny] = iso(X(3.6), Y(3.5), FRONTWAND + .4);
+  g.append(s("circle", { cx: nx, cy: ny, r: 7, fill: statusFarbe }));
+  g.append(s("text", { x: nx, y: ny + 3.5, "text-anchor": "middle", "font-size": 9, "font-weight": 700, fill: "#fff", text: String(platz.nr) }));
+  return g;
+}
+
+// Group the snapshot into departments and offices. Sub-agents get their own team offices.
+function organigramm(sitzungen) {
+  const raeume = new Map();
+  const raum = (key, name, abteilung) => {
+    if (!raeume.has(key)) raeume.set(key, { key, name, abteilung, plaetze: [] });
+    return raeume.get(key);
+  };
+  for (const sitzung of sitzungen) {
+    const abteilung = sitzung.raum.startsWith("qs-") ? "qs" : "projekte";
+    raum(sitzung.raum, sitzung.raum_name, abteilung).plaetze.push({
+      id: sitzung.id, zustand: sitzung.zustand, titel: sitzung.titel || "neue Sitzung", farbe: farbeVon(sitzung.raum),
+      taetigkeit: sitzung.taetigkeit, seit: sitzung.seit, helfer: sitzung.helfer.length,
+    });
+    for (const helfer of sitzung.helfer) {
+      raum("team-" + helfer.art, helfer.art, "teams").plaetze.push({
+        id: helfer.id, zustand: "arbeitet", titel: `für ${sitzung.raum_name}: ${sitzung.titel || "Sitzung"}`,
+        farbe: farbeVon("team-" + helfer.art), taetigkeit: "Zuarbeit", seit: sitzung.letzte, helfer: 0,
+      });
+    }
+  }
+  const abteilungen = [
+    { key: "projekte", name: "Projekte" },
+    { key: "teams", name: "Teams und Zuarbeit" },
+    { key: "qs", name: "Qualitätssicherung" },
+  ];
+  for (const a of abteilungen) {
+    a.raeume = [...raeume.values()].filter((r) => r.abteilung === a.key).sort((x, y) => x.name.localeCompare(y.name, "de"));
+    for (const r of a.raeume) r.plaetze.forEach((p, i) => { p.nr = i + 1; });
+  }
+  return abteilungen.filter((a) => a.raeume.length);
+}
+
+// Floor plan: departments are rows, each with a corridor in front; a main corridor on the left joins them.
+function grundriss(abteilungen) {
+  const raeume = new Map();
+  let y = 0, breite = 0;
+  const reihen = [];
+  for (const a of abteilungen) {
+    let x = 0, tiefe = ZELLE;
+    for (const r of a.raeume) {
+      const n = Math.max(1, r.plaetze.length);
+      const b = Math.min(SPALTEN, n) * ZELLE, t = Math.ceil(n / SPALTEN) * ZELLE;
+      raeume.set(r.key, { raum: r, x, y, b, t, tuerX: x + 1 + TUER / 2 });
+      x += b + .3;
+      tiefe = Math.max(tiefe, t);
+    }
+    reihen.push({ abteilung: a, y, tiefe, breite: x - .3, flurY: y + tiefe + FLUR / 2 });
+    for (const r of a.raeume) raeume.get(r.key).flurY = y + tiefe + FLUR / 2;
+    for (const r of a.raeume) raeume.get(r.key).reiheTiefe = tiefe;
+    breite = Math.max(breite, x - .3);
+    y += tiefe + FLUR;
+  }
+  return { reihen, raeume, breite, tiefe: y };
+}
+
+// Text lying flat on the floor, running along the world x axis or back along the y axis.
+function bodenschrift(x, y, achse, klasse, text) {
+  const [px, py] = iso(x, y, 0);
+  const matrix = achse === "x" ? `matrix(${COS} .5 ${-COS} .5 ${px} ${py})` : `matrix(${COS} -.5 ${COS} .5 ${px} ${py})`;
+  return s("text", { class: klasse, transform: matrix, x: 0, y: 0, text });
+}
+
+function wandMitTuer(x, y, b, h, tuerX, farbe, attrs) {
+  const g = s("g");
+  const links = tuerX - TUER / 2 - x, rechts = x + b - (tuerX + TUER / 2);
+  if (links > 0) g.append(quader(x, y, 0, links, .15, h, farbe, attrs));
+  if (rechts > 0) g.append(quader(tuerX + TUER / 2, y, 0, rechts, .15, h, farbe, attrs));
+  return g;
+}
+
+// Name tag floating above a workplace, like a badge on a lanyard.
+function schildchen(platz, ox, oy) {
+  const z = platz.zustand;
+  if (z === "beendet") return null;
+  const text = z === "wartet" ? "Braucht dein OK" : z === "fehler" ? "Gestoppt" : kuerzen(platz.titel, 18);
+  const hoehe = z === "wartet" ? 3.4 : 2.9;
+  const [px, py] = iso(ox + 2.2, oy + 2.6, hoehe);
+  const breite = text.length * 4.4 + 9;
+  const farbe = { wartet: "#e0862f", fehler: "#c8443c" }[z] || "rgba(20,19,26,.82)";
+  const g = s("g", { class: "namensschild" });
+  g.append(s("rect", { x: px - breite / 2, y: py - 19, width: breite, height: 12, rx: 3.5, fill: farbe, stroke: "rgba(255,255,255,.25)", "stroke-width": .8 }));
+  g.append(s("text", { x: px, y: py - 10.3, "text-anchor": "middle", "font-size": 7.5, fill: "#f4f1f8", text }));
+  return g;
+}
+
+const kuerzen = (text, n) => (text.length > n ? text.slice(0, n - 1) + "…" : text);
+
+function zeichneGebaeude(abteilungen) {
+  const g = grundriss(abteilungen);
+  const bau = s("g");
+  const schilder = [];
+  bau.append(s("defs", {}, [s("filter", { id: "leuchten", x: "-20%", y: "-20%", width: "140%", height: "140%" }, [s("feGaussianBlur", { stdDeviation: 3 })])]));
+  // floors: main corridor, department corridors, office tiles
+  const teppich = "#36323e";
+  bau.append(flaeche(-HAUPTFLUR, 0, HAUPTFLUR, g.tiefe, { fill: teppich }));
+  for (const reihe of g.reihen) bau.append(flaeche(0, reihe.y + reihe.tiefe, Math.max(reihe.breite, 1), FLUR, { fill: teppich }));
+  for (const r of g.raeume.values()) {
+    bau.append(flaeche(r.x, r.y, r.b, r.reiheTiefe, { fill: "#5b4f45" }));
+    for (let i = 1; i < r.b; i++) bau.append(s("polyline", { points: punkte([r.x + i, r.y, 0], [r.x + i, r.y + r.reiheTiefe, 0]), stroke: "#66584c", "stroke-width": .6 }));
+    for (let j = 1; j < r.reiheTiefe; j++) bau.append(s("polyline", { points: punkte([r.x, r.y + j, 0], [r.x + r.b, r.y + j, 0]), stroke: "#66584c", "stroke-width": .6 }));
+  }
+  // outer walls: back and left, full height
+  const wand = "#3f3a48";
+  bau.append(s("polygon", { points: punkte([-HAUPTFLUR, 0, 0], [g.breite, 0, 0], [g.breite, 0, AUSSENWAND], [-HAUPTFLUR, 0, AUSSENWAND]), fill: dunkler(wand, 6) }));
+  bau.append(s("polygon", { points: punkte([-HAUPTFLUR, 0, 0], [-HAUPTFLUR, g.tiefe, 0], [-HAUPTFLUR, g.tiefe, AUSSENWAND], [-HAUPTFLUR, 0, AUSSENWAND]), fill: dunkler(wand, 14) }));
+  for (let fx = 1; fx + 2 < g.breite; fx += 6) {
+    bau.append(s("polygon", { points: punkte([fx, 0, 1.4], [fx + 2, 0, 1.4], [fx + 2, 0, 2.5], [fx, 0, 2.5]), fill: "#22495c", stroke: "#7fb8d0", "stroke-width": 1.5 }));
+  }
+  // rows back to front
+  for (const reihe of g.reihen) {
+    const reiheRaeume = reihe.abteilung.raeume.map((r) => g.raeume.get(r.key));
+    for (const r of reiheRaeume) {
+      const farbe = farbeVon(r.raum.key);
+      // back wall of the office (low inside the building) with the office colour stripe
+      if (reihe.y > 0) bau.append(quader(r.x, r.y, 0, r.b, .15, INNENWAND, GLAS, GLASATTR));
+      const hoehe = reihe.y > 0 ? INNENWAND : AUSSENWAND;
+      bau.append(s("polygon", { points: punkte([r.x, r.y + .01, hoehe - .25], [r.x + r.b, r.y + .01, hoehe - .25], [r.x + r.b, r.y + .01, hoehe], [r.x, r.y + .01, hoehe]), fill: farbe }));
+      // left partition (low wall)
+      bau.append(quader(r.x - .3, r.y, 0, .3, r.reiheTiefe, INNENWAND, GLAS, GLASATTR));
+      const n = r.raum.plaetze.length;
+      r.raum.plaetze
+        .map((p, i) => ({ p, sp: i % SPALTEN, re: Math.floor(i / SPALTEN) }))
+        .sort((a, b) => (a.sp + a.re) - (b.sp + b.re) || a.sp - b.sp)
+        .forEach(({ p, sp, re }) => {
+          bau.append(tisch(p, r.x + sp * ZELLE, r.y + re * ZELLE));
+          const schild = schildchen(p, r.x + sp * ZELLE, r.y + re * ZELLE);
+          if (schild) schilder.push(schild);
+        });
+      // glowing outline: orange when someone waits for you, green while work is going on
+      const leuchte = r.raum.plaetze.some((p) => p.zustand === "wartet") ? "#f0a050"
+        : r.raum.plaetze.some((p) => p.zustand === "arbeitet") ? "#5fe0b0" : null;
+      if (leuchte) {
+        const umriss = punkte([r.x + .1, r.y + .1, 0], [r.x + r.b - .1, r.y + .1, 0], [r.x + r.b - .1, r.y + r.reiheTiefe - .1, 0], [r.x + .1, r.y + r.reiheTiefe - .1, 0]);
+        bau.append(s("polygon", { points: umriss, fill: "none", stroke: leuchte, "stroke-width": 5, opacity: .35, filter: "url(#leuchten)" }));
+        bau.append(s("polygon", { points: umriss, fill: "none", stroke: leuchte, "stroke-width": 1.2, opacity: .9 }));
+      }
+      if (!n) bau.append(quader(r.x + 1, r.y + 1, 0, .5, .5, .5, "#b46a4a"));
+      // front wall with door to the corridor
+      bau.append(wandMitTuer(r.x, r.y + r.reiheTiefe - .15, r.b, FRONTWAND, r.tuerX, GLAS, GLASATTR));
+      // door sign painted on the corridor floor in front of the office
+      const platz = Math.floor((r.b - .6) * S / 6.2);
+      const name = r.raum.name.length > platz ? r.raum.name.slice(0, platz - 1) + "…" : r.raum.name;
+      const schild = bodenschrift(r.x + .3, r.y + r.reiheTiefe + .55, "x", "schrift", name);
+      schild.append(s("title", { text: r.raum.name }));
+      bau.append(schild);
+    }
+  }
+  // department names last, painted in each corridor so no office hides them
+  for (const reihe of g.reihen) bau.append(bodenschrift(-HAUPTFLUR + .3, reihe.y + reihe.tiefe + FLUR - .45, "x", "abteilung", reihe.abteilung.name));
+  for (const schild of schilder) bau.append(schild);
+  return { bau, plan: g };
+}
+
+// Courier walking from one office door along the corridors to another office.
+function bote(boten, von, nach, farbe, papier) {
+  const weg = [[von.tuerX, von.y + von.reiheTiefe - .6], [von.tuerX, von.flurY]];
+  if (von.flurY !== nach.flurY) weg.push([-HAUPTFLUR / 2, von.flurY], [-HAUPTFLUR / 2, nach.flurY]);
+  weg.push([nach.tuerX, nach.flurY], [nach.tuerX, nach.y + nach.reiheTiefe - .6]);
+  const bildPunkte = weg.map(([x, y]) => iso(x, y, 0));
+  let laenge = 0;
+  for (let i = 1; i < bildPunkte.length; i++) laenge += Math.hypot(bildPunkte[i][0] - bildPunkte[i - 1][0], bildPunkte[i][1] - bildPunkte[i - 1][1]);
+  const dauerS = Math.max(2, laenge / BOTE_PX_PRO_S);
+  const g = s("g");
+  const koerper = s("g", { class: "bote-koerper" });
+  koerper.append(s("rect", { x: -4, y: -14, width: 8, height: 11, rx: 3, fill: farbe }));
+  koerper.append(s("circle", { cx: 0, cy: -18, r: 4, fill: "#f1c7a5" }));
+  koerper.append(s("rect", { x: 3, y: -13, width: 7, height: 9, fill: papier, stroke: "#8a8178", "stroke-width": .6 }));
+  g.append(s("ellipse", { cx: 0, cy: 0, rx: 5, ry: 2, fill: "rgba(0,0,0,.18)" }), koerper);
+  const bewegung = s("animateMotion", {
+    path: "M" + bildPunkte.map((p) => p.map((v) => v.toFixed(1)).join(" ")).join(" L"),
+    dur: `${dauerS.toFixed(2)}s`, fill: "freeze", begin: "indefinite",
+  });
+  g.append(bewegung);
+  boten.append(g);
+  bewegung.beginElement();
+  setTimeout(() => g.remove(), dauerS * 1000 + 400);
+}
+
+function schickeBoten(sitzungen, neuerPlan, boten) {
+  const jetzt = new Map();
+  for (const sitzung of sitzungen) for (const h of sitzung.helfer) jetzt.set(h.id, { art: h.art, raum: sitzung.raum });
+  if (bekannteHelfer && plan) {
+    for (const [id, h] of jetzt) {
+      if (bekannteHelfer.has(id)) continue;
+      const von = neuerPlan.raeume.get(h.raum), nach = neuerPlan.raeume.get("team-" + h.art);
+      if (von && nach) bote(boten, von, nach, farbeVon(h.raum), "#fffdf7");
+    }
+    for (const [id, h] of bekannteHelfer) {
+      if (jetzt.has(id)) continue;
+      const von = plan.raeume.get("team-" + h.art), nach = neuerPlan.raeume.get(h.raum);
+      if (von && nach) bote(boten, von, nach, farbeVon("team-" + h.art), "#c9ecd9");
+    }
+  }
+  bekannteHelfer = jetzt;
+}
+
+function zeichneListen(abteilungen, jetzt) {
+  const listen = document.getElementById("listen");
+  listen.replaceChildren();
+  for (const a of abteilungen) {
+    for (const r of a.raeume) {
+      const aktiv = r.plaetze.filter((p) => p.zustand !== "beendet").length;
+      const liste = el("ol", { class: "liste" });
+      for (const p of r.plaetze) {
+        const punkt = el("span", { class: "punkt" });
+        punkt.style.background = `var(--${p.zustand})`;
+        const helfer = p.helfer ? ` · ${p.helfer} Helfer` : "";
+        liste.append(el("li", { class: p.zustand, title: p.titel }, [
+          el("span", { class: "nr", text: String(p.nr) }),
+          el("span", { class: "name", text: p.titel }),
+          el("span", { class: "zeit", text: `${ZUSTAENDE[p.zustand]} ${dauer(jetzt - p.seit)}${helfer}` }),
+          el("span", { class: "tun" }, [punkt, " ", p.taetigkeit || ZUSTAENDE[p.zustand]]),
+        ]));
+      }
+      const karte = el("section", { class: "karte" + (r.plaetze.some((p) => p.zustand === "wartet") ? " ruft" : "") }, [
+        el("h2", {}, [r.name, el("small", { text: `${a.name} · ${aktiv} besetzt` })]), liste,
+      ]);
+      karte.style.setProperty("--farbe", farbeVon(r.key));
+      listen.append(karte);
+    }
+  }
+}
+
+function zeichneSeite(jetzt) {
+  const titelVon = new Map(stand.sitzungen.map((x) => [x.id, x.titel || x.raum_name]));
+  const wartend = stand.sitzungen.filter((x) => x.zustand === "wartet").sort((a, b) => a.seit - b.seit);
+  document.getElementById("anzahl-wartet").textContent = String(wartend.length);
+  const freigaben = document.getElementById("freigaben");
+  freigaben.replaceChildren(...(wartend.length ? wartend.map((x) => el("div", { class: "freigabe" }, [
+    el("b", { text: x.titel || "neue Sitzung" }),
+    el("span", { text: `${x.raum_name} · ${x.taetigkeit || "Rückfrage"} · ${dauer(jetzt - x.seit)}` }),
+  ])) : [el("div", { class: "ruhig", text: "Niemand wartet gerade." })]));
+  const verlauf = document.getElementById("verlauf");
+  verlauf.replaceChildren(...(stand.verlauf || []).map((e) => el("li", { class: `eintrag ${e.art}` }, [
+    el("b", { text: `${titelVon.get(e.sitzung) || e.titel || e.raum_name}` }),
+    el("span", { text: `${e.text} · ${e.raum_name} · ${dauer(jetzt - e.zeit).replace("seit ", "vor ")}` }),
+  ])));
+}
+
+function zeichne(neuerStand) {
+  if (!stand) return;
+  const jetzt = Date.now() / 1000 + uhrVersatz;
+  const zahlen = document.getElementById("zahlen");
+  zahlen.replaceChildren();
+  const zaehler = { arbeitet: 0, wartet: 0, bereit: 0, fehler: 0 };
+  for (const sitzung of stand.sitzungen) if (sitzung.zustand in zaehler) zaehler[sitzung.zustand]++;
+  for (const [zustand, anzahl] of Object.entries(zaehler)) {
+    const punkt = el("span", { class: "punkt" });
+    punkt.style.background = `var(--${zustand})`;
+    zahlen.append(el("span", { class: "zahl" }, [punkt, el("b", { text: String(anzahl) }), " " + ZUSTAENDE[zustand]]));
+  }
+  document.title = zaehler.wartet ? `(${zaehler.wartet}) wartet · Agentur` : "Agentur";
+  const abteilungen = organigramm(stand.sitzungen);
+  zeichneListen(abteilungen, jetzt);
+  zeichneSeite(jetzt);
+  if (!neuerStand) return;  // the clock only refreshes the lists, the building stays (couriers keep walking)
+  const gebaeude = document.getElementById("gebaeude");
+  if (!abteilungen.length) {
+    gebaeude.replaceChildren(el("div", { class: "leer" }, [
+      "Noch niemand in der Agentur. Sobald eine Claude-Code-Sitzung startet, bekommt sie hier einen Schreibtisch. ",
+      "Einrichtung: ", el("code", { text: "buero-ansicht/LIES-MICH.md" }),
+    ]));
+    plan = null;
+    bekannteHelfer = null;
+    return;
+  }
+  // one persistent SVG: the building layer is replaced, the courier layer keeps walking
+  let svg = gebaeude.querySelector("svg");
+  if (!svg) {
+    svg = s("svg", { role: "img", "aria-label": "Agentur" }, [s("g", { id: "bau" }), s("g", { id: "boten" })]);
+    gebaeude.replaceChildren(svg);
+  }
+  const neu = zeichneGebaeude(abteilungen);
+  neu.bau.setAttribute("id", "bau");
+  svg.querySelector("#bau").replaceWith(neu.bau);
+  const rahmen = neu.bau.getBBox();
+  svg.setAttribute("viewBox", `${rahmen.x - 12} ${rahmen.y - 12} ${rahmen.width + 24} ${rahmen.height + 24}`);
+  svg.style.maxWidth = `${(rahmen.width + 24) * 1.6}px`;
+  schickeBoten(stand.sitzungen, neu.plan, svg.querySelector("#boten"));
+  plan = neu.plan;
+}
+
+function verbinde() {
+  const anzeige = document.getElementById("verbindung");
+  const quelle = new EventSource("/strom");
+  quelle.onopen = () => { anzeige.textContent = "live"; anzeige.classList.remove("weg"); };
+  quelle.onmessage = (ereignis) => {
+    stand = JSON.parse(ereignis.data);
+    uhrVersatz = stand.jetzt - Date.now() / 1000;
+    zeichne(true);
+  };
+  quelle.onerror = () => { anzeige.textContent = "Dienst nicht erreichbar – verbinde neu …"; anzeige.classList.add("weg"); };
+}
+
+verbinde();
+// normen-ausnahme: S01-KEIN-POLLING – fragt nichts ab, zeichnet nur die „seit … min“-Angaben lokal neu; Daten kommen per SSE.
+setInterval(() => zeichne(false), 30000);
+</script>
+</body>
+</html>

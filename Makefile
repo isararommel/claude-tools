@@ -20,5 +20,6 @@ test:
 	python3 tests/test_qs_beauftragen.py
 	python3 tests/test_umstieg.py
 	python3 tests/test_selbst_mergen.py
+	python3 tests/test_buero_ansicht.py
 
 .PHONY: test

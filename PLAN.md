@@ -4,11 +4,9 @@
 hier alles, was eine frische Sitzung zum Weiterarbeiten braucht: Stand, nächste Aufgaben mit genug Einzelheiten, offene Fragen.
 Nach jeder erledigten Aufgabe wird diese Datei aktualisiert (abhaken, nächste Aufgabe ausformulieren) und mitcommittet.
 
-*Stand: 08.12.2026. **v24 (VL, eine Quelle `vorlage/`) gemergt** (PR #56), Hauptordner nachgezogen, angekündigt
-(9 Projektsitzungen). Offen aus VL: Ausweichpfad in der globalen `~/.claude/CLAUDE.md` auf `vorlage/docs/multi-ki-ablauf.md`
-(Freigabe der Inhaberin liegt vor, Änderung durch die Hauptsitzung). **In Arbeit: SL – S12 um Lebensende von
-Teilsitzungen** (Abschnitt SL unten; Besitz: Teilsitzung der Hauptsitzung, Branch `paket-sl`, Worktree
-`.claude/worktrees/vl`; Modell: Opus). Danach **DT** (Opus), **HD**; D2, E nach Entscheidung der Inhaberin; offen: A2 Punkte 4–6, G, H.*
+*Stand: 12.12.2026. **v24 (VL) gemergt** (PR #56), angekündigt. **SL (v25: Sitzungen mergen selbst, Lebensende von
+Teilsitzungen)** in PR #57 (Branch `paket-sl`, Worktree `.claude/worktrees/vl`, Besitz: Teilsitzung der Hauptsitzung).
+Danach **SK** (Skills),  **DT** (Opus), **HD**; D2, E nach Entscheidung der Inhaberin; offen: A2 Punkte 4–6, G, H.*
 
 ## Verweise
 
@@ -19,6 +17,7 @@ Teilsitzungen** (Abschnitt SL unten; Besitz: Teilsitzung der Hauptsitzung, Branc
 | [agenten-normen/](agenten-normen/LIES-MICH.md) | Quelle der Normen, Hooks, normen.py |
 | [vorlage/docs/multi-ki-ablauf.md](vorlage/docs/multi-ki-ablauf.md) | Ablauf mit mistral-team / gemini-analyst |
 | [NEUES-REPOSITORY.md](NEUES-REPOSITORY.md) | Neues Projekt einrichten |
+| [buero-ansicht/](buero-ansicht/LIES-MICH.md) | Live-Büroansicht aller lokalen Sitzungen (Hooks → lokaler Dienst → SSE); Einrichten der Hooks in `~/.claude/settings.json` macht die Inhaberin |
 | [docs/plaene/](docs/plaene/) | Entwürfe und Spikes (v6-Plan, v7-Entwurf, Sandbox-, Worktree-, Recherche-Spike) |
 | [archiv/PLAN-bis-2026-12-05.md](archiv/PLAN-bis-2026-12-05.md) | Erledigte Pakete, Messprotokolle, alte Entscheidungen (aus PLAN.md verschoben) |
 
@@ -182,7 +181,7 @@ Beobachtung `fragen` im Auto-Modus (ein `ask` des Hooks lief ohne Eingabe der In
   Vorlage `[review]` kritisch leer dokumentieren, einrichten.sh meldet „ergänzt“ ohne Änderung; rm-Probe in
   NEUES-REPOSITORY.md für Claude ungeeignet.
 
-### VL. Eine Quelle `vorlage/` (Normen v24) *(✅ umgesetzt 07.12., 08.12. auf v24 umnummeriert, ✅ gemergt 08.12., PR #56)* — Modell: Opus
+### VL. Eine Quelle `vorlage/` (Normen v24) *(✅ gemergt 08.12., PR #56; globaler Ausweichpfad geändert)* — Modell: Opus
 
 `agenten-normen/projekt/` + `multi-ki/projekt/` + `multi-ki/multi-ki-ablauf.md` → `vorlage/` (genau der Projektbaum),
 `multi-ki/benutzer/agents/` → `vorlage-benutzer/agents/`; eine `.claude/settings.json` (Normen-Skript ohne
@@ -222,6 +221,19 @@ lässt `normen.py merge` schon durch (keine allow-Regel nötig). Umsetzung: N11 
 `rollen.toml`-Kommentar, Ablauf (Review, §11), Test `test_selbst_mergen.py`. **Grenze:** Projekte, deren Merge auf
 Freigabe wartet, bekommen die Regel erst mit v25. Offen (nicht im Repository): globale `~/.claude/CLAUDE.md`
 („Freigaben bei Isara“) passt nicht ganz zum Selbst-Mergen – Hauptsitzung/Inhaberin.
+
+### SK. Normabläufe als Skills statt CLAUDE.md-Text *(Wunsch der Inhaberin 09.12.)* — Modell: Opus (Plan, Schnittstellen), Umsetzung Sonnet/mistral-team
+
+Ziel: Wiederkehrende Abläufe (z. B. Normen einspielen und selbst mergen, Teilsitzung starten/abschließen, Delegation an
+ein Team, Gutachten beauftragen) als Claude-Code-Skills bündeln, die erst bei Bedarf geladen werden; CLAUDE.md und
+`kurz.md` verweisen nur noch darauf (S11, weniger Dauer-Kontext). Vorbild: das öffentliche Repository
+`anthropics/skills` (Aufbau `SKILL.md` mit Frontmatter `name`/`description`, Zusatzdateien), dazu `skill-creator`.
+Schritte: 1. Ablauf-Abschnitte in `vorlage/docs/multi-ki-ablauf.md` und Normen-Prompts sichten: Welche sind Abläufe
+(Skill), welche Regeln (bleiben Norm)? 2. Format und Ablageort klären (Projekt `.claude/skills/` über `vorlage/`,
+eingespielt von `einrichten.sh`) – an der Doku der installierten Claude-Code-Version prüfen (S04), auch ob Skills in
+Teilsitzungen und mit `claude -p` laden. 3. Plan mit Advisor (S07), Messung vorher/nachher (Byte immer geladen,
+Auslösetreffer). 4. Pilot mit einem Skill, dann ausrollen. Abnahme: `make test`, `pruefen --diff`, Messwerte im Bericht,
+Merge selbst über `normen.py merge`. Als Teilsitzung starten (S12), nach CQ/SM wegen gemeinsamer Normdateien.
 
 ### DT. Design-Team (Ersteller + Kritiker) als Sub-Agenten *(Wunsch der Inhaberin 23.11., nach P)* — Modell: Opus
 
