@@ -12,7 +12,9 @@
 #   sperrpfade-lesen     Pfade aus projekt.toml [pfade].gesperrt lesen (personenbezogene Daten, Forschungsdaten)
 #   geheimnisse-lesen    .env, *.secret, Schlüssel (niemand – Geheimnisse entstehen auf dem Server)
 #   ausserhalb-schreiben außerhalb des Projektordners schreiben (Ausnahme: [pfade].lauf_ordner)
-#   einstellungen        ~/.claude, ~/.vibe, ~/.gemini, ~/.antigravity ändern (Lesen ist frei)
+#   einstellungen        ~/.claude, ~/.vibe, ~/.gemini, ~/.antigravity ändern (Lesen ist frei); nicht gemeint sind
+#                        Projektdateien (CLAUDE.md, .claude/settings.json, normen/*), die das Einspielen der Normen
+#                        (nur `normen.py aktualisieren` oder `einrichten.sh` aus der claude-tools-Quelle, nicht von Hand) ändert
 #   einstellungen-lesen  diese Ordner lesen (Claude und seine eigenen Sub-Agenten; externe Teams nie)
 #   rueckmelden          Rückmeldung als Issue senden (`normen.py melden` ohne --trocken; nach außen gerichtet)
 #   auto-modus           Agenten ohne Freigaben starten (niemand)

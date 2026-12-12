@@ -206,6 +206,8 @@ Vorlagen: `docs/review-auftrag.md` (Auftrag, wird zur Prompt-Datei) und `docs/re
   Kopien zählen nicht) oder bei jeder Änderung an `[review].kritisch` hält `merge` an. Weiter mit Label `meilenstein` (dann
   Review) oder `normen.py merge <PR> --klein "<Grund>"`; der Grund steht im Merge-Commit.
 - Das Label vergibt Claude selbst: Das Tor schützt gegen Vergessen, nicht gegen Absicht.
+- **Merge selbst ausführen (v26):** Mit `Mergereif: ja` mergt die Sitzung über `normen.py merge` ohne Rückfrage und
+  berichtet danach. „Merge wartet auf Freigabe“ ist ein Fehlverhalten.
 
 | Prüfer | Wie | Schwerpunkt |
 |---|---|---|
@@ -514,24 +516,52 @@ eigenem PR. Im Desktop-Code-Tab heißt das Werkzeug `start_session` (frischer Ko
 | Wann | eigenes Ergebnis (Branch/PR, anderes Repository, Merge mit Ankündigung) oder länger; Kurzauftrag in wenigen Sätzen | Kleinigkeiten, Teile, deren Ergebnis die Hauptsitzung im selben Zug braucht |
 | Kontext | eigene Sitzung, sichtbar und ansprechbar für die Inhaberin | startet ohne Kontext, Bericht kommt im selben Zug zurück |
 | Advisor | eigene Pflichtstellen (S07), wie jede Hauptsitzung | ruft ihn nie auf |
-| Commit/Merge | committet auf eigenem Branch; mergt per `normen.py merge` nur, wenn der Kurzauftrag es erlaubt | committet nie |
+| Commit/Merge | committet auf eigenem Branch; mergt selbst per `normen.py merge` (N11), außer der Kurzauftrag schließt es aus | committet nie |
 
 **Kurzauftrag:** Ziel, betroffene Dateien, Abnahme, Modell (S10: leichte Teilaufgaben mit Sonnet), Hinweis auf die
-Normen des Projekts und ob die Teilsitzung selbst mergen darf. Dazu ein Absatz Hintergrund (Ziel, bisherige
+Normen des Projekts; die Teilsitzung mergt selbst (N11), der Kurzauftrag nennt nur Ausnahmen. Dazu ein Absatz Hintergrund (Ziel, bisherige
 Entscheidungen), denn die Teilsitzung kennt das Gespräch nicht.
 
 **Regeln:**
 
 - **Isolation:** eigener Worktree; nie zwei schreibende Sitzungen auf denselben Dateien. Eine nur lesende Teilsitzung
   darf den Arbeitsbaum teilen.
-- **Freigaben** der Inhaberin reicht die Hauptsitzung nur als wörtliches Zitat und nur für den genannten Inhalt weiter.
+- **Freigaben** der Inhaberin für Schritte außerhalb des Normalablaufs (neue Pakete, Löschen außerhalb von git,
+  Einstellungen unter `~/…`, Server) reicht die Hauptsitzung nur als wörtliches Zitat und nur für den genannten Inhalt
+  weiter. Merge über das Prüftor und Einspielen der Normen (`normen.py aktualisieren`, `einrichten.sh` aus der
+  claude-tools-Quelle, auch wenn sie `CLAUDE.md`, `.claude/settings.json` oder `normen/` im Projekt ändern) gehören
+  zum Normalablauf: kein Zitat, keine Rückfrage. Eine Ankündigung per Sitzungsnachricht ist nur Anstoß; die
+  Berechtigung kommt aus der Norm.
 - **Start verweigert** (Obergrenze der App, Zug von einer anderen Sitzung ausgelöst): die Sitzung vorschlagen statt
   starten.
 - **Abschluss:** Die Rückmeldung der Teilsitzung ist ein Bericht, kein Beleg. Vor dem „fertig“ an die Inhaberin prüft
   die Hauptsitzung Diff, PR und Testergebnis selbst (N04). Merge nur über `normen.py merge`.
 - **Mit S08:** Teilsitzungen halten den Kontext der Hauptsitzung kurz. Jede laufende Teilsitzung steht mit Name, Branch
   und erwartetem Ergebnis in `PLAN.md`. Ob ihre Rückmeldung eine geleerte Hauptsitzung erreicht, ist nicht gemessen
-  (Stand v23); solange eine erwartet wird, gilt die S08-Sperre (laufende Arbeit).
+  (Stand v26); solange eine erwartet wird, gilt die S08-Sperre (laufende Arbeit).
+- **Besitz:** Jeder Kurzauftrag und jede Übergabe nennt, welche Sitzung welchen Branch und Worktree besitzt. Eine
+  andere Sitzung arbeitet dort nur nach ausdrücklicher Übergabe weiter (Lehre 08.12.: zwei Sitzungen mergten
+  gleichzeitig denselben PR).
+
+**Lebensende (v26):**
+
+1. Die Teilsitzung schließt ihre Arbeit vollständig ab: Merge → Haupt-Arbeitsbaum nachziehen → Ankündigung →
+   Abschlussmeldung an die Hauptsitzung mit „fertig, kann geschlossen werden“. Vorher archiviert oder löscht sie sich
+   nie selbst; danach leert sie sich nicht (S08), bis die Hauptsitzung entschieden hat. Darf sie laut Kurzauftrag
+   nicht mergen, meldet sie nach dem PR ab; Merge, Nachziehen und Ankündigung übernimmt dann die Hauptsitzung.
+2. Die Hauptsitzung prüft das Ergebnis (N04) und entscheidet sofort:
+   - **Wiederverwenden**, wenn eine anstehende Aufgabe auf dem Kontext der Teilsitzung aufbaut: umbenennen
+     (`set_session_title`), neuer Kurzauftrag per Nachricht, neuer Branch ab `main`, PLAN-Eintrag anpassen.
+   - **Sonst archivieren** (`archive_session`): Die App fragt per Karte und räumt den Worktree ab. Nur wenn alles
+     committet und gepusht ist, kein PR und keine Frage offen ist, keine Hintergrundarbeit läuft und im Worktree kein
+     Stand einer anderen Sitzung liegt. Archivierte Sitzungen lassen sich wiederherstellen (`unarchive_session`).
+3. **Löschen** (`delete_session`, unwiderruflich) bleibt der Inhaberin vorbehalten.
+4. Lehnt die App das Archivieren ab (etwa im Auto-Modus, nicht gemessen) oder fehlt das Werkzeug: im Bericht
+   „Sitzung X kann geschlossen werden“.
+
+App-Einstellungen (Settings → Claude Code): „Auto-archive sessions when their pull request closes“ bleibt **aus**, weil
+es schon beim Merge archiviert, vor Nachziehen und Ankündigung. „Archive inactive sessions“ (Tage) setzt die Inhaberin
+nach Bedarf selbst; laufende Sitzungen und Worktrees mit uncommitteten Änderungen bleiben dabei erhalten.
 
 **Ohne Werkzeug** (Zed, Terminal, andere Oberflächen ohne `start_session`): Die Teilaufgabe wird als ausformulierte
 PLAN-Aufgabe festgehalten (Ziel, Dateien, Abnahme, Modell), committet und gepusht. Letzte Zeile der Antwort:
