@@ -138,7 +138,8 @@ fi
 
 H="$ZIEL/.vibe/hooks.toml"
 if [ -e "$H" ] && ! cmp -s "$P/.vibe/hooks.toml" "$H" && grep -qE '^[[:space:]]*command[[:space:]]*=' "$H" \
-   && ! grep -E '^[[:space:]]*command[[:space:]]*=' "$H" | grep -vqE '^[[:space:]]*command[[:space:]]*=[[:space:]]*"python3 normen/normen\.py (hook --rolle mistral-team|qualitaet (fix|check)) --werkzeug vibe"[[:space:]]*$'; then
+   && ! grep -vqE '^[[:space:]]*command[[:space:]]*=[[:space:]]*"python3 normen/normen\.py (hook --rolle mistral-team|qualitaet (fix|check)) --werkzeug vibe"[[:space:]]*$' \
+        < <(grep -E '^[[:space:]]*command[[:space:]]*=' "$H"); then  # SC2337: keine Pipe, sonst kann pipefail das Ergebnis umkehren
   # enthält nur Normen-Hooks → durch die aktuelle Fassung ersetzen (neue Werkzeugnamen wie `edit` kommen sonst nie an)
   cp -p "$H" "$H.bak-$HEUTE"; cp "$P/.vibe/hooks.toml" "$H"
   echo "  ersetzt      .vibe/hooks.toml (nur Normen-Hooks; Sicherung hooks.toml.bak-$HEUTE)"

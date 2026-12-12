@@ -151,7 +151,8 @@ PY
 else
   fuelle "$V/CLAUDE-abschnitt.md" "$TMP/abschnitt.md"
   if [ -e "$C" ] && [ ! -e "$C.bak-$HEUTE" ]; then cp -p "$C" "$C.bak-$HEUTE"; fi
-  { [ -e "$C" ] && echo; cat "$TMP/abschnitt.md"; } >> "$C"; echo "  ergänzt    CLAUDE.md (Abschnitt „Arbeitsweise“)"
+  if [ -e "$C" ]; then echo >> "$C"; fi
+  cat "$TMP/abschnitt.md" >> "$C"; echo "  ergänzt    CLAUDE.md (Abschnitt „Arbeitsweise“)"
 fi
 if [ -e "$ZIEL/PLAN.md" ]; then echo "  vorhanden  PLAN.md (unverändert)"
 else cp "$V/PLAN.md" "$ZIEL/PLAN.md"; echo "  neu        PLAN.md (zentrale Aufgabenliste – ausfüllen)"; fi
