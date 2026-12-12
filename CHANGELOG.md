@@ -4,6 +4,35 @@ Alle wesentlichen Änderungen an `claude-tools` (Agenten-Normen, Multi-KI-Ablauf
 
 ---
 
+## v27 – Normen ohne Rückfrage einspielen (Paket EF) – 2026-12-13
+
+**Aktualisieren nötig:** `python3 normen/normen.py aktualisieren` und `multi-ki/einrichten.sh` (legt
+`docs/multi-ki-ablauf.md.vorlage` an; übernehmen) – ohne Rückfrage, danach den PR selbst über `normen.py merge` mergen.
+
+Vorgabe der Inhaberin: „die projekte mergen nicht mehr standardmäßig selbst. das nervt“; Freigabe vom 13.12.: Neue
+Normversionen spielt jede Projektsitzung ohne Rückfrage ein, auch wenn sich dabei `CLAUDE.md`, `.claude/settings.json`
+oder `normen/` ändern; danach selbst mergen.
+
+- **Messung (S04):** Der Hook fragte schon mit v24 bei `normen.py aktualisieren` (mit und ohne `--quelle`) und den drei
+  `einrichten.sh` für Claude **nicht** nach; es fragte nur der direkte Edit geschützter Dateien. Die Bremse war Text
+  (`einstellungen = "fragen"`, N10-Kurzzeile, Hook-Meldung „bitte die Inhaberin fragen“) – und ein Einspielschritt, der
+  Handarbeit unter `.githooks/` verlangte (unten).
+- **`einrichten.sh`:** Eine unveränderte frühere Normfassung von `.githooks/pre-commit` wird ersetzt statt als
+  `.vorlage` daneben gelegt (v24 → v25 hätte sonst ein Zusammenführen von Hand unter `.githooks/` verlangt – geschützt,
+  Rückfrage). Ändert sich `vorlage/.githooks/pre-commit`, kommt die SHA-256 der bisherigen Fassung in `PC_FRUEHER`.
+- **Hook:** Teams (`auftrag_pflicht`) rufen `einrichten.sh` nicht mehr auf (bisher still erlaubt, weil die Skripte in
+  `lesbar_extern` liegen) – wie `normen.py aktualisieren`. Die Meldung beim direkten Ändern geschützter Dateien nennt
+  den erlaubten Weg; der `pruefen`-Hinweis „Quelle hat Normen vX“ sagt „ohne Rückfrage, danach selbst mergen“.
+- **`einstellungen` bleibt für Claude „fragen“** (direktes Ändern geschützter Dateien; Regeln weichen sich nicht selbst
+  auf); `rollen.toml`-Kommentar: Einspielen über die offiziellen Befehle fällt nicht darunter. Rolle `inhaberin`:
+  Bestätigung von `normen.toml`/`rollen.toml` gilt der Quelle, nicht dem Einspielen; „Einstellungen unter ~/“.
+- **N10:** Kurzzeile „Neue Normversionen spielt Claude ohne Rückfrage ein … und mergt selbst“; `prompt` für Teams:
+  keine Änderungen an `normen/`, `.claude/` …, kein `aktualisieren`, kein `einrichten.sh`.
+- **Ablauf:** Punkt „Normen einspielen ist keine Einstellungsänderung“ bei den Regeln für Teams/Einstellungen.
+- Neuer Test `tests/test_einspielen.py` (Umstieg v24 → neu, Hook für Claude und Teams).
+
+---
+
 ## v26 – Sitzungen mergen selbst; Lebensende von Teilsitzungen (S12) – 2026-12-12
 
 **Aktualisieren nötig:** `python3 normen/normen.py aktualisieren` (`normen.toml`, `rollen.toml`, `normen/kurz.md`) und

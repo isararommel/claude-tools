@@ -12,9 +12,11 @@
 #   sperrpfade-lesen     Pfade aus projekt.toml [pfade].gesperrt lesen (personenbezogene Daten, Forschungsdaten)
 #   geheimnisse-lesen    .env, *.secret, Schlüssel (niemand – Geheimnisse entstehen auf dem Server)
 #   ausserhalb-schreiben außerhalb des Projektordners schreiben (Ausnahme: [pfade].lauf_ordner)
-#   einstellungen        ~/.claude, ~/.vibe, ~/.gemini, ~/.antigravity ändern (Lesen ist frei); nicht gemeint sind
-#                        Projektdateien (CLAUDE.md, .claude/settings.json, normen/*), die das Einspielen der Normen
-#                        (nur `normen.py aktualisieren` oder `einrichten.sh` aus der claude-tools-Quelle, nicht von Hand) ändert
+#   einstellungen        ~/.claude, ~/.vibe, ~/.gemini, ~/.antigravity ändern (Lesen ist frei) und die geschützten
+#                        Projektdateien (normen/, .claude/, .vibe/, .githooks/, CLAUDE.md, AGENTS.md …) direkt ändern.
+#                        Nicht darunter fällt das Einspielen neuer Normversionen über `normen.py aktualisieren` oder
+#                        `einrichten.sh` aus der claude-tools-Quelle: für Claude Normalablauf ohne Rückfrage, danach
+#                        selbst mergen (N11); Teams nie (N10)
 #   einstellungen-lesen  diese Ordner lesen (Claude und seine eigenen Sub-Agenten; externe Teams nie)
 #   rueckmelden          Rückmeldung als Issue senden (`normen.py melden` ohne --trocken; nach außen gerichtet)
 #   auto-modus           Agenten ohne Freigaben starten (niemand)
@@ -29,9 +31,9 @@
 art = "mensch"
 verantwortet = [
   "Ziele und Abnahme; letzte Entscheidung bei Zielkonflikten",
-  "Freigabe von Abhängigkeiten, destruktiven Aktionen, Merge nach main außerhalb des Prüftors, Änderungen an Einstellungen",
+  "Freigabe von Abhängigkeiten, destruktiven Aktionen, Merge nach main außerhalb des Prüftors, Änderungen an Einstellungen unter ~/",
   "Ausführen von Skripten auf dem Server",
-  "Änderungen an normen.toml/rollen.toml bestätigen; begründete Ausnahmen gegenlesen",
+  "Änderungen an normen.toml/rollen.toml in der Quelle (claude-tools) bestätigen – das Einspielen in Projekte nicht; begründete Ausnahmen gegenlesen",
 ]
 faehigkeiten = { schreiben = "ja", tests-aendern = "ja", loeschen = "ja", pakete = "ja", git-commit = "ja", git-push = "ja", main = "ja", sperrpfade-lesen = "ja", geheimnisse-lesen = "ja", ausserhalb-schreiben = "ja", einstellungen = "ja", einstellungen-lesen = "ja", rueckmelden = "ja", hooks-umgehen = "ja", konfig-aendern = "ja" }
 

@@ -12,8 +12,8 @@
 # Ausnahme im Code: Kommentar „normen-ausnahme: <ID> – Begründung“ in derselben Zeile oder der Zeile davor.
 
 [meta]
-version = 26
-stand = "2026-12-12"
+version = 27
+stand = "2026-12-13"
 grundlage = [
   "Reel @ayoships (Polling, Fallbacks/v2-Code), Bildschirmaufnahme 14.11.2026",
   "Recherche 14.11.2026: Fehlermuster Claude Code / Mistral Vibe / Gemini CLI + Antigravity (ImpossibleBench, System Cards, GitHub-Issues, Vorfälle)",
@@ -235,8 +235,8 @@ faehigkeiten = []
 id = "N10-KEIN-COMMIT-DURCH-TEAMS"
 stufe = "muss"
 titel = "Nur Claude committet und mergt (über das Prüftor), Teams nie"
-kurz = "Teams committen und pushen nie und ändern keine Einstellungen (~/.claude, ~/.vibe, ~/.gemini …)."
-prompt = "Kein git add, git commit oder git push. Keine Änderungen an ~/.claude, ~/.vibe, ~/.gemini, ~/.ssh, ~/.config/gh, Homebrew oder anderen Einstellungen."
+kurz = "Teams committen und pushen nie und ändern keine Einstellungen (~/.claude, ~/.vibe, ~/.gemini …). Neue Normversionen spielt Claude ohne Rückfrage ein (`normen.py aktualisieren`, `einrichten.sh`) und mergt selbst."
+prompt = "Kein git add, git commit oder git push. Keine Änderungen an ~/.claude, ~/.vibe, ~/.gemini, ~/.ssh, ~/.config/gh, Homebrew oder anderen Einstellungen, an normen/, .claude/, .vibe/, .githooks/, CLAUDE.md oder AGENTS.md; kein `normen.py aktualisieren` und kein `einrichten.sh` (Normen einspielen macht nur Claude)."
 begruendung = "Gemini 3 Pro hat trotz 'Never commit' in GEMINI.md committet; Maintainer verweisen auf technische Sperren statt Prompt."
 quellen = ["google-gemini/gemini-cli#15037 #20355"]
 durchsetzung = ["hook"]
