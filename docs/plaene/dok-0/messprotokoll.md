@@ -6,7 +6,7 @@
 - Gemessen hat ein Sonnet-Sub-Agent. Claude hat die Ausschlussprüfung, den Suchindex und Größe und Dateizahl selbst
   nachgezählt.
 - Material:
-  - die Fixture ([fixture.sh](fixture.sh));
+  - die Fixture ([doku/fixture.sh](../../../doku/fixture.sh), seit DOK-1 dort und erweitert);
   - aus claude-tools `agenten-normen/projekt/normen/normen.py` (4340 Zeilen) sowie `LIES-MICH.md` und `KONZEPT.md`.
 - Umgebung: Wegwerf-venvs mit Python 3.13.
 - Gebaut wurde aus derselben, per Skript erzeugten `mkdocs.yml` mit `site_url …/doku/`, `font: false`, `show_source: false`
