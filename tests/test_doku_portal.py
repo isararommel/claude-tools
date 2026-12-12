@@ -51,7 +51,7 @@ class Basis(unittest.TestCase):
         (self.repo / "normen" / "projekt.toml").write_text(text, encoding="utf-8")
         if commit:
             git(self.repo, "add", "normen/projekt.toml")
-            git(self.repo, "commit", "-qm", "toml", "--no-verify")
+            git(self.repo, "commit", "-qm", "toml")
 
     def assert_ohne_marken(self, *ausgaben):
         for text in ausgaben:
@@ -60,9 +60,9 @@ class Basis(unittest.TestCase):
 
 
 class ExportTest(Basis):
-    def export(self):
+    def export(self, *extra):
         ziel = self.tmp / "export"
-        r = cli("export", self.repo, ziel)
+        r = cli("export", self.repo, ziel, *extra)
         return ziel, r
 
     def dateien(self, ziel):
@@ -76,12 +76,62 @@ class ExportTest(Basis):
         inhalt = "".join(p.read_text(encoding="utf-8") for p in ziel.rglob("*") if p.is_file())
         self.assertIn(ERLAUBT, inhalt)
         self.assert_ohne_marken(inhalt, r.stdout, r.stderr)
+        # Ohne --ausfuehrlich nur Anzahlen je Grund, keine Namen gesperrter Ordner
+        self.assertIn("forschung: 1, geheimnis: 1, gesperrt: 2, ignoriert: 1, sperrliste: 1, symlink: 1", r.stdout)
+        self.assertNotIn("daten/geheim", r.stdout)
+        self.assertFalse(any(p.name.startswith(".export.tmp") for p in self.tmp.iterdir()))
+        shutil.rmtree(ziel)
+        ziel, r = self.export("--ausfuehrlich")
         for pfad, grund in [("daten/geheim/kunden.csv", "gesperrt"), ("intern/plan.md", "gesperrt"),
                             ("forschung/roh.txt", "forschung"), ("dienst.secret", "geheimnis"),
                             ("bau.log", "ignoriert"), ("docs/kunden-link.csv", "symlink"),
                             ("normen/projekt.toml", "sperrliste")]:
             self.assertIn(f"weggelassen ({grund}): {pfad}", r.stdout)
-        self.assertFalse(any(p.name.startswith(".export.tmp") for p in self.tmp.iterdir()))
+
+    def test_ignoriert_nach_head_nicht_nach_index(self):
+        # In HEAD getrackt, ignoriert, aber nur im Index entfernt (git rm --cached, nicht committet)
+        (self.repo / "notiz.log").write_text("INDEX-MARKER-41aa nur im Index entfernt", encoding="utf-8")
+        git(self.repo, "add", "-f", "notiz.log")
+        git(self.repo, "commit", "-qm", "log")
+        git(self.repo, "rm", "-q", "--cached", "notiz.log")
+        ziel, r = self.export()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertFalse((ziel / "notiz.log").exists())
+
+    def test_git_umgebung_eines_hooks_wird_ignoriert(self):
+        fremd = self.tmp / "fremd"
+        fremd.mkdir()
+        git(fremd, "init", "-q")
+        umgebung = dict(os.environ, GIT_DIR=str(fremd / ".git"), GIT_WORK_TREE=str(fremd))
+        r = subprocess.run([sys.executable, str(WURZEL / "doku" / "portal.py"), "export", str(self.repo),
+                            str(self.tmp / "export")], capture_output=True, text=True, env=umgebung, check=False)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue((self.tmp / "export" / "web" / "app.ts").exists())
+
+    def test_tippfehler_im_sperrschluessel(self):
+        self.toml('[pfade]\ngesperrt = []\nforschungs_daten = ["forschung/"]\n')
+        ziel, r = self.export()
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("forschungs_daten", r.stderr)
+        self.assertFalse(ziel.exists())
+
+    def test_ordnermuster_fuer_geheimnisse(self):
+        self.toml('[pfade]\ngesperrt = []\ngeheimnisse = [" zugang/ "]\n')
+        (self.repo / "zugang").mkdir()
+        (self.repo / "zugang" / "daten.txt").write_text("x", encoding="utf-8")
+        git(self.repo, "add", "-A")
+        git(self.repo, "commit", "-qm", "zugang")
+        ziel, r = self.export()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertFalse((ziel / "zugang").exists())
+
+    def test_head_toml_kein_utf8(self):
+        (self.repo / "normen" / "projekt.toml").write_bytes(b"[pfade]\ngesperrt = [\"\xff\"]\n")
+        git(self.repo, "add", "normen/projekt.toml")
+        git(self.repo, "commit", "-qm", "kaputt")
+        ziel, r = self.export()
+        self.assertEqual(r.returncode, 2, r.stderr)
+        self.assertNotIn("Traceback", r.stderr)
 
     def test_export_nimmt_head_nicht_arbeitsbaum(self):
         (self.repo / "docs" / "neu.md").write_text("ungetrackt", encoding="utf-8")
@@ -123,7 +173,7 @@ class ExportTest(Basis):
                 datei = self.repo / "normen" / "projekt.toml"
                 if text is None:
                     git(self.repo, "rm", "-q", "normen/projekt.toml")
-                    git(self.repo, "commit", "-qm", "weg", "--no-verify")
+                    git(self.repo, "commit", "-qm", "weg")
                 else:
                     if not datei.exists():
                         datei.parent.mkdir(exist_ok=True)
@@ -155,7 +205,7 @@ class ExportTest(Basis):
         (self.repo / "Server.PEM").write_text("x", encoding="utf-8")
         (self.repo / ".ENV").write_text("x", encoding="utf-8")
         git(self.repo, "add", "-f", "Server.PEM", ".ENV")
-        git(self.repo, "commit", "-qm", "geheim", "--no-verify")
+        git(self.repo, "commit", "-qm", "geheim")
         ziel, r = self.export()
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertFalse((ziel / "Server.PEM").exists())
@@ -176,7 +226,7 @@ class ExportTest(Basis):
         (self.repo / nfd).mkdir()
         (self.repo / nfd / "a.txt").write_text("x", encoding="utf-8")
         git(self.repo, "add", "-A")
-        git(self.repo, "commit", "-qm", "nfd", "--no-verify")
+        git(self.repo, "commit", "-qm", "nfd")
         ziel, r = self.export()
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual([p for p in ziel.rglob("a.txt")], [])
@@ -279,6 +329,55 @@ class PruefenTest(Basis):
     def test_symlink_in_site(self):
         (self.site / "link.html").symlink_to(self.site / "index.html")
         self.assertEqual(self.pruefen().returncode, 1)
+
+    def zusatz(self, pfad, inhalt):
+        """Legt eine weitere ausgeschlossene Datei im Repository an und committet sie."""
+        datei = self.repo / pfad
+        datei.parent.mkdir(parents=True, exist_ok=True)
+        datei.write_text(inhalt, encoding="utf-8")
+        git(self.repo, "add", "-f", pfad)
+        git(self.repo, "commit", "-qm", "zusatz")
+
+    def test_leck_mit_spitzen_klammern(self):
+        self.zusatz("daten/geheim/regel.py", "if betrag < grenze and konto > 0: kunde_geheim_123\n")
+        (self.site / "regel.html").write_text(
+            "<pre><code>if betrag &lt; grenze and konto &gt; 0: kunde_geheim_123</code></pre>", encoding="utf-8")
+        r = self.pruefen()
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("FUND regel.html: enthält Zeile aus fx:daten/geheim/regel.py", r.stdout)
+        (self.site / "regel.html").unlink()
+        (self.site / "index.json").write_text(json.dumps({"t": "<code>if betrag &lt; grenze and konto &gt; 0: "
+                                                               "kunde_geheim_123</code>"}).replace("<", "\\u003c"),
+                                              encoding="utf-8")
+        self.assertEqual(self.pruefen().returncode, 1)
+
+    def test_kurzer_geheimer_wert(self):
+        self.zusatz("zugang.secret", "PW=Xk9q2LmZ\n")
+        (self.site / "w.html").write_text("<p>Passwort: Xk9q2LmZ</p>", encoding="utf-8")
+        r = self.pruefen()
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("enthält Text aus fx:zugang.secret", r.stdout)
+        self.assertNotIn("Xk9q2LmZ", r.stdout + r.stderr)
+
+    def test_pfadregel_ganze_segmente(self):
+        ok = self.site / "referenz" / "rechenwerk" / "interner_cache" / "index.html"
+        ok.parent.mkdir(parents=True)
+        ok.write_text("leer", encoding="utf-8")
+        self.assertEqual(self.pruefen().returncode, 0)
+        self.toml('[pfade]\ngesperrt = ["daten/geheim/", "Intern", "notizen.md"]\nforschungsdaten = ["forschung/"]\n')
+        seite = self.site / "fixture" / "notizen" / "index.html"
+        seite.parent.mkdir(parents=True)
+        seite.write_text("leer", encoding="utf-8")
+        r = self.pruefen()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("FUND fixture/notizen/index.html: Pfad trifft Sperreintrag notizen.md", r.stdout)
+
+    def test_gz_kaputt(self):
+        (self.site / "x.gz").write_bytes(gzip.compress(b"abc")[:12] + b"\x00" * 8)
+        r = self.pruefen()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn(".gz nicht lesbar", r.stdout)
+        self.assertNotIn("Traceback", r.stderr)
 
     def test_sperrliste_wird_nicht_abgeglichen(self):
         # Zeilen der projekt.toml (Kommentare, Pfade) stehen oft auch in der Doku – kein Fund.

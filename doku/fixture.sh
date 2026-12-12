@@ -97,5 +97,5 @@ EOF
 
 git add -A
 git add -f bau.log
-git -c user.name=fixture -c user.email=fixture@example.invalid -c commit.gpgsign=false commit -q --no-verify -m "Fixture"
+git -c user.name=fixture -c user.email=fixture@example.invalid -c commit.gpgsign=false commit -q -m "Fixture"
 echo "Fixture angelegt: $ziel (getrackt: $(git ls-files | wc -l | tr -d ' ') Dateien; lokal/ ist ignoriert)"

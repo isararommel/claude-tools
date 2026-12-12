@@ -196,8 +196,11 @@ am 08.12.2026 abgefragt.
 - Pilot 2 ist noch zu benennen.
 - DOK-0 ist erledigt (09.12.2026). Der Generator ist **Zensical**, Messprotokoll: [dok-0/messprotokoll.md](dok-0/messprotokoll.md).
   `show_source: false` ist Pflicht. pagefind und Material entfallen.
-- DOK-1 ist erledigt (12.12.2026): `doku/portal.py` mit `export` und `pruefen`, Tests in
-  `tests/test_doku_portal.py`, Review in `docs/reviews/`.
+- DOK-1 ist erledigt (13.12.2026): `doku/portal.py` mit `export` und `pruefen`, Tests in
+  `tests/test_doku_portal.py`, Review in
+  [docs/reviews/2026-12-13-paket-dok-1b.md](../reviews/2026-12-13-paket-dok-1b.md).
+  - Folgeaufgabe vor großen Forschungsprojekten: Blobs als Strom mit Größengrenze lesen. Modell Sonnet für den
+    Messlauf, Opus für die Umsetzung.
 - Nächstes Paket ist DOK-2 (Sammelskript und Referenz). `mistral-team` setzt um, Opus prüft. DOK-3 (Portal-Repository,
   Lieferweg) kann parallel laufen.
   - **Pflicht für DOK-2:** Das Sammelskript baut nur aus `portal.py export`, setzt `show_source: false` fest und lässt

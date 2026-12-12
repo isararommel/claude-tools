@@ -21,37 +21,47 @@ kommt nicht:
 | `gesperrt`, `forschung` | Präfixe aus `[pfade].gesperrt` und `[pfade].forschungsdaten`. Verglichen wird wie im Normen-Hook (Präfix, ohne Groß-/Kleinschreibung) und zusätzlich NFC-normalisiert. |
 | `sperrliste` | `normen/projekt.toml` selbst, weil sie die Namen gesperrter Ordner nennt |
 | `symlink`, `submodul` | Links und Submodule |
-| `geheimnis` | Geheimnis-Muster aus `[pfade].geheimnisse` plus eine feste Grundliste, ohne Groß-/Kleinschreibung |
-| `ignoriert` | getrackte Dateien, die `.gitignore` trifft |
+| `geheimnis` | Geheimnis-Muster aus `[pfade].geheimnisse` plus eine feste Grundliste, ohne Groß-/Kleinschreibung; ein Muster mit `/` am Ende (`zugang/`) trifft Ordner |
+| `ignoriert` | Dateien aus HEAD, die `.gitignore` trifft (`git check-ignore --no-index`, also nach HEAD, nicht nach dem Index) |
 
 **Sperrlisten** werden aus `normen/projekt.toml` in HEAD **und** im Arbeitsbaum gelesen und vereinigt; es gilt die
 strengere.
 
 **Abbruch ohne Zielordner (Exit 2)** in diesen Fällen:
-- die Datei fehlt oder ist kein gültiges TOML;
+- die Datei fehlt, ist kein UTF-8 oder kein gültiges TOML;
 - `[pfade]` oder `[pfade].gesperrt` fehlt;
+- ein Schlüssel in `[pfade]` sieht nach Sperrliste aus, heißt aber anders (Tippfehler wie `forschungs_daten`);
 - ein Eintrag ist leer, absolut, enthält `..` oder ein Glob-Zeichen;
-- das Ziel existiert schon oder liegt in einem git-Repository;
+- das Ziel existiert schon, sein Elternordner fehlt, oder es liegt in einem git-Repository;
 - der Repository-Pfad ist nicht die Wurzel eines Repositorys.
+
+**git-Umgebung:** `GIT_DIR`, `GIT_INDEX_FILE`, `GIT_WORK_TREE` usw. eines umgebenden Hooks werden nicht übernommen.
 
 **Schreiben:** Der Export entsteht in einem Geschwister-Ordner und wird erst am Ende umbenannt, ein Abbruch hinterlässt
 also nichts Halbes.
 
-**Bericht:** Die Ausgabe nennt die HEAD-SHA und jeden weggelassenen Pfad mit Grund, nie Inhalte.
+**Bericht:** Die Ausgabe nennt die HEAD-SHA und die Anzahl weggelassener Dateien je Grund, nie Inhalte. Die einzelnen
+Pfade, also auch die Namen gesperrter Ordner, nennt sie nur mit `--ausfuehrlich`. Die Option gehört daher nicht in
+Bau-Protokolle.
 
 ## `pruefen`: Prüfung der gebauten Site
 
 Die Prüfung berechnet die Filter je `--repo` neu und meldet jeden dieser Funde (Exit 1):
 
-- **Pfad:** Eine Datei der Site liegt unter einer gesperrten Präfix-Folge oder trägt einen Geheimnis-Namen. Symlinks
-  in der Site zählen ebenfalls als Fund.
+- **Pfad:** Ein Sperreintrag steht als zusammenhängende ganze Segmente irgendwo im Pfad einer Site-Datei. Das letzte
+  Segment passt auch ohne Endung, `notizen.md` trifft also die Seite `notizen/index.html`. Ebenfalls Funde sind ein
+  Dateiname, den ein Geheimnis-Muster trifft, und Symlinks in der Site.
 - **Inhalt:** Eine Zeile aus einer ausgeschlossenen, getrackten Datei steht in der Site.
   - Beide Seiten werden vorher normalisiert: JSON-Escapes, HTML-Tags und Entities fallen weg, übrig bleiben nur
     Buchstaben und Ziffern, ohne Groß-/Kleinschreibung.
+  - Verglichen werden mehrere Formen: mit und ohne Tag-Entfernung und mit Tags vor oder nach dem JSON-Dekodieren.
+    So fallen auch Zeilen wie `a < b > c` auf, die als `&lt;`/`&gt;` gerendert werden.
   - Nur Zeilen ab 16 solchen Zeichen zählen.
+  - Aus Geheimnis-Dateien zählen zusätzlich Werte nach `=` oder `:` ab 8 Zeichen.
   - Zeilen, die auch in exportierten Dateien stehen (Lizenzkopf, Importe), sind kein Fund.
   - `.gz` und `objects.inv` werden vorher entpackt.
-- **Schlüsselformen:** privater PEM-Schlüssel, GitHub-, AWS-, Anthropic- oder Slack-Token.
+- **Schlüsselformen:** privater PEM-Schlüssel, Token oder Schlüssel von GitHub, AWS, Anthropic, Slack, OpenAI
+  (`sk-proj-`), Google-API, Stripe (live), GitLab sowie JWT.
 - **`--verboten`:** Ein Kanarien-Text kommt vor, z. B. die Quelltext-Marke der Fixture.
 - **Nicht prüfbar:** Eine Datei ist weder UTF-8 noch Bild oder Font.
 
@@ -69,7 +79,13 @@ Ausgegeben werden nur Fundstellen (Site-Datei, Grund, Quellpfad), nie der gefund
 - **Quelltext in der Referenz:** Bei echten Projekten belegt die Prüfung nicht, dass `show_source` aus ist. Das
   garantiert das Sammelskript (DOK-2) über die Konfiguration; die Fixture-Marke prüft es nur im Test.
 - **Unterschiedliche Schreibweise:** Text, der in der Site anders geschrieben ist als in der Quelle (z. B. als
-  Markdown-Tabelle umgebrochen), kann der Zeilenvergleich übersehen.
+  Markdown-Tabelle umgebrochen), kann der Zeilenvergleich übersehen. Dasselbe gilt für Teilzitate unter 16 Zeichen.
+- **Pfadnennungen im Fließtext:** Namen gesperrter Ordner in Links oder Text werden nicht gesucht, nur Site-Pfade und
+  Inhalte.
+- **Base64 und `data:`-URIs** werden nicht dekodiert.
+- **Speicher:** Alle Blobs eines Commits werden auf einmal gelesen. Für einige Dutzend Projekte üblicher Größe reicht
+  das. Bei großen getrackten Forschungsdaten (GB-Bereich) müsste das Lesen als Strom mit Größengrenze erfolgen
+  (Folgeaufgabe).
 
 ## Fixture
 
