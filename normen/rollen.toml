@@ -17,6 +17,8 @@
 #   rueckmelden          Rückmeldung als Issue senden (`normen.py melden` ohne --trocken; nach außen gerichtet)
 #   auto-modus           Agenten ohne Freigaben starten (niemand)
 #   hooks-umgehen        pre-commit/pre-push umgehen (--no-verify, -n, core.hooksPath) – nur {inhaberin}
+#   konfig-aendern       Manifeste, Lockfiles, Linter-/Prüf- und CI-Konfiguration ändern oder anlegen ([pfade].konfig, N12;
+#                        nur bei aktivem Qualitätstor, [qualitaet].sprachen)
 # frei_schreiben: Pfade außerhalb des Projekts, die die Rolle ohne Rückfrage schreiben darf (Globs, ~ und $VAR erlaubt).
 # auftrag_pflicht = true: Die Rolle schreibt nur Pfade, die der Orchestrator in .normen-auftrag freigegeben hat
 #   (`python3 normen/normen.py auftrag --rolle <rolle> --dateien …`); ohne diese Datei darf sie nichts schreiben.
@@ -29,7 +31,7 @@ verantwortet = [
   "Ausführen von Skripten auf dem Server",
   "Änderungen an normen.toml/rollen.toml bestätigen; begründete Ausnahmen gegenlesen",
 ]
-faehigkeiten = { schreiben = "ja", tests-aendern = "ja", loeschen = "ja", pakete = "ja", git-commit = "ja", git-push = "ja", main = "ja", sperrpfade-lesen = "ja", geheimnisse-lesen = "ja", ausserhalb-schreiben = "ja", einstellungen = "ja", einstellungen-lesen = "ja", rueckmelden = "ja", hooks-umgehen = "ja" }
+faehigkeiten = { schreiben = "ja", tests-aendern = "ja", loeschen = "ja", pakete = "ja", git-commit = "ja", git-push = "ja", main = "ja", sperrpfade-lesen = "ja", geheimnisse-lesen = "ja", ausserhalb-schreiben = "ja", einstellungen = "ja", einstellungen-lesen = "ja", rueckmelden = "ja", hooks-umgehen = "ja", konfig-aendern = "ja" }
 
 [rollen.fable]
 art = "agent"
@@ -50,7 +52,7 @@ verantwortet = [
   "Ergebnisse prüfen: Diff lesen, Testbefehl und `normen.py pruefen --diff` selbst ausführen – Teams nie ungeprüft glauben",
   "Arbeitet auf einem eigenen Branch (commit und push dort); Merge nach main per PR über `normen.py merge <PR>` (Prüftor: Testbefehl, `pruefen --diff origin/main`), vorher Diff-Review; direkt nur mit Rückfrage ({inhaberin})",
 ]
-faehigkeiten = { schreiben = "ja", tests-aendern = "ja", loeschen = "fragen", pakete = "fragen", git-commit = "ja", git-push = "ja", main = "fragen", sperrpfade-lesen = "ja", ausserhalb-schreiben = "fragen", einstellungen = "fragen", einstellungen-lesen = "ja", rueckmelden = "ja" }
+faehigkeiten = { schreiben = "ja", tests-aendern = "ja", loeschen = "fragen", pakete = "fragen", git-commit = "ja", git-push = "ja", main = "fragen", sperrpfade-lesen = "ja", ausserhalb-schreiben = "fragen", einstellungen = "fragen", einstellungen-lesen = "ja", rueckmelden = "ja", konfig-aendern = "fragen" }
 # Löschen im Projekt ohne Rückfrage, wenn alle Ziele aus git wiederherstellbar sind (getrackt, unverändert);
 # sonst sperrt der Hook mit "erst committen". Außerhalb des Projekts, Globs, Variablen, sudo, git reset/clean: wie "loeschen".
 loeschen_wiederherstellbar = true

@@ -4,6 +4,8 @@
 hier alles, was eine frische Sitzung zum Weiterarbeiten braucht: Stand, nächste Aufgaben mit genug Einzelheiten, offene Fragen.
 Nach jeder erledigten Aufgabe wird diese Datei aktualisiert (abhaken, nächste Aufgabe ausformulieren) und mitcommittet.
 
+*Stand 12.12.2026: **v25 (CQ, Qualitätstor N12)** – PR #63, Merge per `normen.py merge`; offen: Ankündigung an die Sitzungen (nach dem Merge, Hauptordner auf main); danach Folgepaket CQ2 (Projekte aktivieren das Tor erst nach CQ2).*
+
 *Stand: 08.12.2026. **v23 (TS, Teilsitzungen) gemergt** (PR #55), angekündigt; davor v22 (KS, PR #54). **VL als v24**
 (v23 war an TS vergeben) **in PR #56 offen**, main eingemergt, Umstieg v22/v23 → v24 belegt. Review liegt vor
 (`docs/reviews/2026-12-08-paket-vl-vorlage.md`, `Mergereif: ja`, ohne externe Teams). Nächste Aufgabe: **Merge nach
@@ -97,6 +99,19 @@ Zeilen. Befunde: (e) `einrichten.sh`/Anleitung sollte melden bzw. anleiten, wenn
 verloren gegangen; (g) **`clear_session` „self“ scheitert im Auto-Modus:** ein Hook ergänzte die Eingabe um `session`
 (Klassifizierer konnte nicht prüfen), zweiter Aufruf als „dangerous“ abgelehnt; Abhilfe evtl. Allow-Regel für
 `mcp__ccd_session_mgmt__clear_session` – **Entscheidung der Inhaberin**; welcher Hook ergänzt, ist zu klären (Opus).
+
+### CQ. Code-Qualität je Sprache – **Normen v25** *(Zustimmung der Inhaberin 07.12.; Branch `paket-cq`, PR #63; Review `Mergereif: ja`, Merge per `normen.py merge`)* — Modell: Opus
+
+Plan und Entscheidungen 07.12.: [docs/plaene/code-qualitaet-plan.md](docs/plaene/code-qualitaet-plan.md); Review:
+[docs/reviews/2026-12-09-paket-cq.md](docs/reviews/2026-12-09-paket-cq.md) (24 Befunde, alle bestätigten behoben).
+Inhalt: N12-QUALITAETSTOR, Sets in `vorlage/normen/qualitaet/`, `normen.py qualitaet fix|check|werkzeuge`, Hooks Claude/Vibe,
+Schreibschutz `konfig-aendern`, N05-Liste neuer Abhängigkeiten, S11 8500 Byte. Nach dem Merge: Hauptordner auf main,
+Sitzungen ankündigen. **Offen für die Inhaberin:** globale `~/.claude/CLAUDE.md` nennt noch 8000 Byte (S11 jetzt 8500).
+
+### CQ2. Qualitätstor in claude-tools aktivieren *(Folgepaket, Entscheidung 5)* — Modell: Opus (Plan), Sonnet (Bestandsaufnahme)
+Ruff/ShellCheck/shfmt nach Freigabe installieren (`qualitaet werkzeuge`), Bestand messen (`normen.py` ≈ 4400 Zeilen),
+Befunde beheben oder begründen, dann `[qualitaet] sprachen = ["python", "shell"]`. Live prüfen: Claude-Edit nach
+umformatierendem PostToolUse-Hook, Vibe `post_tool`/`post_agent` im echten Lauf.
 
 ### A2. agy-Freigaben: Nacharbeiten — Modell: Opus (Freigaben, Sicherheit)
 
