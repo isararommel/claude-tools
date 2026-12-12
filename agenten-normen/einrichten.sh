@@ -12,34 +12,69 @@
 # Schreibt:                                                        normen/herkunft.toml (Versionsverfolgung)
 set -euo pipefail
 QUELLE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ZIEL=""; TEST=""; NAME=""; SPERREN=(); INHABERIN=""
+ZIEL=""
+TEST=""
+NAME=""
+SPERREN=()
+INHABERIN=""
 while [ $# -gt 0 ]; do case "$1" in
-  --test) TEST="${2:?}"; shift 2 ;;
-  --sperre) SPERREN+=("${2:?}"); shift 2 ;;
-  --name) NAME="${2:?}"; shift 2 ;;
-  --inhaberin) INHABERIN="${2:?}"; shift 2 ;;
-  -*) echo "Unbekannte Option: $1" >&2; exit 64 ;;
-  *) ZIEL="$1"; shift ;;
+  --test)
+    TEST="${2:?}"; shift 2
+    ;;
+  --sperre)
+    SPERREN+=("${2:?}"); shift 2
+    ;;
+  --name)
+    NAME="${2:?}"; shift 2
+    ;;
+  --inhaberin)
+    INHABERIN="${2:?}"; shift 2
+    ;;
+  -*)
+    echo "Unbekannte Option: $1" >&2; exit 64
+    ;;
+  *)
+    ZIEL="$1"; shift
+    ;;
 esac; done
-[ -n "$ZIEL" ] && [ -n "$TEST" ] || { echo "Aufruf: bash einrichten.sh <ziel> --test \"<testbefehl>\" [--sperre pfad]... [--name name] [--inhaberin Name]" >&2; exit 64; }
-python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)' || { echo "Python >= 3.11 nötig (tomllib). Es wurde nichts verändert." >&2; exit 1; }
-ZIEL="$(cd "$ZIEL" && pwd)"; HEUTE="$(date +%F)"; NAME="${NAME:-$(basename "$ZIEL")}"
+[ -n "$ZIEL" ] && [ -n "$TEST" ] || {
+  echo "Aufruf: bash einrichten.sh <ziel> --test \"<testbefehl>\" [--sperre pfad]... [--name name] [--inhaberin Name]" >&2; exit 64
+}
+python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)' || {
+  echo "Python >= 3.11 nötig (tomllib). Es wurde nichts verändert." >&2; exit 1
+}
+ZIEL="$(cd "$ZIEL" && pwd)"
+HEUTE="$(date +%F)"
+NAME="${NAME:-$(basename "$ZIEL")}"
 [ -d "$ZIEL/.git" ] || echo "Hinweis: $ZIEL ist kein Git-Repository (pruefen --diff und pre-commit brauchen Git)."
-P="$(cd "$QUELLE/../vorlage" && pwd)"  # v24: eine Quelle für den Projektbaum
+P="$(cd "$QUELLE/../vorlage" && pwd)" # v24: eine Quelle für den Projektbaum
 echo "Agenten-Normen → $ZIEL (Testbefehl: $TEST)"
 mkdir -p "$ZIEL/normen"
 
-ersetze() {  # gemeinsame Datei: $1 Quelle, $2 relativer Zielpfad
+ersetze() { # gemeinsame Datei: $1 Quelle, $2 relativer Zielpfad
   local z="$ZIEL/$2"
-  if [ ! -e "$z" ]; then cp "$1" "$z"; echo "  neu          $2"
-  elif cmp -s "$1" "$z"; then echo "  gleich       $2"
-  else cp "$1" "$z"; echo "  aktualisiert $2  (git diff zeigt die Änderung)"; fi
+  if [ ! -e "$z" ]; then
+    cp "$1" "$z"
+    echo "  neu          $2"
+  elif cmp -s "$1" "$z"; then
+    echo "  gleich       $2"
+  else
+    cp "$1" "$z"
+    echo "  aktualisiert $2  (git diff zeigt die Änderung)"
+  fi
 }
-lege() {  # nur anlegen; abweichende Fassung als .vorlage daneben
-  local z="$ZIEL/$2"; mkdir -p "$(dirname "$z")"
-  if [ ! -e "$z" ]; then cp "$1" "$z"; echo "  neu          $2"
-  elif cmp -s "$1" "$z"; then echo "  gleich       $2"
-  else cp "$1" "$z.vorlage"; echo "  vorhanden    $2  → neue Fassung als $2.vorlage daneben (bitte zusammenführen)"; fi
+lege() { # nur anlegen; abweichende Fassung als .vorlage daneben
+  local z="$ZIEL/$2"
+  mkdir -p "$(dirname "$z")"
+  if [ ! -e "$z" ]; then
+    cp "$1" "$z"
+    echo "  neu          $2"
+  elif cmp -s "$1" "$z"; then
+    echo "  gleich       $2"
+  else
+    cp "$1" "$z.vorlage"
+    echo "  vorhanden    $2  → neue Fassung als $2.vorlage daneben (bitte zusammenführen)"
+  fi
 }
 
 # Gemeinsame Dateien kopieren
@@ -49,7 +84,7 @@ chmod +x "$ZIEL/normen/normen.py"
 mkdir -p "$ZIEL/normen/qualitaet/vorlagen"
 ersetze "$P/normen/qualitaet/sets.toml" "normen/qualitaet/sets.toml"
 ersetze "$P/normen/qualitaet/qualitaet.mk" "normen/qualitaet/qualitaet.mk"
-for v in "$P"/normen/qualitaet/vorlagen/*.vorlage "$P"/normen/qualitaet/vorlagen/.*.vorlage; do  # auch Punktdateien
+for v in "$P"/normen/qualitaet/vorlagen/*.vorlage "$P"/normen/qualitaet/vorlagen/.*.vorlage; do # auch Punktdateien
   [ -e "$v" ] && ersetze "$v" "normen/qualitaet/vorlagen/${v##*/}"
 done
 
@@ -71,7 +106,7 @@ fi
 
 # Herkunft: Version, Commit der Quelle und Prüfsummen der gemeinsamen Dateien (normen.py aktualisieren/pruefen lesen sie).
 # Kein Pfad der Quelle – die Datei landet auch in öffentlichen Repositories.
-COMMIT="$(git -C "$QUELLE/.." rev-parse --short --verify -q HEAD)" || COMMIT=""  # Quelle ohne Git oder ohne Commit
+COMMIT="$(git -C "$QUELLE/.." rev-parse --short --verify -q HEAD)" || COMMIT="" # Quelle ohne Git oder ohne Commit
 python3 - "$ZIEL" "$COMMIT" "$HEUTE" <<'PY'
 import hashlib, json, sys, tomllib
 from pathlib import Path
@@ -85,7 +120,8 @@ for rel in ("normen/normen.toml", "normen/rollen.toml", "normen/normen.py", "nor
 PY
 echo "  geschrieben  normen/herkunft.toml"
 
-S="$ZIEL/.claude/settings.json"; mkdir -p "$ZIEL/.claude"
+S="$ZIEL/.claude/settings.json"
+mkdir -p "$ZIEL/.claude"
 # Die Vorlage teilen sich beide Einrichtungen: permissions.allow (agy, vibe) ergänzt nur multi-ki/einrichten.sh.
 if [ ! -e "$S" ]; then
   python3 - "$S" "$P/.claude/settings.json" <<'PY'
@@ -132,16 +168,19 @@ for k, v in b.items():  # weitere Schlüssel (enableAllProjectMcpServers …) nu
 if a != json.load(open(z)):
     json.dump(a, open(z, "w"), indent=2, ensure_ascii=False); open(z, "a").write("\n")
 PY
-  if cmp -s "$S" "$S.bak-$HEUTE"; then rm -f "${S:?}.bak-$HEUTE"; echo "  gleich       .claude/settings.json"
+  if cmp -s "$S" "$S.bak-$HEUTE"; then
+    rm -f "${S:?}.bak-$HEUTE"
+    echo "  gleich       .claude/settings.json"
   else echo "  ergänzt      .claude/settings.json (Sicherung settings.json.bak-$HEUTE)"; fi
 fi
 
 H="$ZIEL/.vibe/hooks.toml"
 if [ -e "$H" ] && ! cmp -s "$P/.vibe/hooks.toml" "$H" && grep -qE '^[[:space:]]*command[[:space:]]*=' "$H" \
-   && ! grep -vqE '^[[:space:]]*command[[:space:]]*=[[:space:]]*"python3 normen/normen\.py (hook --rolle mistral-team|qualitaet (fix|check)) --werkzeug vibe"[[:space:]]*$' \
-        < <(grep -E '^[[:space:]]*command[[:space:]]*=' "$H"); then  # SC2337: keine Pipe, sonst kann pipefail das Ergebnis umkehren
+  && ! grep -vqE '^[[:space:]]*command[[:space:]]*=[[:space:]]*"python3 normen/normen\.py (hook --rolle mistral-team|qualitaet (fix|check)) --werkzeug vibe"[[:space:]]*$' \
+    < <(grep -E '^[[:space:]]*command[[:space:]]*=' "$H"); then # SC2337: keine Pipe, sonst kann pipefail das Ergebnis umkehren
   # enthält nur Normen-Hooks → durch die aktuelle Fassung ersetzen (neue Werkzeugnamen wie `edit` kommen sonst nie an)
-  cp -p "$H" "$H.bak-$HEUTE"; cp "$P/.vibe/hooks.toml" "$H"
+  cp -p "$H" "$H.bak-$HEUTE"
+  cp "$P/.vibe/hooks.toml" "$H"
   echo "  ersetzt      .vibe/hooks.toml (nur Normen-Hooks; Sicherung hooks.toml.bak-$HEUTE)"
 else
   lege "$P/.vibe/hooks.toml" .vibe/hooks.toml
@@ -159,13 +198,17 @@ fi
 chmod +x "$ZIEL/.githooks/pre-commit"
 if [ -d "$ZIEL/.git" ]; then
   HP="$(git -C "$ZIEL" config --get core.hooksPath || true)"
-  if [ -z "$HP" ]; then git -C "$ZIEL" config core.hooksPath .githooks; echo "  gesetzt      git core.hooksPath = .githooks"
-  elif [ "$HP" = ".githooks" ]; then echo "  gleich       git core.hooksPath = .githooks"
+  if [ -z "$HP" ]; then
+    git -C "$ZIEL" config core.hooksPath .githooks
+    echo "  gesetzt      git core.hooksPath = .githooks"
+  elif [ "$HP" = ".githooks" ]; then
+    echo "  gleich       git core.hooksPath = .githooks"
   else echo "  Hinweis      core.hooksPath ist schon $HP – .githooks/pre-commit dort von Hand einbinden"; fi
 fi
 
 C="$ZIEL/CLAUDE.md"
-if [ -e "$C" ] && grep -qxF "@normen/kurz.md" "$C"; then echo "  gleich       CLAUDE.md (@normen/kurz.md)"
+if [ -e "$C" ] && grep -qxF "@normen/kurz.md" "$C"; then
+  echo "  gleich       CLAUDE.md (@normen/kurz.md)"
 else
   [ -e "$C" ] && cp -p "$C" "$C.bak-$HEUTE"
   python3 - "$C" <<'PY'
@@ -183,8 +226,12 @@ PY
   echo "  ergänzt      CLAUDE.md (Import @normen/kurz.md)"
 fi
 
-G="$ZIEL/.gitignore"; touch "$G"
-for e in ".normen-auftrag" "*.bak-*" "*.vorlage" ".normen/"; do grep -qxF "$e" "$G" || { echo "$e" >> "$G"; echo "  ergänzt      .gitignore: $e"; }; done
+G="$ZIEL/.gitignore"
+touch "$G"
+for e in ".normen-auftrag" "*.bak-*" "*.vorlage" ".normen/"; do grep -qxF "$e" "$G" || {
+  echo "$e" >>"$G"
+  echo "  ergänzt      .gitignore: $e"
+}; done
 
 (cd "$ZIEL" && python3 normen/normen.py sync | sed 's/^/  /')
 echo "Fertig. Prüfen: cd \"$ZIEL\" && git diff && python3 normen/normen.py pruefen --nur-melden"
