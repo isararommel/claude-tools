@@ -22,5 +22,6 @@ test:
 	python3 tests/test_selbst_mergen.py
 	python3 tests/test_buero_ansicht.py
 	python3 tests/test_qualitaet.py
+	python3 tests/test_doku_portal.py
 
 .PHONY: test
