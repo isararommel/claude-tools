@@ -4,8 +4,8 @@
 hier alles, was eine frische Sitzung zum Weiterarbeiten braucht: Stand, nächste Aufgaben mit genug Einzelheiten, offene Fragen.
 Nach jeder erledigten Aufgabe wird diese Datei aktualisiert (abhaken, nächste Aufgabe ausformulieren) und mitcommittet.
 
-*Stand: 12.12.2026. **v25 (SL: Sitzungen mergen selbst, Lebensende von Teilsitzungen) gemergt** (PR #57), davor v24
-(VL, PR #56). Hinweis: `kurz.md` steht bei 5000/5000 Byte – CQ und Freigabe-Stufenmodell müssen main hereinholen.
+*Stand: 12.12.2026. **v26 (SL: Sitzungen mergen selbst, Lebensende von Teilsitzungen) gemergt** (PR #57); davor
+**v25 (CQ, Qualitätstor N12)** (PR #63; Folgepaket CQ2 – Projekte aktivieren das Tor erst danach) und v24 (VL, PR #56).
 Nächste Aufgabe: **SK** (Skills; Modell: Opus), dann **DT** (Opus), **HD**; D2, E nach Entscheidung der Inhaberin; offen: A2 Punkte 4–6, G, H.*
 
 ## Verweise
@@ -19,7 +19,7 @@ Nächste Aufgabe: **SK** (Skills; Modell: Opus), dann **DT** (Opus), **HD**; D2,
 | [NEUES-REPOSITORY.md](NEUES-REPOSITORY.md) | Neues Projekt einrichten |
 | [buero-ansicht/](buero-ansicht/LIES-MICH.md) | Live-Büroansicht aller lokalen Sitzungen (Hooks → lokaler Dienst → SSE); Einrichten der Hooks in `~/.claude/settings.json` macht die Inhaberin |
 | [docs/plaene/](docs/plaene/) | Entwürfe und Spikes (v6-Plan, v7-Entwurf, Sandbox-, Worktree-, Recherche-Spike) |
-| [archiv/PLAN-bis-2026-12-05.md](archiv/PLAN-bis-2026-12-05.md) | Erledigte Pakete, Messprotokolle, alte Entscheidungen (aus PLAN.md verschoben) |
+| [archiv/](archiv/) | Erledigte Pakete, Messprotokolle, alte Entscheidungen (aus PLAN.md verschoben, bis 05.12. und bis 12.12.) |
 
 ## Arbeitsweise (kurz)
 
@@ -95,6 +95,19 @@ Zeilen. Befunde: (e) `einrichten.sh`/Anleitung sollte melden bzw. anleiten, wenn
 verloren gegangen; (g) **`clear_session` „self“ scheitert im Auto-Modus:** ein Hook ergänzte die Eingabe um `session`
 (Klassifizierer konnte nicht prüfen), zweiter Aufruf als „dangerous“ abgelehnt; Abhilfe evtl. Allow-Regel für
 `mcp__ccd_session_mgmt__clear_session` – **Entscheidung der Inhaberin**; welcher Hook ergänzt, ist zu klären (Opus).
+
+### CQ. Code-Qualität je Sprache – **Normen v25** *(Zustimmung der Inhaberin 07.12.; Branch `paket-cq`, PR #63; Review `Mergereif: ja`, Merge per `normen.py merge`)* — Modell: Opus
+
+Plan und Entscheidungen 07.12.: [docs/plaene/code-qualitaet-plan.md](docs/plaene/code-qualitaet-plan.md); Review:
+[docs/reviews/2026-12-09-paket-cq.md](docs/reviews/2026-12-09-paket-cq.md) (24 Befunde, alle bestätigten behoben).
+Inhalt: N12-QUALITAETSTOR, Sets in `vorlage/normen/qualitaet/`, `normen.py qualitaet fix|check|werkzeuge`, Hooks Claude/Vibe,
+Schreibschutz `konfig-aendern`, N05-Liste neuer Abhängigkeiten, S11 8500 Byte. Nach dem Merge: Hauptordner auf main,
+Sitzungen ankündigen. **Offen für die Inhaberin:** globale `~/.claude/CLAUDE.md` nennt noch 8000 Byte (S11 jetzt 8500).
+
+### CQ2. Qualitätstor in claude-tools aktivieren *(Folgepaket, Entscheidung 5)* — Modell: Opus (Plan), Sonnet (Bestandsaufnahme)
+Ruff/ShellCheck/shfmt nach Freigabe installieren (`qualitaet werkzeuge`), Bestand messen (`normen.py` ≈ 4400 Zeilen),
+Befunde beheben oder begründen, dann `[qualitaet] sprachen = ["python", "shell"]`. Live prüfen: Claude-Edit nach
+umformatierendem PostToolUse-Hook, Vibe `post_tool`/`post_agent` im echten Lauf.
 
 ### A2. agy-Freigaben: Nacharbeiten — Modell: Opus (Freigaben, Sicherheit)
 
@@ -181,27 +194,14 @@ Beobachtung `fragen` im Auto-Modus (ein `ask` des Hooks lief ohne Eingabe der In
   Vorlage `[review]` kritisch leer dokumentieren, einrichten.sh meldet „ergänzt“ ohne Änderung; rm-Probe in
   NEUES-REPOSITORY.md für Claude ungeeignet.
 
-### VL. Eine Quelle `vorlage/` (Normen v24) *(✅ gemergt 08.12., PR #56; globaler Ausweichpfad geändert)* — Modell: Opus
+### VL. Eine Quelle `vorlage/` (Normen v24) *(✅ gemergt 08.12., PR #56; Einzelheiten `archiv/PLAN-bis-2026-12-12.md`)*
 
-`agenten-normen/projekt/` + `multi-ki/projekt/` + `multi-ki/multi-ki-ablauf.md` → `vorlage/` (genau der Projektbaum),
-`multi-ki/benutzer/agents/` → `vorlage-benutzer/agents/`; eine `.claude/settings.json` (Normen-Skript ohne
-`permissions.allow`, das ergänzt nur `multi-ki/einrichten.sh`). Skripte bleiben an ihrem Ort. Altprojekte: Verweis
-`agenten-normen/projekt → ../vorlage` (Symlink), weil ihr altes `normen.py` den alten Pfad liest (`test_umstieg` hielt
-das fest). Handkopie-Anleitung in `NEUES-REPOSITORY.md` Schritt 4. **Belege:** `make test` grün; Abgleich main ↔ VL
-(Wurzel-, Normen-, Multi-KI-Skript in leere Temp-Projekte): nur Version/Commit/Pfadtexte, bei reiner Normen-Einrichtung
-neue `settings.json` anders formatiert (Inhalt gleich); Temp-Projekte v22 (KS-Stand) und v23 (TS-Stand) → `aktualisieren`
-aus VL: „v22 → v24“ bzw. „v23 → v24“, `pruefen` 0 Fehler (08.12.). **Nach dem Merge:** Hauptordner (Quelle der Projekte) auf `main` bringen, dort `agenten-normen/projekt` als Symlink prüfen, erst dann Sitzungen informieren; Ausweichpfad in der globalen `~/.claude/CLAUDE.md`
-(`multi-ki/multi-ki-ablauf.md` → `vorlage/docs/multi-ki-ablauf.md`) – Freigabe der Inhaberin offen. Symlink entfernen,
-wenn alle Projekte ≥ v24 sind. **Rückmeldungen v24:** Projekt 2 (08.12.): v23 → v24 gemergt, 220 Tests grün, `pruefen`
-0 Fehler/0 Hinweise, Diff nur Versionen und Quellpfade; `multi-ki/einrichten.sh` bewusst nicht ausgeführt (fasst
-CLAUDE-Abschnitt und Einstellungen an, Freigabe der Inhaberin dort offen). Projekt 3 (npm, 08.12.): v21 → v24, PR mit
-Label meilenstein wartet auf Freigabe; 427 Tests grün, `pruefen` 0 Fehler, `selbsttest` bestanden; CLAUDE.md + kurz.md
-17 756 → 6 914 Byte; PLAN 871 → 115 Zeilen. Befunde: (h) Branch `…-v22` ergibt Berichtsnamen, der unter das
+Offen: Symlink `agenten-normen/projekt` entfernen, wenn alle Projekte ≥ v24 sind. Befunde aus Rückmeldungen v24: (h) Branch `…-v22` ergibt Berichtsnamen, der unter das
 N08-Muster fällt (wie bei v21) – Muster oder Namensregel prüfen; (i) `multi-ki/einrichten.sh` erkennt den Regelblock in
 `AGENTS.md` nur an der Überschrift, neue Sperrpfade landen nicht in „Diese Pfade nicht lesen“; (j) LIES-MICH-Beispielpfad
 `~/Projekte/claude-tools` weicht vom üblichen Ort ab (Beispiel neutral lassen, ggf. „anpassen“ dazuschreiben).
 
-### SL. Sitzungen mergen selbst; S12-Lebensende (Normen v25) *(✅ gemergt, PR #57)* — Modell: Opus
+### SL. Sitzungen mergen selbst; S12-Lebensende (Normen v26) *(✅ gemergt, PR #57)* — Modell: Opus
 
 Inhaberin wörtlich (08.12., über die Hauptsitzung): „Bitte sorge dafür, dass Teilsitzungen, also verschachtelte
 Sitzungen, die nicht mehr gebraucht werden bzw. fertig sind, automatisch entweder neu benannt und für einen anderen Zweck
@@ -212,9 +212,9 @@ Hauptsitzung prüft → wiederverwenden (`set_session_title` + neuer Auftrag, ne
 (`archive_session`, App fragt per Karte; räumt den Worktree ab – nur wenn alles committet/gepusht, kein offener PR,
 keine wartende Frage, keine Hintergrundarbeit, kein fremder Stand im Worktree). Löschen nie selbst (bleibt bei der
 Inhaberin). Teilsitzung archiviert sich nie selbst vor der Abschlussmeldung. Jede Übergabe nennt, wer welchen
-Branch/Worktree besitzt. Ohne Werkzeug: „Sitzung X kann geschlossen werden“. Version: nächste freie (v25, vor dem Merge
+Branch/Worktree besitzt. Ohne Werkzeug: „Sitzung X kann geschlossen werden“. Version: v26 (v25 ging an CQ; vor dem Merge
 erneut prüfen). Abnahme: Review-Bericht, `normen.py merge` (PR #57) selbst – keine Wortlaut-Frage (Inhaberin 09.12.).
-**Erweiterung in v25 – Sitzungen mergen selbst.** Inhaberin wörtlich (09.12.): „Ich musste jetzt mehrfach selbst mergen.
+**Erweiterung – Sitzungen mergen selbst.** Inhaberin wörtlich (09.12.): „Ich musste jetzt mehrfach selbst mergen.
 bitte sorg dafür, dass das nicht mehr passiert. sitzungen sollen selbst mergen.“ Ursachen: N11-Schlusssatz „… nur nach
 Rückfrage“, S12-Zitatregel, „einstellungen“ als Projektdateien missverstanden, Rollenkette „gibt frei“. Messung: Hook
 lässt `normen.py merge` schon durch (keine allow-Regel nötig). Umsetzung: N11 Kurzzeile und `prompt`, S12, Rollenkette,

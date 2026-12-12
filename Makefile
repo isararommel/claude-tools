@@ -21,5 +21,6 @@ test:
 	python3 tests/test_umstieg.py
 	python3 tests/test_selbst_mergen.py
 	python3 tests/test_buero_ansicht.py
+	python3 tests/test_qualitaet.py
 
 .PHONY: test

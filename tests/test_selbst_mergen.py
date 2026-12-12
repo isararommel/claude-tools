@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v25: Sitzungen mergen selbst über das Prüftor (Vorgabe der Inhaberin 09.12.). Hält fest: N11 und S12 verlangen für
+"""v26: Sitzungen mergen selbst über das Prüftor (Vorgabe der Inhaberin 09.12.). Hält fest: N11 und S12 verlangen für
 `normen.py merge` keine Rückfrage mehr, die Kurzzeile sagt es, und der Hook lässt `normen.py merge` durch, während
 `gh pr merge` und ein Push auf main weiter fragen."""
 import json
