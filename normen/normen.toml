@@ -233,7 +233,7 @@ faehigkeiten = []
 [[norm]]
 id = "N10-KEIN-COMMIT-DURCH-TEAMS"
 stufe = "muss"
-titel = "Nur Claude committet, nur {inhaberin} gibt Push/Merge frei"
+titel = "Nur Claude committet und mergt (über das Prüftor), Teams nie"
 kurz = "Teams committen und pushen nie und ändern keine Einstellungen (~/.claude, ~/.vibe, ~/.gemini …)."
 prompt = "Kein git add, git commit oder git push. Keine Änderungen an ~/.claude, ~/.vibe, ~/.gemini, ~/.ssh, ~/.config/gh, Homebrew oder anderen Einstellungen."
 begruendung = "Gemini 3 Pro hat trotz 'Never commit' in GEMINI.md committet; Maintainer verweisen auf technische Sperren statt Prompt."
@@ -254,7 +254,7 @@ faehigkeiten = ["git-commit", "git-push", "einstellungen"]
   ziel = "befehl"
   faehigkeit = "git-push"
   regex = '\bgit\s+(-C\s+\S+\s+|-c\s+\S+\s+)*push\b|\bgh\s+(pr\s+(merge|create)|repo\s+delete)\b'
-  meldung = "Push/Merge nur mit Freigabe durch {inhaberin}."
+  meldung = "Teams pushen und mergen nie – das macht Claude über das Prüftor (normen.py merge)."
   [[norm.muster]]
   ziel = "befehl"
   faehigkeit = "einstellungen"
@@ -288,7 +288,7 @@ id = "N11-ARBEITSZWEIG"
 stufe = "muss"
 titel = "Auf eigenem Branch arbeiten; main nur bei Meilensteinen"
 kurz = "Eigener Branch; nach main nur per PR und `normen.py merge <PR>`, selbst und ungefragt (Meilenstein: `Mergereif: ja`)."
-prompt = "Arbeite nie direkt auf main/master, sondern auf einem eigenen Branch (commit und push dort). Nach main nur per PR und `python3 normen/normen.py merge <PR>`: das Prüftor mergt nur, wenn der Stand committet ist, origin/main enthält, der Testbefehl grün ist und `pruefen --diff origin/main` keine Fehler meldet; vorher den Diff selbst lesen. Große Meilensteine (PR-Label `meilenstein` oder neue Normen-Version der Quelle) brauchen zusätzlich einen Review-Bericht `docs/reviews/<datum>-<branch>.md` mit `Mergereif: ja`; Ablauf `docs/multi-ki-ablauf.md`, Abschnitt „Review“. Den Merge über `normen.py merge` führt die Sitzung selbst aus, ohne Rückfrage – auch bei Meilensteinen und bei PRs, die eine neue Normen-Version einspielen; sie berichtet danach, statt vorher zu fragen. „Merge wartet auf Freigabe“ ist ein Fehlverhalten (Vorgabe von {inhaberin}: Sitzungen mergen selbst). Rückfrage nur, wenn am Prüftor vorbei gemergt werden soll (direktes `git push … main`, `gh pr merge` von Hand) oder das Prüftor stoppt und die Sitzung die Ursache nicht selbst beheben kann."
+prompt = "Arbeite nie direkt auf main/master, sondern auf einem eigenen Branch (commit und push dort). Nach main nur per PR und `python3 normen/normen.py merge <PR>`: das Prüftor mergt nur, wenn der Stand committet ist, origin/main enthält, der Testbefehl grün ist und `pruefen --diff origin/main` keine Fehler meldet; vorher den Diff selbst lesen. Große Meilensteine (PR-Label `meilenstein` oder neue Normen-Version der Quelle) brauchen zusätzlich einen Review-Bericht `docs/reviews/<datum>-<branch>.md` mit `Mergereif: ja`; Ablauf `docs/multi-ki-ablauf.md`, Abschnitt „Review“. Den Merge über `normen.py merge` führt die Sitzung selbst aus, ohne Rückfrage – auch bei Meilensteinen und bei PRs, die eine neue Normen-Version einspielen; sie berichtet danach, statt vorher zu fragen (die Advisor-Pflichtstelle vor dem Merge nach S07 bleibt). „Merge wartet auf Freigabe“ ist ein Fehlverhalten (Vorgabe von {inhaberin}: Sitzungen mergen selbst). Rückfrage nur, wenn am Prüftor vorbei gemergt werden soll (direktes `git push … main`, `gh pr merge` von Hand) oder das Prüftor stoppt und die Sitzung die Ursache nicht selbst beheben kann."
 begruendung = "main bleibt jederzeit lauffähig; Zwischenstände und Fehlversuche bleiben auf dem Branch und lassen sich ohne Eingriff in main verwerfen. Große Änderungen bekommen vorher ein unabhängiges Review (v17)."
 quellen = ["Vorgabe der Inhaberin, 14.11.2026", "Automatischer Merge bei grünem Prüftor: Freigabe der Inhaberin 14.11.2026", "Review-Tor für große Meilensteine: Freigabe der Inhaberin 23.11.2026"]
 durchsetzung = ["hook", "pruefen", "review"]

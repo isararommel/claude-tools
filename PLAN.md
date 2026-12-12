@@ -220,7 +220,7 @@ Rückfrage“, S12-Zitatregel, „einstellungen“ als Projektdateien missversta
 lässt `normen.py merge` schon durch (keine allow-Regel nötig). Umsetzung: N11 Kurzzeile und `prompt`, S12, Rollenkette,
 `rollen.toml`-Kommentar, Ablauf (Review, §11), Test `test_selbst_mergen.py`. **Grenze:** Projekte, deren Merge auf
 Freigabe wartet, bekommen die Regel erst mit v25. Offen (nicht im Repository): globale `~/.claude/CLAUDE.md`
-(„Freigaben bei Isara“) passt nicht ganz zum Selbst-Mergen – Hauptsitzung/Inhaberin.
+(Satz zu Freigaben durch die Inhaberin) passt nicht ganz zum Selbst-Mergen – Hauptsitzung/Inhaberin.
 
 ### SK. Normabläufe als Skills statt CLAUDE.md-Text *(Wunsch der Inhaberin 09.12.)* — Modell: Opus (Plan, Schnittstellen), Umsetzung Sonnet/mistral-team
 
