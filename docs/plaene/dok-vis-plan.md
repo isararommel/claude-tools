@@ -36,11 +36,13 @@ Projekt-Repositories ──► (1) Export ──► (2) Erzeugen ──► (3) S
 ```
 
 1. **Export – die einzige Quelle für alles Weitere** (Build, Lauf-Ordner von Gemini, VIS-Extraktor):
-   - Quelle sind nur getrackte Dateien (`git archive HEAD`). `.gitignore`-Inhalte fallen damit weg.
+   - Umgesetzt in DOK-1 als `doku/portal.py export`, Anleitung in [doku/LIES-MICH.md](../../doku/LIES-MICH.md).
+   - Quelle ist nur der Dateibaum von HEAD (`git ls-tree`/`git cat-file`). Ungetrackte Dateien fallen damit weg,
+     getrackte, die `.gitignore` trifft, werden zusätzlich ausgelassen.
    - Danach entfernt ein **eigener Filter** alle Präfixe aus `[pfade].gesperrt` und `[pfade].forschungsdaten` der
      `normen/projekt.toml` des Projekts, dazu die Geheimnis-Muster aus `[pfade].geheimnisse`.
    - Fehlt die `projekt.toml` oder ist sie unlesbar, **bricht der Export ab** (N08); er überspringt nichts still.
-     Grund: `git archive` lässt nur Ungetracktes weg, gesperrte Pfade können aber getrackt sein.
+     Grund: Gesperrte Pfade können getrackt sein.
    - Das Ergebnis liegt in einem Wegwerf-Ordner unter `${TMPDIR}`.
 2. **Erzeugen**, je Sprache mit fertigen Werkzeugen. Die Sprache wird über `[qualitaet].sprachen` aus Paket CQ erkannt;
    solange es das nicht gibt, über Dateiendungen.
@@ -178,7 +180,7 @@ am 08.12.2026 abgefragt.
   ist.
 - **Datenabfluss:**
   - Sperrfilter mit Fail-closed und Ausgabeprüfung mit Fixture (DOK-1).
-  - Geheimnisse, die versehentlich committet wurden, kann `git archive` nicht erkennen; die Musterprüfung der Ausgabe
+  - Geheimnisse, die versehentlich committet wurden, kann der Export nicht erkennen; die Musterprüfung der Ausgabe
     mildert das nur.
   - Gemini liest den Quellcode der freigegebenen Projekte (Frage 4). Ohne Freigabe gilt je Projekt „nein“.
 - **Veralten:** Erklärende Seiten und `features.yml` veralten. Gegenmaßnahme: Hinweis bzw. Abbruch im Build.
@@ -194,8 +196,12 @@ am 08.12.2026 abgefragt.
 - Pilot 2 ist noch zu benennen.
 - DOK-0 ist erledigt (09.12.2026). Der Generator ist **Zensical**, Messprotokoll: [dok-0/messprotokoll.md](dok-0/messprotokoll.md).
   `show_source: false` ist Pflicht. pagefind und Material entfallen.
-- Nächstes Paket ist DOK-1 (Export mit Sperrfilter und Ausgabeprüfung, Fixture als Testfall). Opus schreibt es, der
-  Advisor prüft vorher.
+- DOK-1 ist erledigt (12.12.2026): `doku/portal.py` mit `export` und `pruefen`, Tests in
+  `tests/test_doku_portal.py`, Review in `docs/reviews/`.
+- Nächstes Paket ist DOK-2 (Sammelskript und Referenz). `mistral-team` setzt um, Opus prüft. DOK-3 (Portal-Repository,
+  Lieferweg) kann parallel laufen.
+  - **Pflicht für DOK-2:** Das Sammelskript baut nur aus `portal.py export`, setzt `show_source: false` fest und lässt
+    nach jedem Bau `portal.py pruefen` laufen. Funde brechen den Bau ab.
 - Wunsch der Inhaberin vom 09.12.2026, gilt für die Planung von DOK-4 und VIS-3:
   - Vorher die öffentlichen Repositories `anthropics/claude-cookbooks` und `anthropics/claude-quickstarts` auf
     brauchbare Muster prüfen. Gemeint sind Tool-Use, Agenten-Vorlagen sowie Zusammenfassen und Klassifizieren, etwa

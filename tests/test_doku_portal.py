@@ -1,0 +1,315 @@
+"""Tests für doku/portal.py (DOK-1): gefilterter Export und Prüfung der gebauten Site, mit der Fixture doku/fixture.sh."""
+
+import gzip
+import importlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import tomllib
+import unittest
+import zlib
+from pathlib import Path
+
+WURZEL = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(WURZEL / "doku"))
+portal = importlib.import_module("portal")
+
+# Git von der Umgebung entkoppeln (globale Excludes, Signaturen, Hooks verändern sonst das Ergebnis).
+GIT_UMGEBUNG = {"GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1", "GIT_TERMINAL_PROMPT": "0"}
+os.environ.update(GIT_UMGEBUNG)
+
+VERBOTEN = ["GEHEIM-MARKER-7f3a", "INTERN-MARKER-3e9d", "FORSCHUNG-MARKER-91c2", "SECRET-MARKER-c4e8",
+            "IGNORE-MARKER-55d0", "LOG-MARKER-6b2f"]
+ERLAUBT = "ERLAUBT-MARKER-0b1d"
+
+
+def git(repo, *args):
+    subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@example.invalid",
+                    "-c", "commit.gpgsign=false", *args], check=True, capture_output=True)
+
+
+def cli(*args):
+    return subprocess.run([sys.executable, str(WURZEL / "doku" / "portal.py"), *map(str, args)],
+                          capture_output=True, text=True, check=False)
+
+
+class Basis(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="doku-test-"))
+        self.repo = self.tmp / "fx"
+        r = subprocess.run(["bash", str(WURZEL / "doku" / "fixture.sh"), str(self.repo)], capture_output=True,
+                           text=True, check=False)
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def toml(self, text, commit=True):
+        (self.repo / "normen" / "projekt.toml").write_text(text, encoding="utf-8")
+        if commit:
+            git(self.repo, "add", "normen/projekt.toml")
+            git(self.repo, "commit", "-qm", "toml", "--no-verify")
+
+    def assert_ohne_marken(self, *ausgaben):
+        for text in ausgaben:
+            for m in VERBOTEN:
+                self.assertNotIn(m, text)
+
+
+class ExportTest(Basis):
+    def export(self):
+        ziel = self.tmp / "export"
+        r = cli("export", self.repo, ziel)
+        return ziel, r
+
+    def dateien(self, ziel):
+        return sorted(p.relative_to(ziel).as_posix() for p in ziel.rglob("*") if p.is_file() or p.is_symlink())
+
+    def test_positiv_und_ausschluesse(self):
+        ziel, r = self.export()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.dateien(ziel), [".gitignore", "compose.yml", "docs/architektur.md", "docs/index.md",
+                                              "src/rechenwerk/__init__.py", "src/rechenwerk/rechner.py", "web/app.ts"])
+        inhalt = "".join(p.read_text(encoding="utf-8") for p in ziel.rglob("*") if p.is_file())
+        self.assertIn(ERLAUBT, inhalt)
+        self.assert_ohne_marken(inhalt, r.stdout, r.stderr)
+        for pfad, grund in [("daten/geheim/kunden.csv", "gesperrt"), ("intern/plan.md", "gesperrt"),
+                            ("forschung/roh.txt", "forschung"), ("dienst.secret", "geheimnis"),
+                            ("bau.log", "ignoriert"), ("docs/kunden-link.csv", "symlink"),
+                            ("normen/projekt.toml", "sperrliste")]:
+            self.assertIn(f"weggelassen ({grund}): {pfad}", r.stdout)
+        self.assertFalse(any(p.name.startswith(".export.tmp") for p in self.tmp.iterdir()))
+
+    def test_export_nimmt_head_nicht_arbeitsbaum(self):
+        (self.repo / "docs" / "neu.md").write_text("ungetrackt", encoding="utf-8")
+        (self.repo / "docs" / "index.md").write_text("geändert, nicht committet", encoding="utf-8")
+        ziel, r = self.export()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertFalse((ziel / "docs" / "neu.md").exists())
+        self.assertIn("Testprojekt", (ziel / "docs" / "index.md").read_text(encoding="utf-8"))
+
+    def test_sperrliste_aus_arbeitsbaum_wirkt_zusaetzlich(self):
+        self.toml('[pfade]\ngesperrt = ["daten/geheim/", "Intern", "web/"]\nforschungsdaten = ["forschung/"]\n',
+                  commit=False)
+        ziel, r = self.export()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertFalse((ziel / "web").exists())
+
+    def test_sperrliste_aus_head_wirkt_weiter(self):
+        (self.repo / "normen" / "projekt.toml").write_text("[pfade]\ngesperrt = []\n", encoding="utf-8")
+        ziel, r = self.export()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertFalse((ziel / "daten").exists())
+        self.assertFalse((ziel / "intern").exists())
+
+    def test_abbrueche_ohne_ziel(self):
+        faelle = {
+            "fehlt": None,
+            "kaputt": "[pfade\ngesperrt = [",
+            "ohne pfade": "[projekt]\nname = 'x'\n",
+            "ohne gesperrt": "[pfade]\nforschungsdaten = []\n",
+            "kein array": '[pfade]\ngesperrt = "daten/"\n',
+            "leerer eintrag": '[pfade]\ngesperrt = [" "]\n',
+            "glob": '[pfade]\ngesperrt = ["daten/*"]\n',
+            "absolut": '[pfade]\ngesperrt = ["/etc"]\n',
+            "punktpunkt": '[pfade]\ngesperrt = ["a/../daten"]\n',
+            "forschung kein array": '[pfade]\ngesperrt = []\nforschungsdaten = "x"\n',
+        }
+        for name, text in faelle.items():
+            with self.subTest(name):
+                datei = self.repo / "normen" / "projekt.toml"
+                if text is None:
+                    git(self.repo, "rm", "-q", "normen/projekt.toml")
+                    git(self.repo, "commit", "-qm", "weg", "--no-verify")
+                else:
+                    if not datei.exists():
+                        datei.parent.mkdir(exist_ok=True)
+                    self.toml(text)
+                ziel, r = self.export()
+                self.assertEqual(r.returncode, 2, (name, r.stdout, r.stderr))
+                self.assertFalse(ziel.exists(), name)
+                self.assertEqual([p for p in self.tmp.iterdir() if p.name != "fx"], [], name)
+
+    def test_arbeitsbaum_kaputt_bricht_ab(self):
+        self.toml("[pfade\n", commit=False)
+        ziel, r = self.export()
+        self.assertEqual(r.returncode, 2)
+        self.assertFalse(ziel.exists())
+
+    def test_ziel_existiert_oder_liegt_im_repo(self):
+        (self.tmp / "export").mkdir()
+        self.assertEqual(self.export()[1].returncode, 2)
+        r = cli("export", self.repo, self.repo / "docs" / "export")
+        self.assertEqual(r.returncode, 2)
+        self.assertFalse((self.repo / "docs" / "export").exists())
+
+    def test_kein_repo_oder_unterordner(self):
+        self.assertEqual(cli("export", self.tmp / "gibtsnicht", self.tmp / "e").returncode, 2)
+        self.assertEqual(cli("export", self.repo / "docs", self.tmp / "e").returncode, 2)
+
+    def test_geheimnisse_ohne_projektliste_und_gross_klein(self):
+        self.toml('[pfade]\ngesperrt = ["daten/geheim/", "Intern"]\nforschungsdaten = ["forschung/"]\n')
+        (self.repo / "Server.PEM").write_text("x", encoding="utf-8")
+        (self.repo / ".ENV").write_text("x", encoding="utf-8")
+        git(self.repo, "add", "-f", "Server.PEM", ".ENV")
+        git(self.repo, "commit", "-qm", "geheim", "--no-verify")
+        ziel, r = self.export()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertFalse((ziel / "Server.PEM").exists())
+        self.assertFalse((ziel / ".ENV").exists())
+        self.assertFalse((ziel / "dienst.secret").exists())
+
+    def test_grundliste_deckt_vorlage(self):
+        # Die Vorlage enthält Platzhalter (@@…@@) und ist kein gültiges TOML – nur die geheimnisse-Zeile lesen.
+        text = (WURZEL / "vorlage" / "normen" / "projekt.toml").read_text(encoding="utf-8")
+        zeile = next(z for z in text.splitlines() if z.startswith("geheimnisse ="))
+        vorgabe = tomllib.loads(zeile)["geheimnisse"]
+        self.assertTrue(vorgabe)
+        self.assertTrue(set(vorgabe) <= set(portal.GRUND_GEHEIMNISSE), set(vorgabe) - set(portal.GRUND_GEHEIMNISSE))
+
+    def test_umlaute_nfd(self):
+        self.toml('[pfade]\ngesperrt = ["Prüfung/"]\n')
+        nfd = "Prüfung"
+        (self.repo / nfd).mkdir()
+        (self.repo / nfd / "a.txt").write_text("x", encoding="utf-8")
+        git(self.repo, "add", "-A")
+        git(self.repo, "commit", "-qm", "nfd", "--no-verify")
+        ziel, r = self.export()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual([p for p in ziel.rglob("a.txt")], [])
+
+
+class PruefenTest(Basis):
+    def setUp(self):
+        super().setUp()
+        self.site = self.tmp / "site"
+        (self.site / "fixture" / "referenz").mkdir(parents=True)
+        (self.site / "index.html").write_text(
+            "<h1>Fixture-Portal</h1><p>Testprojekt für das Doku-Portal.</p>"
+            "<p>Beispielprojekt Rechenwerk, Lizenz MIT</p>", encoding="utf-8")
+        (self.site / "fixture" / "referenz" / "index.html").write_text(
+            f"<p>{ERLAUBT}</p><p>Addiert zwei Zahlen.</p>", encoding="utf-8")
+        (self.site / "search.json").write_text(json.dumps({"docs": [{"text": "Addiert zwei Zahlen"}]}),
+                                               encoding="utf-8")
+        (self.site / "logo.png").write_bytes(b"\x89PNG\r\n\x1a\n\xff\xfe")
+
+    def pruefen(self, *extra):
+        return cli("pruefen", self.site, "--repo", self.repo, *extra)
+
+    def test_saubere_site(self):
+        r = self.pruefen()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("0 Funde", r.stdout)
+
+    def test_leck_varianten(self):
+        varianten = {
+            "klar.html": "<p>GEHEIM-MARKER-7f3a;123</p>",
+            "entity.html": "<p>FORSCHUNG&#45;MARKER&#x2D;91c2 Rohdaten</p>",
+            "zerlegt.html": "<p>INTERN-<span class='hl'>MARKER</span>-3e9d nicht ver&ouml;ffentlichen</p>",
+            "index.json": json.dumps({"text": "token=SECRET-MARKER-c4e8"}).replace("=", "\\u003d"),
+            "log.html": "<pre>LOG-MARKER-6b2f\nProtokollzeile</pre>",
+        }
+        for name, inhalt in varianten.items():
+            with self.subTest(name):
+                datei = self.site / name
+                datei.write_text(inhalt, encoding="utf-8")
+                r = self.pruefen()
+                datei.unlink()
+                self.assertEqual(r.returncode, 1, (name, r.stdout))
+                self.assertIn(f"FUND {name}: enthält Zeile aus fx:", r.stdout)
+                self.assert_ohne_marken(r.stdout, r.stderr)
+
+    def test_leck_in_gz(self):
+        (self.site / "sitemap.xml.gz").write_bytes(gzip.compress(b"<x>GEHEIM-MARKER-7f3a;123</x>"))
+        r = self.pruefen()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("FUND sitemap.xml.gz: enthält Zeile", r.stdout)
+        self.assert_ohne_marken(r.stdout, r.stderr)
+
+    def test_pfad_leck(self):
+        for rel in ["fixture/daten/geheim/kunden/index.html", "fixture/Intern/plan.html", "x/forschung/a.html"]:
+            with self.subTest(rel):
+                datei = self.site / rel
+                datei.parent.mkdir(parents=True, exist_ok=True)
+                datei.write_text("leer", encoding="utf-8")
+                r = self.pruefen()
+                shutil.rmtree(self.site / rel.split("/")[0] / rel.split("/")[1])
+                self.assertEqual(r.returncode, 1, (rel, r.stdout))
+                self.assertIn("Pfad trifft Sperreintrag", r.stdout)
+
+    def test_teilpfad_ist_kein_fund(self):
+        datei = self.site / "fixture" / "daten" / "index.html"
+        datei.parent.mkdir(parents=True)
+        datei.write_text("Übersicht", encoding="utf-8")
+        self.assertEqual(self.pruefen().returncode, 0)
+
+    def test_geheimnis_dateiname(self):
+        (self.site / "dienst.secret").write_text("leer", encoding="utf-8")
+        r = self.pruefen()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("Geheimnis-Muster", r.stdout)
+
+    def test_schluesselformen(self):
+        strich = "-" * 5
+        proben = [strich + "BEGIN OPENSSH PRIVATE KEY" + strich, "gh" + "p_" + "A" * 36, "AK" + "IA" + "B" * 16,
+                  "sk-" + "ant-" + "x" * 24, "xo" + "xb-" + "1" * 12]
+        for probe in proben:
+            with self.subTest(probe[:6]):
+                (self.site / "k.html").write_text(f"<code>{probe}</code>", encoding="utf-8")
+                r = self.pruefen()
+                self.assertEqual(r.returncode, 1, r.stdout)
+                self.assertNotIn(probe, r.stdout + r.stderr)
+
+    def test_verboten_kanarie(self):
+        (self.site / "q.html").write_text("<pre># QUELLTEXT-MARKER-aa11</pre>", encoding="utf-8")
+        r = self.pruefen("--verboten", "QUELLTEXT-MARKER-aa11")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("--verboten Nr. 1", r.stdout)
+        self.assertNotIn("QUELLTEXT", r.stdout)
+
+    def test_binaer_ohne_bildendung(self):
+        (self.site / "daten.bin").write_bytes(b"\xff\xfe\x00\x01")
+        r = self.pruefen()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("nicht prüfbar", r.stdout)
+
+    def test_symlink_in_site(self):
+        (self.site / "link.html").symlink_to(self.site / "index.html")
+        self.assertEqual(self.pruefen().returncode, 1)
+
+    def test_sperrliste_wird_nicht_abgeglichen(self):
+        # Zeilen der projekt.toml (Kommentare, Pfade) stehen oft auch in der Doku – kein Fund.
+        (self.site / "konfig.html").write_text('<pre>geheimnisse = [".env", "*.env", "*.secret", "*.key", "*.pem"]'
+                                               "</pre>", encoding="utf-8")
+        self.assertEqual(self.pruefen().returncode, 0)
+
+    def test_objects_inv(self):
+        kopf = b"# Sphinx inventory version 2\n# Project: P\n# Version: 0\n# zlib\n"
+        (self.site / "objects.inv").write_bytes(kopf + zlib.compress(b"rechenwerk.addiere py:function 1 a.html -\n"))
+        self.assertEqual(self.pruefen().returncode, 0)
+        (self.site / "objects.inv").write_bytes(kopf + zlib.compress(b"GEHEIM-MARKER-7f3a;123\n"))
+        r = self.pruefen()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("FUND objects.inv: enthält Zeile", r.stdout)
+
+    def test_konfigfehler(self):
+        leer = self.tmp / "leer"
+        leer.mkdir()
+        self.assertEqual(cli("pruefen", leer, "--repo", self.repo).returncode, 2)
+        self.assertEqual(cli("pruefen", self.site).returncode, 2)
+        self.assertEqual(cli("pruefen", self.tmp / "fehlt", "--repo", self.repo).returncode, 2)
+        self.toml("[pfade]\n")
+        self.assertEqual(self.pruefen().returncode, 2)
+
+
+class KanonTest(unittest.TestCase):
+    def test_kanon(self):
+        self.assertEqual(portal.kanon("A-<b>b</b> &amp; \\u00fc"), portal.kanon("ab & ü"))
+        self.assertEqual(portal.kanon("----- ==== ****"), "")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=1)
