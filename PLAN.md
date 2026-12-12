@@ -216,6 +216,8 @@ erlaubt Einspielen ohne Rückfrage). Dabei gemeldet, nach Dringlichkeit:
 5. **einrichten.sh meldet „ergänzt .claude/settings.json“** und legt Sicherung an, obwohl nichts geändert wurde.
 6. **Hook „einstellungen“ greift auch für Projekt-`normen/`, `.claude/`** (rollen.toml meint nur `~/…`) – vorgeschlagen
    als Paket „Einspielen ohne Rückfrage“ (Karte der Hauptsitzung); hier zusammenlegen, falls noch nicht gestartet.
+7. **Prüftor ignoriert die CI:** `normen.py merge` prüft nur lokal; ein PR kam lokal grün (Node 24) durch, die CI
+   (Node 22) war rot. Prüftor soll vorhandene GitHub-Checks des PRs abwarten/auswerten (ohne Takt-Abfrage, S01).
 Abnahme: Tests je Punkt, `make test`, `pruefen --diff`, selbst mergen, Ankündigung. Als Teilsitzung (S12), nach CQ2.
 
 ### SK. Normabläufe als Skills statt CLAUDE.md-Text *(Wunsch der Inhaberin 09.12.)* — Modell: Opus (Plan, Schnittstellen), Umsetzung Sonnet/mistral-team
