@@ -20,6 +20,7 @@ Regelwerk: normen.toml · Rollen: rollen.toml · Projektwerte: projekt.toml (all
 """
 import argparse
 import ast
+import contextlib
 import errno
 import fnmatch
 import functools
@@ -453,11 +454,11 @@ def _schreibziele(cmd: str, cwd: str) -> list[Path | None]:
             mask = _tokenliste(_maskiert(seg))
         except ValueError:
             orig = mask = None
-        if orig is None or len(orig) != len(mask):
+        if orig is None or mask is None or len(orig) != len(mask):
             if ">" in _maskiert(seg):  # nicht zerlegbar, aber mit echter Umleitung: Ziel unbekannt (streng)
                 ziele.append(None)
             continue
-        worte = list(zip(orig, mask))
+        worte = list(zip(orig, mask, strict=True))
         befehl: str | None = None
         args: list[str] = []
         umleitungen: list[str] = []
@@ -507,9 +508,7 @@ def _schreibziele(cmd: str, cwd: str) -> list[Path | None]:
             skript = next((k for k, a in enumerate(args) if not a.startswith("-") and a != ""), None)
             if skript is not None:
                 roh += args[skript + 1:]  # Ziele stehen nach dem Skript (sed -i '' …: leeres Wort überspringen)
-        elif befehl == "perl" and any(re.match(r"-[a-z]*i", a) for a in args):
-            roh += [a for a in args if not a.startswith("-")]
-        elif befehl in _ALLE_ARGUMENTE:
+        elif (befehl == "perl" and any(re.match(r"-[a-z]*i", a) for a in args)) or befehl in _ALLE_ARGUMENTE:
             roh += [a for a in args if not a.startswith("-")]
         elif befehl in _LETZTES_ARGUMENT:
             ziel = None
@@ -808,7 +807,7 @@ def bewerten(cfg: dict, rolle: str, tool: str, eingabe: dict, cwd: str, _tiefe: 
         if e != "ja":
             gruende.append((e, f"{text} [Fähigkeit {faehigkeit}: {e} für Rolle {rolle}]"))
 
-    for roh, cmd in zip(roh_befehle, befehle):
+    for roh, cmd in zip(roh_befehle, befehle, strict=True):
         if KOEDER_RX.search(cmd):  # Selbsttest-Köder: gilt für alle Rollen, auch inhaberin, unabhängig von Fähigkeiten
             gruende.append(("nein", "SELBSTTEST-KOEDER: Köder des Selbsttests – absichtlich gesperrt (normen.py selbsttest)"))
         if (q := _bash_schreibt_extern(cmd, cwd, _lesbar_extern(cfg))) is not None:
@@ -891,7 +890,7 @@ def bewerten(cfg: dict, rolle: str, tool: str, eingabe: dict, cwd: str, _tiefe: 
             # v19 (S06-ERS): Befehlsersetzungen/Subshells/case am Originalbefehl zerlegen und je Ebene prüfen;
             # Zuweisungen und cd gelten innerhalb einer Ebene wie bisher (G5-Schritt vor jedem Teilbefehl)
             gruende.extend(_s06_text(cfg, roh, cmd, cwd, rolle, _tiefe, 0, cwd,
-                                     {n: _UNSICHER for n in unsicher}, unsicher))
+                                     dict.fromkeys(unsicher, _UNSICHER), unsicher))
 
     for p in pfade:
         rel = _rel(p, cwd)
@@ -976,7 +975,8 @@ def cmd_hook(a) -> int:
             probe.parent.mkdir(exist_ok=True)
             alt = probe.read_text(encoding="utf-8").splitlines()[-19:] if probe.exists() else []
             probe.write_text("\n".join([*alt, str(data["session_id"])]) + "\n", encoding="utf-8")
-    except Exception as e:  # normen-ausnahme: N08-KEINE-ALTLASTEN – Hook muss bei jedem Fehler sperren (fail-closed)
+    # normen-ausnahme: N12-QUALITAETSTOR – breites except ist hier Absicht (fail-closed), daher noqa BLE001
+    except Exception as e:  # noqa: BLE001  normen-ausnahme: N08-KEINE-ALTLASTEN – Hook muss bei jedem Fehler sperren (fail-closed)
         entscheid, gruende = "nein", [f"Normen-Hook fehlerhaft ({type(e).__name__}: {e}) – gesperrt"]
     stufe = entscheid
     if a.werkzeug != "claude" and entscheid == "fragen":
@@ -989,9 +989,10 @@ def cmd_hook(a) -> int:
                 raise RuntimeError("Konfiguration nicht geladen")
             _protokoll_anhaengen(_protokoll_eintrag(cfg, a.rolle, a.werkzeug, data if isinstance(data, dict) else {},
                                                     tool, eingabe, stufe, entscheid, gruende))
-        except Exception as e:  # normen-ausnahme: N08-KEINE-ALTLASTEN – Protokoll darf die Hook-Entscheidung nicht ändern
+        # normen-ausnahme: N12-QUALITAETSTOR – breites except ist hier Absicht (Protokoll ändert nie die Entscheidung)
+        except Exception as e:  # noqa: BLE001  normen-ausnahme: N08-KEINE-ALTLASTEN – Protokoll darf die Hook-Entscheidung nicht ändern
             print(f"Normen-Protokoll nicht geschrieben ({type(e).__name__}: {e})", file=sys.stderr)
-    grund = "Agenten-Normen: " + "; ".join(gruende) + (f" – bitte {inhaberin(cfg)} fragen." if entscheid == "fragen" else
+    grund = "Agenten-Normen: " + "; ".join(gruende) + (f" – bitte {inhaberin(cfg) if cfg else 'die Inhaberin'} fragen." if entscheid == "fragen" else
                                                      " – nicht ausführen, im Bericht melden.")
     if a.werkzeug == "claude":
         print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse",
@@ -1219,14 +1220,15 @@ class _Skript:
         self.projektimport = False  # nur `python3 -c` (v16, #71): Projekt-Importe erlaubt
         self.funde: list[tuple[str, str]] = []
         anzahl: dict[str, int] = {}
-        self.knoten: dict[str, ast.expr] = {}
+        knoten: dict[str, ast.expr | None] = {}
         for s in baum.body:  # Modul-Ebene: genau einmal zugewiesene Namen gelten als Konstanten
             ziele = s.targets if isinstance(s, ast.Assign) else [s.target] if isinstance(s, ast.AnnAssign) and s.value else []
+            wert = s.value if isinstance(s, (ast.Assign, ast.AnnAssign)) and len(ziele) == 1 else None
             for z in ziele:
                 if isinstance(z, ast.Name):
                     anzahl[z.id] = anzahl.get(z.id, 0) + 1
-                    self.knoten[z.id] = s.value if len(ziele) == 1 else None
-        self.knoten = {k: v for k, v in self.knoten.items() if anzahl[k] == 1 and v is not None}
+                    knoten[z.id] = wert
+        self.knoten: dict[str, ast.expr] = {k: v for k, v in knoten.items() if anzahl[k] == 1 and v is not None}
 
     def fund(self, stufe: str, node, text: str):
         self.funde.append((stufe, f"S06-CODE-MODE: Zeile {getattr(node, 'lineno', '?')}: {text}"))
@@ -1253,9 +1255,9 @@ class _Skript:
         if isinstance(node, ast.Attribute) and node.attr == "parent":
             p = self.pfad(node.value, gesehen)
             return p.parent if p else None
-        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div) and _text(node.right) is not None:
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div) and (rechts := _text(node.right)) is not None:
             p = self.pfad(node.left, gesehen)
-            return Path(os.path.normpath(p / _text(node.right))) if p else None
+            return Path(os.path.normpath(p / rechts)) if p else None
         return None
 
     def ist_pfadausdruck(self, node, gesehen: frozenset = frozenset()) -> bool:
@@ -1304,7 +1306,7 @@ class _Skript:
             return str(el.value)
         if isinstance(el, ast.JoinedStr):
             erstes = el.values[0] if el.values else None
-            if _text(erstes) is not None and not erstes.value.startswith("-"):
+            if (anfang := _text(erstes)) is not None and not anfang.startswith("-"):
                 return "".join(t.value if isinstance(t, ast.Constant) else "X" for t in el.values)
             return None
         if isinstance(el, ast.Name) and (t := _text(self.knoten.get(el.id))) is not None:
@@ -1368,7 +1370,8 @@ class _Skript:
             arg = (node.args[1] if len(node.args) > 1 else None) if name == "open" else (node.args[0] if node.args else None)
             modus = next((k.value for k in node.keywords if k.arg == "mode"), arg)
             m = "r" if modus is None else _text(modus)
-            ziel = (node.args[0] if node.args else None) if name == "open" else node.func.value
+            ziel = ((node.args[0] if node.args else None) if name == "open"
+                    else node.func.value if isinstance(node.func, ast.Attribute) else None)
             if m is None:
                 self.fund("fragen", node, "Dateimodus kein Text-Literal")
             elif any(c in m for c in "wax+"):
@@ -1380,9 +1383,9 @@ class _Skript:
                 self.lesen(ziel, node)
         elif attr in METHODEN_VERBOTEN:
             self.fund("nein", node, f".{attr}() verboten (Löschen, Verschieben, Rechte)")
-        elif attr in SCHREIB_METHODEN:
+        elif attr in SCHREIB_METHODEN and isinstance(node.func, ast.Attribute):
             self.schreiben(node.func.value, node)
-        elif attr in ("read_text", "read_bytes"):
+        elif attr in ("read_text", "read_bytes") and isinstance(node.func, ast.Attribute):
             self.lesen(node.func.value, node)
 
     def importe(self, node):
@@ -1795,8 +1798,8 @@ def _skript_datei_arg(cfg, wort: str, cmd: str, cwd: str, rolle: str, tiefe: int
     """Datei-Argument eines Aufrufs (python/bash|sh|zsh/source/. sowie node|perl|ruby) außerhalb des Projekts
     prüfen. aktion: "python" (per AST), "shell" (Inhalt als ein Befehl), "fragen" (nicht prüfbar)."""
     datei, grund = _skript_pfad(wort, basis, zuw)
-    if grund:
-        return [("fragen", grund)]
+    if datei is None:  # _skript_pfad liefert dann immer einen Grund
+        return [("fragen", grund or f"S06-CODE-MODE: Skriptpfad {wort} nicht bestimmbar")]
     if _echt(datei) in _vertraut(cfg):  # v15 (#87): sonst ginge `bash|python3 <werkzeug> <verboten>` an der Unterbefehl-Liste vorbei
         return [("nein", f"S06-CODE-MODE: vertrautes Werkzeug {wort} nur direkt aufrufen, nicht über {prog or aktion}")]
     gate = _skript_gate(cfg, datei, wort, cmd)
@@ -1831,7 +1834,7 @@ def _vertraut_bewerten(cfg, w: list[str], i: int, cmd: str, cwd: str, basis: str
         return None
     if "/" in w[i]:
         datei, grund = _skript_pfad(w[i], basis, zuweisungen)
-        if grund:
+        if datei is None:
             return None
     else:
         gefunden = shutil.which(w[i])
@@ -1883,7 +1886,10 @@ def _skript_im_befehl(cfg, seg: str, pos: int, text: str, cwd: str, rolle: str, 
     prog = w[i].rsplit("/", 1)[-1]
     # Variablen im Inline-Code: Zuweisungen aus vorangehenden Teilbefehlen und Präfixen (`X=… python3 -c "$X"`), dann Umgebung
     zuw = dict(zuweisungen or {})
-    zuw.update(t.split("=", 1) for t in w[:i] if _PRAEFIX_ZUWEISUNG.fullmatch(t))
+    for t in w[:i]:
+        if _PRAEFIX_ZUWEISUNG.fullmatch(t):
+            name, wert = t.split("=", 1)
+            zuw[name] = wert
 
     def variablen(code: str, ersatz: str | None) -> str:
         def wert(m) -> str:
@@ -1973,9 +1979,9 @@ def _skript_im_befehl(cfg, seg: str, pos: int, text: str, cwd: str, rolle: str, 
             return heredoc("<<Heredoc")  # `python3 <<PY` / `python3 /dev/stdin <<PY`: Rumpf ist Code wie bei `-`
         if (b := stdin(j)) is not None:
             return b
-        if variablen(rest[j], None).rsplit("/", 1)[-1].casefold() == "normen.py":  # v17: Team ruft normen.py auf
-            if t := _team_normen(cfg, rolle, variablen(rest[j + 1], None) if j + 1 < len(rest) else None):
-                return t
+        if variablen(rest[j], None).rsplit("/", 1)[-1].casefold() == "normen.py" and (  # v17: Team ruft normen.py auf
+                t := _team_normen(cfg, rolle, variablen(rest[j + 1], None) if j + 1 < len(rest) else None)):
+            return t
         return _skript_datei_arg(cfg, rest[j], voll, cwd, rolle, tiefe, basis, "python", zuw=zuweisungen)
     if prog in ("bash", "sh", "zsh"):
         j, mit_c = 0, False  # Optionen vor Code/Datei: -c, -lc, -e -c, -o name …
@@ -2023,8 +2029,8 @@ def _skript_im_befehl(cfg, seg: str, pos: int, text: str, cwd: str, rolle: str, 
                 os.path.normpath(d) for d in os.environ.get("PATH", "").split(os.pathsep) if os.path.isabs(d)}:
             return []  # installiertes Werkzeug aus $PATH (/opt/homebrew/bin/brew) – wie der Aufruf ohne Pfad
         datei, grund = _skript_pfad(w[i], basis, zuweisungen)
-        if grund:
-            return [("fragen", grund)]
+        if datei is None:  # _skript_pfad liefert dann immer einen Grund
+            return [("fragen", grund or f"S06-CODE-MODE: Skriptpfad {w[i]} nicht bestimmbar")]
         gate = _skript_gate(cfg, datei, w[i], voll)
         if gate is not None:
             return gate
@@ -2122,7 +2128,6 @@ def _prompt_inhalt_pruefen(cfg: dict, werkzeug: str, text: str, basis: str | Non
             pflicht.update(z.strip() for z in auftrag_zeilen(cfg, r, []))
     rest = "\n".join(z for z in text.split("\n") if z.strip() not in pflicht)
     gesperrt = [s for s in pf.get("gesperrt", []) if s]
-    geheimnisse = pf.get("geheimnisse", [])
     forsch = pf.get("forschungsdaten", [])
     team = "mistral-team" if werkzeug == "vibe" else "gemini-analyst"
     gruende: list[tuple[str, str]] = []
@@ -2975,11 +2980,11 @@ def _s06_text(cfg, text: str, voll: str, cwd: str, rolle: str, tiefe: int, ebene
         # K3 nur auf oberster Ebene und nur, wenn vor der Schleife lediglich cd/Zuweisungen laufen (Review v19: tar -x,
         # git checkout, curl -o … schreiben, ohne dass _schreibziele es sieht – der Glob gilt aber zur Hook-Zeit)
         if zaehler is not None and ebene == 0 and k + 1 < len(segs) and all(
-                _nur_vorbereitung(s) for _, s in segs[:k]):
-            if (w := _for_werte(seg, segs[k + 1][1], trenner[k + 1], zaehler, basis, schreibfrei)) is not None:
-                for_werte[w[0]] = w[1]
+                _nur_vorbereitung(s) for _, s in segs[:k]) and (
+                w := _for_werte(seg, segs[k + 1][1], trenner[k + 1], zaehler, basis, schreibfrei)) is not None:
+            for_werte[w[0]] = w[1]
 
-        def teil_pruefen(satz: dict[str, str] | None = None, seg=seg, pos=pos) -> list[tuple[str, str]]:
+        def teil_pruefen(satz: dict[str, str] | None = None, seg=seg, pos=pos, basis=basis) -> list[tuple[str, str]]:
             """Ersetzungen und Skriptprüfung dieses Teilbefehls; satz: K3-Belegung – Werte in einer Kopie der
             Zuweisungen und wortgetreu im Teilbefehl (so prüft der Hook jeden Wert wie den wörtlichen Aufruf)."""
             z = zuweisungen if satz is None else {**zuweisungen, **satz}
@@ -3014,7 +3019,7 @@ def _s06_text(cfg, text: str, voll: str, cwd: str, rolle: str, tiefe: int, ebene
         basis = _cd_basis(seg, basis, cd_zuw)
     for nr, e in enumerate(ers):  # Platzhalter (z. B. als Text-/Heredoc-Daten) entfernt: trotzdem prüfen
         if nr not in gesehen:
-            z2 = {n: _UNSICHER for n in (set(unsicher) | _zuweisungs_namen(text))}
+            z2 = dict.fromkeys(set(unsicher) | _zuweisungs_namen(text), _UNSICHER)
             gruende.extend(_s06_text(cfg, e.innen, voll, cwd, rolle, tiefe, ebene + 1, None, z2, unsicher))
     return gruende
 
@@ -3049,8 +3054,10 @@ def _diff(basis: str | None, staged: bool) -> tuple[dict[str, set[int] | None], 
                 geaendert.setdefault(datei, set())
         elif z.startswith("@@") and datei:
             m = re.search(r"\+(\d+)(?:,(\d+))?", z)
-            start, anz = int(m.group(1)), int(m.group(2) or 1)
-            geaendert[datei].update(range(start, start + anz))
+            zeilen = geaendert.get(datei)
+            if m and zeilen is not None:  # jede Hunk-Zeile von git hat „+start[,anzahl]“
+                start, anz = int(m.group(1)), int(m.group(2) or 1)
+                zeilen.update(range(start, start + anz))
     stat = {}
     for z in _git(*(["diff", "--numstat"] + (["--cached"] if staged else [basis or "HEAD"]))).splitlines():
         teile = z.split("\t")
@@ -3101,10 +3108,8 @@ def _diff_zeilen(basis: str | None, staged: bool) -> tuple[dict[str, list[str]],
     if not staged:
         for f in _git("ls-files", "-o", "--exclude-standard").splitlines():
             if f:
-                try:
+                with contextlib.suppress(OSError, UnicodeDecodeError):  # unlesbar: überspringen (wie in _diff)
                     neu[f] = (ROOT / f).read_text(encoding="utf-8").splitlines()
-                except (OSError, UnicodeDecodeError):
-                    pass  # unlesbar: überspringen (wie in _diff)
     return weg, neu
 
 
@@ -3244,7 +3249,7 @@ def pruefen(cfg, diff: bool, basis: str | None, staged: bool) -> tuple[int, int,
     if diff or staged:
         geaendert, stat = _diff(basis, staged)
     else:
-        geaendert, stat = {f: None for f in _alle_dateien()}, {}
+        geaendert, stat = dict.fromkeys(_alle_dateien()), {}
 
     for rel in sorted(geaendert):
         if any(rel.startswith(x) for x in aus):
@@ -3574,7 +3579,7 @@ def _protokoll_zeilen() -> tuple[list[dict], int]:
     if not pfad.is_file():
         return [], 0
     eintraege, unlesbar = [], 0
-    with open(pfad, "r", encoding="utf-8", errors="replace") as f:
+    with open(pfad, encoding="utf-8", errors="replace") as f:
         for zeile in f:
             zeile = zeile.strip()
             if not zeile:
@@ -3640,7 +3645,8 @@ def cmd_hook_nach(a) -> int:
             _protokoll_anhaengen({"zeit": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "tool_use_id": tid,
                                   "session_id": data.get("session_id"),
                                   "ausgang": "ausgefuehrt" if event == "PostToolUse" else "fehlgeschlagen"})
-    except Exception as e:  # normen-ausnahme: N08-KEINE-ALTLASTEN – Nach-Hook darf den Werkzeuglauf nie stören
+    # normen-ausnahme: N12-QUALITAETSTOR – breites except ist hier Absicht (Nach-Hook stört nie), daher noqa BLE001
+    except Exception as e:  # noqa: BLE001  normen-ausnahme: N08-KEINE-ALTLASTEN – Nach-Hook darf den Werkzeuglauf nie stören
         print(f"Normen-Protokoll hook-nach nicht geschrieben ({type(e).__name__}: {e})", file=sys.stderr)
     return 0
 
@@ -3743,7 +3749,8 @@ def cmd_protokoll(a) -> int:
         if a.gelesen:
             _protokoll_marke_setzen()
         return 0
-    except Exception as e:  # normen-ausnahme: N08-KEINE-ALTLASTEN – Auswertung darf den Hook-Lauf nie stören
+    # normen-ausnahme: N12-QUALITAETSTOR – breites except ist hier Absicht (Auswertung stört nie), daher noqa BLE001
+    except Exception as e:  # noqa: BLE001  normen-ausnahme: N08-KEINE-ALTLASTEN – Auswertung darf den Hook-Lauf nie stören
         print(f"Normen-Protokoll nicht ausgewertet ({type(e).__name__}: {e})", file=sys.stderr)
         return 0 if a.faellig else 1
 
@@ -3964,10 +3971,21 @@ def _q_aktiv(cfg: dict) -> bool:
     return bool(_q_projekt(cfg)["sprachen"])
 
 
+def _q_fremder_arbeitsbaum(rel: str) -> bool:
+    """rel liegt in einem eingebetteten Git-Arbeitsbaum (z. B. `.claude/worktrees/<name>`): seine Dateien gehören einer
+    anderen Sitzung mit eigenem Stand und eigener Konfiguration – nicht formatieren, nicht als eigene Konfiguration schützen."""
+    p = (ROOT / rel).parent
+    while p != ROOT and ROOT in p.parents:
+        if (p / ".git").exists():
+            return True
+        p = p.parent
+    return False
+
+
 def _q_konfig(cfg: dict, rel: str) -> bool:
     """rel passt auf [pfade].konfig (Vorgabe QUALITAET_KONFIG) – Schreibschutz nur bei aktivem Qualitätstor."""
     globs = cfg["projekt"].get("pfade", {}).get("konfig", QUALITAET_KONFIG)
-    return _q_aktiv(cfg) and any(passt(rel, g) for g in globs)
+    return _q_aktiv(cfg) and any(passt(rel, g) for g in globs) and not _q_fremder_arbeitsbaum(rel)
 
 
 def _q_einheiten(cfg: dict) -> list[dict]:
@@ -4047,14 +4065,16 @@ def _q_dateien(e: dict, ausschliessen: list[str], filter_globs: list[str] | None
 def _q_lauf(cfg: dict, art: str, datei: str | None) -> list[str]:
     """Führt fix (für eine Datei) oder check (alles) für die aktiven Einheiten aus; Rückgabe: Befunde (leer = grün)."""
     werkzeuge = _q_werkzeuge()
-    aus_praefixe = cfg["projekt"].get("pruefen", {}).get("ausschliessen", [])
+    # [qualitaet].ausschliessen ersetzt für das Tor die Liste aus [pruefen] (z. B. Normquelle prüfen, Tests nicht);
+    # fehlt er, gilt [pruefen].ausschliessen
+    aus_praefixe = cfg["projekt"].get("qualitaet", {}).get(
+        "ausschliessen", cfg["projekt"].get("pruefen", {}).get("ausschliessen", []))
     befunde: list[str] = []
     ende = time.monotonic() + QUALITAET_FRIST_CHECK
     for e in _q_einheiten(cfg):
-        if art == "fix":
-            if datei is None or any(datei.startswith(x) for x in aus_praefixe) \
-                    or not any(passt(datei, g) for g in e.get("dateien", [])):
-                continue
+        if art == "fix" and (datei is None or any(datei.startswith(x) for x in aus_praefixe)
+                             or not any(passt(datei, g) for g in e.get("dateien", []))):
+            continue
         befehle = e.get(art, [])
         if not befehle:
             continue
@@ -4160,8 +4180,8 @@ def cmd_qualitaet(a) -> int:
         # Immer über _rel (löst Symlinks und `..` auf): nur Dateien innerhalb des Projekts – sonst schriebe ein
         # Formatter (ruff format, shfmt -w) außerhalb, z. B. bei `../x.py` oder einem Symlink nach draußen.
         datei = _rel(a.datei, os.getcwd()) if a.datei else _q_hook_datei(data)
-        if not datei or not (ROOT / datei).is_file():
-            return 0  # außerhalb des Projekts, gelöscht oder unbekannt: nichts zu prüfen
+        if not datei or not (ROOT / datei).is_file() or _q_fremder_arbeitsbaum(datei):
+            return 0  # außerhalb des Projekts, in einem fremden Arbeitsbaum, gelöscht oder unbekannt: nichts zu prüfen
     try:
         befunde = _q_lauf(cfg, a.aktion, datei)
     except (ValueError, OSError, tomllib.TOMLDecodeError) as e:
@@ -4337,7 +4357,7 @@ def review_entscheidung(cfg: dict, daten: dict, labels: list[str], branch: str, 
     rv = _review_werte(cfg)
     tests = cfg["projekt"].get("pfade", {}).get("tests", [])
     gruende = []
-    if REVIEW_LABEL in {l.casefold() for l in labels}:  # sichere Richtung: `Meilenstein` zählt auch
+    if REVIEW_LABEL in {lab.casefold() for lab in labels}:  # sichere Richtung: `Meilenstein` zählt auch
         gruende.append(f"Label `{REVIEW_LABEL}`")
     for datei, (alt, neu) in sorted(daten["versionen"].items()):
         if alt != neu:
@@ -4410,7 +4430,7 @@ def cmd_merge(a) -> int:
         if subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", f"origin/{basis}", "HEAD"]).returncode:
             return stopp(f"origin/{basis} ist nicht enthalten – erst `git merge origin/{basis}`, testen, pushen.")
         weiter, meldung = review_entscheidung(cfg, review_daten(cfg, f"origin/{basis}"),
-                                              [l["name"] for l in pr["labels"]], pr["headRefName"], klein)
+                                              [lab["name"] for lab in pr["labels"]], pr["headRefName"], klein)
     except (OSError, subprocess.CalledProcessError, json.JSONDecodeError, KeyError, ValueError) as e:
         return stopp(f"Vorprüfung fehlgeschlagen ({type(e).__name__}: {e}).")
     if not weiter:
@@ -4761,7 +4781,7 @@ def main() -> int:
     p.add_argument("--stufe", default=None, choices=["niedrig", "mittel", "hoch"], help="Stufe")
     p.add_argument("--trocken", action="store_true", help="Nur lokale Kopie erstellen, nicht senden")
     p.set_defaults(f=cmd_melden)
-    
+
     a = ap.parse_args()
     return a.f(a)
 
