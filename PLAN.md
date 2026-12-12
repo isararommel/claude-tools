@@ -4,13 +4,9 @@
 hier alles, was eine frische Sitzung zum Weiterarbeiten braucht: Stand, nächste Aufgaben mit genug Einzelheiten, offene Fragen.
 Nach jeder erledigten Aufgabe wird diese Datei aktualisiert (abhaken, nächste Aufgabe ausformulieren) und mitcommittet.
 
-*Stand 12.12.2026: **v25 (CQ, Qualitätstor N12)** – PR #63, Merge per `normen.py merge`; offen: Ankündigung an die Sitzungen (nach dem Merge, Hauptordner auf main); danach Folgepaket CQ2 (Projekte aktivieren das Tor erst nach CQ2).*
-
-*Stand: 08.12.2026. **v23 (TS, Teilsitzungen) gemergt** (PR #55), angekündigt; davor v22 (KS, PR #54). **VL als v24**
-(v23 war an TS vergeben) **in PR #56 offen**, main eingemergt, Umstieg v22/v23 → v24 belegt. Review liegt vor
-(`docs/reviews/2026-12-08-paket-vl-vorlage.md`, `Mergereif: ja`, ohne externe Teams). Nächste Aufgabe: **Merge nach
-Freigabe der Inhaberin** (wörtliches Zitat), Hauptordner nachziehen, Ankündigung v24; dann **S12 um Lebensende von
-Teilsitzungen ergänzen** (Zustimmung der Inhaberin 08.12., nächste freie Version; Modell: Opus). Danach **DT** (Opus), **HD**; D2, E nach Entscheidung der Inhaberin; offen: A2 Punkte 4–6, G, H.*
+*Stand: 12.12.2026. **v26 (SL: Sitzungen mergen selbst, Lebensende von Teilsitzungen) gemergt** (PR #57); davor
+**v25 (CQ, Qualitätstor N12)** (PR #63; Folgepaket CQ2 – Projekte aktivieren das Tor erst danach) und v24 (VL, PR #56).
+Nächste Aufgabe: **SK** (Skills; Modell: Opus), dann **DT** (Opus), **HD**; D2, E nach Entscheidung der Inhaberin; offen: A2 Punkte 4–6, G, H.*
 
 ## Verweise
 
@@ -23,7 +19,7 @@ Teilsitzungen ergänzen** (Zustimmung der Inhaberin 08.12., nächste freie Versi
 | [NEUES-REPOSITORY.md](NEUES-REPOSITORY.md) | Neues Projekt einrichten |
 | [buero-ansicht/](buero-ansicht/LIES-MICH.md) | Live-Büroansicht aller lokalen Sitzungen (Hooks → lokaler Dienst → SSE); Einrichten der Hooks in `~/.claude/settings.json` macht die Inhaberin |
 | [docs/plaene/](docs/plaene/) | Entwürfe und Spikes (v6-Plan, v7-Entwurf, Sandbox-, Worktree-, Recherche-Spike) |
-| [archiv/PLAN-bis-2026-12-05.md](archiv/PLAN-bis-2026-12-05.md) | Erledigte Pakete, Messprotokolle, alte Entscheidungen (aus PLAN.md verschoben) |
+| [archiv/](archiv/) | Erledigte Pakete, Messprotokolle, alte Entscheidungen (aus PLAN.md verschoben, bis 05.12. und bis 12.12.) |
 
 ## Arbeitsweise (kurz)
 
@@ -198,18 +194,33 @@ Beobachtung `fragen` im Auto-Modus (ein `ask` des Hooks lief ohne Eingabe der In
   Vorlage `[review]` kritisch leer dokumentieren, einrichten.sh meldet „ergänzt“ ohne Änderung; rm-Probe in
   NEUES-REPOSITORY.md für Claude ungeeignet.
 
-### VL. Eine Quelle `vorlage/` (Normen v24) *(✅ gemergt 08.12., PR #56; globaler Ausweichpfad geändert)* — Modell: Opus
+### VL. Eine Quelle `vorlage/` (Normen v24) *(✅ gemergt 08.12., PR #56; Einzelheiten `archiv/PLAN-bis-2026-12-12.md`)*
 
-`agenten-normen/projekt/` + `multi-ki/projekt/` + `multi-ki/multi-ki-ablauf.md` → `vorlage/` (genau der Projektbaum),
-`multi-ki/benutzer/agents/` → `vorlage-benutzer/agents/`; eine `.claude/settings.json` (Normen-Skript ohne
-`permissions.allow`, das ergänzt nur `multi-ki/einrichten.sh`). Skripte bleiben an ihrem Ort. Altprojekte: Verweis
-`agenten-normen/projekt → ../vorlage` (Symlink), weil ihr altes `normen.py` den alten Pfad liest (`test_umstieg` hielt
-das fest). Handkopie-Anleitung in `NEUES-REPOSITORY.md` Schritt 4. **Belege:** `make test` grün; Abgleich main ↔ VL
-(Wurzel-, Normen-, Multi-KI-Skript in leere Temp-Projekte): nur Version/Commit/Pfadtexte, bei reiner Normen-Einrichtung
-neue `settings.json` anders formatiert (Inhalt gleich); Temp-Projekte v22 (KS-Stand) und v23 (TS-Stand) → `aktualisieren`
-aus VL: „v22 → v24“ bzw. „v23 → v24“, `pruefen` 0 Fehler (08.12.). **Nach dem Merge:** Hauptordner (Quelle der Projekte) auf `main` bringen, dort `agenten-normen/projekt` als Symlink prüfen, erst dann Sitzungen informieren; Ausweichpfad in der globalen `~/.claude/CLAUDE.md`
-(`multi-ki/multi-ki-ablauf.md` → `vorlage/docs/multi-ki-ablauf.md`) – Freigabe der Inhaberin offen. Symlink entfernen,
-wenn alle Projekte ≥ v24 sind.
+Offen: Symlink `agenten-normen/projekt` entfernen, wenn alle Projekte ≥ v24 sind. Befunde aus Rückmeldungen v24: (h) Branch `…-v22` ergibt Berichtsnamen, der unter das
+N08-Muster fällt (wie bei v21) – Muster oder Namensregel prüfen; (i) `multi-ki/einrichten.sh` erkennt den Regelblock in
+`AGENTS.md` nur an der Überschrift, neue Sperrpfade landen nicht in „Diese Pfade nicht lesen“; (j) LIES-MICH-Beispielpfad
+`~/Projekte/claude-tools` weicht vom üblichen Ort ab (Beispiel neutral lassen, ggf. „anpassen“ dazuschreiben).
+
+### SL. Sitzungen mergen selbst; S12-Lebensende (Normen v26) *(✅ gemergt, PR #57)* — Modell: Opus
+
+Inhaberin wörtlich (08.12., über die Hauptsitzung): „Bitte sorge dafür, dass Teilsitzungen, also verschachtelte
+Sitzungen, die nicht mehr gebraucht werden bzw. fertig sind, automatisch entweder neu benannt und für einen anderen Zweck
+benutzt werden oder archiviert bzw. gelöscht werden.“ – Zustimmung zur Normänderung. Nachtrag: archivieren erst, wenn die
+Arbeit vollständig abgeschlossen ist (inkl. Ankündigung); App-Einstellung „Auto-archive on PR close“ bleibt **aus**.
+Inhalt: Reihenfolge Merge → Hauptordner nachziehen → Ankündigung → Abschlussmeldung „fertig, kann geschlossen werden“ →
+Hauptsitzung prüft → wiederverwenden (`set_session_title` + neuer Auftrag, neuer Branch ab main) oder archivieren
+(`archive_session`, App fragt per Karte; räumt den Worktree ab – nur wenn alles committet/gepusht, kein offener PR,
+keine wartende Frage, keine Hintergrundarbeit, kein fremder Stand im Worktree). Löschen nie selbst (bleibt bei der
+Inhaberin). Teilsitzung archiviert sich nie selbst vor der Abschlussmeldung. Jede Übergabe nennt, wer welchen
+Branch/Worktree besitzt. Ohne Werkzeug: „Sitzung X kann geschlossen werden“. Version: v26 (v25 ging an CQ; vor dem Merge
+erneut prüfen). Abnahme: Review-Bericht, `normen.py merge` (PR #57) selbst – keine Wortlaut-Frage (Inhaberin 09.12.).
+**Erweiterung – Sitzungen mergen selbst.** Inhaberin wörtlich (09.12.): „Ich musste jetzt mehrfach selbst mergen.
+bitte sorg dafür, dass das nicht mehr passiert. sitzungen sollen selbst mergen.“ Ursachen: N11-Schlusssatz „… nur nach
+Rückfrage“, S12-Zitatregel, „einstellungen“ als Projektdateien missverstanden, Rollenkette „gibt frei“. Messung: Hook
+lässt `normen.py merge` schon durch (keine allow-Regel nötig). Umsetzung: N11 Kurzzeile und `prompt`, S12, Rollenkette,
+`rollen.toml`-Kommentar, Ablauf (Review, §11), Test `test_selbst_mergen.py`. **Grenze:** Projekte, deren Merge auf
+Freigabe wartet, bekommen die Regel erst mit v25. Offen (nicht im Repository): globale `~/.claude/CLAUDE.md`
+(Satz zu Freigaben durch die Inhaberin) passt nicht ganz zum Selbst-Mergen – Hauptsitzung/Inhaberin.
 
 ### SK. Normabläufe als Skills statt CLAUDE.md-Text *(Wunsch der Inhaberin 09.12.)* — Modell: Opus (Plan, Schnittstellen), Umsetzung Sonnet/mistral-team
 
