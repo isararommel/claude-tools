@@ -194,33 +194,29 @@ Beobachtung `fragen` im Auto-Modus (ein `ask` des Hooks lief ohne Eingabe der In
   Vorlage `[review]` kritisch leer dokumentieren, einrichten.sh meldet „ergänzt“ ohne Änderung; rm-Probe in
   NEUES-REPOSITORY.md für Claude ungeeignet.
 
-### VL. Eine Quelle `vorlage/` (Normen v24) *(✅ gemergt 08.12., PR #56; Einzelheiten `archiv/PLAN-bis-2026-12-12.md`)*
+### VL. Eine Quelle `vorlage/` (Normen v24) *(✅ gemergt 08.12., PR #56; SL/v26 ✅ PR #57 – Einzelheiten `archiv/PLAN-bis-2026-12-12.md`)*
 
 Offen: Symlink `agenten-normen/projekt` entfernen, wenn alle Projekte ≥ v24 sind. Befunde aus Rückmeldungen v24: (h) Branch `…-v22` ergibt Berichtsnamen, der unter das
 N08-Muster fällt (wie bei v21) – Muster oder Namensregel prüfen; (i) `multi-ki/einrichten.sh` erkennt den Regelblock in
 `AGENTS.md` nur an der Überschrift, neue Sperrpfade landen nicht in „Diese Pfade nicht lesen“; (j) LIES-MICH-Beispielpfad
 `~/Projekte/claude-tools` weicht vom üblichen Ort ab (Beispiel neutral lassen, ggf. „anpassen“ dazuschreiben).
 
-### SL. Sitzungen mergen selbst; S12-Lebensende (Normen v26) *(✅ gemergt, PR #57)* — Modell: Opus
+### RE. Reibung beim Einspielen beheben (Rückmeldungen zu v24–v26, 13.12.) — Modell: Opus (Hook/einrichten-Logik), Tests Sonnet
 
-Inhaberin wörtlich (08.12., über die Hauptsitzung): „Bitte sorge dafür, dass Teilsitzungen, also verschachtelte
-Sitzungen, die nicht mehr gebraucht werden bzw. fertig sind, automatisch entweder neu benannt und für einen anderen Zweck
-benutzt werden oder archiviert bzw. gelöscht werden.“ – Zustimmung zur Normänderung. Nachtrag: archivieren erst, wenn die
-Arbeit vollständig abgeschlossen ist (inkl. Ankündigung); App-Einstellung „Auto-archive on PR close“ bleibt **aus**.
-Inhalt: Reihenfolge Merge → Hauptordner nachziehen → Ankündigung → Abschlussmeldung „fertig, kann geschlossen werden“ →
-Hauptsitzung prüft → wiederverwenden (`set_session_title` + neuer Auftrag, neuer Branch ab main) oder archivieren
-(`archive_session`, App fragt per Karte; räumt den Worktree ab – nur wenn alles committet/gepusht, kein offener PR,
-keine wartende Frage, keine Hintergrundarbeit, kein fremder Stand im Worktree). Löschen nie selbst (bleibt bei der
-Inhaberin). Teilsitzung archiviert sich nie selbst vor der Abschlussmeldung. Jede Übergabe nennt, wer welchen
-Branch/Worktree besitzt. Ohne Werkzeug: „Sitzung X kann geschlossen werden“. Version: v26 (v25 ging an CQ; vor dem Merge
-erneut prüfen). Abnahme: Review-Bericht, `normen.py merge` (PR #57) selbst – keine Wortlaut-Frage (Inhaberin 09.12.).
-**Erweiterung – Sitzungen mergen selbst.** Inhaberin wörtlich (09.12.): „Ich musste jetzt mehrfach selbst mergen.
-bitte sorg dafür, dass das nicht mehr passiert. sitzungen sollen selbst mergen.“ Ursachen: N11-Schlusssatz „… nur nach
-Rückfrage“, S12-Zitatregel, „einstellungen“ als Projektdateien missverstanden, Rollenkette „gibt frei“. Messung: Hook
-lässt `normen.py merge` schon durch (keine allow-Regel nötig). Umsetzung: N11 Kurzzeile und `prompt`, S12, Rollenkette,
-`rollen.toml`-Kommentar, Ablauf (Review, §11), Test `test_selbst_mergen.py`. **Grenze:** Projekte, deren Merge auf
-Freigabe wartet, bekommen die Regel erst mit v25. Offen (nicht im Repository): globale `~/.claude/CLAUDE.md`
-(Satz zu Freigaben durch die Inhaberin) passt nicht ganz zum Selbst-Mergen – Hauptsitzung/Inhaberin.
+Alle angeschriebenen Projekte haben v26 eingespielt und selbst gemergt (globale CLAUDE.md der Inhaberin vom 13.12.
+erlaubt Einspielen ohne Rückfrage). Dabei gemeldet, nach Dringlichkeit:
+1. **Branchname ↔ N08** (dritte Meldung, auch (h) oben): Review-Tor verlangt `docs/reviews/<datum>-<branch>.md`, N08
+   sperrt Versionszusätze wie `-v25` im Namen → Branch umbenennen schließt den PR. Lösung: N08-Muster für Review-Berichte
+   ausnehmen oder Branch-Namensregel („normen-aktualisieren“) in Ablauf und `aktualisieren`-Ausgabe.
+2. **einrichten.sh überschreibt projekteigene Texte** im markierten CLAUDE.md-Abschnitt (von Hand wiederhergestellt).
+   Vor dem Ersetzen Inhalt außerhalb der Vorlage erkennen und abbrechen oder erhalten (wie Sperrpfad-Prüfung in v22).
+3. **`.gitignore` mit `*.vorlage`** ignoriert 12 von 14 Dateien unter `normen/qualitaet/vorlagen/` → `aktualisieren`
+   prüft und ergänzt Ausnahme bzw. benennt die Vorlagen um.
+4. **`normen.py merge` scheitert an ungetrackten Dateien** im Arbeitsbaum – nur getrackte Änderungen prüfen oder klar melden.
+5. **einrichten.sh meldet „ergänzt .claude/settings.json“** und legt Sicherung an, obwohl nichts geändert wurde.
+6. **Hook „einstellungen“ greift auch für Projekt-`normen/`, `.claude/`** (rollen.toml meint nur `~/…`) – vorgeschlagen
+   als Paket „Einspielen ohne Rückfrage“ (Karte der Hauptsitzung); hier zusammenlegen, falls noch nicht gestartet.
+Abnahme: Tests je Punkt, `make test`, `pruefen --diff`, selbst mergen, Ankündigung. Als Teilsitzung (S12), nach CQ2.
 
 ### SK. Normabläufe als Skills statt CLAUDE.md-Text *(Wunsch der Inhaberin 09.12.)* — Modell: Opus (Plan, Schnittstellen), Umsetzung Sonnet/mistral-team
 
@@ -273,18 +269,6 @@ Advisor vorher (S07 Punkt 5), Freigabe der Inhaberin.
 
 Grundlage `docs/plaene/worktree-spike.md` (nur innerhalb unter `.worktrees/`). Vorbedingungen aus den offenen Fragen: echter
 Vibe-Lauf im Worktree, getrackte Sperrpfade/sparse-checkout, normales `git worktree remove` löscht git-ignorierte Dateien.
-
-### G. Projekte auf v13 bringen *(Frage 2, läuft)* — Modell: Sonnet
-
-18.11.: vier Projektsitzungen gefragt (Version, Prüfbefehl aus `.vibe/hooks.toml` → „gültig: 9“, Selbsttest). Antworten 3 von 4:
-alle v12, „gültig: 9“, Selbsttest claude/vibe gesperrt; die vierte Sitzung arbeitet nicht in einem Normen-Projekt (oder antwortet
-später). Auffällig in einem Projekt: der **Kopfkommentar** von `.vibe/hooks.toml` nennt noch „gültig: 8“ (eigene Hooks →
-`einrichten.sh` legt nur `.vorlage` daneben; Kommentar dort von Hand angleichen).
-Das Projekt auf v9 (ohne Sitzung) mit Freigabe vom 18.11. per `bash <claude-tools>/einrichten.sh <projekt> --test "make test"`
-auf **v13** gebracht (direktes `normen.py aktualisieren` dort sperrt der S06-Hook als fremdes Skript): „gültig: 9“, Tests grün,
-PR im Projekt am 18.11. gemergt (durch die Inhaberin); dort noch die
-`.vorlage`-Dateien (`docs/multi-ki-ablauf.md`, `.geminiignore`) zusammenführen. Nach dem v13-Merge alle Sitzungen informiert.
-Rückmeldung mistral-team-Zeitlimit 540 s: in v14 geändert (Umsetzungsläufe 1200 s im Hintergrund), Wirkung offen – der einzige 1200-s-Lauf (v14) endete ebenfalls am Zeitlimit; Issue offen lassen.
 
 ### H. Entschlacken und Archiv *(Wunsch der Inhaberin 18.11.)* — Modell: Sonnet (teilweise erledigt durch das Archiv in KS)
 
