@@ -16,9 +16,10 @@ Dateisystem meist nicht zwischen Groß- und Kleinschreibung, und realpath behäl
 Schreibrechte prüft Claude Code nur über Edit-Regeln, Leserechte für Read, Grep und Glob über Read-Regeln (gemessen).
 """
 import argparse
+import contextlib
+import fcntl
 import json
 import math
-import fcntl
 import os
 import pwd
 import re
@@ -69,10 +70,8 @@ def _kette(p: Path) -> set:
     """Kennungen von p und allen seinen Vorfahren (nur vorhandene)."""
     aus = set()
     for x in (p, *p.parents):
-        try:
+        with contextlib.suppress(OSError):  # Vorfahr fehlt: nicht Teil der Kette
             aus.add(_kennung(x))
-        except OSError:
-            pass
     return aus
 
 
@@ -148,7 +147,7 @@ def qs_ort(home: Path) -> Path:
     try:
         zeilen = [z.strip() for z in datei.read_text(encoding="utf-8-sig").splitlines() if z.strip()]
     except OSError:
-        raise Abbruch(1, f"QS-Ort fehlt: ~/{QS_ORT} anlegen (eine Zeile, absoluter Pfad zum QS-Ordner)")
+        raise Abbruch(1, f"QS-Ort fehlt: ~/{QS_ORT} anlegen (eine Zeile, absoluter Pfad zum QS-Ordner)") from None
     if len(zeilen) != 1:
         raise Abbruch(1, f"~/{QS_ORT}: genau eine nicht leere Zeile erwartet")
     p = Path(os.path.expanduser(zeilen[0]))
@@ -181,7 +180,7 @@ def pruefe_buero(buero: Path, rolle: str):
         deny = rechte["deny"]
         agent = daten["agent"]
     except (OSError, ValueError, KeyError, TypeError):
-        raise Abbruch(1, f"Büro {buero} fehlt oder ist nicht eingerichtet (qs/einrichten.sh)")
+        raise Abbruch(1, f"Büro {buero} fehlt oder ist nicht eingerichtet (qs/einrichten.sh)") from None
     fehlt = [d for d in PFLICHT_DENY if d not in deny]
     endungen = ("/eingang/**)", "/.claude/**)", "/CLAUDE.md)")
     if (agent != rolle or fehlt or not all(any(str(d).endswith(e) for d in deny) for e in endungen)
@@ -287,7 +286,7 @@ def lies_fragen(roh: str, home: Path, qs: Path, projekt: Path) -> str:
     try:
         fd = os.open(os.path.realpath(p), os.O_RDONLY | os.O_NOFOLLOW)
     except OSError as e:
-        raise Abbruch(64, f"Fragen-Datei nicht lesbar: {e}")
+        raise Abbruch(64, f"Fragen-Datei nicht lesbar: {e}") from None
     with os.fdopen(fd, "rb") as f:
         st = os.fstat(f.fileno())
         if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1 or st.st_size > MAX_FRAGEN:
@@ -299,15 +298,13 @@ def lies_fragen(roh: str, home: Path, qs: Path, projekt: Path) -> str:
     try:
         return inhalt.decode("utf-8")
     except UnicodeDecodeError as e:
-        raise Abbruch(64, f"Fragen-Datei ist kein UTF-8: {e}")
+        raise Abbruch(64, f"Fragen-Datei ist kein UTF-8: {e}") from None
 
 
 def _ordner_fd(name: str, dir_fd: int, anlegen: bool) -> int:
     if anlegen:
-        try:
+        with contextlib.suppress(FileExistsError):  # vorhandener Ordner ist recht; O_NOFOLLOW prüft unten den Typ
             os.mkdir(name, dir_fd=dir_fd)
-        except FileExistsError:
-            pass
     return os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=dir_fd)
 
 
@@ -340,11 +337,11 @@ def kopiere_ins_projekt(quelle: Path, projekt: Path, name: str):
             try:
                 fds.append(_ordner_fd(teil, fds[-1], anlegen=True))
             except OSError as e:
-                raise Abbruch(3, f"{teil} im Projekt ist kein einfacher Ordner ({e}) – nicht kopiert")
+                raise Abbruch(3, f"{teil} im Projekt ist kein einfacher Ordner ({e}) – nicht kopiert") from None
         try:
             os.mkdir(name, dir_fd=fds[-1])
         except FileExistsError:
-            raise Abbruch(3, f"Ziel {name} existiert inzwischen – nicht überschrieben")
+            raise Abbruch(3, f"Ziel {name} existiert inzwischen – nicht überschrieben") from None
         fds.append(_ordner_fd(name, fds[-1], anlegen=False))
         _kopiere(quelle, fds[-1])
     finally:
@@ -382,7 +379,7 @@ def cmd_auftrag(a) -> int:
     try:  # ein Lauf je Büro: sonst stünde der Ordner eines parallelen Auftrags nicht in den Sperrregeln (Gemini F8)
         fcntl.flock(sperre, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError:
-        raise Abbruch(1, f"Büro {a.rolle} arbeitet gerade an einem anderen Auftrag – später erneut starten")
+        raise Abbruch(1, f"Büro {a.rolle} arbeitet gerade an einem anderen Auftrag – später erneut starten") from None
     datum = date.today().isoformat()
     ordner = f"{datum}-{a.titel}"
     eingang, ausgang = buero / "eingang" / ordner, buero / "ausgang" / ordner
@@ -407,7 +404,7 @@ def cmd_auftrag(a) -> int:
     except (OSError, UnicodeDecodeError) as e:  # dokumentierter Exit-Code statt Ausnahme (Runde 2, Nr. 11)
         fehler = Abbruch(3, f"Lauf nicht auswertbar: {_sauber(str(e), 200)}")
         fehler.ordner = f"{eingang} und {ausgang}"
-        raise fehler
+        raise fehler from e
 
 
 def _laufen(a, buero: Path, ordner: str, regelwerk: tuple[list[str], list[str]], projekt: Path, ziel: Path) -> int:
@@ -429,7 +426,7 @@ def _laufen(a, buero: Path, ordner: str, regelwerk: tuple[list[str], list[str]],
     except subprocess.TimeoutExpired as e:
         aus = e.stdout or b""
         (eingang / "lauf.json").write_bytes(aus if isinstance(aus, bytes) else aus.encode("utf-8"))
-        raise Abbruch(3, f"Zeitlimit {a.zeitlimit} s überschritten")
+        raise Abbruch(3, f"Zeitlimit {a.zeitlimit} s überschritten") from None
     (eingang / "lauf.json").write_text(lauf.stdout, encoding="utf-8")
     if lauf.stderr.strip():
         (eingang / "lauf.err").write_text(lauf.stderr, encoding="utf-8")
@@ -439,7 +436,7 @@ def _laufen(a, buero: Path, ordner: str, regelwerk: tuple[list[str], list[str]],
         if not isinstance(erg, dict):
             raise ValueError("kein Objekt")
     except ValueError as e:
-        raise Abbruch(3, f"Ausgabe des Laufs nicht lesbar ({e})")
+        raise Abbruch(3, f"Ausgabe des Laufs nicht lesbar ({e})") from None
     ablehnungen = erg.get("permission_denials") or []
     if ablehnungen:
         for d in ablehnungen:

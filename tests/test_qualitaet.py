@@ -270,6 +270,15 @@ def test_pfade_und_platzhalter(t):
     check("html-validate nur *.html", "html-validate index.html" in aufrufe and "app.js" not in aufrufe, aufrufe)
     check("stylelint ohne CSS entfällt", "stylelint" not in aufrufe, aufrufe)
     check("ausschliessen gilt auch für check", "vendor/fremd.sh" not in aufrufe, aufrufe)
+    # CQ2: [qualitaet].ausschliessen ersetzt für das Tor die Liste aus [pruefen]
+    log.write_text("")
+    p.write_text(p.read_text().replace('migrationen = ["migrations/*.sql"]',
+                                       'migrationen = ["migrations/*.sql"]\nausschliessen = ["normen/", "migrations/"]'))
+    lauf(repo, env, "qualitaet", "check")
+    aufrufe2 = log.read_text()
+    check("[qualitaet].ausschliessen: vendor/ wieder geprüft, migrations/ nicht",
+          "vendor/fremd.sh" in aufrufe2 and "migrations/001.sql" not in aufrufe2, aufrufe2)
+    p.write_text(p.read_text().replace('\nausschliessen = ["normen/", "migrations/"]', ""))
     check("Dateiname mit - als ./-w.sh", "./-w.sh" in aufrufe and " -w.sh" not in aufrufe.replace("./-w.sh", ""), aufrufe)
     check("sqlfluff erbt migrationen", "sqlfluff lint --dialect postgres migrations/001.sql" in aufrufe
           and "index.html" not in [z for z in aufrufe.splitlines() if z.startswith("sqlfluff")][0], aufrufe)

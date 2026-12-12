@@ -1,0 +1,12 @@
+# Ruff-Konfiguration von claude-tools (Qualitätstor N12; Entscheidung der Inhaberin 12.12.2026: „schlank“).
+# Projektkonfiguration, nicht die Vorlage (vorlage/normen/qualitaet/vorlagen/ruff.toml.vorlage).
+target-version = "py311"   # normen.py verlangt Python ≥ 3.11 (tomllib)
+line-length = 130
+# Tests stehen unter N02 (nur Orchestrator) und bleiben außerhalb des Tors; normen/ ist die eingespielte Kopie.
+extend-exclude = ["tests", "normen/*", "archiv", "probe-live"]   # "normen/*" trifft nur ./normen/, nicht vorlage/normen/
+
+[lint]
+# Kernregeln: Fehler, Importe, Bugbear, kein Error-Masking, Modernisierung, Vereinfachungen.
+select = ["E", "W", "F", "I", "B", "BLE", "S110", "UP", "SIM", "C4", "RET", "PIE"]
+# Der Formatter hält Code ≤ 130 Zeichen; lange deutsche Texte in Strings und Kommentaren bleiben erlaubt.
+ignore = ["E501"]

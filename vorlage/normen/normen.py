@@ -4058,7 +4058,10 @@ def _q_dateien(e: dict, ausschliessen: list[str], filter_globs: list[str] | None
 def _q_lauf(cfg: dict, art: str, datei: str | None) -> list[str]:
     """Führt fix (für eine Datei) oder check (alles) für die aktiven Einheiten aus; Rückgabe: Befunde (leer = grün)."""
     werkzeuge = _q_werkzeuge()
-    aus_praefixe = cfg["projekt"].get("pruefen", {}).get("ausschliessen", [])
+    # [qualitaet].ausschliessen ersetzt für das Tor die Liste aus [pruefen] (z. B. Normquelle prüfen, Tests nicht);
+    # fehlt er, gilt [pruefen].ausschliessen
+    aus_praefixe = cfg["projekt"].get("qualitaet", {}).get(
+        "ausschliessen", cfg["projekt"].get("pruefen", {}).get("ausschliessen", []))
     befunde: list[str] = []
     ende = time.monotonic() + QUALITAET_FRIST_CHECK
     for e in _q_einheiten(cfg):
