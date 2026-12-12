@@ -13,7 +13,8 @@
 #   fix        Befehle nach jedem Edit, je Datei; {datei} = Pfad relativ zum Projekt. Schnell (Frist 30 s je Befehl).
 #   check      Befehle für `make check` (Stop-Hook, Pre-Commit, Merge-Tor); {dateien} = alle Projektdateien des Sets ohne
 #              [pruefen].ausschliessen, {dateien:*.html,*.htm} nur die passenden davon (leer → Befehl entfällt).
-#              check-Befehle ändern keine Dateien. Frist 300 s für alle zusammen.
+#              check-Befehle ändern keine Dateien. Frist 300 s für alle zusammen. Dateibezogene Werkzeuge bekommen
+#              {dateien}, nie `.` – sonst prüfen sie die eingespielte normen/ mit (in [pruefen].ausschliessen).
 #   Dateinamen mit führendem `-` übergibt normen.py als `./-name` (keine Optionen per Dateiname).
 #   vorlagen   Konfigurationsvorlagen unter normen/qualitaet/vorlagen/<name>.vorlage (Projekt übernimmt sie bewusst)
 # Befehle laufen ohne Shell im Projektordner (N09). Versionen geprüft am 07.12.2026 gegen Releases/Registry/Doku.
@@ -26,16 +27,16 @@ stand = "2026-12-07"
 dateien = ["*.py", "*.pyi"]
 aufruf = "direkt"
 werkzeuge = ["ruff", "ty"]
-fix = [["ruff", "format", "{datei}"], ["ruff", "check", "--fix", "--output-format", "concise", "{datei}"]]
-check = [["ruff", "format", "--check", "."], ["ruff", "check", "--output-format", "concise", "."], ["ty", "check"]]
+fix = [["ruff", "format", "--force-exclude", "{datei}"], ["ruff", "check", "--fix", "--force-exclude", "--output-format", "concise", "{datei}"]]
+check = [["ruff", "format", "--check", "--force-exclude", "{dateien}"], ["ruff", "check", "--force-exclude", "--output-format", "concise", "{dateien}"], ["ty", "check", "{dateien}"]]
 vorlagen = ["ruff.toml"]
 
 [set.ts]
 dateien = ["*.ts", "*.tsx", "*.mts", "*.cts"]
 aufruf = "pnpm exec"
 werkzeuge = ["biome", "typescript", "knip"]
-fix = [["biome", "check", "--write", "{datei}"]]
-check = [["biome", "ci", "."], ["tsc", "--noEmit"], ["knip", "--include", "dependencies,unlisted,files"]]
+fix = [["biome", "check", "--write", "--no-errors-on-unmatched", "{datei}"]]
+check = [["biome", "ci", "--no-errors-on-unmatched", "{dateien}"], ["tsc", "--noEmit"], ["knip", "--include", "dependencies,unlisted,files"]]
 vorlagen = ["biome.json", "tsconfig.base.json"]
 
 [set.browser]
@@ -85,17 +86,17 @@ vorlagen = [".pre-commit-config.yaml", ".jscpd.json", "opengrep-regeln.yml"]
 [zusatz.deptry]
 set = "python"
 werkzeuge = ["deptry"]
-check = [["deptry", "."]]
+check = [["deptry", "."]]   # projektweit über pyproject.toml; normen/normen.py nutzt nur die Standardbibliothek
 
 [zusatz.vulture]
 set = "python"
 werkzeuge = ["vulture"]
-check = [["vulture", ".", "--min-confidence", "80"]]
+check = [["vulture", "{dateien}", "--min-confidence", "80"]]
 
 [zusatz.mypy]
 set = "python"
 werkzeuge = ["mypy"]
-check = [["mypy", "."]]
+check = [["mypy", "{dateien}"]]
 
 [zusatz.oxlint]
 set = "ts"
@@ -105,8 +106,8 @@ check = [["oxlint", "--type-aware"]]
 [zusatz.biome-browser]
 set = "browser"
 werkzeuge = ["biome"]
-fix = [["biome", "check", "--write", "{datei}"]]
-check = [["biome", "ci", "."]]
+fix = [["biome", "check", "--write", "--no-errors-on-unmatched", "{datei}"]]
+check = [["biome", "ci", "--no-errors-on-unmatched", "{dateien:*.js,*.mjs,*.css}"]]
 
 [zusatz.bats]
 set = "shell"
@@ -133,7 +134,7 @@ check = [["jscpd", "."]]   # Schwelle und Ausschlüsse in .jscpd.json (Vorlage: 
 [zusatz.opengrep]
 set = "uebergreifend"
 werkzeuge = ["opengrep"]
-check = [["opengrep", "scan", "--config", ".opengrep", "--error"]]
+check = [["opengrep", "scan", "--config", ".opengrep", "--error", "{dateien}"]]
 
 # ------------------------------------------------------------------------------------------------ Werkzeuge (gepinnt)
 # version: gepinnte Fassung (Prüfstand 07.12.2026); version_befehl: Aufruf für `normen.py qualitaet werkzeuge`

@@ -16,6 +16,8 @@ Unterdrückungen (Fehler), die Liste neuer Abhängigkeiten und der Lockfile-Hinw
 installieren (`python3 normen/normen.py qualitaet werkzeuge`), Vorlagen aus `normen/qualitaet/vorlagen/` übernehmen
 (`opengrep-regeln.yml` → `.opengrep/regeln.yml`) und bestehende Befunde vorher beheben. Ein eigener Wert
 `[pfade].konfig` ersetzt die Vorgabe der geschützten Dateien.
+**Noch nicht aktivieren:** Kein echtes Prüfwerkzeug ist bisher durch diesen Code gelaufen (Tests mit Stellvertretern,
+Optionen an der Doku belegt). Aktivieren in Projekten erst nach dem Folgepaket CQ2 (Live-Prüfung in claude-tools).
 
 ### Neu (Zustimmung der Inhaberin 07.12.; Grundlage: Recherche 07.12.2026 zu Leitplanken für Code-Agenten)
 - **N12-QUALITAETSTOR** (muss): nach jeder Änderung `make fix` je Datei (Hook), vor „fertig“ `make check` grün; keine neuen

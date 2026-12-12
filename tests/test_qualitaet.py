@@ -14,7 +14,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 os.environ.setdefault("NORMEN_PROTOKOLL", os.path.join(tempfile.gettempdir(), "normen-test-protokoll/protokoll.jsonl"))  # v18: Hooks der Tests nie ins echte Protokoll
-VORLAGE = ROOT / "agenten-normen"
+VORLAGE = ROOT / "agenten-normen"   # einrichten.sh
+QUELLE = ROOT / "vorlage"           # v24: Projektbaum (Normen, Hooks, Sets)
 OK = FAIL = 0
 
 
@@ -42,12 +43,13 @@ def projekt(t: Path) -> tuple[Path, Path, dict]:
     r = sh("bash", str(VORLAGE / "einrichten.sh"), str(repo), "--test", "true")
     check("einrichten", r.returncode == 0, r.stdout + r.stderr)
     check("einrichten kopiert sets.toml", (repo / "normen/qualitaet/sets.toml").read_bytes()
-          == (VORLAGE / "projekt/normen/qualitaet/sets.toml").read_bytes())
+          == (QUELLE / "normen/qualitaet/sets.toml").read_bytes())
     check("einrichten kopiert qualitaet.mk", (repo / "normen/qualitaet/qualitaet.mk").exists())
     herkunft = tomllib.loads((repo / "normen/herkunft.toml").read_text())
     check("herkunft kennt sets.toml", "normen/qualitaet/sets.toml" in herkunft["dateien"])
-    (binz / "ruff").write_text('#!/bin/sh\nfor a in "$@"; do last="$a"; done\n'
-                               'if [ -e "$last" ] && grep -rq QFEHLERQ "$last"; then echo "a.py:1:1: E999 Fehler"; exit 1; fi\n'
+    (binz / "ruff").write_text(f'#!/bin/sh\necho "ruff $*" >> "{binz}/aufrufe.log"\n'
+                               'for a in "$@"; do if [ -e "$a" ] && grep -rq QFEHLERQ "$a"; then '
+                               'echo "a.py:1:1: E999 Fehler"; exit 1; fi; done\n'
                                'echo "ruff 0.17.6"\nexit 0\n')
     (binz / "ty").write_text('#!/bin/sh\necho "ty 1.2.0"\nexit 0\n')
     for b in binz.iterdir():
@@ -67,7 +69,7 @@ def lauf(repo, env, *args, eingabe=None):
 
 def _schutz_passt(name: str) -> bool:
     """Passt der Dateiname auf die Vorgabe QUALITAET_KONFIG der Quelle (wie `passt` im Hook)?"""
-    spec = importlib.util.spec_from_file_location("normen_quelle", VORLAGE / "projekt/normen/normen.py")
+    spec = importlib.util.spec_from_file_location("normen_quelle", QUELLE / "normen/normen.py")
     modul = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(modul)
     return any(modul.passt(name, g) for g in modul.QUALITAET_KONFIG)
@@ -152,13 +154,13 @@ def test_konfiguration(t):
     p.write_text(p.read_text().replace('zusatz = ["jscpd"]', 'zusatz = ["oxlint"]'))
     c, o = lauf(repo, env, "qualitaet", "check")
     check("Zusatz eines inaktiven Sets = Fehler", c == 1 and "nicht aktiv" in o, o)
-    daten = tomllib.loads((VORLAGE / "projekt/normen/qualitaet/sets.toml").read_text())
+    daten = tomllib.loads((QUELLE / "normen/qualitaet/sets.toml").read_text())
     for name, s in daten["set"].items():
         for w in s.get("werkzeuge", []):
             check(f"sets.toml: Werkzeug {w} ({name}) gepinnt", "version" in daten["werkzeug"].get(w, {}))
     for name, z in daten["zusatz"].items():
         check(f"sets.toml: Zusatz {name} hat bekanntes Set", z.get("set") in daten["set"])
-    vorlagen = VORLAGE / "projekt/normen/qualitaet/vorlagen"
+    vorlagen = QUELLE / "normen/qualitaet/vorlagen"
     genannt = {v for s in daten["set"].values() for v in s.get("vorlagen", [])}
     vorhanden = {p.name.removesuffix(".vorlage") for p in vorlagen.glob("*.vorlage")} | \
                 {p.name.removesuffix(".vorlage") for p in vorlagen.glob(".*.vorlage")}
@@ -252,8 +254,17 @@ def test_pfade_und_platzhalter(t):
     (repo / "-w.sh").write_text("echo x\n")
     (repo / "migrations").mkdir()
     (repo / "migrations/001.sql").write_text("select 1;\n")
+    (repo / "weg.sh").write_text("echo x\n")
+    sh("git", "add", "weg.sh", cwd=repo)
+    sh("git", "commit", "-qm", "weg", "--no-verify", cwd=repo)
+    (repo / "weg.sh").unlink()  # getrackt, aber gelöscht: darf kein Argument werden
     c, o = lauf(repo, env, "qualitaet", "check")
     aufrufe = log.read_text() if log.exists() else ""
+    check("gelöschte getrackte Datei nicht übergeben", "weg.sh" not in aufrufe, aufrufe)
+    ruff = [z.split() for z in aufrufe.splitlines() if z.startswith("ruff ")]
+    check("ruff check läuft auf Dateiliste", any("a.py" in z for z in ruff), aufrufe)
+    check("kein check-Aufruf mit `.` oder normen/", not any(a == "." or a.startswith("normen/")
+                                                             for z in aufrufe.splitlines() for a in z.split()[1:]), aufrufe)
     check("check grün mit Stellvertretern", c == 0, o + aufrufe)
     check("uv run --no-sync als Präfix", "uv run --no-sync" in aufrufe, aufrufe)
     check("html-validate nur *.html", "html-validate index.html" in aufrufe and "app.js" not in aufrufe, aufrufe)
@@ -289,7 +300,7 @@ def test_frist_und_zaehler(t):
     (repo / "a.py").write_text("QFEHLERQ\n")
     c, o = lauf(repo, env, "qualitaet", "check", "--werkzeug", "vibe", eingabe=s)
     check("vibe: Zähler nach Grün zurückgesetzt", js(o).get("decision") == "deny", o)
-    spec = importlib.util.spec_from_file_location("normen_frist", VORLAGE / "projekt/normen/normen.py")
+    spec = importlib.util.spec_from_file_location("normen_frist", QUELLE / "normen/normen.py")
     modul = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(modul)
     code, text = modul._q_ausfuehren(["true"], 0)
@@ -345,18 +356,18 @@ def test_einrichten_hooks(t):
 
 
 def test_vorlagen():
-    einst = json.loads((VORLAGE / "projekt/.claude/settings.json").read_text())
+    einst = json.loads((QUELLE / ".claude/settings.json").read_text())
     post = [h["command"] for e in einst["hooks"]["PostToolUse"] for h in e["hooks"]]
     check("Claude: PostToolUse qualitaet fix", any("qualitaet fix --werkzeug claude" in c for c in post), str(post))
     check("Claude: hook-nach bleibt eigener Eintrag", any(c.endswith("hook-nach --werkzeug claude") for c in post))
     stop = einst["hooks"]["Stop"][0]["hooks"][0]
     check("Claude: Stop-Frist reicht für Test + Qualitätstor", stop["timeout"] >= 900, str(stop))
-    hooks = tomllib.loads((VORLAGE / "projekt/.vibe/hooks.toml").read_text())["hooks"]
+    hooks = tomllib.loads((QUELLE / ".vibe/hooks.toml").read_text())["hooks"]
     typen = {(h["type"], h.get("match")) for h in hooks if "qualitaet" in h["command"]}
     for erwartet in (("post_tool", "write_file"), ("post_tool", "edit"), ("post_tool", "search_replace"), ("post_agent", "main")):
         check(f"Vibe: {erwartet}", erwartet in typen, str(typen))
     check("Vibe: Qualitätstor-Hooks nicht strict", not any(h.get("strict") for h in hooks if "qualitaet" in h["command"]))
-    pre = (VORLAGE / "projekt/.githooks/pre-commit").read_text()
+    pre = (QUELLE / ".githooks/pre-commit").read_text()
     check("pre-commit: qualitaet check", "qualitaet check" in pre and "pruefen --staged" in pre)
 
 

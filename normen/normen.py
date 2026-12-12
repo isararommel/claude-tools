@@ -3979,10 +3979,11 @@ def _q_arg(rel: str) -> str:
 
 
 def _q_dateien(e: dict, ausschliessen: list[str], filter_globs: list[str] | None) -> list[str]:
-    """Projektdateien der Einheit ohne [pruefen].ausschliessen; filter_globs aus `{dateien:*.html}` engt weiter ein."""
+    """Vorhandene Projektdateien der Einheit ohne [pruefen].ausschliessen (gelöschte, noch getrackte Dateien nicht);
+    filter_globs aus `{dateien:*.html}` engt weiter ein."""
     return [f for f in _alle_dateien() if any(passt(f, g) for g in e.get("dateien", []))
             and not any(f.startswith(x) for x in ausschliessen)
-            and (filter_globs is None or any(passt(f, g) for g in filter_globs))]
+            and (filter_globs is None or any(passt(f, g) for g in filter_globs)) and (ROOT / f).is_file()]
 
 
 def _q_lauf(cfg: dict, art: str, datei: str | None) -> list[str]:
