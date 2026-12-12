@@ -20,6 +20,10 @@ Alle wesentlichen Änderungen an `claude-tools` (Agenten-Normen, Multi-KI-Ablauf
 - **S12:** Teilsitzungen mergen selbst (der Kurzauftrag nennt nur Ausnahmen). Das wörtliche Zitat gilt nur für
   Freigaben außerhalb des Normalablaufs (neue Pakete, Löschen außerhalb von git, Einstellungen unter `~/…`, Server);
   Merge über das Prüftor und Einspielen der Normen brauchen keine Freigabe.
+- N11-`prompt` ergänzt: Die Advisor-Pflichtstelle vor dem Merge (S07) bleibt – „ungefragt“ heißt ohne Rückfrage an
+  {inhaberin}, nicht ohne Advisor.
+- **N10-KEIN-COMMIT-DURCH-TEAMS:** Titel „Nur Claude committet und mergt (über das Prüftor), Teams nie“ statt „Nur Claude
+  committet, nur {inhaberin} gibt Push/Merge frei“; Hook-Meldung für Teams entsprechend (Regel für Teams unverändert).
 - **Rollenkette:** „Claude (Hauptsitzung) entscheidet, mergt … {inhaberin} setzt Ziele“ statt „… gibt frei“.
 - **`rollen.toml`/Ablauf:** Fähigkeit `einstellungen` meint nur `~/.claude`, `~/.vibe`, `~/.gemini` …; Projektdateien,
   die das Einspielen der Normen ändert (`CLAUDE.md`, `.claude/settings.json`, `normen/*`), fallen nicht darunter.

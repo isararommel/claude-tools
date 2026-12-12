@@ -4,9 +4,9 @@
 hier alles, was eine frische Sitzung zum Weiterarbeiten braucht: Stand, nächste Aufgaben mit genug Einzelheiten, offene Fragen.
 Nach jeder erledigten Aufgabe wird diese Datei aktualisiert (abhaken, nächste Aufgabe ausformulieren) und mitcommittet.
 
-*Stand: 12.12.2026. **v24 (VL) gemergt** (PR #56), angekündigt. **SL (v25: Sitzungen mergen selbst, Lebensende von
-Teilsitzungen)** in PR #57 (Branch `paket-sl`, Worktree `.claude/worktrees/vl`, Besitz: Teilsitzung der Hauptsitzung).
-Danach **SK** (Skills),  **DT** (Opus), **HD**; D2, E nach Entscheidung der Inhaberin; offen: A2 Punkte 4–6, G, H.*
+*Stand: 12.12.2026. **v25 (SL: Sitzungen mergen selbst, Lebensende von Teilsitzungen) gemergt** (PR #57), davor v24
+(VL, PR #56). Hinweis: `kurz.md` steht bei 5000/5000 Byte – CQ und Freigabe-Stufenmodell müssen main hereinholen.
+Nächste Aufgabe: **SK** (Skills; Modell: Opus), dann **DT** (Opus), **HD**; D2, E nach Entscheidung der Inhaberin; offen: A2 Punkte 4–6, G, H.*
 
 ## Verweise
 
@@ -201,7 +201,7 @@ N08-Muster fällt (wie bei v21) – Muster oder Namensregel prüfen; (i) `multi-
 `AGENTS.md` nur an der Überschrift, neue Sperrpfade landen nicht in „Diese Pfade nicht lesen“; (j) LIES-MICH-Beispielpfad
 `~/Projekte/claude-tools` weicht vom üblichen Ort ab (Beispiel neutral lassen, ggf. „anpassen“ dazuschreiben).
 
-### SL. S12 um das Lebensende von Teilsitzungen ergänzen *(in Arbeit 08.12., Branch `paket-sl`)* — Modell: Opus
+### SL. Sitzungen mergen selbst; S12-Lebensende (Normen v25) *(✅ gemergt, PR #57)* — Modell: Opus
 
 Inhaberin wörtlich (08.12., über die Hauptsitzung): „Bitte sorge dafür, dass Teilsitzungen, also verschachtelte
 Sitzungen, die nicht mehr gebraucht werden bzw. fertig sind, automatisch entweder neu benannt und für einen anderen Zweck

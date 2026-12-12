@@ -25,7 +25,7 @@ AGENTS.md               Normen-Block zwischen <!-- normen:anfang --> und <!-- no
 ## Zuständigkeiten (Kurzform, verbindlich ist `rollen.toml`)
 | Rolle | Aufgabe | Grenzen |
 |---|---|---|
-| Inhaberin | Ziele, Abnahme, Freigaben (Pakete, Löschen, Push/Merge, Einstellungen, Normänderungen), Serverläufe | – |
+| Inhaberin | Ziele, Abnahme, Freigaben (Pakete, Löschen, Push/Merge am Prüftor vorbei, Einstellungen, Normänderungen), Serverläufe | – |
 | claude (Orchestrator) | plant, schreibt Tests, erteilt Aufträge, prüft selbst nach, committet auf Zweigen | Löschen, Pakete, Push, außerhalb schreiben, Normen/Einstellungen ändern → Rückfrage bei der Inhaberin |
 | mistral-team (vibe) | Umsetzung, neue Tests nach Auftrag, Review | nur Pfade aus `.normen-auftrag`; keine bestehenden Tests, kein git, keine Sperrpfade |
 | gemini-analyst (agy) | Analyse, Doku | wie mistral-team; nie personenbezogene Daten oder Forschungsdaten |
