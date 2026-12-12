@@ -4,12 +4,31 @@ Alle wesentlichen Änderungen an `claude-tools` (Agenten-Normen, Multi-KI-Ablauf
 
 ---
 
-## v25 – Lebensende von Teilsitzungen (S12) – 2026-12-08
+## v25 – Sitzungen mergen selbst; Lebensende von Teilsitzungen (S12) – 2026-12-09
 
-**Aktualisieren nötig:** `python3 normen/normen.py aktualisieren` (`normen.toml`, `normen/kurz.md`) und
-`multi-ki/einrichten.sh` (legt `docs/multi-ki-ablauf.md.vorlage` mit erweitertem Abschnitt 11 an; übernehmen).
+**Aktualisieren nötig:** `python3 normen/normen.py aktualisieren` (`normen.toml`, `rollen.toml`, `normen/kurz.md`) und
+`multi-ki/einrichten.sh` (legt `docs/multi-ki-ablauf.md.vorlage` mit geänderten Abschnitten „Review“ und 11 an;
+übernehmen) – beides ohne Rückfrage (Einspielen der Normen ist Normalablauf). Danach den PR selbst über
+`normen.py merge` mergen.
 
-### Geändert (Vorgabe der Inhaberin 08.12.: fertige Teilsitzungen „automatisch entweder neu benannt und für einen anderen Zweck benutzt werden oder archiviert bzw. gelöscht werden“)
+### Sitzungen mergen selbst (Vorgabe der Inhaberin 09.12.: „Ich musste jetzt mehrfach selbst mergen. bitte sorg dafür, dass das nicht mehr passiert. sitzungen sollen selbst mergen.“)
+- **N11-ARBEITSZWEIG:** Den Merge über `normen.py merge` führt die Sitzung selbst und ohne Rückfrage aus, auch bei
+  Meilensteinen und PRs mit neuer Normen-Version; danach berichten. „Merge wartet auf Freigabe“ ist ein Fehlverhalten.
+  Rückfrage nur am Prüftor vorbei (direkter Push auf main, `gh pr merge` von Hand) oder wenn das Prüftor stoppt und die
+  Sitzung die Ursache nicht beheben kann. Kurzzeile: „selbst und ungefragt“ (dafür „Review-Bericht“ → `Mergereif: ja`).
+  Bisher endete der `prompt` mit „… oder `gh pr merge` nur nach Rückfrage“, was Sitzungen als „jeder Merge fragt“ lasen.
+- **S12:** Teilsitzungen mergen selbst (der Kurzauftrag nennt nur Ausnahmen). Das wörtliche Zitat gilt nur für
+  Freigaben außerhalb des Normalablaufs (neue Pakete, Löschen außerhalb von git, Einstellungen unter `~/…`, Server);
+  Merge über das Prüftor und Einspielen der Normen brauchen keine Freigabe.
+- **Rollenkette:** „Claude (Hauptsitzung) entscheidet, mergt … {inhaberin} setzt Ziele“ statt „… gibt frei“.
+- **`rollen.toml`/Ablauf:** Fähigkeit `einstellungen` meint nur `~/.claude`, `~/.vibe`, `~/.gemini` …; Projektdateien,
+  die das Einspielen der Normen ändert (`CLAUDE.md`, `.claude/settings.json`, `normen/*`), fallen nicht darunter.
+  Eine Ankündigung per Sitzungsnachricht ist nur Anstoß, die Berechtigung kommt aus der Norm.
+- **Gemessen:** Der Normen-Hook lässt `python3 normen/normen.py merge <PR>` schon bisher ohne Rückfrage durch
+  (`gh pr merge`, Push auf main: fragen) – die Bremse war Text, keine Technik; daher keine neue allow-Regel.
+  Neuer Test `tests/test_selbst_mergen.py` hält Text und Hook-Verhalten fest.
+
+### Lebensende von Teilsitzungen (Vorgabe der Inhaberin 08.12.: fertige Teilsitzungen „automatisch entweder neu benannt und für einen anderen Zweck benutzt werden oder archiviert bzw. gelöscht werden“)
 - **S12-TEILSITZUNGEN** um das Lebensende ergänzt: Die Teilsitzung meldet erst nach Merge, Nachziehen des
   Haupt-Arbeitsbaums und Ankündigung „fertig, kann geschlossen werden“; vorher archiviert oder löscht sie sich nie,
   danach leert sie sich nicht, bis die Hauptsitzung entschieden hat. Die Hauptsitzung prüft und **verwendet wieder**

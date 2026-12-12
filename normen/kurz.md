@@ -13,7 +13,7 @@ Volltext: `normen/normen.toml`, Rollen: `normen/rollen.toml`; Aufträge an Teams
 - N08-KEINE-ALTLASTEN: Alten Code ersetzen statt v2 daneben; keine Fallbacks, verschluckten Fehler oder Platzhalterdaten im Produktivcode.
 - N09-SICHERE-MUSTER: Kein SQL per String, kein shell=True, kein eval auf Eingaben, kein verify=False; Bash mit set -uo pipefail, rm/trap nur mit "${VAR:?}"; POST mit CSRF-Schutz und Benutzerprüfung je Route.
 - N10-KEIN-COMMIT-DURCH-TEAMS: Teams committen und pushen nie und ändern keine Einstellungen (~/.claude, ~/.vibe, ~/.gemini …).
-- N11-ARBEITSZWEIG: Eigener Branch; nach main nur per PR und `normen.py merge <PR>` (Meilenstein: Review-Bericht `Mergereif: ja`).
+- N11-ARBEITSZWEIG: Eigener Branch; nach main nur per PR und `normen.py merge <PR>`, selbst und ungefragt (Meilenstein: `Mergereif: ja`).
 
 **Soll:**
 - S01-KEIN-POLLING: Oberflächen und Dienste fragen nicht im Takt ab, sondern bekommen Änderungen geschoben (SSE, inotify, Timer).
@@ -29,6 +29,6 @@ Volltext: `normen/normen.toml`, Rollen: `normen/rollen.toml`; Aufträge an Teams
 - S11-KURZER-KONTEXT: _(nur Hauptsitzung/Orchestrator)_ CLAUDE.md samt Importen ≤ 8000 Byte, PLAN.md ≤ 300 Zeilen (Erledigtes nach archiv/), jeder Inhalt an genau einem Ort; `pruefen` meldet es.
 - S12-TEILSITZUNGEN: _(nur Hauptsitzung/Orchestrator)_ Teilaufgaben mit eigenem PR/Repo als Teilsitzung im eigenen Worktree (Kurzauftrag mit Modell, Besitz; nie zwei Schreibende je Datei); nach Fertigmeldung prüft die Hauptsitzung, verwendet wieder oder archiviert; ohne Werkzeug PLAN-Aufgabe, Zeile „Neue Sitzung möglich – Aufgabe X, Modell Y“.
 
-**Rollen:** Fable (Advisor) prüft → Claude (Hauptsitzung) entscheidet und committet → Teams/Explore arbeiten zu → die Inhaberin gibt frei
+**Rollen:** Fable (Advisor) prüft → Claude (Hauptsitzung) entscheidet, mergt → Teams/Explore arbeiten zu → die Inhaberin setzt Ziele
 
 **Prüfen:** `make test` und `python3 normen/normen.py pruefen --diff`. Gesperrte Pfade (nie an externe Teams): –. Ausnahme im Code: `normen-ausnahme: <ID> – Begründung`.

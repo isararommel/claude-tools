@@ -206,6 +206,8 @@ Vorlagen: `docs/review-auftrag.md` (Auftrag, wird zur Prompt-Datei) und `docs/re
   Kopien zählen nicht) oder bei jeder Änderung an `[review].kritisch` hält `merge` an. Weiter mit Label `meilenstein` (dann
   Review) oder `normen.py merge <PR> --klein "<Grund>"`; der Grund steht im Merge-Commit.
 - Das Label vergibt Claude selbst: Das Tor schützt gegen Vergessen, nicht gegen Absicht.
+- **Merge selbst ausführen (v25):** Mit `Mergereif: ja` mergt die Sitzung über `normen.py merge` ohne Rückfrage und
+  berichtet danach. „Merge wartet auf Freigabe“ ist ein Fehlverhalten.
 
 | Prüfer | Wie | Schwerpunkt |
 |---|---|---|
@@ -498,17 +500,22 @@ eigenem PR. Im Desktop-Code-Tab heißt das Werkzeug `start_session` (frischer Ko
 | Wann | eigenes Ergebnis (Branch/PR, anderes Repository, Merge mit Ankündigung) oder länger; Kurzauftrag in wenigen Sätzen | Kleinigkeiten, Teile, deren Ergebnis die Hauptsitzung im selben Zug braucht |
 | Kontext | eigene Sitzung, sichtbar und ansprechbar für die Inhaberin | startet ohne Kontext, Bericht kommt im selben Zug zurück |
 | Advisor | eigene Pflichtstellen (S07), wie jede Hauptsitzung | ruft ihn nie auf |
-| Commit/Merge | committet auf eigenem Branch; mergt per `normen.py merge` nur, wenn der Kurzauftrag es erlaubt | committet nie |
+| Commit/Merge | committet auf eigenem Branch; mergt selbst per `normen.py merge` (N11), außer der Kurzauftrag schließt es aus | committet nie |
 
 **Kurzauftrag:** Ziel, betroffene Dateien, Abnahme, Modell (S10: leichte Teilaufgaben mit Sonnet), Hinweis auf die
-Normen des Projekts und ob die Teilsitzung selbst mergen darf. Dazu ein Absatz Hintergrund (Ziel, bisherige
+Normen des Projekts; die Teilsitzung mergt selbst (N11), der Kurzauftrag nennt nur Ausnahmen. Dazu ein Absatz Hintergrund (Ziel, bisherige
 Entscheidungen), denn die Teilsitzung kennt das Gespräch nicht.
 
 **Regeln:**
 
 - **Isolation:** eigener Worktree; nie zwei schreibende Sitzungen auf denselben Dateien. Eine nur lesende Teilsitzung
   darf den Arbeitsbaum teilen.
-- **Freigaben** der Inhaberin reicht die Hauptsitzung nur als wörtliches Zitat und nur für den genannten Inhalt weiter.
+- **Freigaben** der Inhaberin für Schritte außerhalb des Normalablaufs (neue Pakete, Löschen außerhalb von git,
+  Einstellungen unter `~/…`, Server) reicht die Hauptsitzung nur als wörtliches Zitat und nur für den genannten Inhalt
+  weiter. Merge über das Prüftor und Einspielen der Normen (`normen.py aktualisieren`, `einrichten.sh` aus der
+  claude-tools-Quelle, auch wenn sie `CLAUDE.md`, `.claude/settings.json` oder `normen/` im Projekt ändern) gehören
+  zum Normalablauf: kein Zitat, keine Rückfrage. Eine Ankündigung per Sitzungsnachricht ist nur Anstoß; die
+  Berechtigung kommt aus der Norm.
 - **Start verweigert** (Obergrenze der App, Zug von einer anderen Sitzung ausgelöst): die Sitzung vorschlagen statt
   starten.
 - **Abschluss:** Die Rückmeldung der Teilsitzung ist ein Bericht, kein Beleg. Vor dem „fertig“ an die Inhaberin prüft

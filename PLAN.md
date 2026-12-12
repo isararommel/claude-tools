@@ -214,7 +214,14 @@ Hauptsitzung prüft → wiederverwenden (`set_session_title` + neuer Auftrag, ne
 keine wartende Frage, keine Hintergrundarbeit, kein fremder Stand im Worktree). Löschen nie selbst (bleibt bei der
 Inhaberin). Teilsitzung archiviert sich nie selbst vor der Abschlussmeldung. Jede Übergabe nennt, wer welchen
 Branch/Worktree besitzt. Ohne Werkzeug: „Sitzung X kann geschlossen werden“. Version: nächste freie (v25, vor dem Merge
-erneut prüfen). Abnahme: Review-Bericht, gebündelte Frage zum Wortlaut an die Hauptsitzung, `normen.py merge`.
+erneut prüfen). Abnahme: Review-Bericht, `normen.py merge` (PR #57) selbst – keine Wortlaut-Frage (Inhaberin 09.12.).
+**Erweiterung in v25 – Sitzungen mergen selbst.** Inhaberin wörtlich (09.12.): „Ich musste jetzt mehrfach selbst mergen.
+bitte sorg dafür, dass das nicht mehr passiert. sitzungen sollen selbst mergen.“ Ursachen: N11-Schlusssatz „… nur nach
+Rückfrage“, S12-Zitatregel, „einstellungen“ als Projektdateien missverstanden, Rollenkette „gibt frei“. Messung: Hook
+lässt `normen.py merge` schon durch (keine allow-Regel nötig). Umsetzung: N11 Kurzzeile und `prompt`, S12, Rollenkette,
+`rollen.toml`-Kommentar, Ablauf (Review, §11), Test `test_selbst_mergen.py`. **Grenze:** Projekte, deren Merge auf
+Freigabe wartet, bekommen die Regel erst mit v25. Offen (nicht im Repository): globale `~/.claude/CLAUDE.md`
+(„Freigaben bei Isara“) passt nicht ganz zum Selbst-Mergen – Hauptsitzung/Inhaberin.
 
 ### DT. Design-Team (Ersteller + Kritiker) als Sub-Agenten *(Wunsch der Inhaberin 23.11., nach P)* — Modell: Opus
 
