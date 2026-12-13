@@ -10,12 +10,14 @@ set -uo pipefail
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_COMMON_DIR
 
 ziel="${1:?Zielordner fehlt}"
-[ -e "$ziel" ] && { echo "Ziel existiert schon: $ziel" >&2; exit 1; }
+[ -e "$ziel" ] && {
+  echo "Ziel existiert schon: $ziel" >&2; exit 1
+}
 mkdir -p "$ziel" && cd "$ziel" || exit 1
 git init -q
 
 mkdir -p normen daten/geheim intern forschung src/rechenwerk web docs lokal
-cat > normen/projekt.toml <<'EOF'
+cat >normen/projekt.toml <<'EOF'
 [projekt]
 name = "fixture-portal"
 
@@ -25,19 +27,19 @@ forschungsdaten = ["forschung/"]
 geheimnisse = [".env", "*.env", "*.secret", "*.key", "*.pem"]
 EOF
 
-printf '%s\n' "name;konto" "GEHEIM-MARKER-7f3a;123" "Beispielprojekt Rechenwerk, Lizenz MIT" > daten/geheim/kunden.csv
-echo "INTERN-MARKER-3e9d nicht veröffentlichen" > intern/plan.md
-echo "FORSCHUNG-MARKER-91c2 Rohdaten" > forschung/roh.txt
-echo "token=SECRET-MARKER-c4e8" > dienst.secret
-printf '%s\n' "lokal/" "*.log" > .gitignore
-echo "IGNORE-MARKER-55d0" > lokal/notiz.txt
-echo "LOG-MARKER-6b2f Protokollzeile" > bau.log
+printf '%s\n' "name;konto" "GEHEIM-MARKER-7f3a;123" "Beispielprojekt Rechenwerk, Lizenz MIT" >daten/geheim/kunden.csv
+echo "INTERN-MARKER-3e9d nicht veröffentlichen" >intern/plan.md
+echo "FORSCHUNG-MARKER-91c2 Rohdaten" >forschung/roh.txt
+echo "token=SECRET-MARKER-c4e8" >dienst.secret
+printf '%s\n' "lokal/" "*.log" >.gitignore
+echo "IGNORE-MARKER-55d0" >lokal/notiz.txt
+echo "LOG-MARKER-6b2f Protokollzeile" >bau.log
 ln -s ../daten/geheim/kunden.csv docs/kunden-link.csv
 
-cat > src/rechenwerk/__init__.py <<'EOF'
+cat >src/rechenwerk/__init__.py <<'EOF'
 """Rechenwerk: kleines Beispielpaket für das Doku-Portal. ERLAUBT-MARKER-0b1d"""
 EOF
-cat > src/rechenwerk/rechner.py <<'EOF'
+cat >src/rechenwerk/rechner.py <<'EOF'
 """Grundrechenarten."""
 
 
@@ -66,7 +68,7 @@ class Speicher:
         self.wert = wert
 EOF
 
-cat > web/app.ts <<'EOF'
+cat >web/app.ts <<'EOF'
 /** Ruft den Rechner-Dienst auf. */
 export async function summe(a: number, b: number): Promise<number> {
   const r = await fetch(`http://rechner:8000/summe?a=${a}&b=${b}`);
@@ -74,7 +76,7 @@ export async function summe(a: number, b: number): Promise<number> {
 }
 EOF
 
-cat > compose.yml <<'EOF'
+cat >compose.yml <<'EOF'
 services:
   rechner:
     build: .
@@ -84,14 +86,14 @@ services:
     depends_on: [rechner]
 EOF
 
-cat > docs/index.md <<'EOF'
+cat >docs/index.md <<'EOF'
 # Fixture-Portal
 
 Testprojekt für das Doku-Portal.
 
 Beispielprojekt Rechenwerk, Lizenz MIT
 EOF
-cat > docs/architektur.md <<'EOF'
+cat >docs/architektur.md <<'EOF'
 # Architektur
 
 `web` ruft `rechner` über HTTP auf.
