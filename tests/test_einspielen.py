@@ -101,15 +101,24 @@ with tempfile.TemporaryDirectory() as t:
     e, grund = hook(proj, "claude", "claude", "Bash", {"command": "echo x > normen/normen.toml"})
     check("Claude: Bash schreibt normen/ fragt", e == "ask" and "einrichten.sh" in grund, f"{e} {grund}")
 
+    # Mit Auftrag für alle geschützten Ordner: dann sperrt nur noch N10 (Einspielen, einstellungen), nicht N06
+    (proj / ".normen-auftrag").write_text("normen/\n.claude/\n.githooks/\n*\n", encoding="utf-8")
     for rolle, werkzeug in (("mistral-team", "vibe"), ("gemini-analyst", "gemini")):
-        for befehl in einspielen:
+        for befehl in einspielen + [f"bash '{ROOT}/einrichten.sh' . --test true", f'sh "{ROOT}/multi-ki/einrichten.sh" .']:
             e, grund = hook(proj, rolle, werkzeug, "Bash", {"command": befehl})
             check(f"{rolle}: Einspielen gesperrt: {befehl[-40:]}", e not in ("frei", "ask", "allow"), f"{e} {grund}")
-    (proj / ".normen-auftrag").write_text("normen/\n.claude/\n.githooks/\n", encoding="utf-8")
+            if "einrichten.sh" in befehl:
+                check(f"{rolle}: Grund N10 einrichten.sh: {befehl[-40:]}", "einrichten.sh (Normen einspielen)" in grund,
+                      grund)
+        for befehl in (f"cat {ROOT}/multi-ki/einrichten.sh", f"grep -n ZIEL {ROOT}/agenten-normen/einrichten.sh"):
+            e, grund = hook(proj, rolle, werkzeug, "Bash", {"command": befehl})
+            check(f"{rolle}: Lesen von einrichten.sh frei: {befehl[:30]}", "einrichten.sh (Normen einspielen)" not in grund,
+                  grund)
     for datei in ("normen/rollen.toml", ".claude/settings.json", ".githooks/pre-commit"):
         e, grund = hook(proj, "mistral-team", "vibe", "write_file", {"path": str(proj / datei), "content": "x"})
-        check(f"mistral-team: direkter Edit {datei} gesperrt (auch mit Auftrag)", e not in ("frei", "ask", "allow"),
-              f"{e} {grund}")
+        check(f"mistral-team: direkter Edit {datei} gesperrt (auch mit Auftrag)", e not in ("frei", "ask", "allow")
+              and "einstellungen" in grund, f"{e} {grund}")
+        check(f"mistral-team: Meldung ohne Einspielweg ({datei})", "braucht keine Rückfrage" not in grund, grund)
     (proj / ".normen-auftrag").unlink()
 
     # Von Hand geänderter pre-commit bleibt, neue Fassung kommt als .vorlage daneben

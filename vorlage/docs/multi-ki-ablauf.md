@@ -159,7 +159,7 @@ Weitere Regeln:
 
 - **Untracked Dateien** (vor allem unter `docs/`) sind grundsätzlich Arbeit der Nutzerin.
 - **Kein `git commit`/`git push`** durch externe Teams. Das macht nur Claude.
-- **Keine Änderungen an Einstellungen** (`~/.vibe`, `~/.gemini`, `~/.claude`, Homebrew usw.) ohne ausdrückliche Erlaubnis. Das gilt auch für Claude selbst.
+- **Keine Änderungen an Einstellungen** (`~/.vibe`, `~/.gemini`, `~/.claude`, Homebrew usw.) ohne ausdrückliche Erlaubnis. Das gilt auch für Claude selbst (Ausnahme: Normen einspielen, nächster Punkt).
 - **Normen einspielen** ist keine Einstellungsänderung: Neue Normversionen über `normen.py aktualisieren` oder
   `einrichten.sh` aus claude-tools spielt Claude ohne Rückfrage ein, auch wenn sich dabei `CLAUDE.md`,
   `.claude/settings.json` oder `normen/` ändern, und mergt danach selbst über `normen.py merge`. Teams nie (N10).
