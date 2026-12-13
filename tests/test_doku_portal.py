@@ -423,5 +423,85 @@ class KanonTest(unittest.TestCase):
         self.assertEqual(portal.kanon("----- ==== ****"), "")
 
 
+class ProjektTest(Basis):
+    """Mehrere Projekte in einer Site (DOK-2): Unterordner je Projekt, SHA-Bindung, erlaubte Zeilen gemeinsam."""
+
+    def setUp(self):
+        super().setUp()
+        self.b = self.tmp / "b"
+        (self.b / "normen").mkdir(parents=True)
+        (self.b / "normen" / "projekt.toml").write_text("[pfade]\ngesperrt = []\n", encoding="utf-8")
+        (self.b / "intern").mkdir()
+        (self.b / "intern" / "liesmich.md").write_text("Projekt B zeigt seinen Ordner intern offen.\n",
+                                                       encoding="utf-8")
+        git(self.b, "init", "-q")
+        git(self.b, "add", "-A")
+        git(self.b, "commit", "-qm", "b")
+        self.site = self.tmp / "site"
+        (self.site / "b" / "intern").mkdir(parents=True)
+        (self.site / "b" / "intern" / "index.html").write_text("<p>Projekt B zeigt seinen Ordner intern offen.</p>",
+                                                              encoding="utf-8")
+
+    def sha(self, repo):
+        return subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True,
+                              check=True).stdout.strip()
+
+    def pruefen(self, *extra):
+        return cli("pruefen", self.site, "--projekt", "fx", self.repo, self.sha(self.repo),
+                   "--projekt", "b", self.b, self.sha(self.b), *extra)
+
+    def test_pfadregel_nur_im_eigenen_unterordner(self):
+        r = self.pruefen()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        (self.site / "fx" / "intern").mkdir(parents=True)
+        (self.site / "fx" / "intern" / "index.html").write_text("leer", encoding="utf-8")
+        r = self.pruefen()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("FUND fx/intern/index.html: Pfad trifft Sperreintrag intern", r.stdout)
+        self.assertNotIn("FUND b/", r.stdout)
+
+    def test_ausserhalb_der_unterordner_gelten_alle_regeln(self):
+        (self.site / "intern").mkdir()
+        (self.site / "intern" / "x.html").write_text("leer", encoding="utf-8")
+        r = self.pruefen()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("FUND intern/x.html", r.stdout)
+
+    def test_repo_ohne_unterordner_gilt_ueberall(self):
+        r = cli("pruefen", self.site, "--repo", self.repo, "--projekt", "b", self.b, self.sha(self.b))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("FUND b/intern/index.html: Pfad trifft Sperreintrag intern", r.stdout)
+
+    def test_sha_abweichung_bricht_ab(self):
+        r = cli("pruefen", self.site, "--projekt", "fx", self.repo, "0" * 40, "--projekt", "b", self.b,
+                self.sha(self.b))
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("weicht vom Export", r.stderr)
+
+    def test_unzulaessige_unterordner(self):
+        for name in ["../x", "a/b", ".", ""]:
+            r = cli("pruefen", self.site, "--projekt", name, self.b, self.sha(self.b))
+            self.assertEqual(r.returncode, 2, name)
+        r = cli("pruefen", self.site, "--projekt", "b", self.b, self.sha(self.b), "--projekt", "b", self.b,
+                self.sha(self.b))
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("doppelt", r.stderr)
+
+    def test_erlaubte_zeilen_gelten_ueber_alle_projekte(self):
+        # Projekt B exportiert eine Zeile, die in fx gesperrt ist: Sie ist dann ohnehin veröffentlicht, kein Fund.
+        (self.b / "plan.md").write_text("INTERN-MARKER-3e9d nicht veröffentlichen\n", encoding="utf-8")
+        git(self.b, "add", "-A")
+        git(self.b, "commit", "-qm", "plan")
+        (self.site / "b" / "plan.html").write_text("<p>INTERN-MARKER-3e9d nicht veröffentlichen</p>",
+                                                  encoding="utf-8")
+        self.assertEqual(self.pruefen().returncode, 0)
+        r = cli("pruefen", self.site, "--projekt", "fx", self.repo, self.sha(self.repo))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("enthält Zeile aus fx:intern/plan.md", r.stdout)
+
+    def test_export_gibt_sha_zurueck(self):
+        self.assertEqual(portal.export(self.b, self.tmp / "exp-b"), self.sha(self.b))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

@@ -254,8 +254,8 @@ def _innerhalb_repo(ordner: Path) -> bool:
     return r.returncode == 0 and r.stdout.strip() == b"true"
 
 
-def export(repo: Path, ziel: Path, ausfuehrlich: bool = False) -> int:
-    """Gefilterter Export von HEAD nach `ziel` (atomar über einen Geschwister-Ordner)."""
+def export(repo: Path, ziel: Path, ausfuehrlich: bool = False) -> str:
+    """Gefilterter Export von HEAD nach `ziel` (atomar über einen Geschwister-Ordner); gibt die HEAD-SHA zurück."""
     repo, sha = repo_pruefen(repo)
     f = filter_laden(repo)
     ziel = ziel.absolute()
@@ -287,7 +287,7 @@ def export(repo: Path, ziel: Path, ausfuehrlich: bool = False) -> int:
     if ausfuehrlich:  # Pfade nennen die Namen gesperrter Ordner – nur auf Wunsch, nicht in Bau-Protokolle
         for e in weg:
             print(f"  weggelassen ({e.grund}): {e.pfad}")
-    return 0
+    return sha
 
 
 # --- Prüfung der fertigen Site -------------------------------------------------------------------------------------
@@ -350,39 +350,61 @@ class Verboten:
         return sorted(set(funde))
 
 
-def verboten_sammeln(repo: Path) -> tuple[Filter, Verboten]:
-    """Zeilen ausgeschlossener Dateien, abzüglich Zeilen, die auch in exportierten Dateien stehen."""
-    repo, sha = repo_pruefen(repo)
+@dataclass
+class Quelle:
+    """Ein Repository für `pruefen`. `unterordner`: Site-Ordner des Projekts (seine Pfadregeln gelten nur dort);
+    `sha`: HEAD-SHA aus dem Export – weicht HEAD ab, bricht die Prüfung ab."""
+
+    pfad: Path
+    unterordner: str | None = None
+    sha: str | None = None
+
+
+@dataclass
+class _Sammlung:
+    f: Filter
+    erlaubt: set[str]
+    zeilen: list[tuple[str, str]]  # (kanonisch, Quelle)
+    werte: list[tuple[str, str]]  # kurze Werte aus Geheimnis-Dateien
+    nicht_pruefbar: list[str]
+
+
+def _sammeln(q: Quelle) -> _Sammlung:
+    """Erlaubte Zeilen (exportierte Dateien) und Kandidaten (ausgeschlossene Dateien) eines Repositorys."""
+    repo, sha = repo_pruefen(q.pfad)
+    if q.sha is not None and q.sha != sha:
+        raise KonfigFehler(f"{repo.name}: HEAD {sha[:12]} weicht vom Export {q.sha[:12]} ab – neu exportieren")
     f = filter_laden(repo)
     liste = [e for e in eintraege(repo, sha, f) if e.grund not in {"symlink", "submodul"}]
     inhalt = _blobs(repo, sorted({e.blob for e in liste}))
-    erlaubt: set[str] = set()
+    s = _Sammlung(f, set(), [], [], [])
     for e in liste:
         if e.grund is None and (t := _text(inhalt[e.blob])) is not None:
             for z in t.splitlines():
-                erlaubt |= quell_varianten(z)
-    erlaubt_text = "\n".join(erlaubt)
-    v = Verboten()
+                s.erlaubt |= quell_varianten(z)
     for e in liste:
         # Die Sperrliste selbst ist Konfiguration (Kommentare, Pfade wie in der Doku): nur weglassen, nicht abgleichen.
         if e.grund is None or e.grund == "sperrliste":
             continue
         t = _text(inhalt[e.blob])
         if t is None:
-            v.nicht_pruefbar.append(f"{repo.name}:{e.pfad}")
+            s.nicht_pruefbar.append(f"{repo.name}:{e.pfad}")
             continue
         quelle = f"{repo.name}:{e.pfad} ({e.grund})"
         for zeile in t.splitlines():
-            for k in quell_varianten(zeile):
-                if len(k) >= MIN_ZEICHEN and k not in erlaubt:
-                    v.neu(k, quelle)
+            s.zeilen += [(k, quelle) for k in quell_varianten(zeile) if len(k) >= MIN_ZEICHEN]
             if e.grund == "geheimnis":  # Werte wie `PW=Xk9q2LmZ` sind kürzer als eine Zeilenmarke
                 wert = kanon(re.split(r"[=:]", zeile, maxsplit=1)[-1], tags=False)
                 # nur gemischte Werte: reine Wörter wie `production`/`localhost` (.env.example) wären Fehlalarme
-                gemischt = any(z.isdigit() for z in wert) and any(z.isalpha() for z in wert)
-                if MIN_WERT <= len(wert) and gemischt and wert not in erlaubt_text:
-                    v.kurz.append((wert, quelle))
-    return f, v
+                if len(wert) >= MIN_WERT and any(z.isdigit() for z in wert) and any(z.isalpha() for z in wert):
+                    s.werte.append((wert, quelle))
+    return s
+
+
+def _unterordner(name: str) -> str:
+    if not name or "/" in name or "\\" in name or name in {".", ".."} or name.startswith("."):
+        raise KonfigFehler(f"Unterordner {name!r}: ein einzelner Ordnername nötig")
+    return name
 
 
 def _pfad_fund(rel: str, eintraege_: list[str]) -> str | None:
@@ -400,23 +422,37 @@ def _pfad_fund(rel: str, eintraege_: list[str]) -> str | None:
     return None
 
 
-def pruefen(site: Path, repos: list[Path], verboten_texte: list[str], ausfuehrlich: bool = False) -> int:
-    """Prüft die gebaute Site; gibt nur Fundstellen aus."""
+def pruefen(site: Path, quellen: list[Quelle], verboten_texte: list[str], ausfuehrlich: bool = False) -> int:
+    """Prüft die gebaute Site; gibt nur Fundstellen aus.
+
+    Inhalte werden gegen alle Repositories zugleich geprüft (der Suchindex ist gemeinsam); Zeilen, die irgendein
+    Repository exportiert, sind kein Fund. Pfadregeln eines Repositorys mit Unterordner gelten nur in diesem Ordner,
+    die übrigen Pfadregeln überall; Dateien außerhalb aller Projekt-Unterordner prüfen gegen alle Pfadregeln."""
     if not site.is_dir():
         raise KonfigFehler(f"{site}: kein Ordner")
-    if not repos:
-        raise KonfigFehler("mindestens ein --repo nötig")
+    if not quellen:
+        raise KonfigFehler("mindestens ein --repo oder --projekt nötig")
+    namen = [_unterordner(q.unterordner) for q in quellen if q.unterordner is not None]
+    if len(namen) != len(set(namen)):
+        raise KonfigFehler("Unterordner doppelt vergeben")
     gesamt = Verboten()
-    sperr, geheim = [], list(GRUND_GEHEIMNISSE)
-    for repo in repos:
-        f, v = verboten_sammeln(repo)
-        sperr += f.gesperrt + f.forschung
-        geheim += f.geheimnisse
-        for liste in v.index.values():
-            for k, q in liste:
-                gesamt.neu(k, q)
-        gesamt.kurz += v.kurz
-        gesamt.nicht_pruefbar += v.nicht_pruefbar
+    sammlungen = [(q, _sammeln(q)) for q in quellen]
+    erlaubt = set().union(*(s.erlaubt for _, s in sammlungen))
+    erlaubt_text = "\n".join(erlaubt)
+    ueberall, je_ordner, geheim = [], {}, list(GRUND_GEHEIMNISSE)
+    for q, s in sammlungen:
+        regeln = s.f.gesperrt + s.f.forschung
+        if q.unterordner is None:
+            ueberall += regeln
+        else:
+            je_ordner[q.unterordner] = regeln
+        geheim += s.f.geheimnisse
+        for k, quelle in s.zeilen:
+            if k not in erlaubt:
+                gesamt.neu(k, quelle)
+        gesamt.kurz += [(w, quelle) for w, quelle in s.werte if w not in erlaubt_text]
+        gesamt.nicht_pruefbar += s.nicht_pruefbar
+    alle_regeln = ueberall + [r for regeln in je_ordner.values() for r in regeln]
     for i, t in enumerate(verboten_texte):
         k = kanon(t)
         if len(k) < 4:
@@ -435,7 +471,9 @@ def pruefen(site: Path, repos: list[Path], verboten_texte: list[str], ausfuehrli
         if datei.is_symlink():
             funde.append(f"{rel}: Symlink in der Site")
             continue
-        if (e := _pfad_fund(rel, sperr)) is not None:
+        erster = rel.split("/", 1)[0]
+        regeln = ueberall + je_ordner[erster] if erster in je_ordner and "/" in rel else alle_regeln
+        if (e := _pfad_fund(rel, regeln)) is not None:
             funde.append(f"{rel}: Pfad trifft Sperreintrag {e}")
         if _ist_geheimnis(rel, geheim):
             funde.append(f"{rel}: Dateiname trifft Geheimnis-Muster")
@@ -484,7 +522,10 @@ def main(argv: list[str] | None = None) -> int:
     ex.add_argument("ziel", type=Path)
     pr = sub.add_parser("pruefen", help="gebaute Site auf Lecks prüfen")
     pr.add_argument("site", type=Path)
-    pr.add_argument("--repo", type=Path, action="append", default=[])
+    pr.add_argument("--repo", type=Path, action="append", default=[],
+                    help="Repository; seine Pfadregeln gelten für die ganze Site")
+    pr.add_argument("--projekt", nargs=3, action="append", default=[], metavar=("UNTERORDNER", "REPO", "SHA"),
+                    help="Repository mit eigenem Site-Unterordner und der HEAD-SHA aus dem Export")
     pr.add_argument("--verboten", action="append", default=[])
     for p in (ex, pr):
         p.add_argument("--ausfuehrlich", action="store_true",
@@ -492,8 +533,10 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     try:
         if a.befehl == "export":
-            return export(a.repo, a.ziel, a.ausfuehrlich)
-        return pruefen(a.site, a.repo, a.verboten, a.ausfuehrlich)
+            export(a.repo, a.ziel, a.ausfuehrlich)
+            return 0
+        quellen = [Quelle(r) for r in a.repo] + [Quelle(Path(r), u, s) for u, r, s in a.projekt]
+        return pruefen(a.site, quellen, a.verboten, a.ausfuehrlich)
     except KonfigFehler as fehler:
         print(f"Fehler: {fehler}", file=sys.stderr)
         return 2
