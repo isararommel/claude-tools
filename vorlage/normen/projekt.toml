@@ -6,6 +6,15 @@ name = "@@NAME@@"
 testbefehl = "@@TESTBEFEHL@@"
 inhaberin = ""  # Leer = "die Inhaberin"; Anzeigename für Meldungen (z. B. "bitte {inhaberin} fragen")
 
+# Bereichsleitung (S13, v28, optional): Fragen an {inhaberin}, projektübergreifende Abhängigkeiten und „fertig“/„blockiert“
+# gehen zuerst per SendMessage an diese Sitzung. name = Sitzungsname wie in ListAgents (übersteht /clear und Neustarts;
+# bewusst keine Sitzungs-ID – sie gilt nur für eine Sitzung, eine Ersatzsitzung bekäme eine neue). Ohne Abschnitt: direkt
+# an {inhaberin}. Nicht in der Projektdatei der Leitung selbst eintragen. Werte: höchstens 40 Zeichen, nur Buchstaben,
+# Ziffern, Leerzeichen und -_.:()/; kurz.md nennt den Namen, bereich ist nur Information. Zum Einschalten die Kommentarzeichen entfernen, dann `python3 normen/normen.py sync`.
+# [leitung]
+# name = "Bereichsleitung Beispiel"
+# bereich = "Beispiel"
+
 [pfade]
 # Nie an externe Teams; nur Rollen mit sperrpfade-lesen = "ja" (Präfixe relativ zum Projekt).
 gesperrt = [

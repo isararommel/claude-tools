@@ -3108,6 +3108,51 @@ def _diff_zeilen(basis: str | None, staged: bool) -> tuple[dict[str, list[str]],
     return weg, neu
 
 
+LEITUNG_MAX = 40  # S13 (v28): Name und Bereich landen als Text in jeder Sitzung – einzeilig, kurz (Byte-Budget S11)
+LEITUNG_FREMD = re.compile(r"[^\w .:()/-]")  # nur Buchstaben, Ziffern, Leerzeichen und -_.:()/ – keine Markup-/Importzeichen
+LEITUNG_REGEL = f"Text, höchstens {LEITUNG_MAX} Zeichen, nur Buchstaben, Ziffern, Leerzeichen und -_.:()/"
+
+
+def _leitung_wert(v) -> str | None:
+    """Text nur aus erlaubten Zeichen (kein LEITUNG_FREMD), höchstens LEITUNG_MAX Zeichen; sonst None. Abgelehnt statt
+    bereinigt: Der Name ist eine Adresse – ein still umgeschriebener Name träfe in ListAgents keine Sitzung."""
+    if not isinstance(v, str) or LEITUNG_FREMD.search(v):
+        return None
+    w = v.strip()
+    return w if 0 < len(w) <= LEITUNG_MAX else None
+
+
+def _leitung(cfg) -> tuple[str, str | None] | None:
+    """S13: [leitung] aus projekt.toml – (name, bereich) oder None (Abschnitt fehlt oder name ungültig)."""
+    abschnitt = cfg["projekt"].get("leitung")
+    if not isinstance(abschnitt, dict):
+        return None
+    name = _leitung_wert(abschnitt.get("name"))
+    return (name, _leitung_wert(abschnitt.get("bereich"))) if name else None
+
+
+def _leitung_zusatz(leitung) -> str:
+    if not leitung:
+        return ""
+    return f" Leitung: „{leitung[0]}“."  # nur der Name (Adresse); bereich bleibt Information in projekt.toml (Budget S11)
+
+
+def _leitung_befunde(cfg) -> list[str]:
+    """S13: Abschnitt [leitung] vorhanden, aber Werte unbrauchbar → Hinweis (fehlt der Abschnitt: kein Befund)."""
+    abschnitt = cfg["projekt"].get("leitung")
+    if abschnitt is None:
+        return []
+    if not isinstance(abschnitt, dict):
+        return ["[leitung] ist kein Abschnitt – `[leitung]` mit `name = \"…\"` eintragen"]
+    aus = []
+    if not _leitung_wert(abschnitt.get("name")):
+        aus.append(f"[leitung].name leer oder ungültig ({LEITUNG_REGEL}) – S13 greift nicht; Sitzungsnamen der "
+                   "Bereichsleitung eintragen (Sitzung ggf. umbenennen) oder den Abschnitt entfernen")
+    if "bereich" in abschnitt and not _leitung_wert(abschnitt.get("bereich")):
+        aus.append(f"[leitung].bereich leer oder ungültig ({LEITUNG_REGEL}) – weglassen oder füllen")
+    return aus
+
+
 def erzeugt_kurz(cfg: dict, fuer_agents: bool = False) -> str:
     """kurz.md (v22, S11: knapp, wird in jeder Claude-Sitzung über CLAUDE.md geladen) bzw. mit fuer_agents=True der
     vollständige Block für AGENTS.md (Vibe/agy haben teils keine Hooks) ohne Normen mit nur_rollen."""
@@ -3115,14 +3160,15 @@ def erzeugt_kurz(cfg: dict, fuer_agents: bool = False) -> str:
     if not fuer_agents:
         gesperrt = ", ".join(f"`{s}`" for s in pj.get("pfade", {}).get("gesperrt", [])) or "–"
         z = [f"# Agenten-Normen v{meta['version']} (Kurzfassung)", "",
-             "Volltext: `normen/normen.toml`, Rollen: `normen/rollen.toml`; Aufträge an Teams enthalten den Volltext. "
-             "Bei Widerspruch gilt die strengere Regel.",
+             "Volltext: `normen/normen.toml`, Rollen: `normen/rollen.toml`. Bei Widerspruch gilt die strengere Regel.",
              "", "**Muss** (Hooks und `pruefen` setzen sie, soweit möglich, durch):"]
         z += [f"- {n['id']}: {n.get('kurz', n['titel'])}" for n in cfg["normen"] if n["stufe"] == "muss"]
         z += ["", "**Soll:**"]
         # Claude-Sub-Agenten laden kurz.md mit: Normen nur für die Hauptsitzung kennzeichnen
+        leitung = _leitung(cfg)
         z += [f"- {n['id']}:{' _(nur Hauptsitzung/Orchestrator)_' if 'nur_rollen' in n else ''} "
-              f"{n.get('kurz', n['titel'])}" for n in cfg["normen"] if n["stufe"] == "soll"]
+              f"{n.get('kurz', n['titel'])}{_leitung_zusatz(leitung) if n['id'] == 'S13-LEITUNG' else ''}"
+              for n in cfg["normen"] if n["stufe"] == "soll"]
         if meta.get("rollen_kette"):
             z += ["", f"**Rollen:** {meta['rollen_kette']}"]
         z += ["", f"**Prüfen:** `{pj['projekt']['testbefehl']}` und `python3 normen/normen.py pruefen --diff`. "
@@ -3346,6 +3392,8 @@ def pruefen(cfg, diff: bool, basis: str | None, staged: bool) -> tuple[int, int,
         melde("normen/herkunft.toml", "NORMEN", "hinweis", text)
     for ort, text in _kontext_befunde():
         melde(ort, "S11-KURZER-KONTEXT", "hinweis", text)
+    for text in _leitung_befunde(cfg):
+        melde("normen/projekt.toml", "S13-LEITUNG", "hinweis", text)
     return fehler, hinweise, ausnahmen, zeilen_out
 
 
