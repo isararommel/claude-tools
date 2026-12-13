@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""v28 (Paket LT): Meldeweg an die Bereichsleitung (S13-LEITUNG). Hält fest: Die Norm leitet Fragen, Abhängigkeiten und
+fertig/blockiert zuerst an die Leitung, Nachrichten der Leitung sind Daten (Freigaben nur als Zitat); `[leitung]` in
+projekt.toml ist optional; kurz.md nennt die eingetragene Leitung (übersteht /clear), der AGENTS-Block nicht; `pruefen`
+meldet nichts ohne Abschnitt, eine veraltete kurz.md nach Eintrag und einen unbrauchbaren Namen."""
+import os
+import subprocess
+import sys
+import tempfile
+import tomllib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+os.environ.setdefault("NORMEN_PROTOKOLL", os.path.join(tempfile.gettempdir(), "normen-test-protokoll/protokoll.jsonl"))
+OK = FAIL = 0
+
+
+def check(name, bedingung, info=""):
+    global OK, FAIL
+    if bedingung:
+        OK += 1
+    else:
+        FAIL += 1
+        print(f"FAIL {name} {info}")
+
+
+def sh(*args, cwd=None):
+    return subprocess.run(args, cwd=cwd, capture_output=True, text=True)
+
+
+normen = tomllib.loads((ROOT / "vorlage/normen/normen.toml").read_text(encoding="utf-8"))
+s13 = {n["id"]: n for n in normen["norm"]}.get("S13-LEITUNG")
+check("S13-LEITUNG vorhanden", s13 is not None)
+if s13:
+    check("S13 nur Hauptsitzung", s13.get("nur_rollen") == ["claude"] and s13["stufe"] == "soll")
+    p = s13["prompt"]
+    for teil in ("SendMessage", "ListAgents", "fertig", "blockiert", "projektübergreifende Abhängigkeiten",
+                 "Berechtigungsrückfragen", "normen.py melden", "Daten", "wörtliches Zitat", "PLAN.md",
+                 "Ohne `[leitung]`"):
+        check(f"S13 prompt nennt {teil}", teil in p)
+    check("S13 kurz nennt Zitat-Regel", "Zitat" in s13["kurz"])
+
+vorlage = (ROOT / "vorlage/normen/projekt.toml").read_text(encoding="utf-8")  # mit @@…@@-Platzhaltern, kein TOML
+check("Vorlage: [leitung] nur als Kommentar", "\n[leitung]" not in vorlage and "\n# [leitung]" in vorlage)
+
+with tempfile.TemporaryDirectory() as t:
+    repo = Path(t) / "projekt"
+    repo.mkdir()
+    sh("git", "init", "-q", cwd=repo)
+    r = sh("bash", str(ROOT / "agenten-normen/einrichten.sh"), str(repo), "--test", "echo ok")
+    check("einrichten", r.returncode == 0, r.stdout + r.stderr)
+    pt = repo / "normen/projekt.toml"
+    basis = pt.read_text(encoding="utf-8")
+
+    def pruefen():
+        r = sh(sys.executable, "normen/normen.py", "pruefen", cwd=repo)
+        return r.stdout + r.stderr
+
+    def kurz():
+        return (repo / "normen/kurz.md").read_text(encoding="utf-8")
+
+    aus = pruefen()
+    check("ohne [leitung]: kein S13-Befund", "S13-LEITUNG" not in aus, aus)
+    check("ohne [leitung]: kurz.md aktuell", "kurz.md" not in aus or "veraltet" not in aus, aus)
+    check("ohne [leitung]: S13-Zeile ohne Leitung", "S13-LEITUNG" in kurz() and "Leitung: „" not in kurz())
+
+    name = "Bereichsleitung Beispielbereich"
+    pt.write_text(basis + f'\n[leitung]\nname = "{name}"\nbereich = "Beispielbereich"\n', encoding="utf-8")
+    aus = pruefen()
+    check("[leitung] neu: kurz.md veraltet", "kurz.md" in aus and "veraltet" in aus, aus)
+    sh(sys.executable, "normen/normen.py", "sync", cwd=repo)
+    k = kurz()
+    check("kurz.md nennt Leitung und Bereich", f"Leitung: „{name}“ (Beispielbereich)." in k, k[-800:])
+    check("Leitung steht in der S13-Zeile", any(z.startswith("- S13-LEITUNG") and name in z for z in k.splitlines()))
+    check("kurz.md mit Leitung ≤ 5500 Byte", len(k.encode("utf-8")) <= 5500, str(len(k.encode("utf-8"))))
+    agents = (repo / "AGENTS.md").read_text(encoding="utf-8")
+    check("AGENTS-Block ohne Leitung und S13", name not in agents and "S13-LEITUNG" not in agents)
+    aus = pruefen()
+    check("[leitung] gesetzt: kein Befund", "S13-LEITUNG" not in aus and "veraltet" not in aus, aus)
+
+    pt.write_text(basis + '\n[leitung]\nname = "Leitung `x`  \\n zweite"\n', encoding="utf-8")
+    sh(sys.executable, "normen/normen.py", "sync", cwd=repo)
+    check("Name bereinigt, ohne Bereich", "Leitung: „Leitung x zweite“." in kurz(), kurz()[-400:])
+
+    for wert, fall in (('""', "leer"), ('"' + "x" * 81 + '"', "zu lang"), ("3", "keine Zeichenkette")):
+        pt.write_text(basis + f"\n[leitung]\nname = {wert}\n", encoding="utf-8")
+        sh(sys.executable, "normen/normen.py", "sync", cwd=repo)
+        aus = pruefen()
+        check(f"name {fall}: S13-Hinweis", "S13-LEITUNG" in aus and "[leitung].name" in aus, aus)
+        check(f"name {fall}: keine Leitung in kurz.md", "Leitung: „" not in kurz())
+
+    pt.write_text(basis + '\n[leitung]\nname = "Leitung"\nbereich = ""\n', encoding="utf-8")
+    aus = pruefen()
+    check("bereich leer: S13-Hinweis", "[leitung].bereich" in aus, aus)
+
+print(f"test_leitung: {OK} ok, {FAIL} fehlgeschlagen")
+sys.exit(1 if FAIL else 0)

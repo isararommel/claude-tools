@@ -143,6 +143,7 @@ Nutzerin ──► Claude (Hauptsitzung): versteht, plant, zerlegt
 | Heikle Kernlogik, Schnittstellen festlegen, Entscheidungen | Claude selbst |
 | Kleine Änderungen (wenige Zeilen) | Claude selbst (Delegation lohnt nicht) |
 | Eigenständige Teilaufgabe mit eigenem Branch/PR oder in einem anderen Repository | Teilsitzung (Abschnitt 11, S12) |
+| Frage an die Inhaberin, Abhängigkeit zu einem anderen Projekt, „fertig“/„blockiert“ – wenn `[leitung]` in `normen/projekt.toml` steht | Bereichsleitung per `SendMessage` (S13) |
 | Unabhängiges Gutachten (Sicherheit, UX, Gestaltung, Technikwahl) | `gutachter-<rolle>` (Angebot, siehe „Gutachter-Büros konsultieren“) |
 
 ## 5. Sicherheitsregeln (immer, in jedem Auftrag)

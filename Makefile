@@ -25,5 +25,6 @@ test:
 	python3 tests/test_qualitaet.py
 	python3 tests/test_doku_portal.py
 	python3 tests/test_doku_sammeln.py
+	python3 tests/test_leitung.py
 
 .PHONY: test
