@@ -3110,13 +3110,15 @@ def _diff_zeilen(basis: str | None, staged: bool) -> tuple[dict[str, list[str]],
 
 LEITUNG_MAX = 40  # S13 (v28): Name und Bereich landen als Text in jeder Sitzung – einzeilig, kurz (Byte-Budget S11)
 LEITUNG_FREMD = re.compile(r"[^\w .:()/-]")  # nur Buchstaben, Ziffern, Leerzeichen und -_.:()/ – keine Markup-/Importzeichen
+LEITUNG_REGEL = f"Text, höchstens {LEITUNG_MAX} Zeichen, nur Buchstaben, Ziffern, Leerzeichen und -_.:()/"
 
 
 def _leitung_wert(v) -> str | None:
-    """Einzeiliger Text aus erlaubten Zeichen (LEITUNG_FREMD), höchstens LEITUNG_MAX Zeichen; sonst None."""
-    if not isinstance(v, str):
+    """Text nur aus erlaubten Zeichen (kein LEITUNG_FREMD), höchstens LEITUNG_MAX Zeichen; sonst None. Abgelehnt statt
+    bereinigt: Der Name ist eine Adresse – ein still umgeschriebener Name träfe in ListAgents keine Sitzung."""
+    if not isinstance(v, str) or LEITUNG_FREMD.search(v):
         return None
-    w = " ".join(LEITUNG_FREMD.sub("", v).split())
+    w = v.strip()
     return w if 0 < len(w) <= LEITUNG_MAX else None
 
 
@@ -3144,10 +3146,10 @@ def _leitung_befunde(cfg) -> list[str]:
         return ["[leitung] ist kein Abschnitt – `[leitung]` mit `name = \"…\"` eintragen"]
     aus = []
     if not _leitung_wert(abschnitt.get("name")):
-        aus.append(f"[leitung].name leer oder ungültig (Text, einzeilig, höchstens {LEITUNG_MAX} Zeichen) – "
-                   "S13 greift nicht; Sitzungsnamen der Bereichsleitung eintragen oder den Abschnitt entfernen")
+        aus.append(f"[leitung].name leer oder ungültig ({LEITUNG_REGEL}) – S13 greift nicht; Sitzungsnamen der "
+                   "Bereichsleitung eintragen (Sitzung ggf. umbenennen) oder den Abschnitt entfernen")
     if "bereich" in abschnitt and not _leitung_wert(abschnitt.get("bereich")):
-        aus.append(f"[leitung].bereich leer oder ungültig (Text, höchstens {LEITUNG_MAX} Zeichen) – weglassen oder füllen")
+        aus.append(f"[leitung].bereich leer oder ungültig ({LEITUNG_REGEL}) – weglassen oder füllen")
     return aus
 
 

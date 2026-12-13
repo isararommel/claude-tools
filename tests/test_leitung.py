@@ -38,7 +38,9 @@ if s13:
                  "Berechtigungsrückfragen", "normen.py melden", "Daten", "wörtliches Zitat", "PLAN.md",
                  "Ohne `[leitung]`"):
         check(f"S13 prompt nennt {teil}", teil in p)
-    check("S13 kurz nennt Zitat-Regel", "Zitat" in s13["kurz"])
+    check("S13 kurz: Freigaben nur als Zitat der Inhaberin", "Freigaben nur als Zitat von {inhaberin}" in s13["kurz"])
+    check("S13 kurz: Rückfall direkt", "ListAgents" in s13["kurz"] and "direkt" in s13["kurz"])
+    check("S13 prompt: S08-Sperre bei erwarteter Antwort", "gilt die S08-Sperre" in p)
 
 vorlage = (ROOT / "vorlage/normen/projekt.toml").read_text(encoding="utf-8")  # mit @@…@@-Platzhaltern, kein TOML
 check("Vorlage: [leitung] nur als Kommentar", "\n[leitung]" not in vorlage and "\n# [leitung]" in vorlage)
@@ -78,9 +80,15 @@ with tempfile.TemporaryDirectory() as t:
     aus = pruefen()
     check("[leitung] gesetzt: kein Befund", "S13-LEITUNG" not in aus and "veraltet" not in aus, aus)
 
-    pt.write_text(basis + '\n[leitung]\nname = "@Leitung `x` <b>  \\n zweite"\n', encoding="utf-8")
+    for fremd in ("@Leitung", "Leitung `x`", "Leitung, Spiele", "Leitung\\nzweite", "Leitung <b>"):
+        pt.write_text(basis + f'\n[leitung]\nname = "{fremd}"\n', encoding="utf-8")
+        sh(sys.executable, "normen/normen.py", "sync", cwd=repo)
+        aus = pruefen()
+        check(f"fremde Zeichen ({fremd}): abgelehnt, nicht umgeschrieben", "Leitung: „" not in kurz(), kurz()[-300:])
+        check(f"fremde Zeichen ({fremd}): S13-Hinweis", "[leitung].name" in aus, aus)
+    pt.write_text(basis + '\n[leitung]\nname = "  Leitung Software  "\n', encoding="utf-8")
     sh(sys.executable, "normen/normen.py", "sync", cwd=repo)
-    check("Name bereinigt, ohne Bereich", "Leitung: „Leitung x b zweite“." in kurz(), kurz()[-400:])
+    check("Name ohne Bereich, Rand-Leerzeichen entfernt", "Leitung: „Leitung Software“." in kurz(), kurz()[-300:])
 
     lang = "Bereichsleitung Ä" + "x" * 23  # 40 Zeichen (Höchstlänge), Umlaut = 2 Byte
     pt.write_text(basis + f'\n[leitung]\nname = "{lang}"\nbereich = "{lang}"\n', encoding="utf-8")
