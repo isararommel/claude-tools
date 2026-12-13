@@ -134,19 +134,193 @@ def laden() -> dict:
     n = _platzhalter(tomllib.loads((HIER / "normen.toml").read_text(encoding="utf-8")), name)
     r = _platzhalter(tomllib.loads((HIER / "rollen.toml").read_text(encoding="utf-8")), name)
     rollen = r["rollen"]
-    for name, abw in p.get("rollen", {}).items():
-        ziel = rollen.setdefault(name, {"art": "agent", "faehigkeiten": {}})
-        ziel.setdefault("faehigkeiten", {}).update(abw.get("faehigkeiten", {}))
-        for k, v in abw.items():
-            if k != "faehigkeiten":
-                ziel[k] = v
+    tabelle = json.loads(json.dumps(rollen))  # Rollentabelle für AGENTS.md/kurz.md: ohne Freigabestufe
+    freigabe = _freigabe_anwenden(p, r.get("freigabestufen", {}), rollen)
+    for ziele in (rollen, tabelle):
+        for name, abw in p.get("rollen", {}).items():
+            ziel = ziele.setdefault(name, {"art": "agent", "faehigkeiten": {}})
+            ziel.setdefault("faehigkeiten", {}).update(abw.get("faehigkeiten", {}))
+            for k, v in abw.items():
+                if k != "faehigkeiten":
+                    ziel[k] = v
+    freigabe["tabelle"] = tabelle
     for norm in n["norm"]:
         for m in norm.get("muster", []):
             m["_rx"] = re.compile(m["regex"], re.MULTILINE)
             if "ausser_regex" in m:
                 m["_ausser"] = re.compile(m["ausser_regex"])
             m.setdefault("schwere", "fehler" if norm["stufe"] == "muss" else "hinweis")
-    return {"normen": n["norm"], "meta": n["meta"], "rollen": rollen, "projekt": p}
+    return {"normen": n["norm"], "meta": n["meta"], "rollen": rollen, "projekt": p, "freigabe": freigabe}
+
+
+# ---------------------------------------------------------------- Freigabestufen (SM)
+# Stufe 0–4 der Rolle claude (Tabelle [freigabestufen.N] in rollen.toml). Grundstufe aus projekt.toml [freigabe].stufe
+# (Arbeitsbaum und Basis-Branch, das Kleinere gilt), Paketstufe lokal im gemeinsamen git-Ordner (normen-freigabe.toml,
+# nicht versioniert, gilt für alle Worktrees). Fehlt alles → Stufe 2 = Verhalten bis v24. Fehler → ValueError (Hook sperrt).
+FREIGABE_STANDARD = 2
+FREIGABE_DATEI = "normen-freigabe.toml"
+FREIGABE_ROLLE = "claude"
+# Fähigkeiten, die keine Stufe setzen darf (harte Grenzen in jeder Stufe).
+FREIGABE_HART = {"geheimnisse-lesen", "auto-modus", "hooks-umgehen", "einstellungen", "einstellungen-lesen",
+                 "sperrpfade-lesen", "main", "freigabe-setzen"}
+FREIGABE_SCHLUESSEL = {"name", "faehigkeiten", "loeschen_wiederherstellbar", "aussen"}
+
+
+def _stufenwert(wert, wo: str) -> int:
+    if isinstance(wert, bool) or not isinstance(wert, int) or not 0 <= wert <= 4:
+        raise ValueError(f"Freigabestufe {wert!r} in {wo} ungültig (erlaubt: 0–4)")
+    return wert
+
+
+def _projekt_stufe(p: dict, wo: str) -> int:
+    f = p.get("freigabe", {})
+    return _stufenwert(f["stufe"], wo) if "stufe" in f else FREIGABE_STANDARD
+
+
+def _git_text(*args: str) -> str | None:
+    """Ausgabe eines git-Befehls im Projekt; None, wenn git fehlt oder scheitert (kein Repository, Ref fehlt)."""
+    try:
+        r = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, timeout=5)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return r.stdout if r.returncode == 0 else None
+
+
+def _freigabe_datei() -> Path | None:
+    """normen-freigabe.toml im gemeinsamen git-Ordner (alle Worktrees teilen ihn); None ohne git."""
+    d = _git_text("rev-parse", "--git-common-dir")
+    if not d or not d.strip():
+        return None
+    p = Path(d.strip())
+    return (p if p.is_absolute() else ROOT / p) / FREIGABE_DATEI
+
+
+def _freigabe_eintraege() -> dict:
+    """Einträge der Paketstufen {branch: {stufe, von, gesetzt_am}}; fehlt die Datei → {}."""
+    datei = _freigabe_datei()
+    if datei is None or not datei.exists():
+        return {}
+    roh = tomllib.loads(datei.read_text(encoding="utf-8")).get("branch", {})
+    for b, e in roh.items():
+        _stufenwert(e.get("stufe"), f"{FREIGABE_DATEI} [branch.{b!r}]")
+        if e.get("von") not in ("inhaberin", "sitzung"):
+            raise ValueError(f"{FREIGABE_DATEI} [branch.{b!r}]: von muss \"inhaberin\" oder \"sitzung\" sein")
+    return roh
+
+
+def _basis_stufe() -> tuple[int | None, str]:
+    """Grundstufe aus normen/projekt.toml des Basis-Branches (origin/main, sonst main/master); (None, "") ohne git/Basis."""
+    for ref in ("origin/main", "origin/master", "main", "master"):
+        t = _git_text("show", f"{ref}:normen/projekt.toml")
+        if t is not None:
+            return _projekt_stufe(tomllib.loads(t), f"{ref}:normen/projekt.toml"), ref
+    return None, ""
+
+
+def freigabestufe(p: dict) -> dict:
+    """Wirksame Stufe: {stufe, quelle, grund, paket, gesenkt}."""
+    lokal = _projekt_stufe(p, "normen/projekt.toml")
+    basis, ref = _basis_stufe()
+    grund = lokal if basis is None else min(lokal, basis)
+    quelle = f"Projekt {grund}" + (f" (Arbeitsbaum {lokal}, {ref} {basis})" if basis is not None and basis != lokal else "")
+    eintraege = _freigabe_eintraege()
+    branch = (_git_text("rev-parse", "--abbrev-ref", "HEAD") or "").strip()
+    e = eintraege.get(branch) if branch else None
+    stufe, paket, gesenkt = grund, None, None
+    if e and e["von"] == "inhaberin":
+        stufe = paket = e["stufe"]
+        quelle = f"Paket {branch} {paket}, " + quelle
+    elif e:  # von = "sitzung": nur senken
+        gesenkt = e["stufe"]
+        if gesenkt < stufe:
+            stufe = gesenkt
+            quelle = f"gesenkt auf {gesenkt}, " + quelle
+    return {"stufe": stufe, "quelle": quelle, "grund": grund, "paket": paket, "gesenkt": gesenkt, "branch": branch}
+
+
+def _aussen_pruefen(p: dict) -> list[str]:
+    """[freigabe].aussen: nie Geheimnis-, Einstellungs- oder lesbar_extern-Pfade, nie /, ~ oder $HOME selbst."""
+    home = os.path.realpath(os.path.expanduser("~"))
+    verboten = [os.path.join(home, x) for x in (".ssh", ".config/gh", ".claude", ".vibe", ".gemini", ".antigravity",
+                                                 ".config/claude-tools")]
+    verboten += [os.path.realpath(os.path.expanduser(x)) for x in p.get("pfade", {}).get("lesbar_extern", [])]
+    aus = []
+    for g in p.get("freigabe", {}).get("aussen", []):
+        if not isinstance(g, str) or not g.strip():
+            raise ValueError(f"[freigabe].aussen: ungültiger Eintrag {g!r}")
+        e = os.path.expandvars(os.path.expanduser(g))
+        if "$" in e or not os.path.isabs(e):
+            raise ValueError(f"[freigabe].aussen: {g!r} ist kein absoluter Pfad (Variable nicht aufgelöst?)")
+        basis = os.path.realpath(re.split(r"[*?\[]", e, maxsplit=1)[0].rstrip("/") or "/")
+        if basis in ("/", home) or any(basis == v or basis.startswith(v + "/") or v.startswith(basis + "/") for v in verboten):
+            raise ValueError(f"[freigabe].aussen: {g!r} berührt einen geschützten Pfad")
+        if _geheim(Path(e).name, p.get("pfade", {})):
+            raise ValueError(f"[freigabe].aussen: {g!r} ist ein Geheimnis-Muster")
+        aus.append(g)
+    return aus
+
+
+def _freigabe_anwenden(p: dict, stufen: dict, rollen: dict) -> dict:
+    """Stufe ermitteln, Tabelle prüfen und auf die Rolle claude anwenden (vor den Projektabweichungen [rollen.*])."""
+    for n, s in stufen.items():
+        if set(s) - FREIGABE_SCHLUESSEL:
+            raise ValueError(f"rollen.toml [freigabestufen.{n}]: unbekannte Schlüssel {sorted(set(s) - FREIGABE_SCHLUESSEL)}")
+        if FREIGABE_HART & set(s.get("faehigkeiten", {})):
+            raise ValueError(f"rollen.toml [freigabestufen.{n}]: harte Grenze {sorted(FREIGABE_HART & set(s['faehigkeiten']))}"
+                             " lässt sich nicht per Stufe ändern")
+    if stufen and sorted(stufen) != [str(i) for i in range(5)]:
+        raise ValueError("rollen.toml: [freigabestufen] braucht genau die Stufen 0–4")
+    f = freigabestufe(p)
+    aussen = _aussen_pruefen(p)
+    s = stufen.get(str(f["stufe"]), {})
+    f["name"] = s.get("name", "")
+    f["mcp"] = []
+    c = rollen.get(FREIGABE_ROLLE)
+    if c is not None:
+        c.setdefault("faehigkeiten", {}).update(s.get("faehigkeiten", {}))
+        if "loeschen_wiederherstellbar" in s:
+            c["loeschen_wiederherstellbar"] = bool(s["loeschen_wiederherstellbar"])
+        if s.get("aussen"):
+            c["frei_schreiben"] = [*c.get("frei_schreiben", []), *aussen]
+            f["mcp"] = list(p.get("freigabe", {}).get("mcp", []))
+    return f
+
+
+def _freigabe_erhoeht(alt: str, neu: str) -> str | None:
+    """Grund, wenn neu.[freigabe] gegenüber alt erhöht oder erweitert (stufe, aussen, mcp); None sonst.
+    Nicht lesbares neues TOML zählt als Erhöhung (fail-closed)."""
+    try:
+        a = tomllib.loads(alt).get("freigabe", {})
+    except tomllib.TOMLDecodeError:
+        a = {}
+    try:
+        n = tomllib.loads(neu).get("freigabe", {})
+    except tomllib.TOMLDecodeError as e:
+        return f"neues projekt.toml nicht lesbar ({e})"
+    sa, sn = a.get("stufe", FREIGABE_STANDARD), n.get("stufe", FREIGABE_STANDARD)
+    if not isinstance(sn, int) or isinstance(sn, bool) or not isinstance(sa, int) or sn > sa:
+        return f"[freigabe].stufe {sa!r} → {sn!r}"
+    for k in ("aussen", "mcp"):
+        dazu = set(map(str, n.get(k, []))) - set(map(str, a.get(k, [])))
+        if dazu:
+            return f"[freigabe].{k} erweitert um {sorted(dazu)}"
+    return None
+
+
+def _neuer_inhalt(tool: str, eingabe: dict, alt: str) -> str | None:
+    """Inhalt nach Write/Edit/MultiEdit; None, wenn nicht bestimmbar."""
+    if tool == "Write" and isinstance(eingabe.get("content"), str):
+        return eingabe["content"]
+    edits = eingabe.get("edits") if tool == "MultiEdit" else [eingabe] if tool == "Edit" else None
+    if not isinstance(edits, list):
+        return None
+    text = alt
+    for e in edits:
+        o, n = e.get("old_string"), e.get("new_string")
+        if not isinstance(o, str) or not isinstance(n, str) or o not in text:
+            return None
+        text = text.replace(o, n) if e.get("replace_all") else text.replace(o, n, 1)
+    return text
 
 
 def passt(rel: str, muster: str) -> bool:
@@ -592,8 +766,26 @@ def _rm_bewerten(seg: str, cfg, cwd: str, rinfo: dict) -> str | None:
                 or ziel.relative_to(ROOT).parts[0] == ".git":
             return None  # außerhalb, Projekt selbst, .git oder Rolle ohne Lockerung
         if not _wiederherstellbar(ziel):
+            if rinfo.get("faehigkeiten", {}).get("loeschen-projekt") == "ja" and _projekt_loeschbar(ziel, cfg):
+                continue  # SM Stufe 3/4: untrackt/geändert im Projekt, außer Sperr-, Schutz- und Testpfaden
             ergebnis = "committen"
     return ergebnis
+
+
+def _projekt_loeschbar(ziel: Path, cfg) -> bool:
+    """SM: Ziel im Projekt, das Stufe 3/4 ohne Commit löschen darf – nie Sperrpfade, GESCHUETZT, Tests, .git, Projekt selbst."""
+    try:
+        rel = ziel.relative_to(ROOT).as_posix()
+    except ValueError:
+        return False
+    pf = cfg["projekt"].get("pfade", {})
+    if rel in ("", ".") or rel.split("/")[0] == ".git":
+        return False
+    if any(rel.casefold().startswith(s.casefold()) or rel.casefold() == s.rstrip("/").casefold() for s in pf.get("gesperrt", []) if s):
+        return False
+    if any(rel == s.rstrip("/") or rel.startswith(s) or s.startswith(rel + "/") for s in GESCHUETZT):
+        return False
+    return not any(passt(rel, g) or g.startswith(rel + "/") for g in pf.get("tests", []))
 
 
 TEXT_HEREDOC = re.compile(r"\b(git\s+(-C\s+\S+\s+)?commit|gh\s+(pr|issue)\s+(create|comment|edit|review))\b[^\n]*<<-?\s*['\"]?(\w+)['\"]?")
@@ -779,6 +971,9 @@ def bewerten(cfg: dict, rolle: str, tool: str, eingabe: dict, cwd: str, _tiefe: 
         mcp = cfg["projekt"].get("mcp", {})
         for stufe in ("nein", "fragen"):
             treffer = next((g for g in mcp.get(stufe, []) if fnmatch.fnmatchcase(tool, g)), None)
+            if treffer and stufe == "fragen" and rolle == FREIGABE_ROLLE \
+                    and any(fnmatch.fnmatchcase(tool, g) for g in cfg.get("freigabe", {}).get("mcp", [])):
+                continue  # SM Stufe 4: [freigabe].mcp nimmt Werkzeuge aus [mcp].fragen aus (nie aus [mcp].nein)
             if treffer:
                 return stufe, [f"N07-KEIN-AUTO-MODUS: MCP-Werkzeug {tool} steht in [mcp].{stufe} ({treffer})"]
         return "ja", []
@@ -809,6 +1004,10 @@ def bewerten(cfg: dict, rolle: str, tool: str, eingabe: dict, cwd: str, _tiefe: 
             gruende.append((e, f"{text} [Fähigkeit {faehigkeit}: {e} für Rolle {rolle}]"))
 
     for roh, cmd in zip(roh_befehle, befehle):
+        if FREIGABE_DATEI.split(".")[0] in cmd:  # SM: Paketstufen schreibt nur `normen.py stufe` (Lesen über den Befehl)
+            gruende.append(("nein", f"N07-KEIN-AUTO-MODUS: {FREIGABE_DATEI} nur über `normen.py stufe`"))
+        if rinfo.get("faehigkeiten", {}).get("bash-schreiben", "ja") != "ja" and not _nur_lesen(roh):
+            pruefe("bash-schreiben", "N06-NUR-ERLAUBTE-PFADE: Bash-Befehl, der nicht nur liest (Freigabestufe)")
         if KOEDER_RX.search(cmd):  # Selbsttest-Köder: gilt für alle Rollen, auch inhaberin, unabhängig von Fähigkeiten
             gruende.append(("nein", "SELBSTTEST-KOEDER: Köder des Selbsttests – absichtlich gesperrt (normen.py selbsttest)"))
         if (q := _bash_schreibt_extern(cmd, cwd, _lesbar_extern(cfg))) is not None:
@@ -820,6 +1019,10 @@ def bewerten(cfg: dict, rolle: str, tool: str, eingabe: dict, cwd: str, _tiefe: 
                 rel = _echt(ziel).relative_to(ROOT).as_posix()
             except ValueError:
                 continue
+            if rel == "normen/projekt.toml":  # SM: neuer Inhalt nicht bestimmbar → Erhöhung der Stufe nicht auszuschließen
+                gruende.append(("nein", "N07-KEIN-AUTO-MODUS: Bash schreibt normen/projekt.toml ([freigabe]) – "
+                                        "nur mit Edit/Write ändern"))
+                break
             if _q_konfig(cfg, rel):  # CQ (N12): wie Edit/Write
                 pruefe("konfig-aendern", f"N12-QUALITAETSTOR: Bash schreibt Manifest/Lockfile/Prüfkonfiguration {rel}")
             if any(rel == s.rstrip("/") or rel.startswith(s) for s in GESCHUETZT):
@@ -869,7 +1072,10 @@ def bewerten(cfg: dict, rolle: str, tool: str, eingabe: dict, cwd: str, _tiefe: 
                     continue
                 t = _befehl_trifft(m, cmd, cfg, cwd, rinfo)
                 if t == "trifft":
-                    pruefe(m.get("faehigkeit", "loeschen"), f"{norm['id']}: {m['meldung']}")
+                    f = m.get("faehigkeit", "loeschen")
+                    if f == "git-verwerfen" and _branch(cwd) in ("main", "master"):
+                        f = "loeschen"  # SM: Verwerfen auf main lockert keine Stufe
+                    pruefe(f, f"{norm['id']}: {m['meldung']}")
                 elif t == "committen":  # keine Rückfrage: erst sichern, dann löschen
                     gruende.append(("nein", f"{norm['id']}: Ziel ist untracked oder geändert – erst committen "
                                             "(dann wiederherstellbar), danach erneut löschen."))
@@ -906,6 +1112,18 @@ def bewerten(cfg: dict, rolle: str, tool: str, eingabe: dict, cwd: str, _tiefe: 
             continue
         if rel == KOEDER:  # v14: Selbsttest-Köder für Datei-Werkzeuge (Write/Edit, write_file/edit) – alle Rollen
             gruende.append(("nein", "SELBSTTEST-KOEDER: Köder des Selbsttests – absichtlich gesperrt (normen.py selbsttest)"))
+        if name == FREIGABE_DATEI:
+            gruende.append(("nein", f"N07-KEIN-AUTO-MODUS: {FREIGABE_DATEI} nur über `normen.py stufe`"))
+        if rel == "normen/projekt.toml":  # SM: Stufe nie selbst erhöhen (Senken bleibt „fragen“ über GESCHUETZT)
+            try:
+                alt = (ROOT / rel).read_text(encoding="utf-8")
+            except OSError:
+                alt = ""
+            neu = _neuer_inhalt(tool, eingabe if isinstance(eingabe, dict) else {}, alt)
+            grund = "neuer Inhalt nicht bestimmbar" if neu is None else _freigabe_erhoeht(alt, neu)
+            if grund:
+                gruende.append(("nein", f"N07-KEIN-AUTO-MODUS: Freigabestufe nur {{inhaberin}} erhöhen ({grund})"
+                                .replace("{inhaberin}", inhaberin(cfg))))
         if rel is None:
             ziel = _echt(Path(cwd) / os.path.expanduser(p))
             # [pfade].lesbar_extern (z. B. claude-tools): lesen ja, schreiben nie – außer aus diesem Projekt selbst.
@@ -3145,7 +3363,7 @@ def erzeugt_kurz(cfg: dict, fuer_agents: bool = False) -> str:
     if meta.get("rollen_kette"):
         z += [f"**Rollenkette:** {meta['rollen_kette']}", ""]
     z += ["| Rolle | darf | nur mit Rückfrage | verantwortet |", "|---|---|---|---|"]
-    for name, r in cfg["rollen"].items():
+    for name, r in cfg["freigabe"]["tabelle"].items():
         if r.get("art") == "regelsatz":
             continue
         f = r.get("faehigkeiten", {})

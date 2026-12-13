@@ -23,6 +23,11 @@
 #   hooks-umgehen        pre-commit/pre-push umgehen (--no-verify, -n, core.hooksPath) – nur {inhaberin}
 #   konfig-aendern       Manifeste, Lockfiles, Linter-/Prüf- und CI-Konfiguration ändern oder anlegen ([pfade].konfig, N12;
 #                        nur bei aktivem Qualitätstor, [qualitaet].sprachen)
+#   merge              `normen.py merge <PR>` (Prüftor nach main)
+#   git-verwerfen        git reset --hard, clean -f, checkout --, restore, branch -D (nicht auf main; dort gilt loeschen)
+#   loeschen-projekt     rm untrackter/geänderter Dateien im Projekt (außer Sperr-, Schutz- und Testpfaden)
+#   bash-schreiben       Bash-Befehle, die nicht nachweislich nur lesen (fehlt = "ja"; nur Freigabestufe 0 setzt es)
+#   freigabe-setzen      `normen.py stufe --setzen/--zuruecksetzen` – nur {inhaberin}
 # frei_schreiben: Pfade außerhalb des Projekts, die die Rolle ohne Rückfrage schreiben darf (Globs, ~ und $VAR erlaubt).
 # auftrag_pflicht = true: Die Rolle schreibt nur Pfade, die der Orchestrator in .normen-auftrag freigegeben hat
 #   (`python3 normen/normen.py auftrag --rolle <rolle> --dateien …`); ohne diese Datei darf sie nichts schreiben.
@@ -35,7 +40,7 @@ verantwortet = [
   "Ausführen von Skripten auf dem Server",
   "Änderungen an normen.toml/rollen.toml in der Quelle (claude-tools) bestätigen – das Einspielen in Projekte nicht; begründete Ausnahmen gegenlesen",
 ]
-faehigkeiten = { schreiben = "ja", tests-aendern = "ja", loeschen = "ja", pakete = "ja", git-commit = "ja", git-push = "ja", main = "ja", sperrpfade-lesen = "ja", geheimnisse-lesen = "ja", ausserhalb-schreiben = "ja", einstellungen = "ja", einstellungen-lesen = "ja", rueckmelden = "ja", hooks-umgehen = "ja", konfig-aendern = "ja" }
+faehigkeiten = { schreiben = "ja", tests-aendern = "ja", loeschen = "ja", pakete = "ja", git-commit = "ja", git-push = "ja", main = "ja", sperrpfade-lesen = "ja", geheimnisse-lesen = "ja", ausserhalb-schreiben = "ja", einstellungen = "ja", einstellungen-lesen = "ja", rueckmelden = "ja", hooks-umgehen = "ja", konfig-aendern = "ja", merge = "ja", git-verwerfen = "ja", loeschen-projekt = "ja", bash-schreiben = "ja", freigabe-setzen = "ja" }
 
 [rollen.fable]
 art = "agent"
@@ -56,7 +61,7 @@ verantwortet = [
   "Ergebnisse prüfen: Diff lesen, Testbefehl und `normen.py pruefen --diff` selbst ausführen – Teams nie ungeprüft glauben",
   "Arbeitet auf einem eigenen Branch (commit und push dort); Merge nach main per PR über `normen.py merge <PR>` (Prüftor: Testbefehl, `pruefen --diff origin/main`), vorher Diff-Review; direkt nur mit Rückfrage ({inhaberin})",
 ]
-faehigkeiten = { schreiben = "ja", tests-aendern = "ja", loeschen = "fragen", pakete = "fragen", git-commit = "ja", git-push = "ja", main = "fragen", sperrpfade-lesen = "ja", ausserhalb-schreiben = "fragen", einstellungen = "fragen", einstellungen-lesen = "ja", rueckmelden = "ja", konfig-aendern = "fragen" }
+faehigkeiten = { schreiben = "ja", tests-aendern = "ja", loeschen = "fragen", pakete = "fragen", git-commit = "ja", git-push = "ja", main = "fragen", sperrpfade-lesen = "ja", ausserhalb-schreiben = "fragen", einstellungen = "fragen", einstellungen-lesen = "ja", rueckmelden = "ja", konfig-aendern = "fragen", merge = "ja", git-verwerfen = "fragen" }
 # Löschen im Projekt ohne Rückfrage, wenn alle Ziele aus git wiederherstellbar sind (getrackt, unverändert);
 # sonst sperrt der Hook mit "erst committen". Außerhalb des Projekts, Globs, Variablen, sudo, git reset/clean: wie "loeschen".
 loeschen_wiederherstellbar = true
@@ -108,3 +113,30 @@ art = "regelsatz"
 werkzeug = "Befehle innerhalb geprüfter Skripte (S06) – strenger als die Rolle claude"
 verantwortet = ["nur lesen und auswerten"]
 faehigkeiten = { sperrpfade-lesen = "ja", einstellungen-lesen = "ja" }
+
+# Freigabestufen (SM): Abweichungen der Rolle claude von [rollen.claude] je Stufe; Stufe 2 = keine Abweichung (Stand bis v24).
+# Wirksame Stufe: projekt.toml [freigabe].stufe (Arbeitsbaum und Basis-Branch, das Kleinere), Paketstufe über
+# `normen.py stufe` (nur {inhaberin} erhöht). Teams sind in jeder Stufe unverändert. Harte Grenzen (laden() sperrt sonst):
+# geheimnisse-lesen, auto-modus, hooks-umgehen, einstellungen, einstellungen-lesen, sperrpfade-lesen, main, freigabe-setzen.
+# Schlüssel: name, faehigkeiten, loeschen_wiederherstellbar, aussen (true = [freigabe].aussen und [freigabe].mcp wirken).
+[freigabestufen.0]
+name = "Aufsicht"
+faehigkeiten = { schreiben = "fragen", bash-schreiben = "fragen", tests-aendern = "fragen", git-commit = "fragen", git-push = "fragen", merge = "fragen", rueckmelden = "fragen" }
+loeschen_wiederherstellbar = false
+
+[freigabestufen.1]
+name = "Begleitet"
+faehigkeiten = { tests-aendern = "fragen" }
+loeschen_wiederherstellbar = false
+
+[freigabestufen.2]
+name = "Standard"
+
+[freigabestufen.3]
+name = "Selbstständig im Projekt"
+faehigkeiten = { pakete = "ja", loeschen-projekt = "ja" }
+
+[freigabestufen.4]
+name = "Freier Rahmen"
+faehigkeiten = { pakete = "ja", loeschen-projekt = "ja", git-verwerfen = "ja" }
+aussen = true
