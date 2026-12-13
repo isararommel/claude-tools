@@ -5,7 +5,7 @@ hier alles, was eine frische Sitzung zum Weiterarbeiten braucht: Stand, nächste
 Nach jeder erledigten Aufgabe wird diese Datei aktualisiert (abhaken, nächste Aufgabe ausformulieren) und mitcommittet.
 
 *Stand: 13.12.2026. **v27 (EF: Normen ohne Rückfrage einspielen; Teams ohne `einrichten.sh`; pre-commit-Vorfassungen
-werden ersetzt)** – Branch `paket-ef`, Review `docs/reviews/2026-12-13-paket-ef.md`. Davor
+werden ersetzt)** **gemergt** (PR #66), Review `docs/reviews/2026-12-13-paket-ef.md`. Davor
 **v26 (SL: Sitzungen mergen selbst, Lebensende von Teilsitzungen) gemergt** (PR #57); davor
 **v25 (CQ, Qualitätstor N12)** (PR #63; Folgepaket CQ2 – Projekte aktivieren das Tor erst danach) und v24 (VL, PR #56).
 Nächste Aufgabe: **SK** (Skills; Modell: Opus), dann **DT** (Opus), **HD**; D2, E nach Entscheidung der Inhaberin; offen: A2 Punkte 4–6, G, H.*
@@ -213,13 +213,24 @@ erlaubt Einspielen ohne Rückfrage). Dabei gemeldet, nach Dringlichkeit:
 2. **einrichten.sh überschreibt projekteigene Texte** im markierten CLAUDE.md-Abschnitt (von Hand wiederhergestellt).
    Vor dem Ersetzen Inhalt außerhalb der Vorlage erkennen und abbrechen oder erhalten (wie Sperrpfad-Prüfung in v22).
 3. **`.gitignore` mit `*.vorlage`** ignoriert 12 von 14 Dateien unter `normen/qualitaet/vorlagen/` → `aktualisieren`
-   prüft und ergänzt Ausnahme bzw. benennt die Vorlagen um.
+   prüft und ergänzt Ausnahme bzw. benennt die Vorlagen um. Entscheidung: Projekte tracken die Vorlagen (wie
+   claude-tools mit `!…/qualitaet/vorlagen/*.vorlage`); bis RE bleiben sie in den Projekten ungetrackt.
+0. **Vorrang – `.geminiignore`-Vorlage verliert projekteigene Sperrliste** (Datenschutz): Einspielen darf
+   projekteigene Sperrpfade nie entfernen; Test mit Projekt-Sperrliste.
 4. **`normen.py merge` scheitert an ungetrackten Dateien** im Arbeitsbaum – nur getrackte Änderungen prüfen oder klar melden.
 5. **einrichten.sh meldet „ergänzt .claude/settings.json“** und legt Sicherung an, obwohl nichts geändert wurde.
-6. **Hook „einstellungen“ greift auch für Projekt-`normen/`, `.claude/`** (rollen.toml meint nur `~/…`) – vorgeschlagen
-   als Paket „Einspielen ohne Rückfrage“ (Karte der Hauptsitzung); hier zusammenlegen, falls noch nicht gestartet.
+6. ~~Hook „einstellungen“~~ – erledigt durch EF/v27 (PR #66). Grenze: Teams auch bei `bash -n`/`git diff` auf
+   `einrichten.sh` gesperrt.
 7. **Prüftor ignoriert die CI:** `normen.py merge` prüft nur lokal; ein PR kam lokal grün (Node 24) durch, die CI
    (Node 22) war rot. Prüftor soll vorhandene GitHub-Checks des PRs abwarten/auswerten (ohne Takt-Abfrage, S01).
+8. **Pre-Commit-Hook kommt aus dem Hauptbaum:** Ein Worktree-Branch auf älterer Normversion kann erst committen,
+   nachdem main eingemergt ist (DOK-1).
+9. **Vibe-Bash-Sperre bei fehlenden Pfaden:** `selbsttest` meldet `vibe/bash` „unklar“; die Lösch-Probe auf einen nicht
+   vorhandenen Pfad lief ohne Sperre durch (Rückmeldung 278).
+10. **Git-Worktree nicht erkannt:** `einrichten.sh` und `aktualisieren` melden „kein Git-Repository“, wenn `.git` eine
+    Datei ist (Worktree) – `git rev-parse` statt Ordnerprüfung.
+11. **N06-Fehlalarm seit v27:** rein lesendes `git -C <claude-tools> show <rev>:vorlage/… > <scratchpad>/…` wird als
+    „schreibt in claude-tools“ gesperrt (Rückmeldung 282, zwei Projekte).
 Abnahme: Tests je Punkt, `make test`, `pruefen --diff`, selbst mergen, Ankündigung. Als Teilsitzung (S12), nach CQ2.
 
 ### SK. Normabläufe als Skills statt CLAUDE.md-Text *(Wunsch der Inhaberin 09.12.)* — Modell: Opus (Plan, Schnittstellen), Umsetzung Sonnet/mistral-team
