@@ -292,10 +292,9 @@ def test_pfade_und_platzhalter(t):
     c, o = lauf(repo, env, "qualitaet", "fix", "--werkzeug", "claude",
                 eingabe=json.dumps({"tool_input": {"file_path": str(repo / "link.py")}, "cwd": str(repo)}))
     check("fix Hook über Symlink nach draußen: nichts", c == 0 and o == "", o)
-    # CQ2: eingebetteter Arbeitsbaum einer anderen Sitzung (.claude/worktrees/x mit eigener .git-Datei)
+    # CQ2: eingebetteter Arbeitsbaum einer anderen Sitzung – echter `git worktree` unter .claude/worktrees/x
+    sh("git", "worktree", "add", "-q", "--detach", ".claude/worktrees/x", cwd=repo)
     fremd = repo / ".claude/worktrees/x"
-    fremd.mkdir(parents=True)
-    (fremd / ".git").write_text("gitdir: /irgendwo\n")
     (fremd / "b.py").write_text("QFEHLERQ\n")
     c, o = lauf(repo, env, "qualitaet", "fix", "--werkzeug", "claude",
                 eingabe=json.dumps({"tool_input": {"file_path": str(fremd / "b.py")}, "cwd": str(repo)}))
@@ -304,6 +303,17 @@ def test_pfade_und_platzhalter(t):
                 eingabe=json.dumps({"tool_name": "Edit", "tool_input": {"file_path": str(fremd / "pyproject.toml")},
                                     "cwd": str(repo)}))
     check("Schreibschutz nicht für fremden Arbeitsbaum", "N12" not in o, o)
+    # Review CQ2: eine selbst angelegte .git-Datei macht einen Ordner NICHT zum fremden Arbeitsbaum
+    falle = repo / "sub"
+    falle.mkdir()
+    (falle / ".git").write_text("gitdir: /irgendwo\n")
+    (falle / "c.py").write_text("QFEHLERQ\n")
+    c, o = lauf(repo, env, "qualitaet", "fix", "sub/c.py")
+    check("gepflanzte .git: fix prüft trotzdem", c == 1 and "E999" in o, o)
+    c, o = lauf(repo, env, "hook", "--rolle", "claude", "--werkzeug", "claude",
+                eingabe=json.dumps({"tool_name": "Edit", "tool_input": {"file_path": str(falle / "pyproject.toml")},
+                                    "cwd": str(repo)}))
+    check("gepflanzte .git: Schreibschutz bleibt", "N12" in o and '"ask"' in o, o)
 
 
 def test_frist_und_zaehler(t):

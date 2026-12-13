@@ -3971,15 +3971,23 @@ def _q_aktiv(cfg: dict) -> bool:
     return bool(_q_projekt(cfg)["sprachen"])
 
 
+@functools.cache
+def _q_arbeitsbaeume() -> frozenset[Path]:
+    """Eingebettete Arbeitsbäume unterhalb von ROOT, die git selbst führt (`git worktree list`). Nicht jeder Ordner mit
+    einer `.git`-Datei: die könnte ein Team anlegen, um Dateien darunter am Schreibschutz vorbeizuschleusen (Review CQ2)."""
+    try:
+        aus = _git("worktree", "list", "--porcelain")
+    except (OSError, subprocess.CalledProcessError):
+        return frozenset()
+    baeume = {_echt(Path(z[len("worktree ") :])) for z in aus.splitlines() if z.startswith("worktree ")}
+    return frozenset(b for b in baeume if b != ROOT and ROOT in b.parents)
+
+
 def _q_fremder_arbeitsbaum(rel: str) -> bool:
     """rel liegt in einem eingebetteten Git-Arbeitsbaum (z. B. `.claude/worktrees/<name>`): seine Dateien gehören einer
     anderen Sitzung mit eigenem Stand und eigener Konfiguration – nicht formatieren, nicht als eigene Konfiguration schützen."""
-    p = (ROOT / rel).parent
-    while p != ROOT and ROOT in p.parents:
-        if (p / ".git").exists():
-            return True
-        p = p.parent
-    return False
+    ziel = _echt(ROOT / rel)
+    return any(ziel == b or b in ziel.parents for b in _q_arbeitsbaeume())
 
 
 def _q_konfig(cfg: dict, rel: str) -> bool:
