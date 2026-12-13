@@ -39,6 +39,8 @@ for md in docs.rglob("*.md"):
 (site / "_konfig.json").write_text(json.dumps(cfg), encoding="utf-8")
 (site / "search.json").write_text(json.dumps({"docs": [{"text": os.environ.get("STUB_LECK", "Suche")}]}),
                                   encoding="utf-8")
+if os.environ.get("STUB_WARNUNG"):
+    print("Warning: " + os.environ["STUB_WARNUNG"])
 sys.exit(int(os.environ.get("STUB_EXIT", "0")))
 '''
 
@@ -129,6 +131,42 @@ class SammelnTest(unittest.TestCase):
         r = self.sammeln(env={"STUB_LECK": "INTERN-MARKER-3e9d nicht veröffentlichen"})
         self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
         self.assertIn("FUND", r.stdout)
+        self.assertNotIn("intern/plan", r.stdout + r.stderr)  # Bau-Protokoll ohne Quellpfade
+        self.assert_nichts_angelegt()
+
+    def test_generator_warnungen_nur_gezaehlt(self):
+        r = self.sammeln(env={"STUB_WARNUNG": "page intern/plan.md does not exist"})
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("Generator: 1 Warnungen", r.stdout)
+        self.assertNotIn("intern/plan", r.stdout + r.stderr)
+        shutil.rmtree(self.ziel)
+        r = self.sammeln(env={"STUB_WARNUNG": "page intern/plan.md does not exist", "STUB_EXIT": "1"})
+        self.assertEqual(r.returncode, 3)
+        self.assertNotIn("intern/plan", r.stdout + r.stderr)
+
+    def test_direktiven_im_projekt_markdown_entschaerft(self):
+        (self.repo / "docs" / "api.md").write_text(
+            "# API\n\n::: rechenwerk\n    options:\n      show_source: true\n\n- ## ::: yaml\n", encoding="utf-8")
+        git(self.repo, "add", "-A")
+        git(self.repo, "commit", "-qm", "direktive")
+        r = self.sammeln()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("2 mkdocstrings-Direktiven entschärft", r.stdout)
+        seite = (self.ziel / "fx" / "docs" / "api.html").read_text(encoding="utf-8")
+        self.assertIn("\\::: rechenwerk", seite)
+        self.assertIn("## \\::: yaml", seite)
+
+    def test_nur_gelistete_module_im_suchpfad(self):
+        self.assertEqual(self.sammeln().returncode, 0)
+        cfg = json.loads((self.ziel / "_konfig.json").read_text(encoding="utf-8"))
+        pfade = cfg["plugins"][1]["mkdocstrings"]["handlers"]["python"]["paths"]
+        self.assertEqual(len(pfade), 1)
+        self.assertEqual(Path(pfade[0]).name, "py")
+
+    def test_leerer_generator(self):
+        r = subprocess.run([sys.executable, str(WURZEL / "doku" / "sammeln.py"), str(self.liste), str(self.ziel),
+                            "--generator", ""], capture_output=True, text=True, check=False)
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
         self.assert_nichts_angelegt()
 
     def test_generator_fehler_bricht_ab(self):

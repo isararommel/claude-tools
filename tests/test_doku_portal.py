@@ -1,7 +1,9 @@
 """Tests für doku/portal.py (DOK-1): gefilterter Export und Prüfung der gebauten Site, mit der Fixture doku/fixture.sh."""
 
+import contextlib
 import gzip
 import importlib
+import io
 import json
 import os
 import shutil
@@ -498,6 +500,33 @@ class ProjektTest(Basis):
         r = cli("pruefen", self.site, "--projekt", "fx", self.repo, self.sha(self.repo))
         self.assertEqual(r.returncode, 1)
         self.assertIn("enthält Zeile aus fx:intern/plan.md", r.stdout)
+
+    def test_ordnerregeln_am_anfang_verankert(self):
+        # `Intern` ist in fx gesperrt; eine API-Seite fx/api/intern/ oder fx/src/intern/ ist kein Pfadleck
+        for teil in ["api/intern", "src/intern"]:
+            seite = self.site / "fx" / teil / "index.html"
+            seite.parent.mkdir(parents=True)
+            seite.write_text("leer", encoding="utf-8")
+        self.assertEqual(self.pruefen().returncode, 0)
+        (self.site / "fx" / "daten" / "geheim").mkdir(parents=True)
+        (self.site / "fx" / "daten" / "geheim" / "kunden.html").write_text("leer", encoding="utf-8")
+        r = self.pruefen()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("FUND fx/daten/geheim/kunden.html: Pfad trifft Sperreintrag daten/geheim/", r.stdout)
+
+    def test_knappe_ausgabe_ohne_quellpfade(self):
+        (self.site / "b" / "leck.html").write_text("<p>INTERN-MARKER-3e9d nicht veröffentlichen</p>",
+                                                  encoding="utf-8")
+        (self.site / "fx" / "intern").mkdir(parents=True)
+        (self.site / "fx" / "intern" / "x.html").write_text("leer", encoding="utf-8")
+        quellen = [portal.Quelle(self.repo, "fx", self.sha(self.repo)), portal.Quelle(self.b, "b", self.sha(self.b))]
+        puffer = io.StringIO()
+        with contextlib.redirect_stdout(puffer):
+            self.assertEqual(portal.pruefen(self.site, quellen, [], quellpfade=False), 1)
+        aus = puffer.getvalue()
+        self.assertIn("FUND b/leck.html: enthält Zeile aus fx (gesperrt)", aus)
+        self.assertIn("FUND fx/intern/x.html: Pfad trifft Sperreintrag\n", aus)
+        self.assertNotIn("plan.md", aus)
 
     def test_export_gibt_sha_zurueck(self):
         self.assertEqual(portal.export(self.b, self.tmp / "exp-b"), self.sha(self.b))

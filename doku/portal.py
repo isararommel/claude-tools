@@ -407,6 +407,9 @@ def _unterordner(name: str) -> str:
     return name
 
 
+_OHNE_PFAD = re.compile(r":.* (\(\w+\))$")
+
+
 def _pfad_fund(rel: str, eintraege_: list[str]) -> str | None:
     """Sperreintrag als zusammenhängende ganze Segmente irgendwo im Site-Pfad (die Site hat eigene Projektordner).
     Das letzte Segment passt auch ohne Endung (`notizen.md` → Seite `notizen/index.html`)."""
@@ -422,12 +425,29 @@ def _pfad_fund(rel: str, eintraege_: list[str]) -> str | None:
     return None
 
 
-def pruefen(site: Path, quellen: list[Quelle], verboten_texte: list[str], ausfuehrlich: bool = False) -> int:
-    """Prüft die gebaute Site; gibt nur Fundstellen aus.
+def _pfad_fund_verankert(rest: str, eintraege_: list[str]) -> str | None:
+    """Sperreintrag am Anfang des Pfads im Projekt-Unterordner, wie der Export (Präfix); das letzte Segment passt
+    auch ohne Endung als ganzes Segment (`notizen.md` → `notizen/index.html`, aber nicht `notizenbuch/`)."""
+    rest = _norm(rest)
+    for e in eintraege_:
+        stamm = e.rstrip("/")
+        kopf, _, letztes = stamm.rpartition("/")
+        ohne = (kopf + "/" if kopf else "") + letztes.rsplit(".", 1)[0] if "." in letztes else stamm
+        if rest.startswith(e) or any(rest == x or rest.startswith(x + "/") or rest.startswith(x + ".")
+                                     for x in {stamm, ohne} - {""}):
+            return e
+    return None
+
+
+def pruefen(site: Path, quellen: list[Quelle], verboten_texte: list[str], ausfuehrlich: bool = False,
+            quellpfade: bool = True) -> int:
+    """Prüft die gebaute Site; gibt nur Fundstellen aus (mit `quellpfade=False` ohne Sperreinträge und Pfade der
+    Quelldateien, nur Repository und Grund – für Bau-Protokolle).
 
     Inhalte werden gegen alle Repositories zugleich geprüft (der Suchindex ist gemeinsam); Zeilen, die irgendein
-    Repository exportiert, sind kein Fund. Pfadregeln eines Repositorys mit Unterordner gelten nur in diesem Ordner,
-    die übrigen Pfadregeln überall; Dateien außerhalb aller Projekt-Unterordner prüfen gegen alle Pfadregeln."""
+    Repository exportiert, sind kein Fund. Pfadregeln eines Repositorys mit Unterordner gelten nur in diesem Ordner und
+    sind am Anfang des Pfads verankert (wie der Export); Dateien außerhalb aller Projekt-Unterordner prüfen verankert
+    gegen alle diese Regeln. Pfadregeln von `--repo` ohne Unterordner treffen ganze Segmente überall."""
     if not site.is_dir():
         raise KonfigFehler(f"{site}: kein Ordner")
     if not quellen:
@@ -452,7 +472,7 @@ def pruefen(site: Path, quellen: list[Quelle], verboten_texte: list[str], ausfue
                 gesamt.neu(k, quelle)
         gesamt.kurz += [(w, quelle) for w, quelle in s.werte if w not in erlaubt_text]
         gesamt.nicht_pruefbar += s.nicht_pruefbar
-    alle_regeln = ueberall + [r for regeln in je_ordner.values() for r in regeln]
+    alle_ordnerregeln = [r for regeln in je_ordner.values() for r in regeln]
     for i, t in enumerate(verboten_texte):
         k = kanon(t)
         if len(k) < 4:
@@ -471,10 +491,13 @@ def pruefen(site: Path, quellen: list[Quelle], verboten_texte: list[str], ausfue
         if datei.is_symlink():
             funde.append(f"{rel}: Symlink in der Site")
             continue
-        erster = rel.split("/", 1)[0]
-        regeln = ueberall + je_ordner[erster] if erster in je_ordner and "/" in rel else alle_regeln
-        if (e := _pfad_fund(rel, regeln)) is not None:
-            funde.append(f"{rel}: Pfad trifft Sperreintrag {e}")
+        erster, _, rest = rel.partition("/")
+        if erster in je_ordner and rest:
+            e = _pfad_fund(rel, ueberall) or _pfad_fund_verankert(rest, je_ordner[erster])
+        else:
+            e = _pfad_fund(rel, ueberall) or _pfad_fund_verankert(rel, alle_ordnerregeln)
+        if e is not None:
+            funde.append(f"{rel}: Pfad trifft Sperreintrag {e}" if quellpfade else f"{rel}: Pfad trifft Sperreintrag")
         if _ist_geheimnis(rel, geheim):
             funde.append(f"{rel}: Dateiname trifft Geheimnis-Muster")
         daten = datei.read_bytes()
@@ -499,8 +522,10 @@ def pruefen(site: Path, quellen: list[Quelle], verboten_texte: list[str], ausfue
         funde += [f"{rel}: {name}" for name, muster in SCHLUESSELFORMEN if muster.search(text)]
         varianten = site_varianten(text)
         zeilen = set().union(*(gesamt.suche(k) for k in varianten))
-        funde += [f"{rel}: enthält Zeile aus {q}" for q in sorted(zeilen)]
         kurz = {q for kt, q in gesamt.kurz if any(kt in k for k in varianten)}
+        if not quellpfade:  # `repo:pfad (grund)` → `repo (grund)`
+            zeilen, kurz = ({_OHNE_PFAD.sub(r" \1", q) for q in m} for m in (zeilen, kurz))
+        funde += [f"{rel}: enthält Zeile aus {q}" for q in sorted(zeilen)]
         funde += [f"{rel}: enthält Text aus {q}" for q in sorted(kurz)]
     if gesamt.nicht_pruefbar:
         print(f"Hinweis: {len(gesamt.nicht_pruefbar)} ausgeschlossene Dateien sind binär und nur über den Pfad geprüft")
