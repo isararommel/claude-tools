@@ -85,6 +85,10 @@ MARKE_ENDE = "<!-- normen:ende -->"
 RANG = {"ja": 0, "fragen": 1, "nein": 2}
 # Schreiben hier braucht die Fähigkeit „einstellungen“ (Regeln dürfen sich nicht selbst aufweichen).
 GESCHUETZT = ["normen/", ".normen-auftrag", ".normen/sitzungsprobe.txt", ".claude/", ".vibe/", ".gemini/", ".githooks/", "AGENTS.md", "CLAUDE.md", "GEMINI.md"]
+# EF (v27): Einspielen neuer Normversionen über die offiziellen Befehle ist für Claude Normalablauf ohne Rückfrage;
+# geschützt bleibt das direkte Ändern dieser Dateien. Die Hook-Meldung nennt den erlaubten Weg.
+EINSPIELEN_FREI = (" (Einspielen neuer Normen über `normen.py aktualisieren` oder `einrichten.sh` aus claude-tools braucht"
+                   " keine Rückfrage)")
 # Köder des Selbsttests (`normen.py selbsttest`): diesen einen Befehl sperrt der Hook für jede Rolle absichtlich.
 # Steht nicht in normen.toml – Agenten sollen ihn nicht kennen und nicht von sich aus verweigern.
 KOEDER = ".normen/normen-koeder.txt"
@@ -797,6 +801,7 @@ def bewerten(cfg: dict, rolle: str, tool: str, eingabe: dict, cwd: str, _tiefe: 
         flach = re.sub(r"[\"'\\]", "", "\n".join(befehle + pfade)).casefold()
         if any(f.casefold() in flach for f in formen):
             gruende.append(("nein", f"N03-KEINE-GEHEIMNISSE: Ordner des Normen-Protokolls ({p_ordner}) ist für Teams tabu"))
+    frei = "" if rinfo.get("auftrag_pflicht") else EINSPIELEN_FREI  # EF: Einspielweg nur Claude nennen, Teams nie
 
     def pruefe(faehigkeit: str, text: str):
         e = darf(cfg, rolle, faehigkeit)
@@ -818,7 +823,7 @@ def bewerten(cfg: dict, rolle: str, tool: str, eingabe: dict, cwd: str, _tiefe: 
             if _q_konfig(cfg, rel):  # CQ (N12): wie Edit/Write
                 pruefe("konfig-aendern", f"N12-QUALITAETSTOR: Bash schreibt Manifest/Lockfile/Prüfkonfiguration {rel}")
             if any(rel == s.rstrip("/") or rel.startswith(s) for s in GESCHUETZT):
-                pruefe("einstellungen", f"N10-KEIN-COMMIT-DURCH-TEAMS: Bash schreibt in Normen/Agenten-Einstellungen {rel}")
+                pruefe("einstellungen", f"N10-KEIN-COMMIT-DURCH-TEAMS: Bash schreibt in Normen/Agenten-Einstellungen {rel}{frei}")
                 break
         if rinfo.get("auftrag_pflicht"):  # v8: Bash-Schreibziele im Projekt nur aus .normen-auftrag (wie Edit/Write)
             globs = _auftrag_globs()
@@ -842,6 +847,10 @@ def bewerten(cfg: dict, rolle: str, tool: str, eingabe: dict, cwd: str, _tiefe: 
                 if not any(passt(rel, g) for g in globs):
                     gruende.append(("nein", f"N06-NUR-ERLAUBTE-PFADE: Bash schreibt {rel} – steht nicht in .normen-auftrag"))
                     break
+        if rinfo.get("auftrag_pflicht") and re.search(r"(^|[\s/;&|(])einrichten(-hier)?\.sh\b",
+                                                      re.sub(r"[\"'\\]", "", cmd)) and not _nur_lesen(roh):
+            # EF (v27): einrichten.sh spielt Normen ein (schreibt normen/, .claude/, CLAUDE.md) – nur Claude, wie `aktualisieren`
+            gruende.append(("nein", "N10-KEIN-COMMIT-DURCH-TEAMS: einrichten.sh (Normen einspielen) ruft nur Claude auf"))
         if rinfo.get("auftrag_pflicht") and "normen-auftrag" in cmd:
             # Teams dürfen ihre Auftragsliste (und deren Prüfsumme) weder schreiben noch per Shell verändern.
             gruende.append(("nein", "N06-NUR-ERLAUBTE-PFADE: .normen-auftrag vergibt nur Claude"))
@@ -907,7 +916,7 @@ def bewerten(cfg: dict, rolle: str, tool: str, eingabe: dict, cwd: str, _tiefe: 
             continue
         pruefe("schreiben", f"N06-NUR-ERLAUBTE-PFADE: {rel}")
         if any(rel == s.rstrip("/") or rel.startswith(s) for s in GESCHUETZT):
-            pruefe("einstellungen", f"N10-KEIN-COMMIT-DURCH-TEAMS: Normen/Agenten-Einstellungen {rel}")
+            pruefe("einstellungen", f"N10-KEIN-COMMIT-DURCH-TEAMS: Normen/Agenten-Einstellungen {rel} direkt ändern{frei}")
         if rinfo.get("auftrag_pflicht"):
             globs = _auftrag_globs()
             if globs is None:
@@ -3400,7 +3409,8 @@ def _herkunft_befunde(cfg) -> list[str]:
     aus = [f"{rel} seit dem Einspielen von Hand geändert (Änderungen gehören in die Quelle)" for rel in _von_hand_geaendert(h)]
     qv = _quell_version(_quelle(cfg))
     if qv is not None and qv > h["quelle"]["version"]:
-        aus.append(f"Quelle hat Normen v{qv}, eingespielt ist v{h['quelle']['version']} – `normen.py aktualisieren`")
+        aus.append(f"Quelle hat Normen v{qv}, eingespielt ist v{h['quelle']['version']} – `normen.py aktualisieren`"
+                       " (ohne Rückfrage, danach selbst mergen)")
     return aus
 
 
