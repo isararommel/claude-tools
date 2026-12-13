@@ -190,8 +190,9 @@ fi
 PC_FRUEHER=(949f60ba9444a17a8221ddc7360545896550595b3131a252bca11e7559ee9368 9d6a9f84c75745b284bf6e85f68157d5025a62b10d1557299a91631ef0822342)
 PC="$ZIEL/.githooks/pre-commit"
 if [ -e "$PC" ] && ! cmp -s "$P/.githooks/pre-commit" "$PC" \
-   && python3 -c 'import hashlib, sys; sys.exit(hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest() not in sys.argv[2:])' "$PC" "${PC_FRUEHER[@]}"; then
-  cp "$P/.githooks/pre-commit" "$PC"; echo "  aktualisiert .githooks/pre-commit  (frühere Normfassung ersetzt)"
+  && python3 -c 'import hashlib, sys; sys.exit(hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest() not in sys.argv[2:])' "$PC" "${PC_FRUEHER[@]}"; then
+  cp "$P/.githooks/pre-commit" "$PC"
+  echo "  aktualisiert .githooks/pre-commit  (frühere Normfassung ersetzt)"
 else
   lege "$P/.githooks/pre-commit" .githooks/pre-commit
 fi
