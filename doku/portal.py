@@ -6,7 +6,7 @@ export <repo> <ziel>
     Dateien, die .gitignore trifft, Symlinks und Submodule. Fehlt oder bricht die normen/projekt.toml, wird nichts
     geschrieben (Exit 2).
 
-pruefen <site> --repo <repo> [--repo …] [--verboten TEXT …]
+pruefen <site> (--repo <repo> | --projekt <unterordner> <repo> <sha>) … (--verboten <text>) …
     Sucht in der gebauten Site nach gesperrten Pfaden, Zeilen aus ausgeschlossenen Dateien, Schlüsselformen und
     Kanarien-Texten. Gibt nur Fundstellen aus, nie Inhalte. Exit 0 sauber, 1 Funde, 2 Konfigurationsfehler.
 """

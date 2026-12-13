@@ -15,6 +15,7 @@ import argparse
 import importlib
 import json
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -173,7 +174,8 @@ def _konfig_schreiben(arbeit: Path, titel: str, suchpfade: list[str]) -> None:
 def _generator_aufrufen(arbeit: Path, befehl: list[str]) -> None:
     """Ruft den Generator im Arbeitsordner auf – ohne Shell, ohne GIT_*-Variablen."""
     umgebung = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-    aufruf = [*befehl, "build", "--strict", "--config-file", str(arbeit / "mkdocs.yml")]
+    # Ohne --strict: Warnungen (z. B. Links in Vorlagen) sollen den Bau nicht verhindern; die Leck-Schranke ist pruefen
+    aufruf = [*befehl, "build", "--config-file", str(arbeit / "mkdocs.yml")]
     try:
         fertig = subprocess.run(aufruf, cwd=arbeit, env=umgebung, capture_output=True, check=False)
     except (FileNotFoundError, PermissionError) as fehler:
@@ -182,6 +184,9 @@ def _generator_aufrufen(arbeit: Path, befehl: list[str]) -> None:
         # Ausgabe stammt aus dem gefilterten Export, darf also gezeigt werden – sonst bliebe die Ursache unsichtbar
         rest = (fertig.stdout + fertig.stderr).decode("utf-8", "replace").strip().splitlines()[-15:]
         raise GeneratorFehler(f"Generator endete mit Exit {fertig.returncode}" + "".join(f"\n  {z}" for z in rest))
+    ausgabe = re.sub(r"\x1b\[[0-9;]*m", "", (fertig.stdout + fertig.stderr).decode("utf-8", "replace"))
+    warnungen = [z.strip() for z in ausgabe.splitlines() if z.lstrip().startswith("Warning")]
+    print(f"Generator: {len(warnungen)} Warnungen" + "".join(f"\n  {z}" for z in warnungen))
 
 
 def _veroeffentlichen(site: Path, ziel: Path) -> None:

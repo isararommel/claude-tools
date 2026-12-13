@@ -26,8 +26,8 @@ STUB = r'''
 import html, json, os, sys
 from pathlib import Path
 a = sys.argv[1:]
-assert a[:2] == ["build", "--strict"] and a[2] == "--config-file", a
-cfg_pfad = Path(a[3])
+assert a[:2] == ["build", "--config-file"], a
+cfg_pfad = Path(a[2])
 cfg = json.loads(cfg_pfad.read_text(encoding="utf-8"))
 basis = cfg_pfad.parent
 docs, site = basis / cfg["docs_dir"], basis / cfg["site_dir"]
