@@ -1,4 +1,4 @@
-# Doku-Portal: Export und Prüfung
+# Doku-Portal: Export, Bau und Prüfung
 
 Bausteine für das Code-Doku-Portal (Plan: [docs/plaene/dok-vis-plan.md](../docs/plaene/dok-vis-plan.md)). Das Werkzeug
 nutzt nur die Python-Standardbibliothek (ab 3.11) und `git`.
@@ -9,6 +9,10 @@ python3 doku/portal.py export ~/Projekte/mein-projekt "$TMPDIR/doku/mein-projekt
 
 ```bash
 python3 doku/portal.py pruefen <gebaute-site> --repo ~/Projekte/mein-projekt [--repo …] [--verboten TEXT …]
+```
+
+```bash
+python3 doku/sammeln.py projekte.toml <ziel> [--generator zensical] [--ausfuehrlich]
 ```
 
 ## `export`: gefilterter Export
@@ -48,9 +52,14 @@ Bau-Protokolle.
 
 Die Prüfung berechnet die Filter je `--repo` neu und meldet jeden dieser Funde (Exit 1):
 
-- **Pfad:** Ein Sperreintrag steht als zusammenhängende ganze Segmente irgendwo im Pfad einer Site-Datei. Das letzte
-  Segment passt auch ohne Endung, `notizen.md` trifft also die Seite `notizen/index.html`. Ebenfalls Funde sind ein
-  Dateiname, den ein Geheimnis-Muster trifft, und Symlinks in der Site.
+- **Pfad:**
+  - `--repo PFAD`: Ein Sperreintrag steht als zusammenhängende ganze Segmente irgendwo im Pfad einer Site-Datei. Das
+    letzte Segment passt auch ohne Endung, `notizen.md` trifft also die Seite `notizen/index.html`.
+  - `--projekt UNTERORDNER PFAD SHA`: Die Sperreinträge dieses Repositorys gelten nur in seinem Unterordner und
+    müssen am Anfang des Pfads darin stehen, wie beim Export (`fx/intern/…` ist ein Fund, `fx/api/intern/` nicht).
+    Dateien außerhalb aller Unterordner (Suchindex, Assets) prüfen so gegen alle Projekte. Weicht HEAD von der SHA
+    ab, bricht die Prüfung ab (Exit 2).
+  - Ebenfalls Funde sind ein Dateiname, den ein Geheimnis-Muster trifft, und Symlinks in der Site.
 - **Inhalt:** Eine Zeile aus einer ausgeschlossenen, getrackten Datei steht in der Site.
   - Beide Seiten werden vorher normalisiert: JSON-Escapes, HTML-Tags und Entities fallen weg, übrig bleiben nur
     Buchstaben und Ziffern, ohne Groß-/Kleinschreibung.
@@ -59,7 +68,8 @@ Die Prüfung berechnet die Filter je `--repo` neu und meldet jeden dieser Funde 
   - Nur Zeilen ab 16 solchen Zeichen zählen.
   - Aus Geheimnis-Dateien zählen zusätzlich Werte nach `=` oder `:` ab 8 Zeichen, wenn sie Buchstaben und Ziffern
     mischen. Reine Wörter wie `production` aus einer `.env.example` zählen nicht.
-  - Zeilen, die auch in exportierten Dateien stehen (Lizenzkopf, Importe), sind kein Fund.
+  - Zeilen, die auch in exportierten Dateien stehen (Lizenzkopf, Importe), sind kein Fund, gleich aus welchem der
+    geprüften Repositorys.
   - `.gz` und `objects.inv` werden vorher entpackt.
 - **Schlüsselformen:** privater PEM-Schlüssel, Token oder Schlüssel von GitHub, AWS, Anthropic, Slack, OpenAI
   (`sk-proj-`), Google-API, Stripe (live), GitLab sowie JWT.
@@ -78,20 +88,66 @@ Ausgegeben werden nur Fundstellen (Site-Datei, Grund, Quellpfad), nie der gefund
 - **Sperrliste:** Ihr Inhalt wird nicht abgeglichen, weil sie Konfiguration ist und ihre Zeilen oft auch in der Doku
   stehen. Die Datei selbst wird nie exportiert.
 - **Quelltext in der Referenz:** Bei echten Projekten belegt die Prüfung nicht, dass `show_source` aus ist. Das
-  garantiert das Sammelskript (DOK-2) über die Konfiguration; die Fixture-Marke prüft es nur im Test.
+  garantiert `sammeln.py` über die feste Konfiguration und das Entschärfen von Direktiven.
 - **Unterschiedliche Schreibweise:** Text, der in der Site anders geschrieben ist als in der Quelle (z. B. als
   Markdown-Tabelle umgebrochen), kann der Zeilenvergleich übersehen. Dasselbe gilt für Teilzitate unter 16 Zeichen.
 - **Pfadnennungen im Fließtext:** Namen gesperrter Ordner in Links oder Text werden nicht gesucht, nur Site-Pfade und
   Inhalte.
 - **Base64 und `data:`-URIs** werden nicht dekodiert.
-- **Mehrere Projekte in einer Site:** Sperrlisten und erlaubte Zeilen aller `--repo` gelten für die ganze Site. Sperrt
-  Projekt A `daten/`, ist eine erlaubte Seite `daten/` von Projekt B ein Fund. DOK-2 ordnet dafür jedem Repository
-  seinen Site-Unterordner zu.
-- **Commit:** `pruefen` rechnet mit dem aktuellen HEAD jedes Repositorys. DOK-2 führt die SHA aus dem Export mit und
-  bricht ab, wenn sie abweicht.
+- **Gemeinsame Assets:** Sperrt ein Projekt einen Namen, den der Generator für eigene Dateien nutzt (`assets/`,
+  `search/`), ist jeder Bau ein Fund. Dann den Sperreintrag genauer fassen.
+- **Doppelte Arbeit:** `pruefen` liest Filter und Blobs je Projekt noch einmal, statt sie vom Export zu übernehmen.
 - **Speicher:** Alle Blobs eines Commits werden auf einmal gelesen. Für einige Dutzend Projekte üblicher Größe reicht
   das. Bei großen getrackten Forschungsdaten (GB-Bereich) müsste das Lesen als Strom mit Größengrenze erfolgen
   (Folgeaufgabe).
+
+## `sammeln.py`: Bau der Site
+
+Baut aus einer Projektliste eine Site mit einem Unterordner je Projekt. Gelesen wird nur der Export.
+
+```toml
+[portal]
+titel = "Code-Doku"
+
+[[projekt]]
+name = "mein-projekt"              # Site-Unterordner: ein Ordnername ohne / und ohne führenden Punkt
+repo = "~/Projekte/mein-projekt"
+python = ["src/paket", "werkzeug/skript.py"]   # optional: Pakete oder Module für die Referenz
+```
+
+**Ablauf:**
+1. Projektliste und Ziel prüfen. Unbekannte Schlüssel, doppelte Namen oder Modulnamen und Module, die nicht im
+   Export liegen, führen zu Exit 2, bevor etwas angelegt wird.
+2. Jedes Projekt mit `portal.export` in einen Arbeitsordner im System-Temp exportieren.
+3. `docs/<name>/` aufbauen:
+   - Alle `*.md` des Exports kommen hinein, darin mkdocstrings-Direktiven (`::: …`) entschärft: aus `:::` wird
+     `\:::`. Lokale `options:` könnten sonst `show_source` oder den Import von Projektcode einschalten.
+   - Dazu je gelistetem Modul eine Seite `api/<modul>.md`.
+   - Die Übersicht `index.md` nennt Projekte und SHA.
+4. Die Konfiguration erzeugt das Skript selbst (JSON als YAML).
+   - Erweiterungen stehen auf einer festen Liste ohne snippets, include und macros.
+   - mkdocstrings läuft mit `show_source`, `allow_inspection` und `force_inspection` aus.
+   - Einziger Suchpfad ist eine Kopie der gelisteten Module.
+   - Eine `mkdocs.yml` des Projekts wird nie verwendet.
+5. Generator aufrufen: `<generator> build --config-file …`, ohne Shell, ohne `GIT_*`, Zeitgrenze 30 min.
+   - Ohne `--strict`, denn tote Links (etwa in Vorlagen) sollen den Bau nicht verhindern.
+   - Er führt keinen Projektcode aus; das ist mit Zensical 0.1.5 und mkdocstrings-python 2.0.11 geprüft.
+6. `portal.pruefen` mit Unterordner und SHA je Projekt. Erst bei 0 Funden wird die Site über einen
+   Geschwister-Ordner ans Ziel verschoben.
+
+**Exit-Codes:** 0 gebaut, 1 Funde, 2 Konfigurationsfehler, 3 Generator fehlgeschlagen oder nicht startbar. Der
+Arbeitsordner wird immer weggeräumt, auch bei SIGTERM.
+
+**Bau-Protokoll:** Es nennt Anzahlen und Fundstellen in der Site, aber keine Sperreinträge, keine Quellpfade und keine
+Ausgabe des Generators, denn Warnungen zu toten Links nennen Linkziele. Das alles zeigt nur `--ausfuehrlich`; die
+Option gehört nicht in Bau-Protokolle.
+
+**Grenzen:**
+- **Sprachen:** Swift und andere Sprachen erscheinen nur über ihr Markdown. TypeScript (typedoc) und OpenAPI (redoc)
+  kommen mit dem Portal-Repository (DOK-3).
+  - Für Swift bräuchte `docc` einen `swift build`, der Build-Plugins und Makros ausführt.
+- **Rohes HTML:** Inline-HTML aus Projekt-Markdown geht unverändert in die Site. Das Portal braucht daher einen eigenen
+  Origin und eine strikte CSP (DOK-3).
 
 ## Fixture
 
