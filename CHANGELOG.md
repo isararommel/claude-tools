@@ -30,6 +30,10 @@ oder `normen/` ändern; danach selbst mergen.
   keine Änderungen an `normen/`, `.claude/` …, kein `aktualisieren`, kein `einrichten.sh`.
 - **Ablauf:** Punkt „Normen einspielen ist keine Einstellungsänderung“ bei den Regeln für Teams/Einstellungen.
 - Neuer Test `tests/test_einspielen.py` (Umstieg v24 → neu, Hook für Claude und Teams).
+- **Grenzen:** „ohne Rückfrage“ heißt, der Normen-Hook hat keinen Einwand; ob Claude Code selbst fragt, hängt vom
+  Berechtigungsmodus des Projekts ab. Die Team-Sperre trifft jede Nennung von `einrichten.sh`, die nicht als reines
+  Lesen erkannt wird (auch `bash -n …/einrichten.sh`, `git diff -- …/einrichten.sh`); `git diff` ohne diesen Pfad und
+  `cat`/`grep` bleiben frei. `PC_FRUEHER` enthält alle je eingecheckten Fassungen (v4: `9d6a9f…`, v5–v24: `949f60…`; v25/v26 gleichen der aktuellen).
 
 ---
 
