@@ -145,16 +145,21 @@ class SammelnTest(unittest.TestCase):
         self.assertNotIn("intern/plan", r.stdout + r.stderr)
 
     def test_direktiven_im_projekt_markdown_entschaerft(self):
+        # Varianten, die Markdown als Direktive erkennt (mit Zensical nachgestellt): Absatz, Liste mit Überschrift,
+        # Definitionsliste, Fußnote, <div markdown> in derselben Zeile; dazu vier Doppelpunkte
         (self.repo / "docs" / "api.md").write_text(
-            "# API\n\n::: rechenwerk\n    options:\n      show_source: true\n\n- ## ::: yaml\n", encoding="utf-8")
+            "# API\n\n::: rechenwerk\n    options:\n      show_source: true\n\n- ## ::: yaml\n\n"
+            "Begriff\n:   ::: rechenwerk\n\nText.[^1]\n\n[^1]: ::: rechenwerk\n\n"
+            "<div markdown>::: rechenwerk</div>\n\n:::: rechenwerk\n", encoding="utf-8")
         git(self.repo, "add", "-A")
         git(self.repo, "commit", "-qm", "direktive")
         r = self.sammeln()
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertIn("2 mkdocstrings-Direktiven entschärft", r.stdout)
+        self.assertIn("6 mkdocstrings-Direktiven entschärft", r.stdout)
         seite = (self.ziel / "fx" / "docs" / "api.html").read_text(encoding="utf-8")
-        self.assertIn("\\::: rechenwerk", seite)
-        self.assertIn("## \\::: yaml", seite)
+        self.assertNotIn(":::", seite)
+        self.assertIn(":\u200b:: rechenwerk", seite)
+        self.assertIn(":\u200b:\u200b:: rechenwerk", seite)
 
     def test_nur_gelistete_module_im_suchpfad(self):
         self.assertEqual(self.sammeln().returncode, 0)

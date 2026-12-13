@@ -137,14 +137,15 @@ def _module_bestimmen(arbeit: Path, projekte: list[Projekt]) -> list[str]:
     return [str(py)]
 
 
-# mkdocstrings-Direktive (Muster aus mkdocstrings; auch hinter Einrückung, Listen- und Zitatzeichen, weil Markdown
-# diese vor der Blockerkennung abschneidet): in Projekt-Markdown entschärft, damit lokale `options:` (show_source,
-# force_inspection …) und beliebige Modulnamen die feste Konfiguration nicht umgehen.
-_DIREKTIVE = re.compile(r"^([ \t>*+\-0-9.)]*(?:#{1,6} *)?)(:::)", flags=re.MULTILINE)
+# mkdocstrings-Direktiven (`::: modul` mit lokalem `options:` – show_source, force_inspection …) in Projekt-Markdown
+# würden die feste Konfiguration umgehen. Markdown erkennt sie auch in Definitionslisten, Fußnoten und `<div markdown>`
+# (mit Zensical nachgestellt), deshalb wird JEDES `:::` entschärft: ein Leerzeichen ohne Breite nach jedem Doppelpunkt,
+# dem zwei weitere folgen. Die Anzeige bleibt gleich, auch in Codeblöcken.
+_DREI_DOPPELPUNKTE = re.compile(r":(?=::)")
 
 
 def _entschaerfen(text: str) -> tuple[str, int]:
-    return _DIREKTIVE.subn(r"\1\\\2", text)
+    return _DREI_DOPPELPUNKTE.sub(":​", text), text.count(":::")
 
 
 def _docs_aufbauen(arbeit: Path, titel: str, projekte: list[Projekt]) -> None:

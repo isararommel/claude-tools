@@ -120,8 +120,10 @@ python = ["src/paket", "werkzeug/skript.py"]   # optional: Pakete oder Module f�
    Export liegen, führen zu Exit 2, bevor etwas angelegt wird.
 2. Jedes Projekt mit `portal.export` in einen Arbeitsordner im System-Temp exportieren.
 3. `docs/<name>/` aufbauen:
-   - Alle `*.md` des Exports kommen hinein, darin mkdocstrings-Direktiven (`::: …`) entschärft: aus `:::` wird
-     `\:::`. Lokale `options:` könnten sonst `show_source` oder den Import von Projektcode einschalten.
+   - Alle `*.md` des Exports kommen hinein, darin jedes `:::` entschärft: Nach jedem Doppelpunkt, dem zwei weitere
+     folgen, steht ein Leerzeichen ohne Breite. Sonst könnten mkdocstrings-Direktiven mit lokalem `options:`
+     `show_source` oder den Import von Projektcode einschalten. Markdown erkennt Direktiven auch in
+     Definitionslisten, Fußnoten und `<div markdown>`, daher gilt die Regel überall. Die Anzeige bleibt gleich.
    - Dazu je gelistetem Modul eine Seite `api/<modul>.md`.
    - Die Übersicht `index.md` nennt Projekte und SHA.
 4. Die Konfiguration erzeugt das Skript selbst (JSON als YAML).
@@ -131,7 +133,8 @@ python = ["src/paket", "werkzeug/skript.py"]   # optional: Pakete oder Module f�
    - Eine `mkdocs.yml` des Projekts wird nie verwendet.
 5. Generator aufrufen: `<generator> build --config-file …`, ohne Shell, ohne `GIT_*`, Zeitgrenze 30 min.
    - Ohne `--strict`, denn tote Links (etwa in Vorlagen) sollen den Bau nicht verhindern.
-   - Er führt keinen Projektcode aus; das ist mit Zensical 0.1.5 und mkdocstrings-python 2.0.11 geprüft.
+   - Er führt keinen Projektcode aus. Nachgestellt mit Zensical 0.1.5 und mkdocstrings-python 2.0.11: Ein Modul, das
+     beim Import eine Datei schreibt, wird nicht importiert, auch nicht über Direktiven in Projekt-Markdown.
 6. `portal.pruefen` mit Unterordner und SHA je Projekt. Erst bei 0 Funden wird die Site über einen
    Geschwister-Ordner ans Ziel verschoben.
 

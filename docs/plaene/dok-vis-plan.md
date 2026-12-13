@@ -131,7 +131,7 @@ Swift-Extraktor und wird im Prototyp gegen tree-sitter geprüft.
 |---|---|---|
 | **DOK-0 Fixture und Prototyp Generator** | Zuerst die Fixture anlegen (Abschnitt 6), dann ein Wegwerf-Prototyp mit claude-tools und der Fixture: Zensical gegen MkDocs 1.6.1 + Material. Geprüft werden mkdocstrings, Suche, erzeugte Navigation, Unterpfad. Ergebnis: Entscheidung mit Messprotokoll. | Sonnet (Messlauf), Abnahme Opus |
 | **DOK-1 Export und Ausgabeprüfung** | Export mit Sperrfilter, Ausgabeprüfung, Tests mit Fixture (Fail-closed-Fälle) in claude-tools. Heikle Kernlogik. | Opus schreibt die Kernlogik, Advisor davor |
-| **DOK-2 Sammelskript und Referenz** | Navigation aus der Projektliste, Python/TS/Shell/OpenAPI, DocC als Unterordner | `mistral-team` setzt um, Opus prüft |
+| **DOK-2 Sammelskript und Referenz** | Navigation aus der Projektliste, Python und Markdown (erledigt); TS und OpenAPI folgen mit DOK-3, Swift ist zurückgestellt | `mistral-team` setzt um, Opus prüft |
 | **DOK-3 Portal-Repository und Lieferweg** | privates Repository, `make build`, Einspielskript, Pilot 1; Server-Teil (vHost) als Auftrag ins Server-Verwaltungs-Repository | Sonnet (Mechanik), Opus für das Einspielskript; Server-Teil bei der dortigen Sitzung |
 | **DOK-4 Erklärende Seiten** | Ablauf aus Abschnitt 4, zuerst für claude-tools | `gemini-analyst` entwirft, Opus prüft |
 | **VIS-1** | Extraktoren (compose, nginx, OpenAPI, Python-Importe, dependency-cruiser), D2 im C4-Stil, SVG im Portal, Pilot 2 | Opus für das Schema, `mistral-team` für die Extraktoren |
