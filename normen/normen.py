@@ -3108,14 +3108,15 @@ def _diff_zeilen(basis: str | None, staged: bool) -> tuple[dict[str, list[str]],
     return weg, neu
 
 
-LEITUNG_MAX = 80  # S13 (v28): Name und Bereich landen als Text in jeder Sitzung – einzeilig und kurz
+LEITUNG_MAX = 40  # S13 (v28): Name und Bereich landen als Text in jeder Sitzung – einzeilig, kurz (Byte-Budget S11)
+LEITUNG_FREMD = re.compile(r"[^\w .:()/-]")  # nur Buchstaben, Ziffern, Leerzeichen und -_.:()/ – keine Markup-/Importzeichen
 
 
 def _leitung_wert(v) -> str | None:
-    """Einzeiliger Text ohne Backticks/Anführungszeichen, höchstens LEITUNG_MAX Zeichen; sonst None."""
+    """Einzeiliger Text aus erlaubten Zeichen (LEITUNG_FREMD), höchstens LEITUNG_MAX Zeichen; sonst None."""
     if not isinstance(v, str):
         return None
-    w = " ".join(v.replace("`", "").replace("„", "").replace("“", "").replace('"', "").split())
+    w = " ".join(LEITUNG_FREMD.sub("", v).split())
     return w if 0 < len(w) <= LEITUNG_MAX else None
 
 
@@ -3131,8 +3132,7 @@ def _leitung(cfg) -> tuple[str, str | None] | None:
 def _leitung_zusatz(leitung) -> str:
     if not leitung:
         return ""
-    name, bereich = leitung
-    return f" Leitung: „{name}“" + (f" ({bereich})." if bereich else ".")
+    return f" Leitung: „{leitung[0]}“."  # nur der Name (Adresse); bereich bleibt Information in projekt.toml (Budget S11)
 
 
 def _leitung_befunde(cfg) -> list[str]:

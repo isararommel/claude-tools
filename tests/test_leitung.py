@@ -61,7 +61,7 @@ with tempfile.TemporaryDirectory() as t:
 
     aus = pruefen()
     check("ohne [leitung]: kein S13-Befund", "S13-LEITUNG" not in aus, aus)
-    check("ohne [leitung]: kurz.md aktuell", "kurz.md" not in aus or "veraltet" not in aus, aus)
+    check("ohne [leitung]: kurz.md aktuell", "normen/kurz.md" not in aus, aus)
     check("ohne [leitung]: S13-Zeile ohne Leitung", "S13-LEITUNG" in kurz() and "Leitung: „" not in kurz())
 
     name = "Bereichsleitung Beispielbereich"
@@ -70,7 +70,7 @@ with tempfile.TemporaryDirectory() as t:
     check("[leitung] neu: kurz.md veraltet", "kurz.md" in aus and "veraltet" in aus, aus)
     sh(sys.executable, "normen/normen.py", "sync", cwd=repo)
     k = kurz()
-    check("kurz.md nennt Leitung und Bereich", f"Leitung: „{name}“ (Beispielbereich)." in k, k[-800:])
+    check("kurz.md nennt Leitung (ohne Bereich)", f"Leitung: „{name}“." in k and "Beispielbereich." not in k, k[-800:])
     check("Leitung steht in der S13-Zeile", any(z.startswith("- S13-LEITUNG") and name in z for z in k.splitlines()))
     check("kurz.md mit Leitung ≤ 5500 Byte", len(k.encode("utf-8")) <= 5500, str(len(k.encode("utf-8"))))
     agents = (repo / "AGENTS.md").read_text(encoding="utf-8")
@@ -78,11 +78,18 @@ with tempfile.TemporaryDirectory() as t:
     aus = pruefen()
     check("[leitung] gesetzt: kein Befund", "S13-LEITUNG" not in aus and "veraltet" not in aus, aus)
 
-    pt.write_text(basis + '\n[leitung]\nname = "Leitung `x`  \\n zweite"\n', encoding="utf-8")
+    pt.write_text(basis + '\n[leitung]\nname = "@Leitung `x` <b>  \\n zweite"\n', encoding="utf-8")
     sh(sys.executable, "normen/normen.py", "sync", cwd=repo)
-    check("Name bereinigt, ohne Bereich", "Leitung: „Leitung x zweite“." in kurz(), kurz()[-400:])
+    check("Name bereinigt, ohne Bereich", "Leitung: „Leitung x b zweite“." in kurz(), kurz()[-400:])
 
-    for wert, fall in (('""', "leer"), ('"' + "x" * 81 + '"', "zu lang"), ("3", "keine Zeichenkette")):
+    lang = "Bereichsleitung Ä" + "x" * 23  # 40 Zeichen (Höchstlänge), Umlaut = 2 Byte
+    pt.write_text(basis + f'\n[leitung]\nname = "{lang}"\nbereich = "{lang}"\n', encoding="utf-8")
+    sh(sys.executable, "normen/normen.py", "sync", cwd=repo)
+    check("Höchstlänge übernommen", f"Leitung: „{lang}“." in kurz(), kurz()[-400:])
+    check("kurz.md mit Höchstlänge ≤ 5500 Byte", len(kurz().encode("utf-8")) <= 5500, str(len(kurz().encode("utf-8"))))
+
+    for wert, fall in (('""', "leer"), ('"' + "x" * 41 + '"', "zu lang"), ("3", "keine Zeichenkette"),
+                       ('"`<>"', "nur fremde Zeichen")):
         pt.write_text(basis + f"\n[leitung]\nname = {wert}\n", encoding="utf-8")
         sh(sys.executable, "normen/normen.py", "sync", cwd=repo)
         aus = pruefen()
@@ -92,6 +99,14 @@ with tempfile.TemporaryDirectory() as t:
     pt.write_text(basis + '\n[leitung]\nname = "Leitung"\nbereich = ""\n', encoding="utf-8")
     aus = pruefen()
     check("bereich leer: S13-Hinweis", "[leitung].bereich" in aus, aus)
+    pt.write_text(basis + '\n[leitung]\nname = "Leitung"\nbereich = 3\n', encoding="utf-8")
+    check("bereich Zahl: S13-Hinweis", "[leitung].bereich" in pruefen())
+    for kopf in ('\n[[leitung]]\nname = "x"\n',):
+        pt.write_text(basis + kopf, encoding="utf-8")
+        sh(sys.executable, "normen/normen.py", "sync", cwd=repo)
+        aus = pruefen()
+        check(f"kein Abschnitt ({kopf.strip()}): S13-Hinweis", "[leitung] ist kein Abschnitt" in aus, aus)
+        check(f"kein Abschnitt ({kopf.strip()}): keine Leitung", "Leitung: „" not in kurz())
 
 print(f"test_leitung: {OK} ok, {FAIL} fehlgeschlagen")
 sys.exit(1 if FAIL else 0)
