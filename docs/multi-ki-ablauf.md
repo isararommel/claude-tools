@@ -281,7 +281,9 @@ Die Gutachter-Büros (Quelle `qs/` in `claude-tools`) sind ein **Angebot wie ein
 
 **Qualitätstor (N12, v25):** Prüfwerkzeuge je Sprache (Sets in `normen/qualitaet/sets.toml`, aktiviert in
 `normen/projekt.toml` `[qualitaet].sprachen`) laufen über einen Einstiegspunkt `normen.py qualitaet fix|check`
-(`make fix FILE=…` / `make check` mit `include normen/qualitaet/qualitaet.mk`):
+(`make fix FILE=…` / `make check` mit `include normen/qualitaet/qualitaet.mk`). Seit v27 mit echten Werkzeugen für
+`python` und `shell` live geprüft (Claude und Vibe) – diese Sets dürfen aktiviert werden; die übrigen sind ungeprüft.
+Dateien in eingebetteten Arbeitsbäumen anderer Sitzungen (`.claude/worktrees/…`) fasst das Tor nicht an.
 - **Nach jedem Edit:** Claude `PostToolUse` (Restfehler als `decision: block` an Claude), Vibe `post_tool` (Restfehler hängen am
   Werkzeugergebnis).
 - **Ende des Turns:** Claude-Stop-Hook (Test und Qualitätstor getrennt), Vibe `post_agent` (lässt den Turn höchstens zweimal mit
