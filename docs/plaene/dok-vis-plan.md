@@ -131,7 +131,7 @@ Swift-Extraktor und wird im Prototyp gegen tree-sitter geprüft.
 |---|---|---|
 | **DOK-0 Fixture und Prototyp Generator** | Zuerst die Fixture anlegen (Abschnitt 6), dann ein Wegwerf-Prototyp mit claude-tools und der Fixture: Zensical gegen MkDocs 1.6.1 + Material. Geprüft werden mkdocstrings, Suche, erzeugte Navigation, Unterpfad. Ergebnis: Entscheidung mit Messprotokoll. | Sonnet (Messlauf), Abnahme Opus |
 | **DOK-1 Export und Ausgabeprüfung** | Export mit Sperrfilter, Ausgabeprüfung, Tests mit Fixture (Fail-closed-Fälle) in claude-tools. Heikle Kernlogik. | Opus schreibt die Kernlogik, Advisor davor |
-| **DOK-2 Sammelskript und Referenz** | Navigation aus der Projektliste, Python/TS/Shell/OpenAPI, DocC als Unterordner | `mistral-team` setzt um, Opus prüft |
+| **DOK-2 Sammelskript und Referenz** | Navigation aus der Projektliste, Python und Markdown (erledigt); TS und OpenAPI folgen mit DOK-3, Swift ist zurückgestellt | `mistral-team` setzt um, Opus prüft |
 | **DOK-3 Portal-Repository und Lieferweg** | privates Repository, `make build`, Einspielskript, Pilot 1; Server-Teil (vHost) als Auftrag ins Server-Verwaltungs-Repository | Sonnet (Mechanik), Opus für das Einspielskript; Server-Teil bei der dortigen Sitzung |
 | **DOK-4 Erklärende Seiten** | Ablauf aus Abschnitt 4, zuerst für claude-tools | `gemini-analyst` entwirft, Opus prüft |
 | **VIS-1** | Extraktoren (compose, nginx, OpenAPI, Python-Importe, dependency-cruiser), D2 im C4-Stil, SVG im Portal, Pilot 2 | Opus für das Schema, `mistral-team` für die Extraktoren |
@@ -157,7 +157,7 @@ am 08.12.2026 abgefragt.
 | mkdocstrings + mkdocstrings-python | 1.0.8 (2026-10-19) / 2.0.11 (2026-11-12) | ISC | Python | Python-Referenz | DOK-0/2 |
 | pagefind | 1.6.0 (2026-11-01) | MIT | eigenes Programm | Suche, falls die eingebaute nicht reicht | DOK-0 |
 | typedoc + typedoc-plugin-markdown | 0.28.20 (2026-07-05) / 4.14.1 (2026-10-19) | Apache-2.0 / MIT | Node | TS-Referenz | DOK-2 |
-| swift-docc-plugin | 1.5.0 (2026-04-27) | Apache-2.0 | Swift | Swift-Referenz | DOK-2 |
+| swift-docc-plugin | 1.5.0 (2026-04-27) | Apache-2.0 | Swift | Swift-Referenz | zurückgestellt: `docc` braucht einen `swift build`, der Projektcode ausführt |
 | redoc | 3.3.0 (2026-12-02) | MIT | Node | OpenAPI-Seiten | DOK-2 |
 | tbls | 1.97.0 (2026-11-19) | MIT | eigenes Programm + Wegwerf-PostgreSQL | SQL-Schema | DOK-2, optional |
 | dependency-cruiser | 18.9.0 (2026-11-22) | MIT | Node | TS-Importe | VIS-1 |
@@ -193,7 +193,11 @@ am 08.12.2026 abgefragt.
 - Die Inhaberin hat alle sieben Empfehlungen übernommen. Start mit DOK-0.
 - Freigegeben sind die Pakete für DOK-0: zensical, mkdocs, mkdocs-material, mkdocstrings, mkdocstrings-python und
   pagefind. Sie werden nur in einer Wegwerf-Umgebung installiert.
-- Pilot 2 ist noch zu benennen.
+- Pilot 2 ist benannt (13.12.2026). Es ist ein privates Projekt; sein Name steht nur in der privaten Projektliste.
+- Freigegeben am 13.12.2026: typedoc 0.28.20, typedoc-plugin-markdown 4.14.1 und das ES-Bündel von redoc 3.3.0,
+  genau diese Versionen und nur im Portal-Repository.
+- Das neue private Portal-Repository darf angelegt werden (13.12.2026). Den Server-Teil (vHost) übernimmt die
+  Sitzung im Server-Verwaltungs-Repository; das Einspielen startet die Inhaberin.
 - DOK-0 ist erledigt (09.12.2026). Der Generator ist **Zensical**, Messprotokoll: [dok-0/messprotokoll.md](dok-0/messprotokoll.md).
   `show_source: false` ist Pflicht. pagefind und Material entfallen.
 - DOK-1 ist erledigt (13.12.2026): `doku/portal.py` mit `export` und `pruefen`, Tests in
@@ -201,16 +205,12 @@ am 08.12.2026 abgefragt.
   [docs/reviews/2026-12-13-paket-dok-1b.md](../reviews/2026-12-13-paket-dok-1b.md).
   - Folgeaufgabe vor großen Forschungsprojekten: Blobs als Strom mit Größengrenze lesen. Modell Sonnet für den
     Messlauf, Opus für die Umsetzung.
-- Nächstes Paket ist DOK-2 (Sammelskript und Referenz). `mistral-team` setzt um, Opus prüft. DOK-3 (Portal-Repository,
-  Lieferweg) kann parallel laufen.
-  - **Pflicht für DOK-2:**
-    - Das Sammelskript baut nur aus `portal.py export`.
-    - Es setzt `show_source: false` fest.
-    - Nach jedem Bau lässt es `portal.py pruefen` laufen. Funde brechen den Bau ab.
-    - Es führt die HEAD-SHA aus dem Export mit und bricht ab, wenn sie bei der Prüfung abweicht.
-    - Jedes Repository bekommt seinen eigenen Site-Unterordner, und die Pfadprüfung gilt je Projekt. Das ist eine
-      Erweiterung von `pruefen`.
-    - `--ausfuehrlich` kommt nie in Bau-Protokolle.
+- DOK-2 ist erledigt (13.12.2026), für Python und Markdown: `doku/sammeln.py`, `pruefen` je Projekt mit
+  SHA-Bindung, Anleitung in `doku/LIES-MICH.md`, Review in
+  [docs/reviews/2026-12-13-paket-dok-2.md](../reviews/2026-12-13-paket-dok-2.md).
+- Nächstes Paket ist DOK-3: Portal-Repository, `make build` mit `sammeln.py`, Einspielskript, Pilot 1. Dazu kommen
+  TypeScript (typedoc) und OpenAPI (redoc) als Bauschritte im Portal-Repository sowie ein eigener Origin mit
+  strikter CSP. Modell: Opus für Einspielskript und Bauschritte, Sonnet für die Mechanik.
 - Wunsch der Inhaberin vom 09.12.2026, gilt für die Planung von DOK-4 und VIS-3:
   - Vorher die öffentlichen Repositories `anthropics/claude-cookbooks` und `anthropics/claude-quickstarts` auf
     brauchbare Muster prüfen. Gemeint sind Tool-Use, Agenten-Vorlagen sowie Zusammenfassen und Klassifizieren, etwa
