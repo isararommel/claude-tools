@@ -102,7 +102,7 @@ ausführen). Deshalb zusätzlich: kein Auto-Modus, Teams nur im Projektordner, S
   laut Gemini-CLI-Doku (geprüft 07.12.2026: `hooks.<Ereignis>` = Liste von `{matcher, hooks: [{name, type: "command",
   command, timeout}]}`, `timeout` in ms); hier nicht installiert und nicht getestet – daher keine `.gemini/settings.json`-Vorlage.
 
-## Qualitätstor je Sprache (N12, v25; live geprüft v28)
+## Qualitätstor je Sprache (N12, v25; live geprüft v29)
 - **Aktivieren** in `normen/projekt.toml`: `[qualitaet] sprachen = ["python", "shell"]`; optional `zusatz = [...]`
   (deptry, vulture, mypy, oxlint, biome-browser, bats, sqlfluff, alembic, jscpd, opengrep; prek läuft über die Vorlage
   `.pre-commit-config.yaml`, nicht als Zusatz), `migrationen = [...]` (Set sql)
@@ -115,6 +115,6 @@ ausführen). Deshalb zusätzlich: kein Auto-Modus, Teams nur im Projektordner, S
   PostToolUse/Stop, Vibe post_tool/post_agent), Pre-Commit und `normen.py merge` rufen `normen.py qualitaet` direkt auf.
 - **Ohne aktivierte Sprache** sind fix, check und der Schreibschutz für `[pfade].konfig` ein No-op; die Diff-Prüfung auf neue
   Unterdrückungen gilt immer. Bestehende Fehler im Projekt vor dem Aktivieren beheben, sonst blockiert der Stop-Hook.
-- **Seit v28** live geprüft für `python` und `shell` (diese dürfen aktiviert werden); `[qualitaet].ausschliessen` ersetzt für
+- **Seit v29** live geprüft für `python` und `shell` (diese dürfen aktiviert werden); `[qualitaet].ausschliessen` ersetzt für
   das Tor die Liste aus `[pruefen]` (z. B. `tests/` heraus). Beispiel für einen schlanken Einstieg: `ruff.toml`,
   `.shellcheckrc`, `.editorconfig` im Wurzelordner von claude-tools; Bestand vorher messen (`ruff check --statistics`).

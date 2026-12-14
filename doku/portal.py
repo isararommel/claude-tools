@@ -31,9 +31,27 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 # Mindestliste, die jede Projektliste ergänzt (nie ersetzt); deckt die Vorgabe aus vorlage/normen/projekt.toml ab.
-GRUND_GEHEIMNISSE = [".env", "*.env", ".env.*", "*.secret", "*.key", "*.pem", "*.ppk", "*.p12", "*.pfx",
-                     "id_rsa*", "id_ed25519*", "id_ecdsa*", "secrets.env", ".netrc", ".npmrc", ".pypirc",
-                     ".git-credentials", "credentials*.json", "*.tfstate*"]
+GRUND_GEHEIMNISSE = [
+    ".env",
+    "*.env",
+    ".env.*",
+    "*.secret",
+    "*.key",
+    "*.pem",
+    "*.ppk",
+    "*.p12",
+    "*.pfx",
+    "id_rsa*",
+    "id_ed25519*",
+    "id_ecdsa*",
+    "secrets.env",
+    ".netrc",
+    ".npmrc",
+    ".pypirc",
+    ".git-credentials",
+    "credentials*.json",
+    "*.tfstate*",
+]
 MIN_ZEICHEN = 16  # kürzere Zeilen (nach Normalisierung) sind als Leck-Beleg zu unspezifisch
 MIN_WERT = 8  # Werte aus Geheimnis-Dateien (nach `=`/`:`) ab dieser Länge
 BINAER_ERLAUBT = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".woff", ".woff2", ".ttf", ".otf", ".eot"}
@@ -90,8 +108,7 @@ def _git_lauf(repo: Path, *args: str, eingabe: bytes | None = None) -> subproces
     for k in ("GIT_CONFIG_GLOBAL", "GIT_CONFIG_NOSYSTEM"):  # Entkopplung durch den Aufrufer (Tests) beibehalten
         if k in os.environ:
             umgebung[k] = os.environ[k]
-    return subprocess.run(["git", "-C", str(repo), *args], input=eingabe, capture_output=True, env=umgebung,
-                          check=False)
+    return subprocess.run(["git", "-C", str(repo), *args], input=eingabe, capture_output=True, env=umgebung, check=False)
 
 
 def _git(repo: Path, *args: str, eingabe: bytes | None = None, ok: tuple[int, ...] = (0,)) -> bytes:
@@ -118,7 +135,7 @@ def _sperreintrag(roh: str, quelle: str) -> str:
         e = e[2:]
     if not e or e in {".", "/"}:
         raise KonfigFehler(f"{quelle}: leerer Sperreintrag {roh!r}")
-    if e.startswith("/") or e.startswith("~") or ".." in e.split("/"):
+    if e.startswith(("/", "~")) or ".." in e.split("/"):
         raise KonfigFehler(f"{quelle}: Sperreintrag muss relativ und ohne '..' sein: {roh!r}")
     if GLOB_ZEICHEN & set(e):
         raise KonfigFehler(f"{quelle}: Sperreinträge sind Präfixe, keine Globs: {roh!r}")
@@ -244,7 +261,7 @@ def _blobs(repo: Path, ids: list[str]) -> dict[str, bytes]:
         if len(teile) != 3 or teile[1] != b"blob":
             raise KonfigFehler(f"Blob {blob} nicht lesbar")
         groesse = int(teile[2])
-        inhalt[blob] = roh[ende + 1:ende + 1 + groesse]
+        inhalt[blob] = roh[ende + 1 : ende + 1 + groesse]
         pos = ende + 1 + groesse + 1
     return inhalt
 
@@ -282,7 +299,8 @@ def export(repo: Path, ziel: Path, ausfuehrlich: bool = False) -> str:
     print(f"export {repo.name} @ {sha[:12]}: {len(behalten)} Dateien nach {ziel}, {len(weg)} weggelassen")
     gruende: dict[str, int] = {}
     for e in weg:
-        gruende[e.grund] = gruende.get(e.grund, 0) + 1
+        if e.grund:  # weg enthält nur Einträge mit Grund (Filter oben); verengt den Typ für ty
+            gruende[e.grund] = gruende.get(e.grund, 0) + 1
     print("  " + ", ".join(f"{g}: {n}" for g, n in sorted(gruende.items())))
     if ausfuehrlich:  # Pfade nennen die Namen gesperrter Ordner – nur auf Wunsch, nicht in Bau-Protokolle
         for e in weg:
@@ -313,8 +331,7 @@ def kanon(text: str, tags: bool = True) -> str:
 def site_varianten(text: str) -> set[str]:
     """Kanonische Formen einer Site-Datei: echte Tags zuerst entfernen (`&lt;…&gt;` bleibt Text), oder erst JSON
     dekodieren (Tags im Suchindex als \\u003c…), oder ohne Tag-Entfernung."""
-    zuerst_tags = "".join(z for z in _norm(html.unescape(html.unescape(_json_frei(_TAG.sub("", text)))))
-                          if z.isalnum())
+    zuerst_tags = "".join(z for z in _norm(html.unescape(html.unescape(_json_frei(_TAG.sub("", text))))) if z.isalnum())
     return {zuerst_tags, kanon(text), kanon(text, tags=False)}
 
 
@@ -344,7 +361,7 @@ class Verboten:
     def suche(self, text: str) -> list[str]:
         funde = []
         for i in range(len(text) - MIN_ZEICHEN + 1):
-            kandidaten = self.index.get(text[i:i + MIN_ZEICHEN])
+            kandidaten = self.index.get(text[i : i + MIN_ZEICHEN])
             if kandidaten:
                 funde += [q for k, q in kandidaten if text.startswith(k, i)]
         return sorted(set(funde))
@@ -418,7 +435,7 @@ def _pfad_fund(rel: str, eintraege_: list[str]) -> str | None:
         muster = e.rstrip("/").split("/")
         letztes = {muster[-1], muster[-1].rsplit(".", 1)[0]} - {""}
         for i in range(len(teile) - len(muster) + 1):
-            stueck = teile[i:i + len(muster)]
+            stueck = teile[i : i + len(muster)]
             kandidat = {stueck[-1], stueck[-1].rsplit(".", 1)[0]}
             if stueck[:-1] == muster[:-1] and letztes & kandidat:
                 return e
@@ -433,14 +450,14 @@ def _pfad_fund_verankert(rest: str, eintraege_: list[str]) -> str | None:
         stamm = e.rstrip("/")
         kopf, _, letztes = stamm.rpartition("/")
         ohne = (kopf + "/" if kopf else "") + letztes.rsplit(".", 1)[0] if "." in letztes else stamm
-        if rest.startswith(e) or any(rest == x or rest.startswith(x + "/") or rest.startswith(x + ".")
-                                     for x in {stamm, ohne} - {""}):
+        if rest.startswith(e) or any(rest == x or rest.startswith((x + "/", x + ".")) for x in {stamm, ohne} - {""}):
             return e
     return None
 
 
-def pruefen(site: Path, quellen: list[Quelle], verboten_texte: list[str], ausfuehrlich: bool = False,
-            quellpfade: bool = True) -> int:
+def pruefen(
+    site: Path, quellen: list[Quelle], verboten_texte: list[str], ausfuehrlich: bool = False, quellpfade: bool = True
+) -> int:
     """Prüft die gebaute Site; gibt nur Fundstellen aus (mit `quellpfade=False` ohne Sperreinträge und Pfade der
     Quelldateien, nur Repository und Grund – für Bau-Protokolle).
 
@@ -547,14 +564,22 @@ def main(argv: list[str] | None = None) -> int:
     ex.add_argument("ziel", type=Path)
     pr = sub.add_parser("pruefen", help="gebaute Site auf Lecks prüfen")
     pr.add_argument("site", type=Path)
-    pr.add_argument("--repo", type=Path, action="append", default=[],
-                    help="Repository; seine Pfadregeln gelten für die ganze Site")
-    pr.add_argument("--projekt", nargs=3, action="append", default=[], metavar=("UNTERORDNER", "REPO", "SHA"),
-                    help="Repository mit eigenem Site-Unterordner und der HEAD-SHA aus dem Export")
+    pr.add_argument(
+        "--repo", type=Path, action="append", default=[], help="Repository; seine Pfadregeln gelten für die ganze Site"
+    )
+    pr.add_argument(
+        "--projekt",
+        nargs=3,
+        action="append",
+        default=[],
+        metavar=("UNTERORDNER", "REPO", "SHA"),
+        help="Repository mit eigenem Site-Unterordner und der HEAD-SHA aus dem Export",
+    )
     pr.add_argument("--verboten", action="append", default=[])
     for p in (ex, pr):
-        p.add_argument("--ausfuehrlich", action="store_true",
-                       help="ausgeschlossene Pfade einzeln nennen (nennt Namen gesperrter Ordner)")
+        p.add_argument(
+            "--ausfuehrlich", action="store_true", help="ausgeschlossene Pfade einzeln nennen (nennt Namen gesperrter Ordner)"
+        )
     a = ap.parse_args(argv)
     try:
         if a.befehl == "export":

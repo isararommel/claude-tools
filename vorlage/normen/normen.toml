@@ -12,7 +12,7 @@
 # Ausnahme im Code: Kommentar „normen-ausnahme: <ID> – Begründung“ in derselben Zeile oder der Zeile davor.
 
 [meta]
-version = 28
+version = 29
 stand = "2026-12-13"
 grundlage = [
   "Reel @ayoships (Polling, Fallbacks/v2-Code), Bildschirmaufnahme 14.11.2026",
@@ -22,7 +22,7 @@ grundlage = [
   "v6 (16.11.2026): Fable als Advisor/Supervisor über Opus (S07), Code Mode für Orchestrierung (S06)",
   "v7 (16.11.2026): Guardrail-Ausbau – Liveness-Selbsttest (Köder), weitere Pakete laut docs/plaene/guardrails-v7-entwurf.md",
   "v25 (09.12.2026): Qualitätstor je Sprache (N12) nach Recherche 07.12.2026 zu Leitplanken für Code-Agenten",
-  "v28 (13.12.2026): Qualitätstor live geprüft (Claude, Vibe), in claude-tools aktiviert (Paket CQ2)",
+  "v29 (14.12.2026): Qualitätstor live geprüft (Claude, Vibe), in claude-tools aktiviert (Paket CQ2)",
 ]
 rollen_kette = "Fable (Advisor) prüft → Claude (Hauptsitzung) entscheidet, mergt → Teams/Explore arbeiten zu → {inhaberin} setzt Ziele"
 ausnahme_marker = "normen-ausnahme:"

@@ -281,7 +281,7 @@ Die Gutachter-Büros (Quelle `qs/` in `claude-tools`) sind ein **Angebot wie ein
 
 **Qualitätstor (N12, v25):** Prüfwerkzeuge je Sprache (Sets in `normen/qualitaet/sets.toml`, aktiviert in
 `normen/projekt.toml` `[qualitaet].sprachen`) laufen über einen Einstiegspunkt `normen.py qualitaet fix|check`
-(`make fix FILE=…` / `make check` mit `include normen/qualitaet/qualitaet.mk`). Seit v28 mit echten Werkzeugen für
+(`make fix FILE=…` / `make check` mit `include normen/qualitaet/qualitaet.mk`). Seit v29 mit echten Werkzeugen für
 `python` und `shell` live geprüft (Claude und Vibe) – diese Sets dürfen aktiviert werden; die übrigen sind ungeprüft.
 Dateien in eingebetteten Arbeitsbäumen anderer Sitzungen (laut `git worktree list`) formatiert das Tor nicht; der
 Schreibschutz gilt dort weiter. Für Sitzungen mit Wurzel im Hauptordner greifen Edit- und Stop-Hook in ihrem Worktree
