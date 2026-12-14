@@ -4,6 +4,8 @@ Ablage: `docs/reviews/<JJJJ-MM-TT>-<branch>.md`. Claude schreibt den Bericht aus
 (Rohausgaben bleiben im Lauf-Ordner), prüft jeden Befund selbst und committet den Bericht auf dem Branch. Im PR nur ein Verweis.
 In öffentlichen Repositories ohne private Bezüge (Namen, Server, private Pfade).
 
+Freigabestufe: <N (Quelle) aus `normen.py stufe`>
+
 ## Gegenstand
 <`git diff <basis>...<commit>`; welche Dateien; was nicht doppelt geprüft wurde (z. B. eingespielte Kopien, per `cmp` belegt);
 Gruppen mit Thema und Größe>

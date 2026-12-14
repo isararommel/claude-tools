@@ -31,6 +31,15 @@ forschungsdaten = []
 fragen = []
 nein = []
 
+# Freigabestufe der Rolle claude (v28, Tabelle [freigabestufen.N] in rollen.toml): 0 Aufsicht, 1 Begleitet, 2 Standard
+# (= Verhalten bis v27, gilt ohne Abschnitt), 3 Selbstständig im Projekt (Pakete, Löschen im Projekt), 4 Freier Rahmen
+# (zusätzlich git-verwerfen auf dem Branch, Schreiben in aussen, MCP aus mcp). Wirksam ist das Kleinere aus Arbeitsbaum
+# und main; erhöhen nur {inhaberin} (Hook und Merge-Tor sperren Agenten). Paketstufe je Branch: `normen.py stufe`.
+# [freigabe]
+# stufe = 2
+# aussen = ["~/Projekte/mein-projekt-daten/*"]   # nur Stufe 4: absolute Pfade außerhalb, nie ~, ~/.ssh, Einstellungen
+# mcp = ["mcp__*__container_restart"]           # nur Stufe 4: MCP-Werkzeuge aus [mcp].fragen ohne Rückfrage
+
 [werkzeuge]
 # Vertraute Werkzeuge außerhalb des Projekts (S06, nur Rolle claude): Ein direkter Aufruf (Pfad, Variable oder Name aus $PATH)
 # mit einem der Unterbefehle (erstes Wort) wird als Befehl erlaubt statt per AST geprüft; jeder andere Unterbefehl → nein.

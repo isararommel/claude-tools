@@ -78,6 +78,30 @@ Jede Hook-Entscheidung `fragen`/`nein` landet geschwärzt in `~/.config/claude-t
 privat). Auswerten in claude-tools: `python3 normen/normen.py protokoll` (danach `--gelesen`); der SessionStart-Hook meldet
 mit `protokoll --faellig`, wenn eine Auswertung ansteht. Einzelheiten: CHANGELOG v18.
 
+## Freigabestufen (v28)
+
+Wie viel Claude ohne Rückfrage darf, regelt eine Stufe von 0 bis 4 (nur Rolle `claude`; Teams bleiben unverändert).
+Tabelle: `rollen.toml [freigabestufen.N]`.
+
+| Stufe | Name | gegenüber Stufe 2 |
+|---|---|---|
+| 0 | Aufsicht | fragt bei Schreiben, Bash-Befehlen, die nicht nur lesen, Tests, Commit, Push, Merge, Rückmeldung, jedem `rm` |
+| 1 | Begleitet | fragt bei Teständerungen und jedem `rm` |
+| 2 | Standard | Verhalten bis v27 (gilt ohne `[freigabe]`) |
+| 3 | Selbstständig im Projekt | Pakete und Löschen im Projekt (außer Sperr-, Schutz-, Testpfaden) ohne Rückfrage |
+| 4 | Freier Rahmen | dazu `git reset --hard`/`clean`/`branch -D` auf dem Branch, Schreiben in `[freigabe].aussen`, MCP aus `[freigabe].mcp` |
+
+- **Grundstufe:** `normen/projekt.toml [freigabe].stufe`; wirksam ist das Kleinere aus Arbeitsbaum und `origin/main`.
+- **Paketstufe:** `python3 normen/normen.py stufe --setzen N [--branch B]` (nur die Inhaberin, der Hook sperrt Agenten),
+  liegt lokal in `$(git rev-parse --git-common-dir)/normen-freigabe.toml`, gilt für alle Worktrees und endet mit
+  `normen.py merge`. `stufe --senken N` darf jede Sitzung, `stufe` zeigt Stufe, Quelle und Einträge.
+- **Harte Grenzen in jeder Stufe:** Geheimnisse, Einstellungen unter `~/`, Auto-Modus, Hooks umgehen, main direkt,
+  Sperrpfade, Freigabe setzen. Eine Stufentabelle, die eine davon setzt, oder ein ungültiger Wert sperrt den Hook.
+- **Erhöhungssperre:** Edit/Write, die `[freigabe]` erhöht, und jedes Bash-Schreiben auf `normen/projekt.toml` → nein;
+  `pruefen --diff` meldet ein erhöhtes `[freigabe]` als Fehler, `normen.py merge` hält an.
+- **Sichtbar:** Weicht die Stufe von 2 ab, nennt der SessionStart-Hook sie (`Freigabestufe N (Name; Quelle)`); das
+  Protokoll führt `freigabestufe` je Eintrag und zählt die eigenen Rückfragen von Claude Code (PermissionRequest).
+
 ## Was technisch erzwungen wird – und was nicht
 | Norm | Claude Code | Mistral Vibe | Antigravity (agy) | danach |
 |---|---|---|---|---|

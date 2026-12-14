@@ -2,11 +2,11 @@
 [quelle]
 name = "claude-tools"
 version = 28
-commit = "1587199"
+commit = "3de32bd"
 eingespielt_am = "2026-12-14"
 
 [dateien]
-"normen/normen.toml" = "6b3b42f361fa97939c8eebd2de7ef9d48f711fd9c6d483d81037444308962d84"
+"normen/normen.toml" = "2e7158d31fff9bf9b4dee4dd9f6801293bfacc6febd34abd6bb62190fcfc6fd4"
 "normen/rollen.toml" = "3e984b5d100abfde1b7d97a42bb5d71d78606c63a3b03552f13d7369a4b46d44"
 "normen/normen.py" = "9f01c8bb840ee9e42993f2a2a1d5a6f64d6a5f365477079eaeafba4aa847a438"
 "normen/qualitaet/sets.toml" = "1b1ea66937b3b18ab52ad1a5fd0ef2d6ace0daf2ddc64b168d688cfc0a463a99"

@@ -4,6 +4,46 @@ Alle wesentlichen Änderungen an `claude-tools` (Agenten-Normen, Multi-KI-Ablauf
 
 ---
 
+## v28 – Freigabe-Stufenmodell (Paket SM) – 2026-12-14
+
+**Aktualisieren nötig:** `python3 normen/normen.py aktualisieren` – ohne Rückfrage, danach selbst über `normen.py merge`
+mergen. Ohne `[freigabe]` in `normen/projekt.toml` gilt Stufe 2 = Verhalten bis v27; Projekte müssen nichts tun.
+
+Wunsch der Inhaberin: ein Stufenmodell, das je Projekt und je Paket gewählt wird, damit Agenten in einem klaren Rahmen
+ohne Rückfragen arbeiten. Plan: `docs/plaene/stufenmodell-plan.md` (Advisor vorher, OK der Inhaberin für alle vier
+Vorschläge).
+
+- **Stufen 0–4** (nur Rolle `claude`, Tabelle `rollen.toml [freigabestufen.N]`): 0 Aufsicht, 1 Begleitet, 2 Standard,
+  3 Selbstständig im Projekt, 4 Freier Rahmen. Übersicht: `agenten-normen/LIES-MICH.md`, Abschnitt „Freigabestufen“.
+- **Neue Fähigkeiten:** `merge` (`normen.py merge`, für Claude ab Stufe 1 „ja“), `git-verwerfen` (reset --hard,
+  clean -f, checkout --, restore, branch -D; aus dem N01-Muster herausgelöst, auf main weiter wie `loeschen`),
+  `loeschen-projekt`, `bash-schreiben` (nur Stufe 0 setzt es), `freigabe-setzen` (nur die Inhaberin).
+- **Wirksame Stufe:** min(Arbeitsbaum, `origin/main`) als Grundstufe; Paketstufe der Inhaberin je Branch in
+  `<git-common-dir>/normen-freigabe.toml` ersetzt sie, ein Eintrag der Sitzung kann nur senken. `normen.py stufe`
+  zeigt, senkt, setzt und entfernt; `normen.py merge` entfernt den Eintrag des gemergten Branches.
+- **Harte Grenzen in jeder Stufe:** geheimnisse-lesen, auto-modus, hooks-umgehen, einstellungen, einstellungen-lesen,
+  sperrpfade-lesen, main, freigabe-setzen. Ungültige Werte, eine Stufentabelle mit harter Fähigkeit oder ein
+  `aussen`-Eintrag auf `~`, `~/.ssh`, Einstellungs- oder `lesbar_extern`-Pfade sperren den Hook (fail-closed).
+- **Erhöhungssperre in zwei Linien:** Hook (Edit/Write mit erhöhtem `[freigabe]`, Bash-Schreiben auf
+  `normen/projekt.toml`, jeder Zugriff auf `normen-freigabe.toml` → nein) und Merge-Tor (`pruefen --diff` meldet ein
+  erhöhtes `[freigabe]` als Fehler).
+- **Sichtbar und messbar:** Zeile `Freigabestufe N (Name; Quelle)` beim Sitzungsstart, wenn die Stufe von 2 abweicht
+  (Stufe 2 bleibt still, wie der bestehende Test es verlangt). Protokollfeld `freigabestufe`; neuer Hook
+  `PermissionRequest` → `normen.py hook-frage` zählt die eigenen Rückfragen von Claude Code (`claude-code-fragt`);
+  `normen.py protokoll` zählt fragen/nein/Claude-Code-fragt je Stufe und `permission_mode`. S05 verlangt, die Stufe im
+  Bericht zu nennen, wenn sie von 2 abweicht; Review-Bericht hat die Zeile `Freigabestufe:`.
+- **Rollentabelle in AGENTS.md** bleibt unabhängig von der Stufe (sonst wäre sie auf jedem Paket-Branch „veraltet“).
+- **Messung (S04, Doku Claude Code):** Hook-`deny` geht jeder allow-Regel vor, Hook-`ask` führt auch im Auto-Modus zur
+  Rückfrage. In einem Worktree gilt `.claude/settings.local.json` des Haupt-Checkouts – allow-Regeln je Branch sind
+  damit nicht möglich. **Das geplante „Gaspedal“ (allow-Regeln je Stufe) entfällt**; die Stufe wirkt nur über den Hook
+  (Bremse lösen bzw. anziehen). Höhere Stufen sparen Rückfragen des Normen-Hooks, nicht die eigenen von Claude Code.
+- **Grenze:** Ein Projektskript kann `normen-freigabe.toml` beschreiben; `normen.py stufe` und die Startzeile zeigen
+  Quelle und Datum jedes Eintrags. Einen manipulationssicheren Schutz gibt es auf demselben Rechner nicht.
+- Tests: `tests/test_freigabestufen.py` (82 Prüfungen: Tabelle je Stufe, harte Grenzen, Konfigurationsfehler,
+  Erhöhungssperre, wirksame Stufe, Gleichheit mit Stufe 2, Merge-Tor, Merge-Aufräumen, Protokoll, Teams unverändert).
+
+---
+
 ## v27 – Normen ohne Rückfrage einspielen (Paket EF) – 2026-12-13
 
 **Aktualisieren nötig:** `python3 normen/normen.py aktualisieren` und `multi-ki/einrichten.sh` (legt
