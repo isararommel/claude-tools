@@ -17,8 +17,8 @@ import json
 import os
 import re
 import shlex
-import signal
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -32,9 +32,21 @@ portal = importlib.import_module("portal")
 GENERATOR = "zensical"
 GENERATOR_ZEIT = 1800  # Sekunden; ein hängender Generator soll den Bau nicht ewig blockieren
 # Feste Liste: keine Erweiterung, die Dateien am Export vorbei liest (snippets, include, macros fehlen absichtlich).
-MARKDOWN_ERWEITERUNGEN = ["abbr", "admonition", "attr_list", "def_list", "footnotes", "md_in_html", "tables", "toc",
-                          "pymdownx.details", "pymdownx.superfences", "pymdownx.highlight", "pymdownx.inlinehilite",
-                          "pymdownx.tabbed"]
+MARKDOWN_ERWEITERUNGEN = [
+    "abbr",
+    "admonition",
+    "attr_list",
+    "def_list",
+    "footnotes",
+    "md_in_html",
+    "tables",
+    "toc",
+    "pymdownx.details",
+    "pymdownx.superfences",
+    "pymdownx.highlight",
+    "pymdownx.inlinehilite",
+    "pymdownx.tabbed",
+]
 PORTAL_SCHLUESSEL = {"titel"}
 PROJEKT_SCHLUESSEL = {"name", "repo", "python"}
 
@@ -86,7 +98,8 @@ def _projektliste_laden(pfad: Path) -> tuple[str, list[Projekt]]:
             raise portal.KonfigFehler(f"{pfad}: [[projekt]] Nr. {nr} ist keine Tabelle")
         if set(eintrag) - PROJEKT_SCHLUESSEL:
             raise portal.KonfigFehler(
-                f"{pfad}: Projekt Nr. {nr}: unbekannter Schlüssel {sorted(set(eintrag) - PROJEKT_SCHLUESSEL)[0]}")
+                f"{pfad}: Projekt Nr. {nr}: unbekannter Schlüssel {sorted(set(eintrag) - PROJEKT_SCHLUESSEL)[0]}"
+            )
         name = eintrag.get("name")
         if not isinstance(name, str) or not name or "/" in name or "\\" in name or name.startswith("."):
             raise portal.KonfigFehler(f"{pfad}: Projekt Nr. {nr}: name {name!r} ist kein einzelner Ordnername")
@@ -116,16 +129,16 @@ def _module_bestimmen(arbeit: Path, projekte: list[Projekt]) -> list[str]:
         wurzel = arbeit / "export" / p.name
         for eintrag in p.python:
             if not eintrag or eintrag.startswith(("/", "~")) or ".." in Path(eintrag).parts:
-                raise portal.KonfigFehler(
-                    f"Projekt {p.name}: python-Eintrag {eintrag!r} muss relativ und ohne '..' sein")
+                raise portal.KonfigFehler(f"Projekt {p.name}: python-Eintrag {eintrag!r} muss relativ und ohne '..' sein")
             pfad = wurzel / eintrag
             if eintrag.endswith(".py") and pfad.is_file():
                 modul = pfad.stem
             elif pfad.is_dir() and (pfad / "__init__.py").is_file():
                 modul = pfad.name
             else:
-                raise portal.KonfigFehler(f"Projekt {p.name}: python-Eintrag {eintrag!r} fehlt im Export oder ist "
-                                          "weder .py-Datei noch Paket")
+                raise portal.KonfigFehler(
+                    f"Projekt {p.name}: python-Eintrag {eintrag!r} fehlt im Export oder ist weder .py-Datei noch Paket"
+                )
             if modul in gesehen:
                 raise portal.KonfigFehler(f"Modulname {modul} doppelt (Projekt {gesehen[modul]} und {p.name})")
             gesehen[modul] = p.name
@@ -182,9 +195,21 @@ def _konfig_schreiben(arbeit: Path, titel: str, suchpfade: list[str]) -> None:
         "markdown_extensions": MARKDOWN_ERWEITERUNGEN,
         "plugins": [
             {"search": {}},
-            {"mkdocstrings": {"handlers": {"python": {"paths": suchpfade, "options": {
-                "show_source": False, "allow_inspection": False, "force_inspection": False,
-                "show_submodules": True}}}}},
+            {
+                "mkdocstrings": {
+                    "handlers": {
+                        "python": {
+                            "paths": suchpfade,
+                            "options": {
+                                "show_source": False,
+                                "allow_inspection": False,
+                                "force_inspection": False,
+                                "show_submodules": True,
+                            },
+                        }
+                    }
+                }
+            },
         ],
     }
     (arbeit / "mkdocs.yml").write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
@@ -199,8 +224,7 @@ def _generator_aufrufen(arbeit: Path, befehl: list[str], ausfuehrlich: bool) -> 
     # Ohne --strict: Warnungen (z. B. Links in Vorlagen) sollen den Bau nicht verhindern; die Leck-Schranke ist pruefen
     aufruf = [*befehl, "build", "--config-file", str(arbeit / "mkdocs.yml")]
     try:
-        fertig = subprocess.run(aufruf, cwd=arbeit, env=umgebung, capture_output=True, check=False,
-                                timeout=GENERATOR_ZEIT)
+        fertig = subprocess.run(aufruf, cwd=arbeit, env=umgebung, capture_output=True, check=False, timeout=GENERATOR_ZEIT)
     except subprocess.TimeoutExpired:
         raise GeneratorFehler(f"Generator nach {GENERATOR_ZEIT} s abgebrochen") from None
     except OSError as fehler:
@@ -209,8 +233,10 @@ def _generator_aufrufen(arbeit: Path, befehl: list[str], ausfuehrlich: bool) -> 
     warnungen = [z.strip() for z in ausgabe.splitlines() if z.lstrip().casefold().startswith("warning")]
     details = "".join(f"\n  {z}" for z in ausgabe.strip().splitlines()) if ausfuehrlich else ""
     if fertig.returncode != 0:
-        raise GeneratorFehler(f"Generator endete mit Exit {fertig.returncode}, {len(warnungen)} Warnungen"
-                              + (details or " (Ausgabe mit --ausfuehrlich)"))
+        raise GeneratorFehler(
+            f"Generator endete mit Exit {fertig.returncode}, {len(warnungen)} Warnungen"
+            + (details or " (Ausgabe mit --ausfuehrlich)")
+        )
     print(f"Generator: {len(warnungen)} Warnungen" + details)
 
 
@@ -270,11 +296,17 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0], allow_abbrev=False)
     ap.add_argument("projektliste", type=Path)
     ap.add_argument("ziel", type=Path)
-    ap.add_argument("--generator", default=GENERATOR, metavar="BEFEHL",
-                    help="Befehlszeile des Generators (Vorgabe: %(default)s), zerlegt mit shlex.split")
-    ap.add_argument("--ausfuehrlich", action="store_true",
-                    help="Generator-Ausgabe und Quellpfade der Funde zeigen (nennt gesperrte Pfade – nicht für "
-                         "Bau-Protokolle)")
+    ap.add_argument(
+        "--generator",
+        default=GENERATOR,
+        metavar="BEFEHL",
+        help="Befehlszeile des Generators (Vorgabe: %(default)s), zerlegt mit shlex.split",
+    )
+    ap.add_argument(
+        "--ausfuehrlich",
+        action="store_true",
+        help="Generator-Ausgabe und Quellpfade der Funde zeigen (nennt gesperrte Pfade – nicht für Bau-Protokolle)",
+    )
     a = ap.parse_args(argv)
     # SIGTERM wie Strg-C behandeln, damit die finally-Blöcke Arbeitsordner und halbe Ziele wegräumen
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))

@@ -106,10 +106,11 @@ Inhalt: N12-QUALITAETSTOR, Sets in `vorlage/normen/qualitaet/`, `normen.py quali
 Schreibschutz `konfig-aendern`, N05-Liste neuer Abhängigkeiten, S11 8500 Byte. Nach dem Merge: Hauptordner auf main,
 Sitzungen ankündigen. **Offen für die Inhaberin:** globale `~/.claude/CLAUDE.md` nennt noch 8000 Byte (S11 jetzt 8500).
 
-### CQ2. Qualitätstor in claude-tools aktivieren *(Folgepaket, Entscheidung 5)* — Modell: Opus (Plan), Sonnet (Bestandsaufnahme)
-Ruff/ShellCheck/shfmt nach Freigabe installieren (`qualitaet werkzeuge`), Bestand messen (`normen.py` ≈ 4400 Zeilen),
-Befunde beheben oder begründen, dann `[qualitaet] sprachen = ["python", "shell"]`. Live prüfen: Claude-Edit nach
-umformatierendem PostToolUse-Hook, Vibe `post_tool`/`post_agent` im echten Lauf.
+### CQ2. Qualitätstor in claude-tools aktiv – **Normen v29** *(Branch `paket-cq2`; Review `docs/reviews/2026-12-13-paket-cq2.md`)* — Modell: Opus
+Werkzeuge installiert (Ruff, ty, ShellCheck, shfmt; Freigaben der Inhaberin 12.12.), Strenge „schlank“, live geprüft (Claude, Vibe).
+**Nachzug (Sonnet):** nach Merge von PR #62 `buero-ansicht/` aus `[qualitaet].ausschliessen` nehmen, `ruff format` + 5 ty-Befunde.
+**Offen:** Biome bei ignorierten Dateien (nicht freigegeben); Claude meldet bei PreToolUse ohne Ausgabe „no usable answer“, ein SessionStart-Hook endet mit Exit 7 (Ursache offen); Edit-/Stop-Hook greifen für Sitzungen mit Wurzel im Hauptordner nicht in deren Worktree (nur Pre-Commit/Merge-Tor).
+**Rückmeldung (Projekt 4):** `multi-ki/einrichten.sh` bricht beim Ersetzen des CLAUDE-Abschnitts mit Exit 2 ab, wenn dort ein Glob (`*.sql` aus `forschungsdaten`) steht.
 
 ### A2. agy-Freigaben: Nacharbeiten — Modell: Opus (Freigaben, Sicherheit)
 

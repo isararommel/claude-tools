@@ -10,23 +10,44 @@
 # --benutzer-agents: kopiert mistral-team.md, gemini-analyst.md und Explore.md nach ~/.claude/agents/ – nur wenn dort noch keine liegen.
 set -euo pipefail
 QUELLE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-V="$(cd "$QUELLE/../vorlage" && pwd)"  # v24: eine Quelle für den Projektbaum
-ZIEL=""; TEST=""; SPERREN=(); BENUTZER=0
+V="$(cd "$QUELLE/../vorlage" && pwd)" # v24: eine Quelle für den Projektbaum
+ZIEL=""
+TEST=""
+SPERREN=()
+BENUTZER=0
 while [ $# -gt 0 ]; do case "$1" in
-  --test) TEST="${2:?}"; shift 2 ;;
-  --sperre) SPERREN+=("${2:?}"); shift 2 ;;
-  --benutzer-agents) BENUTZER=1; shift ;;
-  -*) echo "Unbekannte Option: $1" >&2; exit 64 ;;
-  *) ZIEL="$1"; shift ;;
+  --test)
+    TEST="${2:?}"; shift 2
+    ;;
+  --sperre)
+    SPERREN+=("${2:?}"); shift 2
+    ;;
+  --benutzer-agents)
+    BENUTZER=1; shift
+    ;;
+  -*)
+    echo "Unbekannte Option: $1" >&2; exit 64
+    ;;
+  *)
+    ZIEL="$1"; shift
+    ;;
 esac; done
-[ -n "$ZIEL" ] && [ -n "$TEST" ] || { echo "Aufruf: bash einrichten.sh <ziel> --test \"<testbefehl>\" [--sperre pfad]… [--benutzer-agents]" >&2; exit 64; }
-ZIEL="$(cd "$ZIEL" && pwd)"; HEUTE="$(date +%F)"
+[ -n "$ZIEL" ] && [ -n "$TEST" ] || {
+  echo "Aufruf: bash einrichten.sh <ziel> --test \"<testbefehl>\" [--sperre pfad]… [--benutzer-agents]" >&2; exit 64
+}
+ZIEL="$(cd "$ZIEL" && pwd)"
+HEUTE="$(date +%F)"
 [ -d "$ZIEL/.git" ] || echo "Hinweis: $ZIEL ist kein Git-Repository."
-SP_MD=""; SP_ROH=""
-for s in "${SPERREN[@]+"${SPERREN[@]}"}"; do SP_MD="$SP_MD  - \`$s\`"$'\n'; SP_ROH="$SP_ROH$s"$'\n'; done
+SP_MD=""
+SP_ROH=""
+for s in "${SPERREN[@]+"${SPERREN[@]}"}"; do
+  SP_MD="$SP_MD  - \`$s\`"$'\n'
+  SP_ROH="$SP_ROH$s"$'\n'
+done
 [ -n "$SP_MD" ] || SP_MD="  - (keine projektspezifischen Sperren)"$'\n'
-TMP="$(mktemp -d)"; trap 'rm -rf "${TMP:?}"' EXIT
-fuelle() {  # Platzhalter ersetzen: $1 Quelle, $2 Ziel
+TMP="$(mktemp -d)"
+trap 'rm -rf "${TMP:?}"' EXIT
+fuelle() { # Platzhalter ersetzen: $1 Quelle, $2 Ziel
   python3 - "$1" "$2" "$TEST" "$SP_MD" "$SP_ROH" <<'PY'
 import sys
 q, z, test, md, roh = sys.argv[1:6]
@@ -35,29 +56,45 @@ s = s.replace("@@TESTBEFEHL@@", test).replace("@@SPERRLISTE@@\n", md).replace("@
 open(z, "w", encoding="utf-8").write(s)
 PY
 }
-lege() {  # $1 fertige Datei, $2 relativer Zielpfad
-  local z="$ZIEL/$2"; mkdir -p "$(dirname "$z")"
-  if [ ! -e "$z" ]; then cp "$1" "$z"; echo "  neu        $2"
-  elif cmp -s "$1" "$z"; then echo "  gleich     $2"
-  else cp "$1" "$z.vorlage"; echo "  vorhanden  $2  → neue Fassung als $2.vorlage daneben (bitte zusammenführen)"; fi
+lege() { # $1 fertige Datei, $2 relativer Zielpfad
+  local z="$ZIEL/$2"
+  mkdir -p "$(dirname "$z")"
+  if [ ! -e "$z" ]; then
+    cp "$1" "$z"
+    echo "  neu        $2"
+  elif cmp -s "$1" "$z"; then
+    echo "  gleich     $2"
+  else
+    cp "$1" "$z.vorlage"
+    echo "  vorhanden  $2  → neue Fassung als $2.vorlage daneben (bitte zusammenführen)"
+  fi
 }
 echo "Multi-KI-Ablauf → $ZIEL (Testbefehl: $TEST)"
 lege "$V/docs/multi-ki-ablauf.md" docs/multi-ki-ablauf.md
 fuelle "$V/AGENTS.md" "$TMP/AGENTS.md"
 # AGENTS.md teilen sich Normen-Block (agenten-normen) und diese Regeln: fehlen sie, anhängen statt .vorlage daneben.
 UEBERSCHRIFT="$(head -n 1 "$TMP/AGENTS.md")"
-if [ ! -e "$ZIEL/AGENTS.md" ]; then lege "$TMP/AGENTS.md" AGENTS.md
-elif grep -qxF "$UEBERSCHRIFT" "$ZIEL/AGENTS.md"; then echo "  gleich     AGENTS.md (Regeln schon vorhanden – bei Änderungen von Hand anpassen)"
-else { echo; cat "$TMP/AGENTS.md"; } >> "$ZIEL/AGENTS.md"; echo "  ergänzt    AGENTS.md (Regeln für externe Agenten)"
+if [ ! -e "$ZIEL/AGENTS.md" ]; then
+  lege "$TMP/AGENTS.md" AGENTS.md
+elif grep -qxF "$UEBERSCHRIFT" "$ZIEL/AGENTS.md"; then
+  echo "  gleich     AGENTS.md (Regeln schon vorhanden – bei Änderungen von Hand anpassen)"
+else
+  {
+    echo
+    cat "$TMP/AGENTS.md"
+  } >>"$ZIEL/AGENTS.md"
+  echo "  ergänzt    AGENTS.md (Regeln für externe Agenten)"
 fi
-fuelle "$V/.geminiignore" "$TMP/.geminiignore";   lege "$TMP/.geminiignore" .geminiignore
+fuelle "$V/.geminiignore" "$TMP/.geminiignore"
+lege "$TMP/.geminiignore" .geminiignore
 lege "$V/docs/uebergabe-vorlage.md" docs/uebergabe-vorlage.md
 lege "$V/docs/recherche-auftrag.md" docs/recherche-auftrag.md
 lege "$V/docs/recherche-bericht.md" docs/recherche-bericht.md
 lege "$V/docs/review-auftrag.md" docs/review-auftrag.md
 lege "$V/docs/review-bericht.md" docs/review-bericht.md
 lege "$V/docs/rueckmeldung-vorlage.md" docs/rueckmeldung-vorlage.md
-S="$ZIEL/.claude/settings.json"; mkdir -p "$ZIEL/.claude"
+S="$ZIEL/.claude/settings.json"
+mkdir -p "$ZIEL/.claude"
 # Die Vorlage teilen sich beide Einrichtungen: hier nur permissions.allow/deny, Hooks ergänzt agenten-normen/einrichten.sh.
 if [ ! -e "$S" ]; then
   python3 - "$S" "$V/.claude/settings.json" <<'PY'
@@ -81,7 +118,8 @@ json.dump(a, open(z, "w"), indent=2, ensure_ascii=False); open(z, "a").write("\n
 PY
   echo "  ergänzt    .claude/settings.json (Sicherung settings.json.bak-$HEUTE)"
 fi
-C="$ZIEL/CLAUDE.md"; MARKE='<!-- multi-ki-abschnitt -->'
+C="$ZIEL/CLAUDE.md"
+MARKE='<!-- multi-ki-abschnitt -->'
 # Einmalige Umstellung der früheren Marke (<!-- …-vorlage: multi-ki-claude-gemini-mistral -->) auf die neue
 if [ -e "$C" ] && grep -qE '<!-- [a-z]+-vorlage: multi-ki-claude-gemini-mistral -->' "$C"; then
   sed -i.bak-"$HEUTE" -E "s/<!-- [a-z]+-vorlage: multi-ki-claude-gemini-mistral -->/$MARKE/" "$C"
@@ -143,26 +181,47 @@ neu = (vor + "\n" if vor else "") + abschnitt + ("\n" + "\n".join(nach) if "".jo
 open(neu_pfad, "w", encoding="utf-8").write(neu)
 sys.exit(0 if neu != alt else 3)
 PY
-  if [ "$ergebnis" -eq 0 ]; then [ -e "$C.bak-$HEUTE" ] || cp -p "$C" "$C.bak-$HEUTE"; cp "$TMP/claude-neu.md" "$C"
+  if [ "$ergebnis" -eq 0 ]; then
+    [ -e "$C.bak-$HEUTE" ] || cp -p "$C" "$C.bak-$HEUTE"
+    cp "$TMP/claude-neu.md" "$C"
     echo "  ersetzt    CLAUDE.md (Abschnitt „Arbeitsweise“, Sicherung CLAUDE.md.bak-$HEUTE – eigene Ergänzungen im alten Abschnitt prüfen)"
-  elif [ "$ergebnis" -eq 3 ]; then echo "  gleich     CLAUDE.md (Abschnitt aktuell)"
-  else echo "Fehler beim Ersetzen des Abschnitts in CLAUDE.md (Exit $ergebnis)" >&2; exit 1
+  elif [ "$ergebnis" -eq 3 ]; then
+    echo "  gleich     CLAUDE.md (Abschnitt aktuell)"
+  else
+    echo "Fehler beim Ersetzen des Abschnitts in CLAUDE.md (Exit $ergebnis)" >&2; exit 1
   fi
 else
   fuelle "$V/CLAUDE-abschnitt.md" "$TMP/abschnitt.md"
   if [ -e "$C" ] && [ ! -e "$C.bak-$HEUTE" ]; then cp -p "$C" "$C.bak-$HEUTE"; fi
-  { [ -e "$C" ] && echo; cat "$TMP/abschnitt.md"; } >> "$C"; echo "  ergänzt    CLAUDE.md (Abschnitt „Arbeitsweise“)"
+  if [ -e "$C" ]; then echo >>"$C"; fi
+  cat "$TMP/abschnitt.md" >>"$C"
+  echo "  ergänzt    CLAUDE.md (Abschnitt „Arbeitsweise“)"
 fi
-if [ -e "$ZIEL/PLAN.md" ]; then echo "  vorhanden  PLAN.md (unverändert)"
-else cp "$V/PLAN.md" "$ZIEL/PLAN.md"; echo "  neu        PLAN.md (zentrale Aufgabenliste – ausfüllen)"; fi
-G="$ZIEL/.gitignore"; touch "$G"
-for e in ".claude/settings.local.json" "*.vorlage" "*.bak-*"; do grep -qxF "$e" "$G" || { echo "$e" >> "$G"; echo "  ergänzt    .gitignore: $e"; }; done
+if [ -e "$ZIEL/PLAN.md" ]; then
+  echo "  vorhanden  PLAN.md (unverändert)"
+else
+  cp "$V/PLAN.md" "$ZIEL/PLAN.md"
+  echo "  neu        PLAN.md (zentrale Aufgabenliste – ausfüllen)"
+fi
+G="$ZIEL/.gitignore"
+touch "$G"
+for e in ".claude/settings.local.json" "*.vorlage" "*.bak-*"; do grep -qxF "$e" "$G" || {
+  echo "$e" >>"$G"
+  echo "  ergänzt    .gitignore: $e"
+}; done
 if [ "$BENUTZER" = 1 ]; then
   mkdir -p "$HOME/.claude/agents"
   for a in mistral-team gemini-analyst Explore; do
-    q="$QUELLE/../vorlage-benutzer/agents/$a.md"; [ -f "$q" ] || { echo "  fehlt      Vorlage $a.md"; continue; }
-    if [ -e "$HOME/.claude/agents/$a.md" ]; then echo "  vorhanden  ~/.claude/agents/$a.md (unverändert)"
-    else cp "$q" "$HOME/.claude/agents/$a.md"; echo "  neu        ~/.claude/agents/$a.md (aus $(basename "$q"))"; fi
+    q="$QUELLE/../vorlage-benutzer/agents/$a.md"
+    [ -f "$q" ] || {
+      echo "  fehlt      Vorlage $a.md"; continue
+    }
+    if [ -e "$HOME/.claude/agents/$a.md" ]; then
+      echo "  vorhanden  ~/.claude/agents/$a.md (unverändert)"
+    else
+      cp "$q" "$HOME/.claude/agents/$a.md"
+      echo "  neu        ~/.claude/agents/$a.md (aus $(basename "$q"))"
+    fi
   done
 fi
 echo "Fertig. Prüfen: cd \"$ZIEL\" && git status && git diff"
