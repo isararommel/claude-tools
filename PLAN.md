@@ -4,17 +4,20 @@
 hier alles, was eine frische Sitzung zum Weiterarbeiten braucht: Stand, nächste Aufgaben mit genug Einzelheiten, offene Fragen.
 Nach jeder erledigten Aufgabe wird diese Datei aktualisiert (abhaken, nächste Aufgabe ausformulieren) und mitcommittet.
 
-*Stand: 14.12.2026 (vor Neustart aller Sitzungen). claude-tools meldet seit PR #72 über `[leitung]` „Bereichsleiterin Software“.
+*Stand: 14.12.2026 (nach Neustart; neue Hauptsitzung). Aktuell **v30** (LT2, PR #76 gemergt). claude-tools meldet über
+`[leitung]` „Bereichsleiterin Software“; für alle Rollen gilt das generische Femininum (#293, noch umzusetzen).
 **Teilsitzungen:** CQ2 ✅ als **v29** gemergt (PR #73; Qualitätstor in claude-tools aktiv) ·
 DOK-3 (Branch `paket-dok-3` gepusht, ohne PR: TS/OpenAPI/CSP fertig, TypeDoc-Dateilese-Tags entschärft; offen: CSP im
 Browser messen, Tests, LIES-MICH, main einmergen, PR/Merge, Portal-Repository, vHost-Auftrag; Opus; Notiz `dok-vis.md`) · SM
-(Stufenmodell, Branch `claude/paket-sm-47352d`, Kernlogik noch nicht committet, wartet auf mistral-team) · LT gemergt
-(PR #69/#71, kann archiviert werden). Versionen: nächste freie Nummer vor jedem Merge per `git fetch` bestimmen.
-**Offene Fragen an die Inhaberin:** (1) #288 entschieden 14.12.: weitergeleitetes Zitat gilt für Pakete und
-`[leitung]` (LT2, v30). Offen: `[leitung]` beim Einspielen als Normalablauf (`aktualisieren
---leitung`) – Normänderung, Zustimmung nötig. **Nächste Aufgabe:** ruhende Projekte (3) auf v28 + `[leitung]` – je
-eine kurze Sitzung im Projektordner, Modell Sonnet (Freigabe der Inhaberin 14.12. „Ja, je eine Sitzung“); eines ist noch
-kein git-Repository (vorher fragen), eines steht auf v13. Danach **RE** (Opus).
+(Stufenmodell, vollständig auf `origin/claude/paket-sm-v28` df14ffe, ohne PR; alter Branch `claude/paket-sm-47352d`
+veraltet, Löschen nach Merge nur mit Freigabe) · LT/LT2 gemergt (PR #69/#71/#76). Versionen: nächste freie Nummer vor
+jedem Merge per `git fetch` bestimmen.
+**Offene Fragen an die Inhaberin:** (1) #288 entschieden (LT2, v30); schließen nach Bestätigung der Inhaberin. Offen:
+`[leitung]` beim Einspielen als Normalablauf (`aktualisieren --leitung`) – Normänderung, Zustimmung nötig. (2) Ruhendes
+Projekt ohne git-Repository: `git init` + Normen v30 + privates Repository oder auslassen? (über die Leitung gefragt 14.12.)
+**Nächste Aufgabe:** ruhende Projekte (3) auf v30 + `[leitung]` (Freigabe 14.12. „Ja, je eine Sitzung“): eines war schon
+auf v29 mit Leitung; das auf v13 wird per Sonnet-Sub-Agent nachgezogen (Sitzungen in anderen Ordnern startet die App von
+hier nicht); das dritte wartet auf Frage (2). Danach **RE** (Opus), dann #293 (Femininum, Normänderung) und #294/#296.
 **v28 (LT: S13-LEITUNG, Meldeweg an die Bereichsleitung über `[leitung]` in projekt.toml)** **gemergt** (PR #69),
 Review `docs/reviews/2026-12-13-paket-lt.md`. Davor **v27 (EF: Normen ohne Rückfrage einspielen)** gemergt (PR #66). Davor
 **v26 (SL: Sitzungen mergen selbst, Lebensende von Teilsitzungen) gemergt** (PR #57); davor
@@ -66,6 +69,11 @@ Offen: (a) Haiku-Stufe in S10/`kurz.md` (Opus); (b) Messung `selbsttest --sitzun
 Projektteil 8500 Byte reißt; (f) S11-Anleitung: beim Archivieren nach „offen“, „Restpunkt“, „Entscheidung“ suchen;
 (g) `clear_session` „self“ im Auto-Modus abgelehnt (Hook ergänzt `session`) – Allow-Regel? **Entscheidung der Inhaberin**.
 ### Rückmeldungen bis 14.12. (übertragen am 14.12., Einplanung in RE bzw. eigene Pakete)
+- **#293 Generisches Femininum** (Vorgabe der Inhaberin 14.12.): alle Rollen im generischen Femininum, in Fließtext
+  über Personen allgemein mit Doppelpunkt (Nutzer:innen). Betrifft `rollen.toml`, `gutachter-*`, `vorlage/`, `docs/`,
+  `normen.toml`, `kurz.md` – Normänderung (Opus). **#294** S13-Kurzfassung: „Zitat von die Inhaberin“ – Platzhalter
+  `{inhaberin}` passt nicht zur Präposition; Satz umstellen. **#296** `.gitignore`-Vorlage `*.vorlage` verschluckt
+  `normen/qualitaet/vorlagen/*.vorlage` – Muster auf `docs/*.vorlage` einschränken (RE).
 
 - **Hooks zu streng:** N02 sperrt im Lauf neu angelegte Testdateien aus `.normen-auftrag` (#245); N06 wertet Skripte
   bzw. `cp`-Quellen aus `lesbar_extern` als Schreibziel (#247, #271, #282 → RE 11); S06 erkennt Schreibzugriffe in
