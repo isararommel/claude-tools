@@ -10,8 +10,8 @@ DOK-3 (Branch `paket-dok-3` gepusht, ohne PR: TS/OpenAPI/CSP fertig, TypeDoc-Dat
 Browser messen, Tests, LIES-MICH, main einmergen, PR/Merge, Portal-Repository, vHost-Auftrag; Opus; Notiz `dok-vis.md`) · SM
 (Stufenmodell, Branch `claude/paket-sm-47352d`, Kernlogik noch nicht committet, wartet auf mistral-team) · LT gemergt
 (PR #69/#71, kann archiviert werden). Versionen: nächste freie Nummer vor jedem Merge per `git fetch` bestimmen.
-**Offene Fragen an die Inhaberin:** (1) #288 – gilt eine von der Leitung weitergeleitete Freigabe? Empfehlung: nein
-(Freigaben nach N05 nur im eigenen Fenster), aber `[leitung]` beim Einspielen als Normalablauf (`aktualisieren
+**Offene Fragen an die Inhaberin:** (1) #288 entschieden 14.12.: weitergeleitetes Zitat gilt für Pakete und
+`[leitung]` (LT2, v30). Offen: `[leitung]` beim Einspielen als Normalablauf (`aktualisieren
 --leitung`) – Normänderung, Zustimmung nötig. **Nächste Aufgabe:** ruhende Projekte (3) auf v28 + `[leitung]` – je
 eine kurze Sitzung im Projektordner, Modell Sonnet (Freigabe der Inhaberin 14.12. „Ja, je eine Sitzung“); eines ist noch
 kein git-Repository (vorher fragen), eines steht auf v13. Danach **RE** (Opus).
@@ -202,6 +202,8 @@ erlaubt Einspielen ohne Rückfrage). Dabei gemeldet, nach Dringlichkeit:
 11. **N06-Fehlalarm seit v27:** rein lesendes `git -C <claude-tools> show <rev>:vorlage/… > <scratchpad>/…` wird als
     „schreibt in claude-tools“ gesperrt (Rückmeldung 282, zwei Projekte).
 Abnahme: Tests je Punkt, `make test`, `pruefen --diff`, selbst mergen, Ankündigung. Als Teilsitzung (S12), nach CQ2.
+
+### LT2. Weitergeleitete Freigaben über die Leitung *(Rückmeldung 288; Entscheidung der Inhaberin 14.12.: „(a) gilt, für Pakete und [leitung] – als LT2 umsetzen“; **v30**, Branch `paket-lt2`)* — Modell: Opus. S13: wörtliches Zitat der Inhaberin über die Leitung = Freigabe nach N05 und für `[leitung]`; Hook-Rückfrage bleibt; (c) `aktualisieren --leitung` nicht entschieden.
 
 ### SK. Normabläufe als Skills statt CLAUDE.md-Text *(Wunsch der Inhaberin 09.12.)* — Modell: Opus (Plan, Schnittstellen), Umsetzung Sonnet/mistral-team
 

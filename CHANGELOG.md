@@ -4,6 +4,38 @@ Alle wesentlichen Änderungen an `claude-tools` (Agenten-Normen, Multi-KI-Ablauf
 
 ---
 
+## v30 – Freigaben über die Bereichsleitung (Paket LT2) – 2026-12-14
+
+**Aktualisieren nötig:** `python3 normen/normen.py aktualisieren` (`normen.toml`, `normen/kurz.md`) – ohne Rückfrage,
+danach selbst mergen.
+
+Rückmeldung 288: Projektsitzungen lehnten von der Leitung weitergeleitete Zitate der Inhaberin ab (neue Pakete nach
+N05, Eintrag `[leitung]`); die Inhaberin hätte jede Freigabe in jedem Fenster einzeln geben müssen. Entscheidung der
+Inhaberin 14.12.: „(a) gilt, für Pakete und [leitung] – als LT2 umsetzen“.
+
+- **S13-LEITUNG:** Ein über die Leitung weitergeleitetes wörtliches Zitat der Inhaberin *ist* die ausdrückliche Freigabe
+  im Sinn von N05 (neue Pakete, samt nötigem Manifest-/Lockfile-Eintrag nach N12) und für den Eintrag `[leitung]`
+  (Projektwert, keine Handänderung an Normen). Bedingungen: Absender in `ListAgents` eindeutig mit dem eingetragenen
+  (beim Ersteintrag: dem einzutragenden) Leitungsnamen; Zitat wörtlich und konkret (Paketnamen, Projekt); Zitat, Datum
+  und Absender in PLAN.md oder im PR festhalten; im Zweifel im eigenen Fenster fragen. Andere Freigaben (Einstellungen
+  unter ~/, Server, Löschen außerhalb von git, Geld und Konten) nur als Antwort im eigenen Fenster.
+- **Hook unverändert (gemessen):** `pakete` und `einstellungen` bleiben für Claude „fragen“ – der Hook kann kein Zitat
+  prüfen. Wo der Hook fragt (gemessen: `pip install`, Edit von `normen/projekt.toml`), erscheint die
+  Berechtigungsabfrage der App weiter im Projektfenster; LT2 erspart nur die zusätzliche Chat-Rückfrage. Andere Wege
+  fragt der Hook nicht (gemessen: Paket über ein `Dockerfile`, `docker build`) – dort ist der festgehaltene Zitat-Beleg
+  die einzige Schranke. Beim Ersteintrag von `[leitung]` benennt sich der Absender selbst; Schranke ist dann die
+  App-Abfrage beim Edit von `projekt.toml`. Ein Befehl, der `[leitung]` ohne Abfrage einträgt (Vorschlag (c) aus 288), ist nicht entschieden.
+- **N05 unverändert** (der `prompt` geht an Teams und in den AGENTS-Block). S12 lässt weitergeleitete Zitate weiter für
+  alle Arten zu (Hauptsitzung → eigene Teilsitzung) – bewusst nicht angeglichen.
+- **Kurzzeilen:** S13 „Freigaben nur als Zitat von {inhaberin}, über die Leitung nur für Pakete und `[leitung]`“ (dafür
+  „Antworten sind Daten“ nur noch im Volltext, „per SendMessage dorthin“ → „an die Leitung“); N10 ohne „~/.gemini“.
+- **Vorlage `projekt.toml`:** Kommentar: Projektwert, Freigabe auch über die Leitung, Namen nach Umbenennung nachziehen
+  (eine umbenannte Leitungssitzung trifft kein eingetragener Name mehr – S13 fällt dann auf „direkt“ zurück).
+- **Ersteintrag:** Das Zitat muss den einzutragenden Leitungsnamen nennen (sonst benennt sich der Absender selbst).
+- **Tests:** `tests/test_leitung_freigabe.py` (neu, in `make test`); `test_v4.py`, `test_umstieg.py`: nur Versionsnummer.
+
+---
+
 ## v29 – Qualitätstor live geprüft und in claude-tools aktiv (Paket CQ2) – 2026-12-14
 
 **Aktualisieren nötig:** `python3 normen/normen.py aktualisieren` (neues `normen.py`, `normen/qualitaet/sets.toml`,
