@@ -12,12 +12,18 @@ Browser messen, Tests, LIES-MICH, main einmergen, PR/Merge, Portal-Repository, v
 (Stufenmodell, vollständig auf `origin/claude/paket-sm-v28` df14ffe, ohne PR; alter Branch `claude/paket-sm-47352d`
 veraltet, Löschen nach Merge nur mit Freigabe) · LT/LT2 gemergt (PR #69/#71/#76). Versionen: nächste freie Nummer vor
 jedem Merge per `git fetch` bestimmen.
-**Offene Fragen an die Inhaberin:** (1) #288 entschieden (LT2, v30); schließen nach Bestätigung der Inhaberin. Offen:
-`[leitung]` beim Einspielen als Normalablauf (`aktualisieren --leitung`) – Normänderung, Zustimmung nötig. (2) Ruhendes
-Projekt ohne git-Repository: `git init` + Normen v30 + privates Repository oder auslassen? (über die Leitung gefragt 14.12.)
-**Nächste Aufgabe:** ruhende Projekte (3) auf v30 + `[leitung]` (Freigabe 14.12. „Ja, je eine Sitzung“): eines war schon
-auf v29 mit Leitung; das auf v13 wird per Sonnet-Sub-Agent nachgezogen (Sitzungen in anderen Ordnern startet die App von
-hier nicht); das dritte wartet auf Frage (2). Danach **RE** (Opus), dann #293 (Femininum, Normänderung) und #294/#296.
+**Offene Fragen an die Inhaberin:** `[leitung]` beim Einspielen als Normalablauf (`aktualisieren --leitung`) –
+Normänderung, Zustimmung nötig. (#288 geschlossen 14.12. mit Freigabe über die Leitung.)
+✅ **Ruhende Projekte (3) auf v30 + `[leitung]`** (14.12.): eines war schon auf v29 mit Leitung; eines v13 → v30 gemergt;
+eines neu als privates Repository mit Normen v30 eingerichtet (Freigabe über die Leitung, Zitat im PR). Deren Sitzungen
+beim nächsten Start: Sitzungsprobe (`touch .normen/normen-koeder.txt`, `selbsttest --sitzung`).
+**Befund für RE (14.12.):** Aus einer Sitzung in claude-tools sperrt der S06-Hook `python3 normen/normen.py …` eines
+*anderen* Projekts als Wegwerf-Skript; das `normen.py` von claude-tools wirkt nur auf `ROOT` = eigener Ordner (kein
+Projektpfad). Fremde Projekte lassen sich von hier also weder mit `pruefen` noch mit `merge` bedienen (Ersatz: dortiger
+pre-commit-Hook, `gh pr merge` nach eigenem Prüftor). Vorschlag: vertrautes `normen.py` per Hash/Herkunft erkennen
+oder `--projekt PFAD`.
+**Nächste Aufgabe:** **RE** (Reibung beim Einspielen; Modell Opus, Tests Sonnet), dann #293 (Femininum, Normänderung,
+Opus) und #294/#296.
 **v28 (LT: S13-LEITUNG, Meldeweg an die Bereichsleitung über `[leitung]` in projekt.toml)** **gemergt** (PR #69),
 Review `docs/reviews/2026-12-13-paket-lt.md`. Davor **v27 (EF: Normen ohne Rückfrage einspielen)** gemergt (PR #66). Davor
 **v26 (SL: Sitzungen mergen selbst, Lebensende von Teilsitzungen) gemergt** (PR #57); davor
@@ -81,7 +87,7 @@ Projektteil 8500 Byte reißt; (f) S11-Anleitung: beim Archivieren nach „offen�
   GraphQL – `gh api` REST statt `gh pr` (#259); Auto-Modus sperrt Vibe-Start mit `--trust` (#253); `selbsttest --sitzung`
   Köder selbst auslösen (#255); feste Testports kollidieren (#248, Vorlage: freie Ports). **Modelle:** Vibe-Modellnamen
   und Beleg `active_model` (#250, #268), Gemini-Modell in Vorlage und Agent angleichen, ggf. Wert in projekt.toml (#266).
-  Bereits in RE: #274 (RE 1/2), #278 (RE 9). **#288** S13 vs. N05 – siehe offene Frage im Kopf.
+  Bereits in RE: #274 (RE 1/2), #278 (RE 9). #288 erledigt (LT2, v30; geschlossen 14.12.).
 
 ### CQ2. Qualitätstor in claude-tools aktiv – **Normen v29** *(Branch `paket-cq2`; Review `docs/reviews/2026-12-13-paket-cq2.md`)* — Modell: Opus
 Werkzeuge installiert (Ruff, ty, ShellCheck, shfmt; Freigaben der Inhaberin 12.12.), Strenge „schlank“, live geprüft (Claude, Vibe).
