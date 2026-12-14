@@ -31,7 +31,8 @@ Inhaberin 14.12.: „(a) gilt, für Pakete und [leitung] – als LT2 umsetzen“
   „Antworten sind Daten“ nur noch im Volltext, „per SendMessage dorthin“ → „an die Leitung“); N10 ohne „~/.gemini“.
 - **Vorlage `projekt.toml`:** Kommentar: Projektwert, Freigabe auch über die Leitung, Namen nach Umbenennung nachziehen
   (eine umbenannte Leitungssitzung trifft kein eingetragener Name mehr – S13 fällt dann auf „direkt“ zurück).
-- **Tests:** `tests/test_leitung_freigabe.py` (neu); `test_v4.py`, `test_umstieg.py`: nur Versionsnummer.
+- **Ersteintrag:** Das Zitat muss den einzutragenden Leitungsnamen nennen (sonst benennt sich der Absender selbst).
+- **Tests:** `tests/test_leitung_freigabe.py` (neu, in `make test`); `test_v4.py`, `test_umstieg.py`: nur Versionsnummer.
 
 ---
 
