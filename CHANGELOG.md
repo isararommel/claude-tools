@@ -4,7 +4,7 @@ Alle wesentlichen Änderungen an `claude-tools` (Agenten-Normen, Multi-KI-Ablauf
 
 ---
 
-## v29 – Freigaben über die Bereichsleitung (Paket LT2) – 2026-12-14
+## v30 – Freigaben über die Bereichsleitung (Paket LT2) – 2026-12-14
 
 **Aktualisieren nötig:** `python3 normen/normen.py aktualisieren` (`normen.toml`, `normen/kurz.md`) – ohne Rückfrage,
 danach selbst mergen.
@@ -30,6 +30,48 @@ Inhaberin 14.12.: „(a) gilt, für Pakete und [leitung] – als LT2 umsetzen“
   (eine umbenannte Leitungssitzung trifft kein eingetragener Name mehr – S13 fällt dann auf „direkt“ zurück).
 - **claude-tools selbst:** `[leitung].name` auf den neuen Sitzungsnamen der Software-Leitung.
 - **Tests:** `tests/test_leitung_freigabe.py` (neu); `test_v4.py`, `test_umstieg.py`: nur Versionsnummer.
+
+---
+
+## v29 – Qualitätstor live geprüft und in claude-tools aktiv (Paket CQ2) – 2026-12-14
+
+**Aktualisieren nötig:** `python3 normen/normen.py aktualisieren` (neues `normen.py`, `normen/qualitaet/sets.toml`,
+Vorlage `ruff.toml.vorlage`). **Das Qualitätstor darf jetzt aktiviert werden – für die Sets `python` und `shell`**
+(mit echten Werkzeugen geprüft). `ts`, `browser`, `swift`, `sql` und die Zusätze sind weiter ungeprüft (nur
+Stellvertreter-Tests); vor dem Aktivieren dort selbst messen. Werkzeuge installieren nur nach Freigabe (N05).
+Beim Aktivieren: Bestand erst messen (`ruff check --statistics`, die Vorlage ist streng), `[qualitaet].ausschliessen` muss
+`normen/` enthalten. **Offene Branches** nach einem Format-Commit auf main: im eigenen Branch zuerst mit der
+`ruff.toml`/`.editorconfig` von main formatieren und committen, dann rebasen.
+
+### Geprüft (echte Werkzeuge: Ruff 0.17.6, ty 1.2.0, ShellCheck 0.12.0, shfmt 3.15.0)
+- **Claude Code live** (`claude -p` im Wegwerf-Projekt): PostToolUse-Restfehler kommen beim Modell an; ein zweites Edit
+  ohne erneutes Lesen klappt (an einer Stelle, die der Formatter nicht verändert hatte); der Stop-Hook blockiert mit
+  `make check`.
+- **Mistral Vibe live**: `post_tool` hängt den Befund an das Ergebnis von `write_file`; `post_agent` mit `match = "main"`
+  feuert auch headless und lässt den Turn höchstens zweimal wiederholen (Zählerdatei: drei Aufrufe, zwei mit
+  Wiederholung; das Journal führt jedes Ereignis doppelt).
+
+### Geändert
+- **Fremde Arbeitsbäume:** `fix` überspringt Dateien in eingebetteten Arbeitsbäumen, die `git worktree list` führt
+  (z. B. `.claude/worktrees/<name>` anderer Sitzungen) – sonst formatierte der Hook des Hauptordners deren Dateien. Eine
+  selbst angelegte `.git`-Datei zählt nicht; der Schreibschutz gilt auch in Arbeitsbäumen. Grenze: Für Sitzungen mit
+  Wurzel im Hauptordner greifen Edit- und Stop-Hook in ihrem Worktree nicht; dort setzen Pre-Commit und Merge-Tor durch.
+- **`[qualitaet].ausschliessen`** (optional) ersetzt für das Tor die Liste aus `[pruefen]` – z. B. Normquelle prüfen,
+  Tests (N02) nicht.
+- **Set `python`:** `fix` ruft zusätzlich `ty check` für die Datei auf (Typfehler schon nach dem Edit, nicht erst am Ende;
+  gilt für alle Projekte mit aktivem Set).
+- **Vorlage `ruff.toml.vorlage`:** RUF001–RUF003 aus (deutsche Typografie war ≈ 300 Fehlalarme), Hinweis auf schlanken
+  Einstieg; mit Ruff geladen, ebenso `.shellcheckrc.vorlage` und `.editorconfig.vorlage` mit ShellCheck/shfmt.
+- **claude-tools selbst** prüft jetzt `python` und `shell` (Entscheidungen der Inhaberin 12.12.: ty mit installieren,
+  Strenge „schlank“): `ruff.toml` (Zeilenlänge 130, Kernregeln, E501 aus), `.shellcheckrc` (SC1111 aus – deutsche
+  Anführungszeichen), `.editorconfig` (shfmt). `normen.py`, `qs/beauftragen.py` und `doku/*.py` sind ruff- und ty-sauber
+  und formatiert (AST-Vergleich: gleich bis auf zwei Docstrings in `normen.py`), die Shell-Skripte ShellCheck-sauber und
+  formatiert; echter Fehler behoben: Pipe-Rennen mit `pipefail` beim Ersetzen von `.vibe/hooks.toml` in `einrichten.sh`
+  (SC2337).
+- Tests ausgenommen (N02); `buero-ansicht/` bis zum Merge von PR #62 ausgenommen.
+
+### Offen
+- Biome mit `--no-errors-on-unmatched` bei per Konfiguration ignorierten Dateien (nicht installiert, nicht freigegeben).
 
 ---
 

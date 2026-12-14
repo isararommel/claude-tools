@@ -1,0 +1,4 @@
+# ShellCheck-Konfiguration von claude-tools (Qualitätstor N12, Projektkonfiguration).
+shell=bash
+# SC1111: deutsche Anführungszeichen („…“) in Meldungstexten sind gewollt, keine vertippten Shell-Quotes.
+disable=SC1111

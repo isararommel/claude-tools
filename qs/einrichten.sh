@@ -8,17 +8,32 @@
 # Überschreibt nichts: gleiche Datei → unverändert; abweichende Fassung → <datei>.vorlage daneben, Block „Entscheidung
 #   nötig“ und Exit 3; liegt noch eine .vorlage, Abbruch (Exit 1) vor dem ersten Schreiben. Fehler: Exit 1, Aufruf: 64.
 set -euo pipefail
-unset CDPATH  # sonst springt cd bei relativen Pfaden in ein gleichnamiges CDPATH-Verzeichnis und schreibt auf stdout
+unset CDPATH # sonst springt cd bei relativen Pfaden in ein gleichnamiges CDPATH-Verzeichnis und schreibt auf stdout
 QUELLE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ZIEL=""; BENUTZER=0
+ZIEL=""
+BENUTZER=0
 while [ $# -gt 0 ]; do case "$1" in
-  --benutzer-agents) BENUTZER=1; shift ;;
-  -*) echo "Unbekannte Option: $1" >&2; exit 64 ;;
-  *) [ -z "$ZIEL" ] || { echo "Nur ein Ziel erlaubt: $ZIEL, $1" >&2; exit 64; }; ZIEL="$1"; shift ;;
+  --benutzer-agents)
+    BENUTZER=1; shift
+    ;;
+  -*)
+    echo "Unbekannte Option: $1" >&2; exit 64
+    ;;
+  *)
+    [ -z "$ZIEL" ] || {
+      echo "Nur ein Ziel erlaubt: $ZIEL, $1" >&2; exit 64
+    }
+    ZIEL="$1"; shift
+    ;;
 esac; done
 AUFRUF="Aufruf: bash qs/einrichten.sh <qs-ziel> [--benutzer-agents]"
-[ -n "$ZIEL" ] || { echo "$AUFRUF" >&2; exit 64; }
-[ -d "$ZIEL" ] || { echo "Ziel fehlt: $ZIEL" >&2; echo "$AUFRUF" >&2; exit 64; }
+[ -n "$ZIEL" ] || {
+  echo "$AUFRUF" >&2; exit 64
+}
+[ -d "$ZIEL" ] || {
+  echo "Ziel fehlt: $ZIEL" >&2
+  echo "$AUFRUF" >&2; exit 64
+}
 ZIEL="$(cd "$ZIEL" && pwd -P)"
 [ -d "$ZIEL/.git" ] || echo "Hinweis: $ZIEL ist kein Git-Repository."
 

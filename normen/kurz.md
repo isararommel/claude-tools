@@ -1,4 +1,4 @@
-# Agenten-Normen v29 (Kurzfassung)
+# Agenten-Normen v30 (Kurzfassung)
 
 Volltext: `normen/normen.toml`, Rollen: `normen/rollen.toml`. Bei Widerspruch gilt die strengere Regel.
 

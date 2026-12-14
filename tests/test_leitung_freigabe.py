@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v29 (Paket LT2, Rückmeldung 288, Entscheidung der Inhaberin 14.12.): Ein über die Leitung weitergeleitetes wörtliches
+"""v30 (Paket LT2, Rückmeldung 288, Entscheidung der Inhaberin 14.12.): Ein über die Leitung weitergeleitetes wörtliches
 Zitat der Inhaberin ist Freigabe nach N05 (neue Pakete) und für den Eintrag `[leitung]` – nicht für andere Arten. Der
 Hook fragt weiter (Fähigkeiten bleiben „fragen“): Die App-Abfrage erscheint im Projektfenster."""
 import json

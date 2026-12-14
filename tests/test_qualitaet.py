@@ -270,6 +270,15 @@ def test_pfade_und_platzhalter(t):
     check("html-validate nur *.html", "html-validate index.html" in aufrufe and "app.js" not in aufrufe, aufrufe)
     check("stylelint ohne CSS entfällt", "stylelint" not in aufrufe, aufrufe)
     check("ausschliessen gilt auch für check", "vendor/fremd.sh" not in aufrufe, aufrufe)
+    # CQ2: [qualitaet].ausschliessen ersetzt für das Tor die Liste aus [pruefen]
+    log.write_text("")
+    p.write_text(p.read_text().replace('migrationen = ["migrations/*.sql"]',
+                                       'migrationen = ["migrations/*.sql"]\nausschliessen = ["normen/", "migrations/"]'))
+    lauf(repo, env, "qualitaet", "check")
+    aufrufe2 = log.read_text()
+    check("[qualitaet].ausschliessen: vendor/ wieder geprüft, migrations/ nicht",
+          "vendor/fremd.sh" in aufrufe2 and "migrations/001.sql" not in aufrufe2, aufrufe2)
+    p.write_text(p.read_text().replace('\nausschliessen = ["normen/", "migrations/"]', ""))
     check("Dateiname mit - als ./-w.sh", "./-w.sh" in aufrufe and " -w.sh" not in aufrufe.replace("./-w.sh", ""), aufrufe)
     check("sqlfluff erbt migrationen", "sqlfluff lint --dialect postgres migrations/001.sql" in aufrufe
           and "index.html" not in [z for z in aufrufe.splitlines() if z.startswith("sqlfluff")][0], aufrufe)
@@ -283,6 +292,28 @@ def test_pfade_und_platzhalter(t):
     c, o = lauf(repo, env, "qualitaet", "fix", "--werkzeug", "claude",
                 eingabe=json.dumps({"tool_input": {"file_path": str(repo / "link.py")}, "cwd": str(repo)}))
     check("fix Hook über Symlink nach draußen: nichts", c == 0 and o == "", o)
+    # CQ2: eingebetteter Arbeitsbaum einer anderen Sitzung – echter `git worktree` unter .claude/worktrees/x
+    sh("git", "worktree", "add", "-q", "--detach", ".claude/worktrees/x", cwd=repo)
+    fremd = repo / ".claude/worktrees/x"
+    (fremd / "b.py").write_text("QFEHLERQ\n")
+    c, o = lauf(repo, env, "qualitaet", "fix", "--werkzeug", "claude",
+                eingabe=json.dumps({"tool_input": {"file_path": str(fremd / "b.py")}, "cwd": str(repo)}))
+    check("fix in fremdem Arbeitsbaum: nichts", c == 0 and o == "", o)
+    c, o = lauf(repo, env, "hook", "--rolle", "claude", "--werkzeug", "claude",
+                eingabe=json.dumps({"tool_name": "Edit", "tool_input": {"file_path": str(fremd / "pyproject.toml")},
+                                    "cwd": str(repo)}))
+    check("Schreibschutz gilt auch im fremden Arbeitsbaum", "N12" in o and '"ask"' in o, o)
+    # Review CQ2: eine selbst angelegte .git-Datei macht einen Ordner NICHT zum fremden Arbeitsbaum
+    falle = repo / "sub"
+    falle.mkdir()
+    (falle / ".git").write_text("gitdir: /irgendwo\n")
+    (falle / "c.py").write_text("QFEHLERQ\n")
+    c, o = lauf(repo, env, "qualitaet", "fix", "sub/c.py")
+    check("gepflanzte .git: fix prüft trotzdem", c == 1 and "E999" in o, o)
+    c, o = lauf(repo, env, "hook", "--rolle", "claude", "--werkzeug", "claude",
+                eingabe=json.dumps({"tool_name": "Edit", "tool_input": {"file_path": str(falle / "pyproject.toml")},
+                                    "cwd": str(repo)}))
+    check("gepflanzte .git: Schreibschutz bleibt", "N12" in o and '"ask"' in o, o)
 
 
 def test_frist_und_zaehler(t):

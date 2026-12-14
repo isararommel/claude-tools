@@ -29,3 +29,6 @@ test:
 	python3 tests/test_leitung_freigabe.py
 
 .PHONY: test
+
+# Qualitätstor (N12): make fix FILE=…, make check
+include normen/qualitaet/qualitaet.mk

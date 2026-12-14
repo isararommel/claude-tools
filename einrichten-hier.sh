@@ -16,15 +16,15 @@ QUELLE="${CLAUDE_TOOLS:-$HOME/Documents/Projekte/claude-tools}"
 aufraeumen() {
   local d h roh
   for d in NEUES-REPOSITORY.md einrichten-hier.sh; do
-    if [ -L "$ZIEL/$d" ]; then  # Review TD1: ein Symlink stammt nie aus claude-tools
+    if [ -L "$ZIEL/$d" ]; then # Review TD1: ein Symlink stammt nie aus claude-tools
       echo "  $d ist ein Symlink – bleibt liegen."
       continue
     fi
     [ -f "$ZIEL/$d" ] || continue
     # Ohne Pipe: `| grep -q` beendet sich beim ersten Treffer, git log bekäme SIGPIPE und pipefail meldete Fehlschlag.
-    if h="$(git -C "$QUELLE" hash-object --no-filters -- "$ZIEL/$d" 2>/dev/null)" &&
-       roh="$(git -C "$QUELLE" log --all --root --no-abbrev --raw --format= -- "$d" 2>/dev/null)" &&
-       [ -n "$h" ] && [[ "$roh" == *" $h "* ]]; then
+    if h="$(git -C "$QUELLE" hash-object --no-filters -- "$ZIEL/$d" 2>/dev/null)" \
+      && roh="$(git -C "$QUELLE" log --all --root --no-abbrev --raw --format= -- "$d" 2>/dev/null)" \
+      && [ -n "$h" ] && [[ "$roh" == *" $h "* ]]; then
       if rm -- "${ZIEL:?}/$d"; then
         echo "  Einrichtungskopie gelöscht (aus claude-tools wiederherstellbar): $d"
       else
@@ -34,10 +34,10 @@ aufraeumen() {
       echo "  $d weicht von claude-tools ab oder ist nicht prüfbar – bleibt liegen (von Hand löschen, wenn nicht mehr gebraucht)."
     fi
   done
-  if [ ! -e "$ZIEL/NEUES-REPOSITORY.md" ]; then  # Review TD1: Anleitung hat nach Schritt 4 noch weitere Schritte
+  if [ ! -e "$ZIEL/NEUES-REPOSITORY.md" ]; then # Review TD1: Anleitung hat nach Schritt 4 noch weitere Schritte
     echo "  Anleitung weiter ab Schritt 5: $(cd "$QUELLE" && pwd)/NEUES-REPOSITORY.md"
   fi
-  return 0  # Aufräumen ist Zugabe: die Einrichtung selbst war erfolgreich
+  return 0 # Aufräumen ist Zugabe: die Einrichtung selbst war erfolgreich
 }
 
 main() {
@@ -53,7 +53,9 @@ main() {
   local ARGS=("$@") TEST SPERREN s JA status
   if [[ " $* " != *" --test "* ]]; then
     read -r -p "Testbefehl des Projekts (muss schon grün laufen, z. B. make test): " TEST
-    [ -n "$TEST" ] || { echo "Ohne Testbefehl geht es nicht." >&2; return 64; }
+    [ -n "$TEST" ] || {
+      echo "Ohne Testbefehl geht es nicht." >&2; return 64
+    }
     ARGS+=(--test "$TEST")
     read -r -p "Gesperrte Pfade, nie an externe Teams (Leerzeichen-getrennt, leer = keine): " SPERREN
     for s in $SPERREN; do ARGS+=(--sperre "$s"); done
@@ -62,7 +64,9 @@ main() {
   if [ ! -d "$ZIEL/.git" ]; then
     read -r -p "$ZIEL ist kein Git-Repository. Jetzt mit 'git init -b main' anlegen? [j/N] " JA
     if [ "$JA" = "j" ]; then
-      git -C "$ZIEL" init -b main || { echo "git init fehlgeschlagen." >&2; return 1; }
+      git -C "$ZIEL" init -b main || {
+        echo "git init fehlgeschlagen." >&2; return 1
+      }
     fi
   fi
 

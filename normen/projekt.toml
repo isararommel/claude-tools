@@ -34,6 +34,13 @@ ausschliessen = [".git/", ".venv/", "node_modules/", "dist/", "normen/", "vorlag
 diff_max_dateien = 12
 diff_max_zeilen = 400
 
+[qualitaet]
+# CQ2 (Entscheidungen der Inhaberin 12.12.2026): Python und Shell; Strenge „schlank“ in ruff.toml, .shellcheckrc, .editorconfig
+sprachen = ["python", "shell"]
+# Tor ohne Tests (N02, nur Orchestrator), eingespielte Kopie normen/ und Archiv – die Normquelle vorlage/normen/ wird geprüft.
+# buero-ansicht/: bis PR #62 (andere Sitzung) gemergt ist, dann nachziehen (PLAN, CQ2).
+ausschliessen = [".git/", ".venv/", "node_modules/", "dist/", "normen/", "tests/", "archiv/", "buero-ansicht/"]
+
 [review]
 # Review-Tor in `normen.py merge` (N11, v17) – Erklärung in der Vorlage vorlage/normen/projekt.toml.
 code = ["*.py", "*.sh", "*.js", "*.ts", "Makefile", "*.json"]

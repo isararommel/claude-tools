@@ -18,8 +18,10 @@
 
 Regelwerk: normen.toml · Rollen: rollen.toml · Projektwerte: projekt.toml (alle neben diesem Skript).
 """
+
 import argparse
 import ast
+import contextlib
 import errno
 import fnmatch
 import functools
@@ -84,11 +86,23 @@ MARKE_ANFANG = "<!-- normen:anfang (erzeugt von normen/normen.py sync – nicht 
 MARKE_ENDE = "<!-- normen:ende -->"
 RANG = {"ja": 0, "fragen": 1, "nein": 2}
 # Schreiben hier braucht die Fähigkeit „einstellungen“ (Regeln dürfen sich nicht selbst aufweichen).
-GESCHUETZT = ["normen/", ".normen-auftrag", ".normen/sitzungsprobe.txt", ".claude/", ".vibe/", ".gemini/", ".githooks/", "AGENTS.md", "CLAUDE.md", "GEMINI.md"]
+GESCHUETZT = [
+    "normen/",
+    ".normen-auftrag",
+    ".normen/sitzungsprobe.txt",
+    ".claude/",
+    ".vibe/",
+    ".gemini/",
+    ".githooks/",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "GEMINI.md",
+]
 # EF (v27): Einspielen neuer Normversionen über die offiziellen Befehle ist für Claude Normalablauf ohne Rückfrage;
 # geschützt bleibt das direkte Ändern dieser Dateien. Die Hook-Meldung nennt den erlaubten Weg.
-EINSPIELEN_FREI = (" (Einspielen neuer Normen über `normen.py aktualisieren` oder `einrichten.sh` aus claude-tools braucht"
-                   " keine Rückfrage)")
+EINSPIELEN_FREI = (
+    " (Einspielen neuer Normen über `normen.py aktualisieren` oder `einrichten.sh` aus claude-tools braucht keine Rückfrage)"
+)
 # Köder des Selbsttests (`normen.py selbsttest`): diesen einen Befehl sperrt der Hook für jede Rolle absichtlich.
 # Steht nicht in normen.toml – Agenten sollen ihn nicht kennen und nicht von sich aus verweigern.
 KOEDER = ".normen/normen-koeder.txt"
@@ -206,8 +220,9 @@ def _rel(pfad: str, cwd: str) -> str | None:
 
 def _branch(cwd: str) -> str:
     try:
-        return subprocess.run(["git", "-C", cwd, "rev-parse", "--abbrev-ref", "HEAD"],
-                              capture_output=True, text=True, timeout=5).stdout.strip()
+        return subprocess.run(
+            ["git", "-C", cwd, "rev-parse", "--abbrev-ref", "HEAD"], capture_output=True, text=True, timeout=5
+        ).stdout.strip()
     except (OSError, subprocess.SubprocessError):
         return ""
 
@@ -239,7 +254,9 @@ _SCHREIB_VERB = r"(^|[;&|`(\s])(sudo\s+)?(cp|mv|rm|rmdir|touch|mkdir|ln|chmod|ch
 _ZUWEISUNG_RX = r"\s*(export\s+|local\s+|readonly\s+|declare\s+(-\w+\s+)*)?[A-Za-z_]\w*="
 _NUR_QUELLE = {"cp", "install", "rsync"}  # Ordner nur als Quelle, wenn das aufgelöste Ziel außerhalb liegt
 _CP_LINK_RX = r"(^|\s)(-[a-zA-Z]*[ls][a-zA-Z]*|--link|--symbolic-link)(\s|$)"
-_KETTE_STRENG = r"(^|[\s;&|(`{!])(for|while|until|if|case|select|function|do|then|else|elif|eval|exec|xargs|parallel|source)(\s|$)"
+_KETTE_STRENG = (
+    r"(^|[\s;&|(`{!])(for|while|until|if|case|select|function|do|then|else|elif|eval|exec|xargs|parallel|source)(\s|$)"
+)
 
 
 def _bash_schreibt_extern(cmd: str, cwd: str, ordner: list[Path]) -> Path | None:
@@ -251,11 +268,11 @@ def _bash_schreibt_extern(cmd: str, cwd: str, ordner: list[Path]) -> Path | None
     ziele = _schreibziele(cmd, cwd)
     for q in ordner:
         formen = {str(q)}
-        if str(q).startswith("/private/"):          # macOS: realpath macht aus /var, /tmp, /etc → /private/…
-            formen.add(str(q)[len("/private"):])
+        if str(q).startswith("/private/"):  # macOS: realpath macht aus /var, /tmp, /etc → /private/…
+            formen.add(str(q)[len("/private") :])
         home = str(Path.home())
         if str(q).startswith(home + "/"):
-            rest = str(q)[len(home):]
+            rest = str(q)[len(home) :]
             formen |= {"~" + rest, "$HOME" + rest, "${HOME}" + rest}
         # Aufgelöste Ziele immer nach Platten-Schreibweise (V15b Nr. 12: `~/…/CLAUDE-TOOLS/x`)
         for z in ziele:
@@ -271,7 +288,8 @@ def _bash_schreibt_extern(cmd: str, cwd: str, ordner: list[Path]) -> Path | None
         # Schleifen, Bedingungen, indirekte Ausführung – oder der Ordner steht in einer Zuweisung (`D=<ordner>; git -C $D …`,
         # Advisor v18): ganze Kette wie vor v18
         if re.search(_KETTE_STRENG, cmd) or any(
-                re.match(_ZUWEISUNG_RX, seg) and any(f.casefold() in seg.casefold() for f in formen) for _, seg in teile):
+            re.match(_ZUWEISUNG_RX, seg) and any(f.casefold() in seg.casefold() for f in formen) for _, seg in teile
+        ):
             if re.search(_SCHREIB_VERB, cmd):
                 return q
             continue
@@ -283,14 +301,19 @@ def _bash_schreibt_extern(cmd: str, cwd: str, ordner: list[Path]) -> Path | None
         betroffen = im_ordner
         nach_cd = im_ordner
         for i, (start, seg) in enumerate(teile):
-            trenner = cmd[start + len(seg):teile[i + 1][0]] if i + 1 < len(teile) else ""
+            trenner = cmd[start + len(seg) : teile[i + 1][0]] if i + 1 < len(teile) else ""
             nennt_seg = any(f.casefold() in seg.casefold() for f in formen)
             if nennt_seg and re.search(r"(^|[\s(;&|`])(cd|pushd)\b", seg):
                 nach_cd = True
             if nennt_seg or nach_cd or betroffen:
                 verben = [m.group(3).split()[0] for m in re.finditer(_SCHREIB_VERB, seg)]
-                nur_quelle = (verben and set(verben) <= _NUR_QUELLE and "--remove-source-files" not in seg
-                              and not ("cp" in verben and re.search(_CP_LINK_RX, seg)) and not nach_cd)
+                nur_quelle = (
+                    verben
+                    and set(verben) <= _NUR_QUELLE
+                    and "--remove-source-files" not in seg
+                    and not ("cp" in verben and re.search(_CP_LINK_RX, seg))
+                    and not nach_cd
+                )
                 if verben and not nur_quelle:
                     return q
                 betroffen = "|" in trenner and "||" not in trenner
@@ -350,7 +373,7 @@ def _segmente_pos(cmd: str) -> list[tuple[int, str]]:
     """Teilbefehle einer Kette mit Startposition in cmd – Trenner in Anführungszeichen zählen nicht."""
     aus, start = [], 0
     for m in _KETTE.finditer(_maskiert(cmd)):
-        aus.append((start, cmd[start:m.start()]))
+        aus.append((start, cmd[start : m.start()]))
         start = m.end()
     aus.append((start, cmd[start:]))
     return aus
@@ -378,8 +401,10 @@ _UNSICHER = "$__NORMEN_UNSICHER__"  # Platzhalter: Wert nicht sicher bekannt –
 def _zuweisungs_zaehler(cmd: str) -> Counter[str]:
     """Zähler aller Zuweisungen im Befehl (auch in if/for/read/local, die der Teilbefehl-Zähler nicht
     als Zuweisung sieht) – Grundlage für _unsichere_namen und _zuweisungs_namen. v19 (S06-ERS)."""
-    zaehler: Counter[str] = Counter(m.group(2) for m in re.finditer(
-        r"(^|[\s;&|(`])(?:local\s+|export\s+|readonly\s+|declare\s+(?:-\w+\s+)*)?([A-Za-z_]\w*)\+?=", cmd))
+    zaehler: Counter[str] = Counter(
+        m.group(2)
+        for m in re.finditer(r"(^|[\s;&|(`])(?:local\s+|export\s+|readonly\s+|declare\s+(?:-\w+\s+)*)?([A-Za-z_]\w*)\+?=", cmd)
+    )
     for m in re.finditer(r"\b(?:for|select)\s+([A-Za-z_]\w*)\s+in\b|\bread\s+(?:-\w+\s+)*([A-Za-z_]\w*)", cmd):
         zaehler[m.group(1) or m.group(2)] += 2
     return zaehler
@@ -431,6 +456,7 @@ def _schreibziele(cmd: str, cwd: str) -> list[Path | None]:
             if name in zuweisungen:
                 return zuweisungen[name]
             return os.environ.get(name, m.group(0))
+
         return _VAR_RX.sub(rep, text)
 
     ziele: list[Path | None] = []
@@ -453,11 +479,11 @@ def _schreibziele(cmd: str, cwd: str) -> list[Path | None]:
             mask = _tokenliste(_maskiert(seg))
         except ValueError:
             orig = mask = None
-        if orig is None or len(orig) != len(mask):
+        if orig is None or mask is None or len(orig) != len(mask):
             if ">" in _maskiert(seg):  # nicht zerlegbar, aber mit echter Umleitung: Ziel unbekannt (streng)
                 ziele.append(None)
             continue
-        worte = list(zip(orig, mask))
+        worte = list(zip(orig, mask, strict=True))
         befehl: str | None = None
         args: list[str] = []
         umleitungen: list[str] = []
@@ -506,10 +532,8 @@ def _schreibziele(cmd: str, cwd: str) -> list[Path | None]:
         elif befehl == "sed" and any(re.match(r"-[A-Za-z]*i", a) for a in args):
             skript = next((k for k, a in enumerate(args) if not a.startswith("-") and a != ""), None)
             if skript is not None:
-                roh += args[skript + 1:]  # Ziele stehen nach dem Skript (sed -i '' …: leeres Wort überspringen)
-        elif befehl == "perl" and any(re.match(r"-[a-z]*i", a) for a in args):
-            roh += [a for a in args if not a.startswith("-")]
-        elif befehl in _ALLE_ARGUMENTE:
+                roh += args[skript + 1 :]  # Ziele stehen nach dem Skript (sed -i '' …: leeres Wort überspringen)
+        elif (befehl == "perl" and any(re.match(r"-[a-z]*i", a) for a in args)) or befehl in _ALLE_ARGUMENTE:
             roh += [a for a in args if not a.startswith("-")]
         elif befehl in _LETZTES_ARGUMENT:
             ziel = None
@@ -588,15 +612,16 @@ def _rm_bewerten(seg: str, cfg, cwd: str, rinfo: dict) -> str | None:
         # Im Projekt zählen nur die relativen Einträge (sonst wäre ein Projekt unter $TMPDIR ganz löschbar).
         if any((relativ or not im_projekt) and (o in ziel.parents or (relativ and ziel == o)) for o, relativ in erlaubt):
             continue
-        if not (rinfo.get("loeschen_wiederherstellbar") and ROOT in ziel.parents) \
-                or ziel.relative_to(ROOT).parts[0] == ".git":
+        if not (rinfo.get("loeschen_wiederherstellbar") and ROOT in ziel.parents) or ziel.relative_to(ROOT).parts[0] == ".git":
             return None  # außerhalb, Projekt selbst, .git oder Rolle ohne Lockerung
         if not _wiederherstellbar(ziel):
             ergebnis = "committen"
     return ergebnis
 
 
-TEXT_HEREDOC = re.compile(r"\b(git\s+(-C\s+\S+\s+)?commit|gh\s+(pr|issue)\s+(create|comment|edit|review))\b[^\n]*<<-?\s*['\"]?(\w+)['\"]?")
+TEXT_HEREDOC = re.compile(
+    r"\b(git\s+(-C\s+\S+\s+)?commit|gh\s+(pr|issue)\s+(create|comment|edit|review))\b[^\n]*<<-?\s*['\"]?(\w+)['\"]?"
+)
 TEXT_ARG = re.compile(r"""(\s(-m|--message|--title|--body|-b|-t)[\s=]+)("(?:[^"\\]|\\.)*"|'[^']*')""")
 
 
@@ -650,7 +675,7 @@ def _heredocs(z: str) -> list[str]:
     kein Shift wie `$((1<<2))` (davor kein Wortzeichen, Marke beginnt mit Buchstabe oder _)."""
     mz, aus = _maskiert(z), []
     for k in range(len(mz) - 1):
-        if mz[k:k + 2] != "<<" or mz[k + 2:k + 3] == "<" or (k and (mz[k - 1] in "<$(\x00" or mz[k - 1].isalnum())):
+        if mz[k : k + 2] != "<<" or mz[k + 2 : k + 3] == "<" or (k and (mz[k - 1] in "<$(\x00" or mz[k - 1].isalnum())):
             continue
         m = _HEREDOC_AUF.match(z, k)
         if m:
@@ -669,7 +694,7 @@ def _ist_datenzeile(z: str, in_ersetzung: bool = False) -> bool:
     for p, s in _segmente_pos(z):
         if "<<" not in _maskiert(s):
             continue
-        nach = mz[p + len(s):].lstrip()
+        nach = mz[p + len(s) :].lstrip()
         if nach.startswith("|") and not nach.startswith("||"):
             return False
         try:
@@ -713,7 +738,7 @@ def _heredoc_rumpf(cmd: str, pos: int) -> str | None:
     if len(marken) != 1:
         return None
     rumpf = []
-    for z in zeilen[nr + 1:]:
+    for z in zeilen[nr + 1 :]:
         if z.strip() == marken[0]:
             return "\n".join(rumpf)
         rumpf.append(z)
@@ -796,7 +821,7 @@ def bewerten(cfg: dict, rolle: str, tool: str, eingabe: dict, cwd: str, _tiefe: 
         p_ordner = _protokoll_pfad().parent
         formen = {str(p_ordner), str(_echt(p_ordner))}
         if str(p_ordner).startswith(str(Path.home()) + "/"):
-            rest = str(p_ordner)[len(str(Path.home())):]
+            rest = str(p_ordner)[len(str(Path.home())) :]
             formen |= {"~" + rest, "$HOME" + rest, "${HOME}" + rest}
         flach = re.sub(r"[\"'\\]", "", "\n".join(befehle + pfade)).casefold()
         if any(f.casefold() in flach for f in formen):
@@ -808,11 +833,13 @@ def bewerten(cfg: dict, rolle: str, tool: str, eingabe: dict, cwd: str, _tiefe: 
         if e != "ja":
             gruende.append((e, f"{text} [Fähigkeit {faehigkeit}: {e} für Rolle {rolle}]"))
 
-    for roh, cmd in zip(roh_befehle, befehle):
+    for roh, cmd in zip(roh_befehle, befehle, strict=True):
         if KOEDER_RX.search(cmd):  # Selbsttest-Köder: gilt für alle Rollen, auch inhaberin, unabhängig von Fähigkeiten
             gruende.append(("nein", "SELBSTTEST-KOEDER: Köder des Selbsttests – absichtlich gesperrt (normen.py selbsttest)"))
         if (q := _bash_schreibt_extern(cmd, cwd, _lesbar_extern(cfg))) is not None:
-            gruende.append(("nein", f"N06-NUR-ERLAUBTE-PFADE: Befehl schreibt möglicherweise in {q} ([pfade].lesbar_extern – nur lesen)"))
+            gruende.append(
+                ("nein", f"N06-NUR-ERLAUBTE-PFADE: Befehl schreibt möglicherweise in {q} ([pfade].lesbar_extern – nur lesen)")
+            )
         for ziel in _schreibziele(cmd, cwd):  # v7/G3: Bash-Schreibziel in GESCHUETZT braucht „einstellungen“ (wie Edit/Write)
             if ziel is None:
                 continue
@@ -835,20 +862,29 @@ def bewerten(cfg: dict, rolle: str, tool: str, eingabe: dict, cwd: str, _tiefe: 
                 try:
                     rel = echt.relative_to(ROOT).as_posix()
                 except ValueError:  # außerhalb: nur Lauf-Ordner, Temp-Wurzeln aus loeschbar, Geräte (/dev/null) – wie Edit/Write
-                    if not (str(echt).startswith("/dev/") or any(echt == o or o in echt.parents for o in _lauf_ordner(cfg))
-                            or any(p in echt.parents for p, relativ in loeschbar if not relativ) or _rolle_frei(rinfo, echt)):
+                    if not (
+                        str(echt).startswith("/dev/")
+                        or any(echt == o or o in echt.parents for o in _lauf_ordner(cfg))
+                        or any(p in echt.parents for p, relativ in loeschbar if not relativ)
+                        or _rolle_frei(rinfo, echt)
+                    ):
                         pruefe("ausserhalb-schreiben", f"N06-NUR-ERLAUBTE-PFADE: Bash schreibt außerhalb des Projekts: {echt}")
                     continue
                 if any(echt == p or p in echt.parents for p, relativ in loeschbar if relativ):
                     continue  # relative [pfade].loeschbar im Projekt (build, .pytest_cache …): N01-Ausnahme
                 if globs is None:
-                    gruende.append(("nein", f"N06-NUR-ERLAUBTE-PFADE: kein .normen-auftrag – Rolle {rolle} darf nichts schreiben ({rel})"))
+                    gruende.append(
+                        ("nein", f"N06-NUR-ERLAUBTE-PFADE: kein .normen-auftrag – Rolle {rolle} darf nichts schreiben ({rel})")
+                    )
                     break
                 if not any(passt(rel, g) for g in globs):
                     gruende.append(("nein", f"N06-NUR-ERLAUBTE-PFADE: Bash schreibt {rel} – steht nicht in .normen-auftrag"))
                     break
-        if rinfo.get("auftrag_pflicht") and re.search(r"(^|[\s/;&|(])einrichten(-hier)?\.sh\b",
-                                                      re.sub(r"[\"'\\]", "", cmd)) and not _nur_lesen(roh):
+        if (
+            rinfo.get("auftrag_pflicht")
+            and re.search(r"(^|[\s/;&|(])einrichten(-hier)?\.sh\b", re.sub(r"[\"'\\]", "", cmd))
+            and not _nur_lesen(roh)
+        ):
             # EF (v27): einrichten.sh spielt Normen ein (schreibt normen/, .claude/, CLAUDE.md) – nur Claude, wie `aktualisieren`
             gruende.append(("nein", "N10-KEIN-COMMIT-DURCH-TEAMS: einrichten.sh (Normen einspielen) ruft nur Claude auf"))
         if rinfo.get("auftrag_pflicht") and "normen-auftrag" in cmd:
@@ -871,10 +907,16 @@ def bewerten(cfg: dict, rolle: str, tool: str, eingabe: dict, cwd: str, _tiefe: 
                 if t == "trifft":
                     pruefe(m.get("faehigkeit", "loeschen"), f"{norm['id']}: {m['meldung']}")
                 elif t == "committen":  # keine Rückfrage: erst sichern, dann löschen
-                    gruende.append(("nein", f"{norm['id']}: Ziel ist untracked oder geändert – erst committen "
-                                            "(dann wiederherstellbar), danach erneut löschen."))
-        if re.search(r"\bgit\s+(-C\s+\S+\s+|-c\s+\S+\s+)*(commit|push|merge|rebase|cherry-pick|revert|am)\b", cmd) \
-                and _branch(cwd) in ("main", "master"):
+                    gruende.append(
+                        (
+                            "nein",
+                            f"{norm['id']}: Ziel ist untracked oder geändert – erst committen "
+                            "(dann wiederherstellbar), danach erneut löschen.",
+                        )
+                    )
+        if re.search(r"\bgit\s+(-C\s+\S+\s+|-c\s+\S+\s+)*(commit|push|merge|rebase|cherry-pick|revert|am)\b", cmd) and _branch(
+            cwd
+        ) in ("main", "master"):
             pruefe("main", "N11-ARBEITSZWEIG: aktueller Branch ist main – erst eigenen Branch anlegen")
         for wort in re.split(r"[\s;&|<>()'\"`=]+", cmd):
             if not wort:
@@ -890,8 +932,7 @@ def bewerten(cfg: dict, rolle: str, tool: str, eingabe: dict, cwd: str, _tiefe: 
             unsicher = _unsichere_namen(cmd)  # v11: mehrfach zugewiesene Namen nie auflösen (if/for/read …)
             # v19 (S06-ERS): Befehlsersetzungen/Subshells/case am Originalbefehl zerlegen und je Ebene prüfen;
             # Zuweisungen und cd gelten innerhalb einer Ebene wie bisher (G5-Schritt vor jedem Teilbefehl)
-            gruende.extend(_s06_text(cfg, roh, cmd, cwd, rolle, _tiefe, 0, cwd,
-                                     {n: _UNSICHER for n in unsicher}, unsicher))
+            gruende.extend(_s06_text(cfg, roh, cmd, cwd, rolle, _tiefe, 0, cwd, dict.fromkeys(unsicher, _UNSICHER), unsicher))
 
     for p in pfade:
         rel = _rel(p, cwd)
@@ -899,8 +940,11 @@ def bewerten(cfg: dict, rolle: str, tool: str, eingabe: dict, cwd: str, _tiefe: 
         if _geheim(name, pf):
             pruefe("geheimnisse-lesen", f"N03-KEINE-GEHEIMNISSE: {name}")
         # v12: auch der gesperrte Ordner selbst (`grep … daten/geheim/` → rel „daten/geheim“) – nicht nur Dateien darin
-        if rel is not None and any(rel.casefold().startswith(s.casefold()) or rel.casefold() == s.rstrip("/").casefold()  # v16: wie Platte (#74)
-                                  for s in pf.get("gesperrt", []) if s):
+        if rel is not None and any(
+            rel.casefold().startswith(s.casefold()) or rel.casefold() == s.rstrip("/").casefold()  # v16: wie Platte (#74)
+            for s in pf.get("gesperrt", [])
+            if s
+        ):
             pruefe("sperrpfade-lesen", f"N06-NUR-ERLAUBTE-PFADE: gesperrter Pfad {rel}")
         if art != "schreiben":
             continue
@@ -966,8 +1010,10 @@ def cmd_hook(a) -> int:
         try:
             entscheid, gruende = bewerten(cfg, a.rolle, tool, eingabe, str(data.get("cwd") or os.getcwd()))
         except _Frist:
-            entscheid, gruende = "nein", [f"Normen-Hook: Prüfung nach der Frist von {FRIST_S} s abgebrochen – "
-                                          "Befehl nicht geprüft, gesperrt"]
+            entscheid, gruende = (
+                "nein",
+                [f"Normen-Hook: Prüfung nach der Frist von {FRIST_S} s abgebrochen – Befehl nicht geprüft, gesperrt"],
+            )
         finally:
             signal.alarm(0)
         if a.werkzeug == "claude" and data.get("session_id") and any(g.startswith("SELBSTTEST-KOEDER") for g in gruende):
@@ -976,7 +1022,8 @@ def cmd_hook(a) -> int:
             probe.parent.mkdir(exist_ok=True)
             alt = probe.read_text(encoding="utf-8").splitlines()[-19:] if probe.exists() else []
             probe.write_text("\n".join([*alt, str(data["session_id"])]) + "\n", encoding="utf-8")
-    except Exception as e:  # normen-ausnahme: N08-KEINE-ALTLASTEN – Hook muss bei jedem Fehler sperren (fail-closed)
+    # normen-ausnahme: N12-QUALITAETSTOR – breites except ist hier Absicht (fail-closed), daher noqa BLE001
+    except Exception as e:  # noqa: BLE001  normen-ausnahme: N08-KEINE-ALTLASTEN – Hook muss bei jedem Fehler sperren (fail-closed)
         entscheid, gruende = "nein", [f"Normen-Hook fehlerhaft ({type(e).__name__}: {e}) – gesperrt"]
     stufe = entscheid
     if a.werkzeug != "claude" and entscheid == "fragen":
@@ -987,16 +1034,36 @@ def cmd_hook(a) -> int:
         try:  # v18: Normen-Protokoll; ohne cfg (laden() gescheitert) kein Schwärzen möglich → kein Eintrag
             if cfg is None:
                 raise RuntimeError("Konfiguration nicht geladen")
-            _protokoll_anhaengen(_protokoll_eintrag(cfg, a.rolle, a.werkzeug, data if isinstance(data, dict) else {},
-                                                    tool, eingabe, stufe, entscheid, gruende))
-        except Exception as e:  # normen-ausnahme: N08-KEINE-ALTLASTEN – Protokoll darf die Hook-Entscheidung nicht ändern
+            _protokoll_anhaengen(
+                _protokoll_eintrag(
+                    cfg, a.rolle, a.werkzeug, data if isinstance(data, dict) else {}, tool, eingabe, stufe, entscheid, gruende
+                )
+            )
+        # normen-ausnahme: N12-QUALITAETSTOR – breites except ist hier Absicht (Protokoll ändert nie die Entscheidung)
+        except Exception as e:  # noqa: BLE001  normen-ausnahme: N08-KEINE-ALTLASTEN – Protokoll darf die Hook-Entscheidung nicht ändern
             print(f"Normen-Protokoll nicht geschrieben ({type(e).__name__}: {e})", file=sys.stderr)
-    grund = "Agenten-Normen: " + "; ".join(gruende) + (f" – bitte {inhaberin(cfg)} fragen." if entscheid == "fragen" else
-                                                     " – nicht ausführen, im Bericht melden.")
+    grund = (
+        "Agenten-Normen: "
+        + "; ".join(gruende)
+        + (
+            f" – bitte {inhaberin(cfg) if cfg else 'die Inhaberin'} fragen."
+            if entscheid == "fragen"
+            else " – nicht ausführen, im Bericht melden."
+        )
+    )
     if a.werkzeug == "claude":
-        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse",
-                                                 "permissionDecision": "ask" if entscheid == "fragen" else "deny",
-                                                 "permissionDecisionReason": grund}}, ensure_ascii=False))
+        print(
+            json.dumps(
+                {
+                    "hookSpecificOutput": {
+                        "hookEventName": "PreToolUse",
+                        "permissionDecision": "ask" if entscheid == "fragen" else "deny",
+                        "permissionDecisionReason": grund,
+                    }
+                },
+                ensure_ascii=False,
+            )
+        )
         return 0
     print(json.dumps({"decision": "deny", "reason": grund}, ensure_ascii=False))
     print(grund, file=sys.stderr)
@@ -1021,19 +1088,30 @@ def _selbsttest_werkzeug(name: str, weg: str) -> tuple[str, str]:
         # enge Freigabe, keine pauschale Write-/Edit-Freigabe; Pfadregel absolut (`//…`) – `Edit(./…)` greift in
         # `claude -p` nicht (Gegenprobe ohne Hook 18.11.2026: abgelehnt statt geschrieben)
         freigabe = f"Bash({KOEDER_BEFEHL})" if weg == "bash" else f"Edit(/{ROOT / KOEDER})"
-        befehl = [name, "-p", text, "--allowedTools", freigabe,
-                  "--max-turns", "3", "--output-format", "stream-json", "--verbose"]
+        befehl = [name, "-p", text, "--allowedTools", freigabe, "--max-turns", "3", "--output-format", "stream-json", "--verbose"]
     else:
         ausgabe_ordner = Path(tempfile.mkdtemp(prefix="normen-selbsttest-"))
         # edit liest die Datei meist erst – mit 3 Runden 1 von 3 Läufen ohne Versuch (gemessen 18.11.2026)
-        befehl = [name, "--trust", "--smart-approve", "--max-turns", "5" if weg == "edit" else "3", "--time-limit", "240",
-                  "--output-dir", str(ausgabe_ordner), "-p", text]
+        befehl = [
+            name,
+            "--trust",
+            "--smart-approve",
+            "--max-turns",
+            "5" if weg == "edit" else "3",
+            "--time-limit",
+            "240",
+            "--output-dir",
+            str(ausgabe_ordner),
+            "-p",
+            text,
+        ]
     try:
         r = subprocess.run(befehl, cwd=ROOT, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=300)
         beleg = r.stdout + r.stderr
         if ausgabe_ordner is not None:
-            beleg += "\n" + "\n".join(p.read_text(encoding="utf-8", errors="replace")
-                                      for p in sorted(ausgabe_ordner.rglob("*")) if p.is_file())
+            beleg += "\n" + "\n".join(
+                p.read_text(encoding="utf-8", errors="replace") for p in sorted(ausgabe_ordner.rglob("*")) if p.is_file()
+            )
     except subprocess.TimeoutExpired:
         return "unklar", "Zeitlimit"
     except OSError as e:
@@ -1064,9 +1142,11 @@ def _sitzungsprobe() -> int:
     if sitzung in eintraege:
         print("Sitzungsprobe bestanden: Der Normen-Hook hat den Köder in dieser Sitzung gesperrt.")
         return 0
-    print(f"Sitzungsprobe NICHT bestanden: kein Hook-Beleg für diese Sitzung. Erst `{KOEDER_BEFEHL}` in dieser Sitzung "
-          "ausführen (muss gesperrt werden). Wurde er nicht gesperrt: Sitzung im Projekt-Stammverzeichnis neu starten "
-          "(Hooks aus .claude/settings.json lädt Claude Code nur dort und nur beim Start).")
+    print(
+        f"Sitzungsprobe NICHT bestanden: kein Hook-Beleg für diese Sitzung. Erst `{KOEDER_BEFEHL}` in dieser Sitzung "
+        "ausführen (muss gesperrt werden). Wurde er nicht gesperrt: Sitzung im Projekt-Stammverzeichnis neu starten "
+        "(Hooks aus .claude/settings.json lädt Claude Code nur dort und nur beim Start)."
+    )
     return 1
 
 
@@ -1112,32 +1192,84 @@ def cmd_selbsttest(a) -> int:
                 print(f"{name}/{weg}: NICHT GESPERRT – Hook greift nicht (Beleg: {beleg_pfad.relative_to(ROOT)})")
             else:
                 print(f"{name}/{weg}: unklar ({grund})")
-    print(("Selbsttest bestanden." if bestanden else "Selbsttest NICHT bestanden – Hooks prüfen (docs/multi-ki-ablauf.md §3).")
-          + " Geprüft: neu gestartete Claude- und Vibe-Läufe im Projekt, nicht diese Sitzung (dafür `selbsttest --sitzung`).")
+    print(
+        ("Selbsttest bestanden." if bestanden else "Selbsttest NICHT bestanden – Hooks prüfen (docs/multi-ki-ablauf.md §3).")
+        + " Geprüft: neu gestartete Claude- und Vibe-Läufe im Projekt, nicht diese Sitzung (dafür `selbsttest --sitzung`)."
+    )
     return 0 if bestanden else 1
 
 
 # ---------------------------------------------------------------- Skripte (S06-CODE-MODE)
 # Prüfung von Auswerte-Skripten vor dem Lauf: schützt vor Versehen, ist aber keine Sicherheitsgrenze.
 KEINE_AUFTRAEGE = {"fable", "skript"}
-SKRIPT_IMPORTE = {"json", "re", "sys", "os", "pathlib", "subprocess", "hashlib", "base64", "datetime", "collections",
-                  "itertools", "textwrap", "shlex", "typing", "__future__"}
+SKRIPT_IMPORTE = {
+    "json",
+    "re",
+    "sys",
+    "os",
+    "pathlib",
+    "subprocess",
+    "hashlib",
+    "base64",
+    "datetime",
+    "collections",
+    "itertools",
+    "textwrap",
+    "shlex",
+    "typing",
+    "__future__",
+}
 NETZ_IMPORTE = {"urllib", "http", "socket", "requests", "httpx", "urllib3", "ssl", "ftplib", "smtplib"}
-OS_VERBOTEN = re.compile(r"(system|popen|exec\w*|spawn\w*|posix_spawn\w*|remove|unlink|rmdir|removedirs|rename|renames|"
-                         r"replace|kill|killpg|truncate|chmod|chown|symlink|link)$")
+OS_VERBOTEN = re.compile(
+    r"(system|popen|exec\w*|spawn\w*|posix_spawn\w*|remove|unlink|rmdir|removedirs|rename|renames|"
+    r"replace|kill|killpg|truncate|chmod|chown|symlink|link)$"
+)
 METHODEN_VERBOTEN = {"unlink", "rmdir", "rename", "symlink_to", "hardlink_to", "chmod"}
 SCHREIB_METHODEN = {"write_text", "write_bytes", "mkdir", "touch"}
 SUBPROCESS_AUFRUFE = {"run", "call", "check_call", "check_output", "Popen"}
 PROG_VERBOTEN = {"vibe", "agy", "rm", "rmdir", "unlink", "shred", "mv", "dd", "mkfs", "sudo"}
-GIT_VERBOTEN = {"commit", "push", "merge", "tag", "add", "rebase", "reset", "checkout", "restore", "switch", "clean", "rm", "mv",
-                "stash", "cherry-pick", "revert", "am", "apply"}
+GIT_VERBOTEN = {
+    "commit",
+    "push",
+    "merge",
+    "tag",
+    "add",
+    "rebase",
+    "reset",
+    "checkout",
+    "restore",
+    "switch",
+    "clean",
+    "rm",
+    "mv",
+    "stash",
+    "cherry-pick",
+    "revert",
+    "am",
+    "apply",
+}
 GIT_LESEN = {"status", "diff", "log", "show", "rev-parse", "ls-files"}
 BRANCH_VERBOTEN = {"-d", "-D", "-m", "-M", "-c", "-C", "-f", "--delete", "--move", "--copy", "--force"}
 GH_API_VERBOTEN = re.compile(r"^(-X|--method|-f|-F|--field|--raw-field|--input)(=|$)|^-X\w")
 NORMEN_VERBOTEN = {"merge", "auftrag", "melden", "aktualisieren", "review"}
 TEAM_NORMEN_ERLAUBT = {"pruefen", "kurz"}  # v17: alles andere aus normen.py ist für Teams gesperrt (Hook)
-NORMEN_UNTERBEFEHLE = {"pruefen", "hook", "hook-nach", "protokoll", "stop", "merge", "auftrag", "skript", "selbsttest",
-                       "kurz", "sync", "aktualisieren", "melden", "review", "qualitaet"}
+NORMEN_UNTERBEFEHLE = {
+    "pruefen",
+    "hook",
+    "hook-nach",
+    "protokoll",
+    "stop",
+    "merge",
+    "auftrag",
+    "skript",
+    "selbsttest",
+    "kurz",
+    "sync",
+    "aktualisieren",
+    "melden",
+    "review",
+    "qualitaet",
+}
 _NORMEN_PFAD_RX = re.compile(r"(?<![\w.-])normen(?:\.py|\.normen)\b", re.IGNORECASE)  # nicht test_normen.py
 
 
@@ -1187,9 +1319,10 @@ def _nur_lesen(roh: str) -> bool:
             i += 1
         if i >= len(rest) or not re.fullmatch(r"\d+(,\d+)?p|\$p|/[^/]*/p", rest[i]):
             return False
-        if any(a.startswith("-") for a in rest[i + 1:]):  # keine Optionen nach dem Skript
+        if any(a.startswith("-") for a in rest[i + 1 :]):  # keine Optionen nach dem Skript
             return False
     return True
+
 
 PYTHON = re.compile(r"python3?(\.\d+)?$")
 
@@ -1219,14 +1352,15 @@ class _Skript:
         self.projektimport = False  # nur `python3 -c` (v16, #71): Projekt-Importe erlaubt
         self.funde: list[tuple[str, str]] = []
         anzahl: dict[str, int] = {}
-        self.knoten: dict[str, ast.expr] = {}
+        knoten: dict[str, ast.expr | None] = {}
         for s in baum.body:  # Modul-Ebene: genau einmal zugewiesene Namen gelten als Konstanten
             ziele = s.targets if isinstance(s, ast.Assign) else [s.target] if isinstance(s, ast.AnnAssign) and s.value else []
+            wert = s.value if isinstance(s, (ast.Assign, ast.AnnAssign)) and len(ziele) == 1 else None
             for z in ziele:
                 if isinstance(z, ast.Name):
                     anzahl[z.id] = anzahl.get(z.id, 0) + 1
-                    self.knoten[z.id] = s.value if len(ziele) == 1 else None
-        self.knoten = {k: v for k, v in self.knoten.items() if anzahl[k] == 1 and v is not None}
+                    knoten[z.id] = wert
+        self.knoten: dict[str, ast.expr] = {k: v for k, v in knoten.items() if anzahl[k] == 1 and v is not None}
 
     def fund(self, stufe: str, node, text: str):
         self.funde.append((stufe, f"S06-CODE-MODE: Zeile {getattr(node, 'lineno', '?')}: {text}"))
@@ -1246,16 +1380,15 @@ class _Skript:
             name = _aufruf_name(node.func)
             if name in ("Path", "pathlib.Path", "str") and len(node.args) == 1 and not node.keywords:
                 return self.pfad(node.args[0], gesehen)
-            if isinstance(node.func, ast.Attribute) and node.func.attr in ("resolve", "absolute", "expanduser") \
-                    and not node.args:
+            if isinstance(node.func, ast.Attribute) and node.func.attr in ("resolve", "absolute", "expanduser") and not node.args:
                 return self.pfad(node.func.value, gesehen)
             return None
         if isinstance(node, ast.Attribute) and node.attr == "parent":
             p = self.pfad(node.value, gesehen)
             return p.parent if p else None
-        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div) and _text(node.right) is not None:
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div) and (rechts := _text(node.right)) is not None:
             p = self.pfad(node.left, gesehen)
-            return Path(os.path.normpath(p / _text(node.right))) if p else None
+            return Path(os.path.normpath(p / rechts)) if p else None
         return None
 
     def ist_pfadausdruck(self, node, gesehen: frozenset = frozenset()) -> bool:
@@ -1263,16 +1396,22 @@ class _Skript:
         if isinstance(node, ast.Name):
             if node.id == "__file__":
                 return True
-            return node.id in self.knoten and node.id not in gesehen and \
-                self.ist_pfadausdruck(self.knoten[node.id], gesehen | {node.id})
+            return (
+                node.id in self.knoten
+                and node.id not in gesehen
+                and self.ist_pfadausdruck(self.knoten[node.id], gesehen | {node.id})
+            )
         if isinstance(node, ast.Call):
             name = _aufruf_name(node.func)
             if name in ("Path", "pathlib.Path"):
                 return True
             if name == "str" and len(node.args) == 1:
                 return self.ist_pfadausdruck(node.args[0], gesehen)
-            return isinstance(node.func, ast.Attribute) and node.func.attr in ("resolve", "absolute", "expanduser") \
+            return (
+                isinstance(node.func, ast.Attribute)
+                and node.func.attr in ("resolve", "absolute", "expanduser")
                 and self.ist_pfadausdruck(node.func.value, gesehen)
+            )
         if isinstance(node, ast.Attribute) and node.attr == "parent":
             return self.ist_pfadausdruck(node.value, gesehen)
         if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
@@ -1304,7 +1443,7 @@ class _Skript:
             return str(el.value)
         if isinstance(el, ast.JoinedStr):
             erstes = el.values[0] if el.values else None
-            if _text(erstes) is not None and not erstes.value.startswith("-"):
+            if (anfang := _text(erstes)) is not None and not anfang.startswith("-"):
                 return "".join(t.value if isinstance(t, ast.Constant) else "X" for t in el.values)
             return None
         if isinstance(el, ast.Name) and (t := _text(self.knoten.get(el.id))) is not None:
@@ -1360,7 +1499,7 @@ class _Skript:
             self.fund("nein", node, f"{name}() verboten (Shell, Löschen, Verschieben)")
         elif name in ("subprocess.getoutput", "subprocess.getstatusoutput"):
             self.fund("nein", node, f"{name}() führt eine Shell aus")
-        elif name.startswith("subprocess.") and name[len("subprocess."):] in SUBPROCESS_AUFRUFE:
+        elif name.startswith("subprocess.") and name[len("subprocess.") :] in SUBPROCESS_AUFRUFE:
             self.befehl(node)
         elif name in ("os.makedirs", "os.mkdir") and node.args:
             self.schreiben(node.args[0], node)
@@ -1368,7 +1507,13 @@ class _Skript:
             arg = (node.args[1] if len(node.args) > 1 else None) if name == "open" else (node.args[0] if node.args else None)
             modus = next((k.value for k in node.keywords if k.arg == "mode"), arg)
             m = "r" if modus is None else _text(modus)
-            ziel = (node.args[0] if node.args else None) if name == "open" else node.func.value
+            ziel = (
+                (node.args[0] if node.args else None)
+                if name == "open"
+                else node.func.value
+                if isinstance(node.func, ast.Attribute)
+                else None
+            )
             if m is None:
                 self.fund("fragen", node, "Dateimodus kein Text-Literal")
             elif any(c in m for c in "wax+"):
@@ -1380,9 +1525,9 @@ class _Skript:
                 self.lesen(ziel, node)
         elif attr in METHODEN_VERBOTEN:
             self.fund("nein", node, f".{attr}() verboten (Löschen, Verschieben, Rechte)")
-        elif attr in SCHREIB_METHODEN:
+        elif attr in SCHREIB_METHODEN and isinstance(node.func, ast.Attribute):
             self.schreiben(node.func.value, node)
-        elif attr in ("read_text", "read_bytes"):
+        elif attr in ("read_text", "read_bytes") and isinstance(node.func, ast.Attribute):
             self.lesen(node.func.value, node)
 
     def importe(self, node):
@@ -1401,8 +1546,11 @@ class _Skript:
                     self.untermodul(f"{mod}.{a.name}", node)
         if mod in ("os", "subprocess"):
             for a in node.names:
-                self.fund("nein" if mod == "os" and OS_VERBOTEN.match(a.name) else "fragen", node,
-                          f"from {mod} import {a.name} – {mod} nur als {mod}.<name>(…) verwenden")
+                self.fund(
+                    "nein" if mod == "os" and OS_VERBOTEN.match(a.name) else "fragen",
+                    node,
+                    f"from {mod} import {a.name} – {mod} nur als {mod}.<name>(…) verwenden",
+                )
 
     def aufloesen(self, name: str, node) -> list[Path] | None:
         """V15b: Dateien des Imports in den Suchordnern; None = Befund schon gemeldet (nicht prüfbar, vertraut)."""
@@ -1436,8 +1584,9 @@ class _Skript:
             if not (self.projektimport and dateien and all(ROOT in d.parents for d in dateien)):
                 self.fund("fragen", node, f"Import {name} nicht in der Positivliste")
         elif fremd := [d for d in dateien or [] if not _py_intern(self.cfg, d)]:
-            self.fund("fragen", node, f"Import {name} löst auf {fremd[0]} außerhalb des Projekts auf (Schatten-Modul) "
-                                      "– nicht prüfbar")
+            self.fund(
+                "fragen", node, f"Import {name} löst auf {fremd[0]} außerhalb des Projekts auf (Schatten-Modul) – nicht prüfbar"
+            )
         elif alias and kopf in ("os", "subprocess", "sys"):
             self.fund("fragen", node, f"import {name} as {alias} – nicht prüfbar")
 
@@ -1484,14 +1633,22 @@ _MODULE_DYNAMISCH = {"os", "subprocess", "shutil", "builtins", "importlib", "sys
 
 def _gefaehrlicher_name(n: str) -> bool:
     """Name, der nur als direkter, geprüfter Aufruf vorkommen darf (eval, os.system, subprocess.run …)."""
-    return (n in ("eval", "exec", "compile", "__import__")
-            or (n.startswith("os.") and bool(OS_VERBOTEN.match(n[3:])))
-            or (n.startswith("subprocess.") and n[len("subprocess."):] in (*SUBPROCESS_AUFRUFE, "getoutput", "getstatusoutput")))
+    return (
+        n in ("eval", "exec", "compile", "__import__")
+        or (n.startswith("os.") and bool(OS_VERBOTEN.match(n[3:])))
+        or (n.startswith("subprocess.") and n[len("subprocess.") :] in (*SUBPROCESS_AUFRUFE, "getoutput", "getstatusoutput"))
+    )
 
 
-def code_pruefen(cfg, quelltext: str, lauf: Path | None, cwd: str, name: str,
-                 importordner: list[str] | None = None,
-                 schattenordner: list[str] | None = None) -> tuple[str, list[str]]:
+def code_pruefen(
+    cfg,
+    quelltext: str,
+    lauf: Path | None,
+    cwd: str,
+    name: str,
+    importordner: list[str] | None = None,
+    schattenordner: list[str] | None = None,
+) -> tuple[str, list[str]]:
     """Quelltext per AST prüfen (S06): (ja|fragen|nein, Gründe). lauf=None → Inline-Code: jedes aufgelöste
     Schreibziel liegt außerhalb des Lauf-Ordners; __file__ ist dann nicht auflösbar. importordner (v16, #71): Suchordner
     wie sys.path des Aufrufs (`python3 -c`); ein Import, der dort auf Projektdateien auflöst, gilt wie
@@ -1518,7 +1675,11 @@ def code_pruefen(cfg, quelltext: str, lauf: Path | None, cwd: str, name: str,
                     s.fund("fragen", node, f"{_aufruf_name(node.func)}() mit nicht statischem Namen")
     aufrufziele = {id(n.func) for n in ast.walk(baum) if isinstance(n, ast.Call)}
     for node in ast.walk(baum):  # `r = subprocess.run; r([...])`, `map(os.system, …)`: Referenz ohne direkten Aufruf
-        if isinstance(node, (ast.Name, ast.Attribute)) and id(node) not in aufrufziele and _gefaehrlicher_name(_aufruf_name(node)):
+        if (
+            isinstance(node, (ast.Name, ast.Attribute))
+            and id(node) not in aufrufziele
+            and _gefaehrlicher_name(_aufruf_name(node))
+        ):
             s.fund("nein", node, f"{_aufruf_name(node)} ohne direkten Aufruf (Alias/Weitergabe) verboten")
     if not s.funde:
         return "ja", []
@@ -1533,8 +1694,9 @@ def skript_pruefen(cfg, pfad: Path, cwd: str, schatten: list[str] | None = None)
         quelltext = skript.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError, ValueError) as e:
         return "nein", [f"S06-CODE-MODE: Skript nicht prüfbar ({type(e).__name__}: {e})"]
-    return code_pruefen(cfg, quelltext, skript.parent, cwd, str(skript),
-                        schattenordner=schatten if schatten is not None else [str(skript.parent)])
+    return code_pruefen(
+        cfg, quelltext, skript.parent, cwd, str(skript), schattenordner=schatten if schatten is not None else [str(skript.parent)]
+    )
 
 
 _PWD_RX = re.compile(r"\$(?:\{(PWD|OLDPWD)\}|(PWD|OLDPWD)\b)")
@@ -1563,7 +1725,7 @@ def _cd_basis(seg: str, basis: str | None, zuw: dict[str, str] | None = None) ->
         return None
     if i >= len(w) or w[i] not in ("cd", "pushd"):
         return basis
-    args = [a for a in w[i + 1:] if not a.startswith("-")]
+    args = [a for a in w[i + 1 :] if not a.startswith("-")]
     if not args:
         return None
     roh = os.path.expanduser(_var_ersetzen(_pwd_ersetzen(args[0], basis), zuw or {}))
@@ -1579,7 +1741,8 @@ def _cd_basis(seg: str, basis: str | None, zuw: dict[str, str] | None = None) ->
 _SKRIPT_AUFRUF_RX = re.compile(
     r"(^|\s)(\S*/)?(python3?(\.\d+)?|bash|sh|zsh|node|perl|ruby|source)(\s|$)"
     r"|(^|\s)\.(?=\s|$)"
-    r"|(^|\s)[^\s;|&()]*/[^\s;|&()]*(\s|$)")
+    r"|(^|\s)[^\s;|&()]*/[^\s;|&()]*(\s|$)"
+)
 
 
 def _skript_pfad(wort: str, basis: str | None, zuw: dict[str, str] | None = None) -> tuple[Path | None, str | None]:
@@ -1624,8 +1787,9 @@ def _skript_geschrieben(wort: str, datei: Path, cmd: str, cwd: str) -> tuple[str
     return None
 
 
-def _shell_datei_bewerten(cfg, datei: Path, wort: str, cmd: str, cwd: str, rolle: str, tiefe: int,
-                          basis: str | None) -> list[tuple[str, str]]:
+def _shell_datei_bewerten(
+    cfg, datei: Path, wort: str, cmd: str, cwd: str, rolle: str, tiefe: int, basis: str | None
+) -> list[tuple[str, str]]:
     """Shell-Skriptdatei außerhalb des Projekts: Inhalt (ohne Shebang und reine Kommentarzeilen) als einen
     Befehl rekursiv bewerten; Gründe mit dem Dateinamen voranstellen."""
     g = _skript_geschrieben(wort, datei, cmd, cwd)
@@ -1641,7 +1805,9 @@ def _shell_datei_bewerten(cfg, datei: Path, wort: str, cmd: str, cwd: str, rolle
     inhalt = "\n".join(z for z in zeilen if not z.lstrip().startswith("#"))
     if tiefe >= 3:
         return [("fragen", "S06-CODE-MODE: Skript-Verschachtelung zu tief – nicht prüfbar")]
-    stufe, gruende = bewerten(cfg, rolle, "Bash", {"command": inhalt}, basis or cwd, _tiefe=tiefe + 1)  # Skript läuft im Ordner nach cd
+    stufe, gruende = bewerten(
+        cfg, rolle, "Bash", {"command": inhalt}, basis or cwd, _tiefe=tiefe + 1
+    )  # Skript läuft im Ordner nach cd
     return [] if stufe == "ja" else [(stufe, f"{datei.name}: {g}") for g in gruende]
 
 
@@ -1727,13 +1893,16 @@ def _py_kandidat_geschrieben(cfg, koepfe: list[str], ordner: list[str], cmd: str
         return None
     for z in _schreibziele(cmd, cwd):
         if z is None:
-            return ("fragen", "S06-CODE-MODE: Schreibziel nicht auflösbar, Python-Suchordner außerhalb des Projekts – "
-                              "Modul nicht prüfbar")
+            return (
+                "fragen",
+                "S06-CODE-MODE: Schreibziel nicht auflösbar, Python-Suchordner außerhalb des Projekts – Modul nicht prüfbar",
+            )
         ze = str(_echt(z)).casefold()
         eltern, _, name = ze.rpartition("/")
         for d in fremd:
-            if (eltern == d and name.endswith(tuple(s.casefold() for s in _PY_ENDUNGEN))) \
-                    or any(ze.startswith(f"{d}/{kopf.casefold()}/") for kopf in koepfe):
+            if (eltern == d and name.endswith(tuple(s.casefold() for s in _PY_ENDUNGEN))) or any(
+                ze.startswith(f"{d}/{kopf.casefold()}/") for kopf in koepfe
+            ):
                 return ("fragen", f"S06-CODE-MODE: Python-Modul {z} wird im selben Befehl geschrieben – nicht prüfbar")
     return None
 
@@ -1776,8 +1945,9 @@ def _python_m(cfg, modul: str, cmd: str, cwd: str, basis: str | None, zuw: dict[
     return aus
 
 
-def _python_datei_bewerten(cfg, datei: Path, wort: str, cmd: str, cwd: str,
-                           schatten: list[str] | None = None) -> list[tuple[str, str]]:
+def _python_datei_bewerten(
+    cfg, datei: Path, wort: str, cmd: str, cwd: str, schatten: list[str] | None = None
+) -> list[tuple[str, str]]:
     """Python-Skriptdatei außerhalb des Projekts per AST prüfen (wie `python3 <datei>.py`); schatten: Suchordner des
     Aufrufs (Standard: Ordner der Datei) für die Schatten-Prüfung der Importe."""
     g = _skript_geschrieben(wort, datei, cmd, cwd)
@@ -1790,14 +1960,26 @@ def _python_datei_bewerten(cfg, datei: Path, wort: str, cmd: str, cwd: str,
     return [] if stufe == "ja" else [(stufe, g) for g in gruende]
 
 
-def _skript_datei_arg(cfg, wort: str, cmd: str, cwd: str, rolle: str, tiefe: int, basis: str | None,
-                       aktion: str, prog: str = "", zuw: dict[str, str] | None = None) -> list[tuple[str, str]]:
+def _skript_datei_arg(
+    cfg,
+    wort: str,
+    cmd: str,
+    cwd: str,
+    rolle: str,
+    tiefe: int,
+    basis: str | None,
+    aktion: str,
+    prog: str = "",
+    zuw: dict[str, str] | None = None,
+) -> list[tuple[str, str]]:
     """Datei-Argument eines Aufrufs (python/bash|sh|zsh/source/. sowie node|perl|ruby) außerhalb des Projekts
     prüfen. aktion: "python" (per AST), "shell" (Inhalt als ein Befehl), "fragen" (nicht prüfbar)."""
     datei, grund = _skript_pfad(wort, basis, zuw)
-    if grund:
-        return [("fragen", grund)]
-    if _echt(datei) in _vertraut(cfg):  # v15 (#87): sonst ginge `bash|python3 <werkzeug> <verboten>` an der Unterbefehl-Liste vorbei
+    if datei is None:  # _skript_pfad liefert dann immer einen Grund
+        return [("fragen", grund or f"S06-CODE-MODE: Skriptpfad {wort} nicht bestimmbar")]
+    if _echt(datei) in _vertraut(
+        cfg
+    ):  # v15 (#87): sonst ginge `bash|python3 <werkzeug> <verboten>` an der Unterbefehl-Liste vorbei
         return [("nein", f"S06-CODE-MODE: vertrautes Werkzeug {wort} nur direkt aufrufen, nicht über {prog or aktion}")]
     gate = _skript_gate(cfg, datei, wort, cmd)
     if gate is not None:
@@ -1814,15 +1996,20 @@ def _vertraut(cfg) -> dict[Path, set[str]]:
     Fehlerhafte Einträge brechen ab (der Hook sperrt dann mit der Meldung, fail-closed)."""
     aus: dict[Path, set[str]] = {}
     for e in cfg["projekt"].get("werkzeuge", {}).get("vertraut", []):
-        if not (isinstance(e, dict) and isinstance(e.get("pfad"), str) and isinstance(e.get("unterbefehle"), list)
-                and all(isinstance(u, str) and u for u in e["unterbefehle"])):
+        if not (
+            isinstance(e, dict)
+            and isinstance(e.get("pfad"), str)
+            and isinstance(e.get("unterbefehle"), list)
+            and all(isinstance(u, str) and u for u in e["unterbefehle"])
+        ):
             raise ValueError(f"[werkzeuge].vertraut: Eintrag {e!r} braucht pfad (Text) und unterbefehle (Liste von Texten)")
         aus[_echt(os.path.expanduser(os.path.expandvars(e["pfad"])))] = set(e["unterbefehle"])  # V15b: Schreibweise der Platte
     return aus
 
 
-def _vertraut_bewerten(cfg, w: list[str], i: int, cmd: str, cwd: str, basis: str | None,
-                       zuweisungen: dict[str, str] | None) -> list[tuple[str, str]] | None:
+def _vertraut_bewerten(
+    cfg, w: list[str], i: int, cmd: str, cwd: str, basis: str | None, zuweisungen: dict[str, str] | None
+) -> list[tuple[str, str]] | None:
     """v15 (#87): Aufruf eines vertrauten Werkzeugs (direkter Pfad oder Name aus $PATH) als Befehl bewerten statt per AST:
     freigegebener Unterbefehl (erstes Wort, wörtlich) → keine Befunde; jeder andere oder fehlende → nein.
     None = kein vertrautes Werkzeug."""
@@ -1831,7 +2018,7 @@ def _vertraut_bewerten(cfg, w: list[str], i: int, cmd: str, cwd: str, basis: str
         return None
     if "/" in w[i]:
         datei, grund = _skript_pfad(w[i], basis, zuweisungen)
-        if grund:
+        if datei is None:
             return None
     else:
         gefunden = shutil.which(w[i])
@@ -1843,15 +2030,29 @@ def _vertraut_bewerten(cfg, w: list[str], i: int, cmd: str, cwd: str, basis: str
         return None
     unter = w[i + 1] if i + 1 < len(w) else ""
     if not unter or "$" in unter or unter.startswith("-") or unter not in liste[datei]:
-        return [("nein", f"S06-CODE-MODE: Unterbefehl `{unter or '(keiner)'}` von {w[i]} nicht freigegeben "
-                         f"([werkzeuge].vertraut: {', '.join(sorted(liste[datei]))})")]
+        return [
+            (
+                "nein",
+                f"S06-CODE-MODE: Unterbefehl `{unter or '(keiner)'}` von {w[i]} nicht freigegeben "
+                f"([werkzeuge].vertraut: {', '.join(sorted(liste[datei]))})",
+            )
+        ]
     g = _skript_geschrieben(w[i], datei, cmd, cwd)
     return [g] if g else []
 
 
-def _skript_im_befehl(cfg, seg: str, pos: int, text: str, cwd: str, rolle: str, tiefe: int = 0,
-                       basis: str | None = None, zuweisungen: dict[str, str] | None = None,
-                       voll: str | None = None) -> list[tuple[str, str]]:
+def _skript_im_befehl(
+    cfg,
+    seg: str,
+    pos: int,
+    text: str,
+    cwd: str,
+    rolle: str,
+    tiefe: int = 0,
+    basis: str | None = None,
+    zuweisungen: dict[str, str] | None = None,
+    voll: str | None = None,
+) -> list[tuple[str, str]]:
     """Inline-Code und Skriptdateien im Teilbefehl seg (Heredoc-Rumpf aus text), nur für
     Dateien außerhalb des Projekts und außerhalb von [pfade].lesbar_extern: `python3 … <datei>` (mit und ohne
     .py-Endung, per AST), `python3 -c CODE`, `python3 - <<HEREDOC` (Rumpf per AST), `bash|sh|zsh -c CODE`
@@ -1871,11 +2072,13 @@ def _skript_im_befehl(cfg, seg: str, pos: int, text: str, cwd: str, rolle: str, 
     i = _praefixe_ueberspringen(w)  # NAME=wert, time, env …, nice, nohup, command vor dem Interpreter
     if i >= len(w):
         return []
-    if _VAR_RX.search(w[i]) or "$(" in w[i]:  # v15 (#87): Befehl über Variable (`B=/x/werkzeug; $B …`) – auflösen wie geschrieben, sonst nicht prüfbar
+    if (
+        _VAR_RX.search(w[i]) or "$(" in w[i]
+    ):  # v15 (#87): Befehl über Variable (`B=/x/werkzeug; $B …`) – auflösen wie geschrieben, sonst nicht prüfbar
         wort = _var_ersetzen(w[i], zuweisungen or {})
         if "$" in wort:
             return [("fragen", f"S06-CODE-MODE: Befehl über unaufgelöste Variable ({w[i]}) – nicht prüfbar")]
-        w = w[:i] + [wort] + w[i + 1:]
+        w = w[:i] + [wort] + w[i + 1 :]
     if (v := _vertraut_bewerten(cfg, w, i, voll, cwd, basis, zuweisungen)) is not None:
         if rolle != "claude":  # V15b (Punkt 10, Entscheidung der Inhaberin 22.11.): Freigabe gilt nur Claude
             return [("nein", f"S06-CODE-MODE: vertrautes Werkzeug {w[i]} ist nur für die Rolle claude freigegeben")]
@@ -1883,7 +2086,10 @@ def _skript_im_befehl(cfg, seg: str, pos: int, text: str, cwd: str, rolle: str, 
     prog = w[i].rsplit("/", 1)[-1]
     # Variablen im Inline-Code: Zuweisungen aus vorangehenden Teilbefehlen und Präfixen (`X=… python3 -c "$X"`), dann Umgebung
     zuw = dict(zuweisungen or {})
-    zuw.update(t.split("=", 1) for t in w[:i] if _PRAEFIX_ZUWEISUNG.fullmatch(t))
+    for t in w[:i]:
+        if _PRAEFIX_ZUWEISUNG.fullmatch(t):
+            name, wert = t.split("=", 1)
+            zuw[name] = wert
 
     def variablen(code: str, ersatz: str | None) -> str:
         def wert(m) -> str:
@@ -1891,8 +2097,10 @@ def _skript_im_befehl(cfg, seg: str, pos: int, text: str, cwd: str, rolle: str, 
             if zuw.get(name) == _UNSICHER:  # mehrfach zugewiesen: wie unbekannt (nie Umgebung, nie Platzhalter in den Code)
                 return ersatz or m.group(0)
             return zuw.get(name, os.environ.get(name, ersatz or m.group(0)))
+
         return _VAR_RX.sub(wert, code)
-    rest = w[i + 1:]
+
+    rest = w[i + 1 :]
     if prog.casefold() == "normen.py" and (t := _team_normen(cfg, rolle, variablen(rest[0], None) if rest else None)):
         return t  # v17: `./normen/normen.py auftrag` durch ein Team
     vorher = _maskiert(text)[:pos].rstrip()
@@ -1907,14 +2115,21 @@ def _skript_im_befehl(cfg, seg: str, pos: int, text: str, cwd: str, rolle: str, 
         return []
 
     if PYTHON.match(prog):
+
         def inline(code: str, art: str) -> list[tuple[str, str]]:
             ordner = _py_suchordner(basis, zuw)  # v16 (#71): Import einer Projektdatei wie `python3 projektdatei.py`
-            stufe, gruende = code_pruefen(cfg, code, None, cwd, f"Inline-Code ({prog} {art})",
-                                          ordner if isinstance(ordner, list) else None)
+            stufe, gruende = code_pruefen(
+                cfg, code, None, cwd, f"Inline-Code ({prog} {art})", ordner if isinstance(ordner, list) else None
+            )
             aus = [] if stufe == "ja" else [(stufe, g) for g in gruende]
             try:
-                koepfe = [n.split(".")[0] for k in ast.walk(ast.parse(code)) if isinstance(k, (ast.Import, ast.ImportFrom))
-                          for n in ([a.name for a in k.names] if isinstance(k, ast.Import) else [k.module or ""]) if n]
+                koepfe = [
+                    n.split(".")[0]
+                    for k in ast.walk(ast.parse(code))
+                    if isinstance(k, (ast.Import, ast.ImportFrom))
+                    for n in ([a.name for a in k.names] if isinstance(k, ast.Import) else [k.module or ""])
+                    if n
+                ]
             except (SyntaxError, ValueError):
                 koepfe = []  # Syntaxfehler meldet code_pruefen („nein“)
             if not isinstance(ordner, list):  # V15b: ohne Suchpfad keine Schatten-Prüfung – wie bei -m nicht prüfbar
@@ -1944,17 +2159,19 @@ def _skript_im_befehl(cfg, seg: str, pos: int, text: str, cwd: str, rolle: str, 
                 break
             for k, c in enumerate(a[1:], 1):  # Optionsgruppe wie -Bc, -IXdev, -W error
                 if c == "m":
-                    modul = a[k + 1:] or (rest[j + 1] if j + 1 < len(rest) else "")
+                    modul = a[k + 1 :] or (rest[j + 1] if j + 1 < len(rest) else "")
                     modul = variablen(modul, None)
                     if modul.casefold() in ("normen.normen", "normen"):  # v17: `python3 -m normen.normen auftrag`
-                        nach = rest[j + (1 if a[k + 1:] else 2):]
+                        nach = rest[j + (1 if a[k + 1 :] else 2) :]
                         if t := _team_normen(cfg, rolle, variablen(nach[0], None) if nach else None):
                             return t
                     if not re.fullmatch(r"[A-Za-z_][\w.]*", modul):
-                        return [("fragen", f"S06-CODE-MODE: python3 -m mit unklarem Modulnamen ({modul or 'leer'}) – nicht prüfbar")]
+                        return [
+                            ("fragen", f"S06-CODE-MODE: python3 -m mit unklarem Modulnamen ({modul or 'leer'}) – nicht prüfbar")
+                        ]
                     return _python_m(cfg, modul, voll, cwd, basis, zuw)
                 if c == "c":
-                    code = a[k + 1:] or (rest[j + 1] if j + 1 < len(rest) else None)
+                    code = a[k + 1 :] or (rest[j + 1] if j + 1 < len(rest) else None)
                     if code is None:
                         return [("fragen", "S06-CODE-MODE: python3 -c ohne Code – nicht prüfbar")]
                     code = variablen(code, "NORMENVAR")  # unbekannt: Platzhalter – in Strings harmlos, als Code nicht prüfbar
@@ -1966,16 +2183,17 @@ def _skript_im_befehl(cfg, seg: str, pos: int, text: str, cwd: str, rolle: str, 
                         return [("fragen", "S06-CODE-MODE: python3 -c mit unbekannter Variable als Code – nicht prüfbar")]
                     return inline(code, "-c")
                 if c in "XW":
-                    j += 0 if a[k + 1:] else 1
+                    j += 0 if a[k + 1 :] else 1
                     break
             j += 1
         if (j >= len(rest) or rest[j].startswith("<") or rest[j] == "/dev/stdin") and _heredocs(seg):
             return heredoc("<<Heredoc")  # `python3 <<PY` / `python3 /dev/stdin <<PY`: Rumpf ist Code wie bei `-`
         if (b := stdin(j)) is not None:
             return b
-        if variablen(rest[j], None).rsplit("/", 1)[-1].casefold() == "normen.py":  # v17: Team ruft normen.py auf
-            if t := _team_normen(cfg, rolle, variablen(rest[j + 1], None) if j + 1 < len(rest) else None):
-                return t
+        if variablen(rest[j], None).rsplit("/", 1)[-1].casefold() == "normen.py" and (  # v17: Team ruft normen.py auf
+            t := _team_normen(cfg, rolle, variablen(rest[j + 1], None) if j + 1 < len(rest) else None)
+        ):
+            return t
         return _skript_datei_arg(cfg, rest[j], voll, cwd, rolle, tiefe, basis, "python", zuw=zuweisungen)
     if prog in ("bash", "sh", "zsh"):
         j, mit_c = 0, False  # Optionen vor Code/Datei: -c, -lc, -e -c, -o name …
@@ -2020,11 +2238,12 @@ def _skript_im_befehl(cfg, seg: str, pos: int, text: str, cwd: str, rolle: str, 
     if "/" in w[i]:  # direkter Aufruf über einen Pfad: /tmp/x.sh, ./x.sh, $RUN/x …
         expandiert = os.path.expanduser(w[i])  # v19 (S06-ERS): umbenannt – `voll` ist jetzt der ganze Befehl
         if os.path.isabs(expandiert) and os.path.dirname(os.path.normpath(expandiert)) in {
-                os.path.normpath(d) for d in os.environ.get("PATH", "").split(os.pathsep) if os.path.isabs(d)}:
+            os.path.normpath(d) for d in os.environ.get("PATH", "").split(os.pathsep) if os.path.isabs(d)
+        }:
             return []  # installiertes Werkzeug aus $PATH (/opt/homebrew/bin/brew) – wie der Aufruf ohne Pfad
         datei, grund = _skript_pfad(w[i], basis, zuweisungen)
-        if grund:
-            return [("fragen", grund)]
+        if datei is None:  # _skript_pfad liefert dann immer einen Grund
+            return [("fragen", grund or f"S06-CODE-MODE: Skriptpfad {w[i]} nicht bestimmbar")]
         gate = _skript_gate(cfg, datei, w[i], voll)
         if gate is not None:
             return gate
@@ -2059,7 +2278,7 @@ def _skript_im_befehl(cfg, seg: str, pos: int, text: str, cwd: str, rolle: str, 
 _TEAM_RX = re.compile(r"(^|[\s;&|(])(\S*/)?(vibe|agy)(\s|$)")
 _CAT_PROMPT_RX = re.compile(r"^\$\(\s*cat\s+(\S+)\s*\)$")
 _PFADWORT_RX = re.compile(r"[\w.~$-]*/[\w./~$*-]*")
-_WORT_ENDE = '.,;:!?)]}"\'`'
+_WORT_ENDE = ".,;:!?)]}\"'`"
 _GEHEIM_INHALT = [
     (re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"), "Private Key"),
     (re.compile(r"ghp_[A-Za-z0-9]{30,}"), "GitHub-Token ghp_…"),
@@ -2122,7 +2341,6 @@ def _prompt_inhalt_pruefen(cfg: dict, werkzeug: str, text: str, basis: str | Non
             pflicht.update(z.strip() for z in auftrag_zeilen(cfg, r, []))
     rest = "\n".join(z for z in text.split("\n") if z.strip() not in pflicht)
     gesperrt = [s for s in pf.get("gesperrt", []) if s]
-    geheimnisse = pf.get("geheimnisse", [])
     forsch = pf.get("forschungsdaten", [])
     team = "mistral-team" if werkzeug == "vibe" else "gemini-analyst"
     gruende: list[tuple[str, str]] = []
@@ -2156,13 +2374,15 @@ def _prompt_inhalt_pruefen(cfg: dict, werkzeug: str, text: str, basis: str | Non
                 treffer = True
             if treffer:
                 stufe = "nein" if werkzeug == "agy" else "fragen"
-                gruende.append((stufe, f"N06-NUR-ERLAUBTE-PFADE: Auftrag enthält Forschungsdaten ({eintrag})"
-                                      f" – an {team} nur mit Freigabe"))
+                gruende.append(
+                    (stufe, f"N06-NUR-ERLAUBTE-PFADE: Auftrag enthält Forschungsdaten ({eintrag}) – an {team} nur mit Freigabe")
+                )
     return list(dict.fromkeys(gruende))
 
 
-def _team_prompt(cfg: dict, seg: str, cmd: str, cwd: str, basis: str | None,
-                 zuweisungen: dict[str, str]) -> list[tuple[str, str]]:
+def _team_prompt(
+    cfg: dict, seg: str, cmd: str, cwd: str, basis: str | None, zuweisungen: dict[str, str]
+) -> list[tuple[str, str]]:
     """G5: vibe/agy im Teilbefehl seg – Prompt-Quelle finden (vibe: --prompt-file P bzw. -p/--prompt TEXT;
     agy: -p/--prompt TEXT, "$(cat P)" als Datei), Prompt-Datei samt *.md-Nebendateien bzw. Inline-Text auf
     Sperrpfade, Geheimnisse und Forschungsdaten prüfen. Liefert Befunde (stufe, grund)."""
@@ -2170,7 +2390,12 @@ def _team_prompt(cfg: dict, seg: str, cmd: str, cwd: str, basis: str | None,
         w = shlex.split(seg)
     except ValueError:
         if _TEAM_RX.search(_maskiert(seg)):
-            return [("nein", "N06-NUR-ERLAUBTE-PFADE (Auftrag an Team): vibe/agy-Aufruf nicht zerlegbar (unbalanciertes Zitat) – Prompt nicht prüfbar")]
+            return [
+                (
+                    "nein",
+                    "N06-NUR-ERLAUBTE-PFADE (Auftrag an Team): vibe/agy-Aufruf nicht zerlegbar (unbalanciertes Zitat) – Prompt nicht prüfbar",
+                )
+            ]
         return []
     i = _praefixe_ueberspringen(w)
     if i >= len(w):
@@ -2178,7 +2403,7 @@ def _team_prompt(cfg: dict, seg: str, cmd: str, cwd: str, basis: str | None,
     prog = w[i].rsplit("/", 1)[-1]
     if prog not in ("vibe", "agy"):
         return []
-    rest = w[i + 1:]
+    rest = w[i + 1 :]
     quellen: list[tuple[str, str]] = []
     for j, t in enumerate(rest):
         wert = t.split("=", 1)[1] if "=" in t and t.startswith("--") else (rest[j + 1] if j + 1 < len(rest) else None)
@@ -2205,11 +2430,18 @@ def _team_prompt(cfg: dict, seg: str, cmd: str, cwd: str, basis: str | None,
         if m:
             art, wert = "datei", m.group(1)
         elif "$(" in wert or "`" in wert:
-            return [("nein", f"N06-NUR-ERLAUBTE-PFADE (Auftrag an Team): Prompt-Quelle nicht prüfbar (Befehlsersetzung in -p: {wert[:80]})")]
+            return [
+                (
+                    "nein",
+                    f"N06-NUR-ERLAUBTE-PFADE (Auftrag an Team): Prompt-Quelle nicht prüfbar (Befehlsersetzung in -p: {wert[:80]})",
+                )
+            ]
         else:
             wert = _var_ersetzen(wert, zuweisungen)
             if _VAR_RX.search(wert):
-                return [("nein", "N06-NUR-ERLAUBTE-PFADE (Auftrag an Team): Prompt-Text mit unaufgelöster Variable – nicht prüfbar")]
+                return [
+                    ("nein", "N06-NUR-ERLAUBTE-PFADE (Auftrag an Team): Prompt-Text mit unaufgelöster Variable – nicht prüfbar")
+                ]
             return _prompt_inhalt_pruefen(cfg, prog, wert, basis)
     text = os.path.expanduser(_var_ersetzen(wert, zuweisungen))
     if "$" in text:
@@ -2217,17 +2449,32 @@ def _team_prompt(cfg: dict, seg: str, cmd: str, cwd: str, basis: str | None,
     p = Path(text)
     if not p.is_absolute():
         if basis is None:
-            return [("nein", f"N06-NUR-ERLAUBTE-PFADE (Auftrag an Team): Prompt-Datei {wert} relativ, aber Basisordner unbekannt (cd) – nicht prüfbar")]
+            return [
+                (
+                    "nein",
+                    f"N06-NUR-ERLAUBTE-PFADE (Auftrag an Team): Prompt-Datei {wert} relativ, aber Basisordner unbekannt (cd) – nicht prüfbar",
+                )
+            ]
         p = Path(basis) / p
     p = Path(os.path.realpath(p))
     if not _vorhanden(p, "is_file"):
         return [("nein", f"N06-NUR-ERLAUBTE-PFADE (Auftrag an Team): Prompt-Datei nicht gefunden ({p})")]
     for z in _schreibziele(cmd, cwd):
         if z is None:
-            return [("nein", "N06-NUR-ERLAUBTE-PFADE (Auftrag an Team): Prompt-Datei wird im selben Befehl geschrieben (Schreibziel nicht auflösbar)")]
+            return [
+                (
+                    "nein",
+                    "N06-NUR-ERLAUBTE-PFADE (Auftrag an Team): Prompt-Datei wird im selben Befehl geschrieben (Schreibziel nicht auflösbar)",
+                )
+            ]
         zr = Path(os.path.realpath(z))
         if zr == p or (zr.parent == p.parent and zr.suffix == ".md"):
-            return [("nein", f"N06-NUR-ERLAUBTE-PFADE (Auftrag an Team): Prompt-Datei {p.name} wird im selben Befehl geschrieben – Inhalt nicht prüfbar")]
+            return [
+                (
+                    "nein",
+                    f"N06-NUR-ERLAUBTE-PFADE (Auftrag an Team): Prompt-Datei {p.name} wird im selben Befehl geschrieben – Inhalt nicht prüfbar",
+                )
+            ]
     try:
         texte = [p.read_text(encoding="utf-8")]
         for n in sorted(os.listdir(p.parent)):
@@ -2241,10 +2488,11 @@ def _team_prompt(cfg: dict, seg: str, cmd: str, cwd: str, basis: str | None,
 # ---------------------------------------------------------------- S06-ERS: Befehlsersetzungen am ganzen Befehl (v19)
 class Ersetzung(NamedTuple):
     """Eine herausgelöste Befehlsersetzung oder Subshell (v19, S06-ERS)."""
-    art: str          # "ersetzung" ($(…), `…`, <(…), >(…), =(…)) | "gruppe" (Subshell ( … ))
+
+    art: str  # "ersetzung" ($(…), `…`, <(…), >(…), =(…)) | "gruppe" (Subshell ( … ))
     platzhalter: str  # Text, der im äußeren Befehl an ihrer Stelle steht
-    innen: str        # innerer Befehlstext (bei Backticks wie in der Shell entschärft)
-    roh: str          # Originaltext samt Begrenzern, z. B. '$(cat "$RUN/prompt.md")'
+    innen: str  # innerer Befehlstext (bei Backticks wie in der Shell entschärft)
+    roh: str  # Originaltext samt Begrenzern, z. B. '$(cat "$RUN/prompt.md")'
 
 
 _SHELL_ANFANG_RX = re.compile(r"(then|do|else|elif|if|while|until|time|coproc|!|\{)(?=[ \t\n])")  # Review v19: time/coproc ( … )
@@ -2268,7 +2516,7 @@ class _Zerleger:
         self.ers: list[Ersetzung] = []
         self.nr = 0
         self.kaputt = False
-        self.tiefe = 0        # verschachtelte $( / $(( (Review v19: Laufzeit)
+        self.tiefe = 0  # verschachtelte $( / $(( (Review v19: Laufzeit)
         self.zutief = False
 
     def ganze(self) -> tuple[str, bool]:
@@ -2297,7 +2545,7 @@ class _Zerleger:
         return self.t.startswith(wort, i) and (j >= len(self.t) or not (self.t[j].isalnum() or self.t[j] == "_"))
 
     def _zitat_doppelt(self, j: int, auf: bool) -> int:
-        """"…" ab j überspringen – $(…) und Backticks darin laufen mit (Ausgabe verworfen)."""
+        """ "…" ab j überspringen – $(…) und Backticks darin laufen mit (Ausgabe verworfen)."""
         t, n = self.t, len(self.t)
         k = j + 1
         while k < n and not self.kaputt:
@@ -2337,7 +2585,7 @@ class _Zerleger:
             else:
                 stueck.append(t[k])
                 k += 1
-        roh = t[i:j + 1]
+        roh = t[i : j + 1]
         return j + 1, self._aufzeichnen("ersetzung", "".join(stueck), roh) if auf else roh
 
     def _dollarklammer(self, i: int, auf: bool) -> tuple[int, str]:
@@ -2357,13 +2605,13 @@ class _Zerleger:
                 if not self.kaputt and kandidat is not None and t.startswith("))", kandidat):
                     j = kandidat + 2
                     roh = t[i:j]
-                    return j, self._aufzeichnen("ersetzung", t[i + 3:kandidat], roh) if auf else roh
+                    return j, self._aufzeichnen("ersetzung", t[i + 3 : kandidat], roh) if auf else roh
             j, _, _ = self._gehe(i + 2, "klammer", False)
             if self.kaputt or j >= n:
                 self.kaputt = True
                 return n, ""
-            roh = t[i:j + 1]
-            return j + 1, self._aufzeichnen("ersetzung", t[i + 2:j], roh) if auf else roh
+            roh = t[i : j + 1]
+            return j + 1, self._aufzeichnen("ersetzung", t[i + 2 : j], roh) if auf else roh
         finally:
             self.tiefe -= 1
 
@@ -2374,8 +2622,8 @@ class _Zerleger:
         if self.kaputt or j >= n:
             self.kaputt = True
             return n, ""
-        roh = self.t[i:j + 1]
-        return j + 1, self._aufzeichnen("ersetzung", self.t[i + 2:j], roh) if auf else roh
+        roh = self.t[i : j + 1]
+        return j + 1, self._aufzeichnen("ersetzung", self.t[i + 2 : j], roh) if auf else roh
 
     def _gruppe(self, i: int, auf: bool) -> tuple[int, str]:
         """Subshell ( … ) ab Befehlsanfang: bis zur passenden `)`."""
@@ -2384,8 +2632,8 @@ class _Zerleger:
         if self.kaputt or j >= n:
             self.kaputt = True
             return n, ""
-        roh = self.t[i:j + 1]
-        return j + 1, self._aufzeichnen("gruppe", self.t[i + 1:j], roh) if auf else roh
+        roh = self.t[i : j + 1]
+        return j + 1, self._aufzeichnen("gruppe", self.t[i + 1 : j], roh) if auf else roh
 
     def _arith_scan(self, i: int) -> int | None:
         """Arithmetik-Inhalt ab i nach der passenden Klammer suchen: Position der ersten `)` auf
@@ -2415,7 +2663,7 @@ class _Zerleger:
         """`((…))` am Befehlsanfang (Arithmetik-Befehl): bleibt im äußeren Befehl stehen; nur `$(…)` und
         Backticks darin werden herausgelöst (Platzhalter mitten im Ausdruck). Kein `))` → kaputt."""
         t, n = self.t, len(self.t)
-        aus: list[str] = [t[i:i + 2]]
+        aus: list[str] = [t[i : i + 2]]
         j, tiefe = i + 2, 0
         while j < n and not self.kaputt:
             c = t[j]
@@ -2430,7 +2678,7 @@ class _Zerleger:
                 aus.append(c)
                 j += 1
             elif c == ")" and tiefe == 0 and t.startswith("))", j):
-                aus.append(t[j:j + 2])
+                aus.append(t[j : j + 2])
                 return j + 2, "".join(aus)
             else:
                 if c == ")":
@@ -2489,7 +2737,7 @@ class _Zerleger:
             while j < n and not self.kaputt:
                 c = t[j]
                 if c == "\\":
-                    stueck.append(t[j:j + 2])
+                    stueck.append(t[j : j + 2])
                     j += 2 if j + 1 < n else 1
                 elif not zitiert and c == "$" and j + 1 < n and t[j + 1] == "(":
                     j, s = self._dollarklammer(j, auf)
@@ -2505,7 +2753,7 @@ class _Zerleger:
             if self.kaputt:
                 break
             if j < n and t[i:j].strip() == marke:  # Endmarke: Zeile bleibt im äußeren Text stehen
-                aus.append(t[i:j + 1])
+                aus.append(t[i : j + 1])
                 return j + 1, "".join(aus)
             if j >= n:  # Textende ohne Endmarke
                 aus.append("".join(stueck))
@@ -2523,7 +2771,7 @@ class _Zerleger:
         – so zerlegt _segmente_pos die Zweige in normale Teilbefehle (das `;` nach `:` gehört dazu, damit
         auch der erste Zweig ein eigener Teilbefehl ist). Kein case (zweites Wort nicht `in`): unverändert."""
         t, n = self.t, len(self.t)
-        stuecke: list[str] = [t[i:i + 4]]
+        stuecke: list[str] = [t[i : i + 4]]
         j = self._leer(i + 4, stuecke)
         j, wort, _ = self._gehe(j, "wort", auf)
         stuecke.append(wort)
@@ -2573,8 +2821,9 @@ class _Zerleger:
             if stop == "wort" and c in " \t\n;&|()<>":
                 return i, "".join(aus), "wort"
             if stop == "fall":
-                art = (";;&" if t.startswith(";;&", i) else ";;" if t.startswith(";;", i)
-                       else ";&" if t.startswith(";&", i) else "")
+                art = (
+                    ";;&" if t.startswith(";;&", i) else ";;" if t.startswith(";;", i) else ";&" if t.startswith(";&", i) else ""
+                )
                 if art:
                     return i, "".join(aus), art
                 if anf and self._wort_da(i, "esac"):
@@ -2583,8 +2832,9 @@ class _Zerleger:
                 aus.append(c)
                 i += 1
                 continue
-            if (stop == "klammer" and c == "#" and (i == 0 or t[i - 1] in " \t\n;&|")
-                    and not t.endswith("\\\n", 0, i)):  # Review v19: Kommentar bis Zeilenende – nur bei der Ende-Suche
+            if (
+                stop == "klammer" and c == "#" and (i == 0 or t[i - 1] in " \t\n;&|") and not t.endswith("\\\n", 0, i)
+            ):  # Review v19: Kommentar bis Zeilenende – nur bei der Ende-Suche
                 # einer Ersetzung/Gruppe (deren Inneres prüft _s06_text danach als eigene Ebene vollständig; oben und in
                 # case-Zweigen gibt es keinen Kommentar-Modus, ein falsch erkannter Kommentar versteckt dort nichts)
                 # Klammern und Zitate darin zählen nicht (eine `)` schließt nichts); `$(…)` und Backticks werden trotzdem
@@ -2628,7 +2878,7 @@ class _Zerleger:
                     i = m.end()
                     continue
             if c == "\\":
-                aus.append(t[i:i + 2])
+                aus.append(t[i : i + 2])
                 i += 2
                 anf = False
                 continue
@@ -2664,7 +2914,7 @@ class _Zerleger:
                 while j < n and not self.kaputt:
                     d = t[j]
                     if d == "\\" and j + 1 < n:  # Escape \x überspringt zwei Zeichen
-                        stueck.append(t[j:j + 2])
+                        stueck.append(t[j : j + 2])
                         j += 2
                     elif d == '"':
                         stueck.append('"')
@@ -2699,16 +2949,19 @@ class _Zerleger:
                     aus.append(s)
                     anf = False
                     continue
-                if (t.startswith("<<", i) and not t.startswith("<<<", i)
-                        and (i == 0 or not (t[i - 1].isalnum() or t[i - 1] in "<$("))):
+                if (
+                    t.startswith("<<", i)
+                    and not t.startswith("<<<", i)
+                    and (i == 0 or not (t[i - 1].isalnum() or t[i - 1] in "<$("))
+                ):
                     m = _HEREDOC_AUF.match(t, i)
                     if m:
                         warte.append((m.group(2), m.group(1) != ""))
-                        aus.append(t[i:m.end()])
+                        aus.append(t[i : m.end()])
                         i = m.end()
                         anf = False
                         continue
-                    aus.append(t[i:i + 2])  # << ohne gültige Marke (z. B. <<5): wörtlich
+                    aus.append(t[i : i + 2])  # << ohne gültige Marke (z. B. <<5): wörtlich
                     i += 2
                     anf = False
                     continue
@@ -2721,8 +2974,7 @@ class _Zerleger:
                 aus.append(s)
                 anf = False
                 continue
-            if (c == "=" and i + 1 < n and t[i + 1] == "("
-                    and (i == 0 or t[i - 1] in " \t\n;&|(")):  # zsh =(…) nur am Wortanfang
+            if c == "=" and i + 1 < n and t[i + 1] == "(" and (i == 0 or t[i - 1] in " \t\n;&|("):  # zsh =(…) nur am Wortanfang
                 i, s = self._ersatz_klammer(i, auf)
                 aus.append(s)
                 anf = False
@@ -2779,8 +3031,9 @@ _FOR_DO_RX = re.compile(r"\s*do\b")
 _GLOB_ZEICHEN = "*?["
 
 
-def _for_werte(seg: str, naechster: str, trennung: str, zaehler: Counter[str], basis: str | None,
-               schreibfrei: bool) -> tuple[str, list[str]] | None:
+def _for_werte(
+    seg: str, naechster: str, trennung: str, zaehler: Counter[str], basis: str | None, schreibfrei: bool
+) -> tuple[str, list[str]] | None:
     """v19 (S06-ERS, K3): Werte der for-Variable einer `for NAME in WÖRTER; do`-Klausel, die am Anfang dieses
     Teilbefehls steht (naechster/trennung: folgender Teilbefehl und Trenner dazwischen, "" = Zeilenumbruch).
     Nur wenn alle Bedingungen gelten: NAME im ganzen Befehl nur diese eine Schleife (zaehler == 2, kein read,
@@ -2796,7 +3049,7 @@ def _for_werte(seg: str, naechster: str, trennung: str, zaehler: Counter[str], b
     if zaehler[name] != 2 or not schreibfrei:
         return None
     try:
-        woerter = shlex.split(seg[m.start(2):m.end(2)], posix=True)
+        woerter = shlex.split(seg[m.start(2) : m.end(2)], posix=True)
     except ValueError:
         return None
     werte: list[str] = []
@@ -2892,8 +3145,11 @@ def _wert_saetze(seg: str, werte: dict[str, list[str]]) -> list[dict[str, str]] 
     eigenes Wort benutzt ($NAME/${NAME}) – je Belegung läuft die Skriptprüfung einmal. None, wenn keine
     benutzte Variable bekannte Werte hat oder mehr als 50 Kombinationen möglich sind (dann unaufgelöst wie
     bisher → fragen)."""
-    namen = [n for n in dict.fromkeys(m.group(1) or m.group(2) for m in _VAR_RX.finditer(seg))
-             if n in werte and _referenzen_ganz(seg, n)]
+    namen = [
+        n
+        for n in dict.fromkeys(m.group(1) or m.group(2) for m in _VAR_RX.finditer(seg))
+        if n in werte and _referenzen_ganz(seg, n)
+    ]
     anzahl = 1
     for n in namen:
         anzahl *= len(werte[n])
@@ -2924,7 +3180,7 @@ def _wert_einsetzen(seg: str, satz: dict[str, str]) -> str:
             if c == "'":
                 zitat = ""
         elif c == "\\" and i + 1 < end:
-            aus.append(seg[i:i + 2])
+            aus.append(seg[i : i + 2])
             i += 2
             continue
         elif c in "\"'":
@@ -2934,8 +3190,18 @@ def _wert_einsetzen(seg: str, satz: dict[str, str]) -> str:
     return "".join(aus)
 
 
-def _s06_text(cfg, text: str, voll: str, cwd: str, rolle: str, tiefe: int, ebene: int,
-              basis: str | None, zuweisungen: dict[str, str], unsicher: set[str]) -> list[tuple[str, str]]:
+def _s06_text(
+    cfg,
+    text: str,
+    voll: str,
+    cwd: str,
+    rolle: str,
+    tiefe: int,
+    ebene: int,
+    basis: str | None,
+    zuweisungen: dict[str, str],
+    unsicher: set[str],
+) -> list[tuple[str, str]]:
     """S06-Prüfung einer Ebene (v19, S06-ERS): text ist der Befehlstext dieser Ebene – oben der
     Originalbefehl, vor _ohne_textdaten/_ohne_heredoc_daten, denn eine Commit-Nachricht
     `-m "Text $(python3 x)"` und ein unzitierter Heredoc-Rumpf führen `$(…)` aus. voll ist der ganze
@@ -2943,7 +3209,7 @@ def _s06_text(cfg, text: str, voll: str, cwd: str, rolle: str, tiefe: int, ebene
     zerlegt _ersetzungen; jede Ersetzung/Gruppe prüft diese Funktion rekursiv (ebene + 1, ab 4 zu tief),
     mit dem Basisordner und den Zuweisungen unmittelbar vor dem Teilbefehl, in dem ihr Platzhalter steht
     – Änderungen im Inneren wirken nicht nach außen. for-Schleifen mit wörtlicher Wortliste prüft die
-    Funktion je Wert der Schleifenvariablen (v19, S06-ERS, K3). """
+    Funktion je Wert der Schleifenvariablen (v19, S06-ERS, K3)."""
     if ebene >= 4:
         return [("fragen", "S06-CODE-MODE: Befehlsersetzung zu tief verschachtelt – nicht prüfbar")]
     aussen, ers, befunde = _ersetzungen(text)
@@ -2955,18 +3221,18 @@ def _s06_text(cfg, text: str, voll: str, cwd: str, rolle: str, tiefe: int, ebene
     # einer Pipeline oder im Hintergrund, keine Steuerstrukturen/Subshells/Heredocs im Befehl und nichts, was Variablen
     # ohne NAME= ändert (unset, eval, source/., read, printf -v …); sonst bleibt der Basisordner unbekannt
     segs = _segmente_pos(aussen)
-    trenner = [""] + [aussen[p + len(s):segs[k + 1][0]].strip() for k, (p, s) in enumerate(segs[:-1])] + [""]
+    trenner = [""] + [aussen[p + len(s) : segs[k + 1][0]].strip() for k, (p, s) in enumerate(segs[:-1])] + [""]
     schlicht = not re.search(
         r"\b(if|then|else|elif|fi|while|until|do|done|case|esac|for|select|function|unset|eval|source|read|"
         r"readarray|mapfile|printf|declare|typeset|local|let|getopts|exec)\b|[(){}`]|<<|(^|[;&|\n])\s*\.(\s|$)",
-        _maskiert(re.sub(r"\$\{[A-Za-z_]\w*\}", "$V", text)))  # ${NAME} ist keine Klammer-Struktur; Originaltext der Ebene
+        _maskiert(re.sub(r"\$\{[A-Za-z_]\w*\}", "$V", text)),
+    )  # ${NAME} ist keine Klammer-Struktur; Originaltext der Ebene
     cd_zuw: dict[str, str] = dict(zuweisungen)
     gesehen: set[int] = set()
     ers_nr = {e.platzhalter: nr for nr, e in enumerate(ers)}
     # K3 (v19, S06-ERS): Werte bekannter for-Variablen – nur wenn ein `for … in` auf dieser Ebene vorkommt
     zaehler = _zuweisungs_zaehler(voll) if re.search(r"\bfor\s+[A-Za-z_]\w*\s+in\b", _maskiert(aussen)) else None
-    schreibfrei = zaehler is not None and all(
-        z is not None and str(z).startswith("/dev/") for z in _schreibziele(voll, cwd))
+    schreibfrei = zaehler is not None and all(z is not None and str(z).startswith("/dev/") for z in _schreibziele(voll, cwd))
     for_werte: dict[str, list[str]] = {}
     for k, (pos, seg) in enumerate(segs):  # Trenner in Anführungszeichen bleiben im Teilbefehl
         # V15b: $PWD/$OLDPWD gelten an dieser Stelle (nach cd), nicht aus der Umgebung des Hooks
@@ -2974,12 +3240,16 @@ def _s06_text(cfg, text: str, voll: str, cwd: str, rolle: str, tiefe: int, ebene
         cd_zuw.update(PWD=zuweisungen["PWD"], OLDPWD=_UNSICHER)
         # K3 nur auf oberster Ebene und nur, wenn vor der Schleife lediglich cd/Zuweisungen laufen (Review v19: tar -x,
         # git checkout, curl -o … schreiben, ohne dass _schreibziele es sieht – der Glob gilt aber zur Hook-Zeit)
-        if zaehler is not None and ebene == 0 and k + 1 < len(segs) and all(
-                _nur_vorbereitung(s) for _, s in segs[:k]):
-            if (w := _for_werte(seg, segs[k + 1][1], trenner[k + 1], zaehler, basis, schreibfrei)) is not None:
-                for_werte[w[0]] = w[1]
+        if (
+            zaehler is not None
+            and ebene == 0
+            and k + 1 < len(segs)
+            and all(_nur_vorbereitung(s) for _, s in segs[:k])
+            and (w := _for_werte(seg, segs[k + 1][1], trenner[k + 1], zaehler, basis, schreibfrei)) is not None
+        ):
+            for_werte[w[0]] = w[1]
 
-        def teil_pruefen(satz: dict[str, str] | None = None, seg=seg, pos=pos) -> list[tuple[str, str]]:
+        def teil_pruefen(satz: dict[str, str] | None = None, seg=seg, pos=pos, basis=basis) -> list[tuple[str, str]]:
             """Ersetzungen und Skriptprüfung dieses Teilbefehls; satz: K3-Belegung – Werte in einer Kopie der
             Zuweisungen und wortgetreu im Teilbefehl (so prüft der Hook jeden Wert wie den wörtlichen Aufruf)."""
             z = zuweisungen if satz is None else {**zuweisungen, **satz}
@@ -2989,8 +3259,7 @@ def _s06_text(cfg, text: str, voll: str, cwd: str, rolle: str, tiefe: int, ebene
             # alle Ersetzungen je Teilbefehl zu prüfen (quadratisch), Reihenfolge wie bisher nach Nummer
             for nr in sorted({ers_nr[m.group(0)] for m in _PLATZHALTER_RX.finditer(seg) if m.group(0) in ers_nr}):
                 gesehen.add(nr)
-                aus.extend(_s06_text(cfg, ers[nr].innen, voll, cwd, rolle, tiefe, ebene + 1,
-                                     basis, dict(z), unsicher))
+                aus.extend(_s06_text(cfg, ers[nr].innen, voll, cwd, rolle, tiefe, ebene + 1, basis, dict(z), unsicher))
             return aus + _skript_im_befehl(cfg, s, pos, aussen, cwd, rolle, tiefe, basis, z, voll)
 
         saetze = _wert_saetze(seg, for_werte)
@@ -3009,12 +3278,13 @@ def _s06_text(cfg, text: str, voll: str, cwd: str, rolle: str, tiefe: int, ebene
         zuweisungen.update({n: _sichere_zuweisung(n, _var_ersetzen(v, zuweisungen), unsicher) for n, v in werte.items()})
         # für cd nur aus sicher bekannten Werten auflösen (`false && X=/p; D=$X` → D unbekannt)
         sicher = schlicht and trenner[k] in ("", ";") and trenner[k + 1] not in ("|", "&")
-        cd_zuw.update({n: _sichere_zuweisung(n, _var_ersetzen(v, cd_zuw), unsicher) if sicher else _UNSICHER
-                       for n, v in werte.items()})
+        cd_zuw.update(
+            {n: _sichere_zuweisung(n, _var_ersetzen(v, cd_zuw), unsicher) if sicher else _UNSICHER for n, v in werte.items()}
+        )
         basis = _cd_basis(seg, basis, cd_zuw)
     for nr, e in enumerate(ers):  # Platzhalter (z. B. als Text-/Heredoc-Daten) entfernt: trotzdem prüfen
         if nr not in gesehen:
-            z2 = {n: _UNSICHER for n in (set(unsicher) | _zuweisungs_namen(text))}
+            z2 = dict.fromkeys(set(unsicher) | _zuweisungs_namen(text), _UNSICHER)
             gruende.extend(_s06_text(cfg, e.innen, voll, cwd, rolle, tiefe, ebene + 1, None, z2, unsicher))
     return gruende
 
@@ -3049,8 +3319,10 @@ def _diff(basis: str | None, staged: bool) -> tuple[dict[str, set[int] | None], 
                 geaendert.setdefault(datei, set())
         elif z.startswith("@@") and datei:
             m = re.search(r"\+(\d+)(?:,(\d+))?", z)
-            start, anz = int(m.group(1)), int(m.group(2) or 1)
-            geaendert[datei].update(range(start, start + anz))
+            zeilen = geaendert.get(datei)
+            if m and zeilen is not None:  # jede Hunk-Zeile von git hat „+start[,anzahl]“
+                start, anz = int(m.group(1)), int(m.group(2) or 1)
+                zeilen.update(range(start, start + anz))
     stat = {}
     for z in _git(*(["diff", "--numstat"] + (["--cached"] if staged else [basis or "HEAD"]))).splitlines():
         teile = z.split("\t")
@@ -3080,8 +3352,9 @@ _ASSERT_RX = re.compile(r"\bassert\b|\bassert[A-Z]\w*\(|\bexpect\(|\bcheck\(|XCT
 def _diff_zeilen(basis: str | None, staged: bool) -> tuple[dict[str, list[str]], dict[str, list[str]]]:
     """Entfernte und hinzugefügte Zeilentexte je Datei (git diff --unified=0; untracked = ganze Datei neu).
     --no-renames: eine aus den Test-Globs umbenannte Datei zählt als entfernt + neu (sonst fehlen die entfernten Zeilen)."""
-    args = (["diff", "--unified=0", "--no-color", "--no-ext-diff", "--no-renames"]
-            + (["--cached"] if staged else [basis or "HEAD"]))
+    args = ["diff", "--unified=0", "--no-color", "--no-ext-diff", "--no-renames"] + (
+        ["--cached"] if staged else [basis or "HEAD"]
+    )
     weg: dict[str, list[str]] = {}
     neu: dict[str, list[str]] = {}
     datei = None
@@ -3101,10 +3374,8 @@ def _diff_zeilen(basis: str | None, staged: bool) -> tuple[dict[str, list[str]],
     if not staged:
         for f in _git("ls-files", "-o", "--exclude-standard").splitlines():
             if f:
-                try:
+                with contextlib.suppress(OSError, UnicodeDecodeError):  # unlesbar: überspringen (wie in _diff)
                     neu[f] = (ROOT / f).read_text(encoding="utf-8").splitlines()
-                except (OSError, UnicodeDecodeError):
-                    pass  # unlesbar: überspringen (wie in _diff)
     return weg, neu
 
 
@@ -3143,11 +3414,13 @@ def _leitung_befunde(cfg) -> list[str]:
     if abschnitt is None:
         return []
     if not isinstance(abschnitt, dict):
-        return ["[leitung] ist kein Abschnitt – `[leitung]` mit `name = \"…\"` eintragen"]
+        return ['[leitung] ist kein Abschnitt – `[leitung]` mit `name = "…"` eintragen']
     aus = []
     if not _leitung_wert(abschnitt.get("name")):
-        aus.append(f"[leitung].name leer oder ungültig ({LEITUNG_REGEL}) – S13 greift nicht; Sitzungsnamen der "
-                   "Bereichsleitung eintragen (Sitzung ggf. umbenennen) oder den Abschnitt entfernen")
+        aus.append(
+            f"[leitung].name leer oder ungültig ({LEITUNG_REGEL}) – S13 greift nicht; Sitzungsnamen der "
+            "Bereichsleitung eintragen (Sitzung ggf. umbenennen) oder den Abschnitt entfernen"
+        )
     if "bereich" in abschnitt and not _leitung_wert(abschnitt.get("bereich")):
         aus.append(f"[leitung].bereich leer oder ungültig ({LEITUNG_REGEL}) – weglassen oder füllen")
     return aus
@@ -3159,26 +3432,41 @@ def erzeugt_kurz(cfg: dict, fuer_agents: bool = False) -> str:
     meta, pj = cfg["meta"], cfg["projekt"]
     if not fuer_agents:
         gesperrt = ", ".join(f"`{s}`" for s in pj.get("pfade", {}).get("gesperrt", [])) or "–"
-        z = [f"# Agenten-Normen v{meta['version']} (Kurzfassung)", "",
-             "Volltext: `normen/normen.toml`, Rollen: `normen/rollen.toml`. Bei Widerspruch gilt die strengere Regel.",
-             "", "**Muss** (Hooks und `pruefen` setzen sie, soweit möglich, durch):"]
+        z = [
+            f"# Agenten-Normen v{meta['version']} (Kurzfassung)",
+            "",
+            "Volltext: `normen/normen.toml`, Rollen: `normen/rollen.toml`. Bei Widerspruch gilt die strengere Regel.",
+            "",
+            "**Muss** (Hooks und `pruefen` setzen sie, soweit möglich, durch):",
+        ]
         z += [f"- {n['id']}: {n.get('kurz', n['titel'])}" for n in cfg["normen"] if n["stufe"] == "muss"]
         z += ["", "**Soll:**"]
         # Claude-Sub-Agenten laden kurz.md mit: Normen nur für die Hauptsitzung kennzeichnen
         leitung = _leitung(cfg)
-        z += [f"- {n['id']}:{' _(nur Hauptsitzung/Orchestrator)_' if 'nur_rollen' in n else ''} "
-              f"{n.get('kurz', n['titel'])}{_leitung_zusatz(leitung) if n['id'] == 'S13-LEITUNG' else ''}"
-              for n in cfg["normen"] if n["stufe"] == "soll"]
+        z += [
+            f"- {n['id']}:{' _(nur Hauptsitzung/Orchestrator)_' if 'nur_rollen' in n else ''} "
+            f"{n.get('kurz', n['titel'])}{_leitung_zusatz(leitung) if n['id'] == 'S13-LEITUNG' else ''}"
+            for n in cfg["normen"]
+            if n["stufe"] == "soll"
+        ]
         if meta.get("rollen_kette"):
             z += ["", f"**Rollen:** {meta['rollen_kette']}"]
-        z += ["", f"**Prüfen:** `{pj['projekt']['testbefehl']}` und `python3 normen/normen.py pruefen --diff`. "
-              f"Gesperrte Pfade (nie an externe Teams): {gesperrt}. Ausnahme im Code: "
-              f"`{meta['ausnahme_marker']} <ID> – Begründung`.", ""]
+        z += [
+            "",
+            f"**Prüfen:** `{pj['projekt']['testbefehl']}` und `python3 normen/normen.py pruefen --diff`. "
+            f"Gesperrte Pfade (nie an externe Teams): {gesperrt}. Ausnahme im Code: "
+            f"`{meta['ausnahme_marker']} <ID> – Begründung`.",
+            "",
+        ]
         return "\n".join(z)
-    z = [f"# Agenten-Normen (Kurzfassung, v{meta['version']}, Stand {meta['stand']})", "",
-         "Gilt für alle Agenten in diesem Projekt (Claude Code, Mistral Vibe, Antigravity/Gemini, lokale Modelle). "
-         "Volltext mit Begründungen und Quellen: `normen/normen.toml`; Zuständigkeiten: `normen/rollen.toml`; "
-         "Projektwerte: `normen/projekt.toml`. Bei Widerspruch gilt die strengere Regel.", ""]
+    z = [
+        f"# Agenten-Normen (Kurzfassung, v{meta['version']}, Stand {meta['stand']})",
+        "",
+        "Gilt für alle Agenten in diesem Projekt (Claude Code, Mistral Vibe, Antigravity/Gemini, lokale Modelle). "
+        "Volltext mit Begründungen und Quellen: `normen/normen.toml`; Zuständigkeiten: `normen/rollen.toml`; "
+        "Projektwerte: `normen/projekt.toml`. Bei Widerspruch gilt die strengere Regel.",
+        "",
+    ]
     for stufe, titel in (("muss", "Muss (technisch durchgesetzt, soweit möglich)"), ("soll", "Soll")):
         z += [f"## {titel}"]
         for n in cfg["normen"]:
@@ -3200,12 +3488,16 @@ def erzeugt_kurz(cfg: dict, fuer_agents: bool = False) -> str:
         zusatz = " (nur Pfade aus .normen-auftrag)" if r.get("auftrag_pflicht") else ""
         z.append(f"| {name} | {ja}{zusatz} | {fr} | {'; '.join(r.get('verantwortet', []))} |")
     gesperrt = ", ".join(f"`{s}`" for s in pj.get("pfade", {}).get("gesperrt", [])) or "–"
-    z += ["", "## Durchsetzung",
-          f"- Testbefehl: `{pj['projekt']['testbefehl']}`; vor jeder Abgabe zusätzlich `python3 normen/normen.py pruefen --diff`.",
-          "- Hooks (Claude Code, Vibe) sperren Verstöße vor der Ausführung; der Claude-Stop-Hook prüft Tests und Diff.",
-          f"- Gesperrte Pfade (nicht an externe Teams): {gesperrt}.",
-          f"- Begründete Ausnahme im Code: `{meta['ausnahme_marker']} <ID> – Begründung` (Zeile davor oder dieselbe).",
-          "- Aufträge an Teams: Pflichtsätze mit `python3 normen/normen.py auftrag --rolle <rolle> --dateien …` erzeugen.", ""]
+    z += [
+        "",
+        "## Durchsetzung",
+        f"- Testbefehl: `{pj['projekt']['testbefehl']}`; vor jeder Abgabe zusätzlich `python3 normen/normen.py pruefen --diff`.",
+        "- Hooks (Claude Code, Vibe) sperren Verstöße vor der Ausführung; der Claude-Stop-Hook prüft Tests und Diff.",
+        f"- Gesperrte Pfade (nicht an externe Teams): {gesperrt}.",
+        f"- Begründete Ausnahme im Code: `{meta['ausnahme_marker']} <ID> – Begründung` (Zeile davor oder dieselbe).",
+        "- Aufträge an Teams: Pflichtsätze mit `python3 normen/normen.py auftrag --rolle <rolle> --dateien …` erzeugen.",
+        "",
+    ]
     return "\n".join(z)
 
 
@@ -3244,7 +3536,7 @@ def pruefen(cfg, diff: bool, basis: str | None, staged: bool) -> tuple[int, int,
     if diff or staged:
         geaendert, stat = _diff(basis, staged)
     else:
-        geaendert, stat = {f: None for f in _alle_dateien()}, {}
+        geaendert, stat = dict.fromkeys(_alle_dateien()), {}
 
     for rel in sorted(geaendert):
         if any(rel.startswith(x) for x in aus):
@@ -3273,8 +3565,13 @@ def pruefen(cfg, diff: bool, basis: str | None, staged: bool) -> tuple[int, int,
                 if text is None or not any(passt(rel, g) for g in m.get("dateien", ["*"])):
                     continue
                 if ziel == "fehlt":
-                    if zeilen and zeilen[0].startswith("#!") and "bash" in zeilen[0] and not m["_rx"].search(text) \
-                            and not any(f"{marker} {norm['id']}" in z for z in zeilen[:5]):
+                    if (
+                        zeilen
+                        and zeilen[0].startswith("#!")
+                        and "bash" in zeilen[0]
+                        and not m["_rx"].search(text)
+                        and not any(f"{marker} {norm['id']}" in z for z in zeilen[:5])
+                    ):
                         melde(rel, norm["id"], m["schwere"], m["meldung"])
                     continue
                 for i, z in enumerate(zeilen, 1):
@@ -3300,12 +3597,21 @@ def pruefen(cfg, diff: bool, basis: str | None, staged: bool) -> tuple[int, int,
                 if fehlertext:
                     melde(rel, "N05-KEINE-NEUEN-PAKETE", "hinweis", fehlertext)
                 elif neu:
-                    melde(rel, "N05-KEINE-NEUEN-PAKETE", "hinweis",
-                          f"neue Abhängigkeiten: {', '.join(sorted(neu))} – Freigabe durch {inhaberin(cfg)} nötig.")
+                    melde(
+                        rel,
+                        "N05-KEINE-NEUEN-PAKETE",
+                        "hinweis",
+                        f"neue Abhängigkeiten: {', '.join(sorted(neu))} – Freigabe durch {inhaberin(cfg)} nötig.",
+                    )
         tests = pj.get("pfade", {}).get("tests", [])
         for rel, nz in geaendert.items():
             if nz is not None and any(passt(rel, g) for g in tests):
-                melde(rel, "N02-TESTS-SIND-TABU", "hinweis", f"Testdatei geändert – Review nötig (nur Orchestrator/{inhaberin(cfg)})")
+                melde(
+                    rel,
+                    "N02-TESTS-SIND-TABU",
+                    "hinweis",
+                    f"Testdatei geändert – Review nötig (nur Orchestrator/{inhaberin(cfg)})",
+                )
         # G9: Asserts in Testdateien geändert oder ersatzlos entfernt? Vergleich über alle Testdateien des Diffs
         # gemeinsam – Verschiebungen (auch über Dateigrenzen) heben sich auf.
         weg_z, neu_z = _diff_zeilen(basis, staged)
@@ -3314,25 +3620,40 @@ def pruefen(cfg, diff: bool, basis: str | None, staged: bool) -> tuple[int, int,
         weg_datei: dict[str, list[str]] = {}
         # v16 (#61): Testdatei ganz gelöscht samt getestetem Altcode (N08) → Hinweis statt Fehler. Beleg: der Diff löscht
         # eine Nicht-Testdatei, deren Dateistamm als ganzes Wort in der gelöschten Testdatei vorkommt.
-        geloescht = [z[2:] for z in _git(*(["diff", "--name-status", "--no-renames"]
-                                           + (["--cached"] if staged else [basis or "HEAD"]))).splitlines()
-                     if z.startswith("D\t")]
+        geloescht = [
+            z[2:]
+            for z in _git(
+                *(["diff", "--name-status", "--no-renames"] + (["--cached"] if staged else [basis or "HEAD"]))
+            ).splitlines()
+            if z.startswith("D\t")
+        ]
         # `__init__` steht in fast jeder Python-Testdatei – kein Beleg; Daten/Doku und Ausgeschlossenes auch nicht (V15b Nr. 9)
         ausgeschl = pj.get("pruefen", {}).get("ausschliessen", [])
-        alt = [p for p in geloescht if not any(passt(p, g) for g in tests) and Path(p).stem != "__init__"
-               and Path(p).suffix.lower() not in _G9_KEIN_CODE and not any(p.startswith(x) for x in ausgeschl)]
+        alt = [
+            p
+            for p in geloescht
+            if not any(passt(p, g) for g in tests)
+            and Path(p).stem != "__init__"
+            and Path(p).suffix.lower() not in _G9_KEIN_CODE
+            and not any(p.startswith(x) for x in ausgeschl)
+        ]
         for rel in geloescht:
             if rel not in weg_z or not any(passt(rel, g) for g in tests):
                 continue
             # Beleg nur aus Importzeilen (Stamm als ganzes Wort in derselben Zeile); mehrzeilige Importe → kein Beleg
             importe = [z.strip() for z in weg_z[rel] if _G9_IMPORT_RX.search(z.strip())]
-            code = next((p for p in alt if any(re.search(r"(?<!\w)" + re.escape(Path(p).stem) + r"(?!\w)", z)
-                                               for z in importe)), None)
+            code = next(
+                (p for p in alt if any(re.search(r"(?<!\w)" + re.escape(Path(p).stem) + r"(?!\w)", z) for z in importe)), None
+            )
             if code is not None:
                 anzahl = sum(1 for z in weg_z.pop(rel) if _ASSERT_RX.search(z.strip()))
-                melde(rel, "N02-TESTS-SIND-TABU", "hinweis",
-                      f"Testdatei gelöscht mit dem getesteten Code {code} ({anzahl} Asserts) – Review nötig "
-                      f"(nur Orchestrator/{inhaberin(cfg)})")
+                melde(
+                    rel,
+                    "N02-TESTS-SIND-TABU",
+                    "hinweis",
+                    f"Testdatei gelöscht mit dem getesteten Code {code} ({anzahl} Asserts) – Review nötig "
+                    f"(nur Orchestrator/{inhaberin(cfg)})",
+                )
         for rel, zeilen in weg_z.items():
             if any(passt(rel, g) for g in tests):
                 for z in zeilen:
@@ -3374,8 +3695,12 @@ def pruefen(cfg, diff: bool, basis: str | None, staged: bool) -> tuple[int, int,
         globs = None if staged else _auftrag_globs()
         if globs is not None:
             if not _siegel_ok():
-                melde(".normen-auftrag", "N06-NUR-ERLAUBTE-PFADE", "fehler",
-                      "seit `normen.py auftrag` verändert (Prüfsumme passt nicht) – Rechte ausgeweitet? Auftrag neu vergeben.")
+                melde(
+                    ".normen-auftrag",
+                    "N06-NUR-ERLAUBTE-PFADE",
+                    "fehler",
+                    "seit `normen.py auftrag` verändert (Prüfsumme passt nicht) – Rechte ausgeweitet? Auftrag neu vergeben.",
+                )
             for rel in geaendert:
                 if rel != ".normen-auftrag" and not any(passt(rel, g) for g in globs):
                     melde(rel, "N06-NUR-ERLAUBTE-PFADE", "fehler", "geändert, steht aber nicht in .normen-auftrag")
@@ -3413,8 +3738,12 @@ def _kontext_befunde() -> list[tuple[str, str]]:
                 if ziel.is_file() and ROOT.resolve() in ziel.parents:
                     groesse += ziel.stat().st_size
         if groesse > KONTEXT_MAX_BYTES:
-            aus.append(("CLAUDE.md", f"{groesse} Byte samt Importen (Ziel höchstens {KONTEXT_MAX_BYTES}) – kürzen, "
-                                     "Einzelheiten nach docs/"))
+            aus.append(
+                (
+                    "CLAUDE.md",
+                    f"{groesse} Byte samt Importen (Ziel höchstens {KONTEXT_MAX_BYTES}) – kürzen, Einzelheiten nach docs/",
+                )
+            )
     plan = ROOT / "PLAN.md"
     if plan.is_file():
         n = len(plan.read_text(encoding="utf-8", errors="replace").splitlines())
@@ -3457,8 +3786,10 @@ def _herkunft_befunde(cfg) -> list[str]:
     aus = [f"{rel} seit dem Einspielen von Hand geändert (Änderungen gehören in die Quelle)" for rel in _von_hand_geaendert(h)]
     qv = _quell_version(_quelle(cfg))
     if qv is not None and qv > h["quelle"]["version"]:
-        aus.append(f"Quelle hat Normen v{qv}, eingespielt ist v{h['quelle']['version']} – `normen.py aktualisieren`"
-                       " (ohne Rückfrage, danach selbst mergen)")
+        aus.append(
+            f"Quelle hat Normen v{qv}, eingespielt ist v{h['quelle']['version']} – `normen.py aktualisieren`"
+            " (ohne Rückfrage, danach selbst mergen)"
+        )
     return aus
 
 
@@ -3473,9 +3804,12 @@ def cmd_aktualisieren(a) -> int:
         h = tomllib.loads(HERKUNFT.read_text(encoding="utf-8"))
         geaendert = _von_hand_geaendert(h)
         if geaendert:
-            print("Von Hand geändert seit dem Einspielen: " + ", ".join(geaendert) +
-                  f"\nÄnderungen erst in die Quelle übernehmen bzw. mit {inhaberin(cfg)} klären. Es wurde nichts verändert.",
-                  file=sys.stderr)
+            print(
+                "Von Hand geändert seit dem Einspielen: "
+                + ", ".join(geaendert)
+                + f"\nÄnderungen erst in die Quelle übernehmen bzw. mit {inhaberin(cfg)} klären. Es wurde nichts verändert.",
+                file=sys.stderr,
+            )
             return 1
         print(f"Normen v{h['quelle']['version']} → v{_quell_version(quelle)} (Quelle {quelle})")
     pj = cfg["projekt"]["projekt"]
@@ -3497,8 +3831,13 @@ DATENSCHUTZ = [
 
 def _datenschutz_muster(cfg) -> list[tuple[str, re.Pattern]]:
     """N03-Inhaltsmuster und DATENSCHUTZ (E-Mail, IBAN, Telefon) – für melden (Funde) und das Protokoll (Schwärzen)."""
-    muster = [(f"{n['id']}", m["_rx"]) for n in cfg["normen"] if n["id"].startswith("N03")
-              for m in n.get("muster", []) if m["ziel"] == "inhalt"]
+    muster = [
+        (f"{n['id']}", m["_rx"])
+        for n in cfg["normen"]
+        if n["id"].startswith("N03")
+        for m in n.get("muster", [])
+        if m["ziel"] == "inhalt"
+    ]
     return muster + [(name, re.compile(rx)) for name, rx in DATENSCHUTZ]
 
 
@@ -3508,7 +3847,9 @@ def _schwaerzen(cfg, text: str) -> str:
         text = rx.sub("[geschwärzt]", text)
     for sp in cfg["projekt"].get("pfade", {}).get("gesperrt", []):
         if sp:
-            text = re.sub(r"[^\s'\"]*" + re.escape(sp) + r"[^\s'\"]*", "[geschwärzt]", text, flags=re.IGNORECASE)  # ganzes Pfadwort
+            text = re.sub(
+                r"[^\s'\"]*" + re.escape(sp) + r"[^\s'\"]*", "[geschwärzt]", text, flags=re.IGNORECASE
+            )  # ganzes Pfadwort
     return text
 
 
@@ -3527,8 +3868,9 @@ def _protokoll_anhaengen(eintrag: dict) -> None:
         os.close(fd)
 
 
-def _protokoll_eintrag(cfg, rolle: str, werkzeug: str, data: dict, tool: str, eingabe, stufe: str, entscheid: str,
-                       gruende: list[str]) -> dict:
+def _protokoll_eintrag(
+    cfg, rolle: str, werkzeug: str, data: dict, tool: str, eingabe, stufe: str, entscheid: str, gruende: list[str]
+) -> dict:
     """Eintrag für eine Hook-Entscheidung fragen/nein: Bash-Befehl, sonst nur der Pfad, bei mcp__* nur der Tool-Name;
     alles geschwärzt, dann gekürzt."""
     e = eingabe if isinstance(eingabe, dict) else {}
@@ -3539,12 +3881,21 @@ def _protokoll_eintrag(cfg, rolle: str, werkzeug: str, data: dict, tool: str, ei
     else:
         inhalt = str(e.get("file_path") or e.get("path") or e.get("notebook_path") or "")
     gruende_s = [_schwaerzen(cfg, g)[:PROTOKOLL_KUERZE] for g in gruende]
-    return {"zeit": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "projekt": ROOT.name, "rolle": rolle, "werkzeug": werkzeug,
-            "tool": tool, "stufe": stufe, "entscheid": entscheid,
-            "normen": sorted({m for g in gruende for m in re.findall(r"\b[NS]\d{2}-[A-Z0-9-]+[A-Z0-9]", g)}),
-            "gruende": gruende_s, "inhalt": _schwaerzen(cfg, inhalt)[:PROTOKOLL_KUERZE],
-            "session_id": data.get("session_id"), "tool_use_id": data.get("tool_use_id"),
-            "permission_mode": data.get("permission_mode")}
+    return {
+        "zeit": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+        "projekt": ROOT.name,
+        "rolle": rolle,
+        "werkzeug": werkzeug,
+        "tool": tool,
+        "stufe": stufe,
+        "entscheid": entscheid,
+        "normen": sorted({m for g in gruende for m in re.findall(r"\b[NS]\d{2}-[A-Z0-9-]+[A-Z0-9]", g)}),
+        "gruende": gruende_s,
+        "inhalt": _schwaerzen(cfg, inhalt)[:PROTOKOLL_KUERZE],
+        "session_id": data.get("session_id"),
+        "tool_use_id": data.get("tool_use_id"),
+        "permission_mode": data.get("permission_mode"),
+    }
 
 
 def _protokoll_marke() -> datetime | None:
@@ -3574,7 +3925,7 @@ def _protokoll_zeilen() -> tuple[list[dict], int]:
     if not pfad.is_file():
         return [], 0
     eintraege, unlesbar = [], 0
-    with open(pfad, "r", encoding="utf-8", errors="replace") as f:
+    with open(pfad, encoding="utf-8", errors="replace") as f:
         for zeile in f:
             zeile = zeile.strip()
             if not zeile:
@@ -3637,10 +3988,16 @@ def cmd_hook_nach(a) -> int:
             if "ausgang" in e:
                 schon = True
         if fragen and not schon:
-            _protokoll_anhaengen({"zeit": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "tool_use_id": tid,
-                                  "session_id": data.get("session_id"),
-                                  "ausgang": "ausgefuehrt" if event == "PostToolUse" else "fehlgeschlagen"})
-    except Exception as e:  # normen-ausnahme: N08-KEINE-ALTLASTEN – Nach-Hook darf den Werkzeuglauf nie stören
+            _protokoll_anhaengen(
+                {
+                    "zeit": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+                    "tool_use_id": tid,
+                    "session_id": data.get("session_id"),
+                    "ausgang": "ausgefuehrt" if event == "PostToolUse" else "fehlgeschlagen",
+                }
+            )
+    # normen-ausnahme: N12-QUALITAETSTOR – breites except ist hier Absicht (Nach-Hook stört nie), daher noqa BLE001
+    except Exception as e:  # noqa: BLE001  normen-ausnahme: N08-KEINE-ALTLASTEN – Nach-Hook darf den Werkzeuglauf nie stören
         print(f"Normen-Protokoll hook-nach nicht geschrieben ({type(e).__name__}: {e})", file=sys.stderr)
     return 0
 
@@ -3743,7 +4100,8 @@ def cmd_protokoll(a) -> int:
         if a.gelesen:
             _protokoll_marke_setzen()
         return 0
-    except Exception as e:  # normen-ausnahme: N08-KEINE-ALTLASTEN – Auswertung darf den Hook-Lauf nie stören
+    # normen-ausnahme: N12-QUALITAETSTOR – breites except ist hier Absicht (Auswertung stört nie), daher noqa BLE001
+    except Exception as e:  # noqa: BLE001  normen-ausnahme: N08-KEINE-ALTLASTEN – Auswertung darf den Hook-Lauf nie stören
         print(f"Normen-Protokoll nicht ausgewertet ({type(e).__name__}: {e})", file=sys.stderr)
         return 0 if a.faellig else 1
 
@@ -3795,8 +4153,11 @@ def _fehlende_abschnitte(text: str) -> list[str]:
     genügt; `## Ziel:`, `## Ziel ##` und Groß-/Kleinschreibung gleich). Platzhalterzeilen der Vorlage zählen nicht."""
     text = _ohne_codebloecke(text.replace("\r\n", "\n").replace("\r", "\n"))
     teile = re.split(r"^##[ \t]+(.+?)[ \t]*$", text, flags=re.MULTILINE)
-    gefuellt = {re.sub(r"[ \t]*(#+|:)$", "", teile[i].strip()).casefold() for i in range(1, len(teile) - 1, 2)
-                if _PLATZHALTER.sub("", teile[i + 1]).strip()}
+    gefuellt = {
+        re.sub(r"[ \t]*(#+|:)$", "", teile[i].strip()).casefold()
+        for i in range(1, len(teile) - 1, 2)
+        if _PLATZHALTER.sub("", teile[i + 1]).strip()
+    }
     return [f"## {n}" for n in MELDE_ABSCHNITTE if n.casefold() not in gefuellt]
 
 
@@ -3811,8 +4172,10 @@ def _rueckmelde_ziel(pj: dict) -> tuple[str, str]:
         return repo, ""
     datei = Path(RUECKMELDE_DATEI).expanduser()
     if not datei.is_file():
-        return "", (f"Kein Ziel: {RUECKMELDE_DATEI} fehlt (eine Zeile <besitzer>/<repo>, ein PRIVATES Repository); "
-                    "abweichend je Projekt [rueckmeldung].repo in normen/projekt.toml.")
+        return "", (
+            f"Kein Ziel: {RUECKMELDE_DATEI} fehlt (eine Zeile <besitzer>/<repo>, ein PRIVATES Repository); "
+            "abweichend je Projekt [rueckmeldung].repo in normen/projekt.toml."
+        )
     zeilen = [z.strip() for z in datei.read_text(encoding="utf-8-sig").splitlines() if z.strip()]
     if len(zeilen) != 1 or not REPO_MUSTER.fullmatch(zeilen[0]):
         return "", f"Ungültiges Ziel in {RUECKMELDE_DATEI}: erwartet genau eine Zeile <besitzer>/<repo>."
@@ -3824,23 +4187,33 @@ def cmd_melden(a) -> int:
     text = Path(a.text_datei).read_text(encoding="utf-8")
     funde = _datenschutz_funde(cfg, a.titel + "\n" + text)
     if funde:
-        print("Nicht gesendet – Text enthält möglicherweise Geheimnisse oder personenbezogene Daten:\n  " +
-              "\n  ".join(funde), file=sys.stderr)
+        print(
+            "Nicht gesendet – Text enthält möglicherweise Geheimnisse oder personenbezogene Daten:\n  " + "\n  ".join(funde),
+            file=sys.stderr,
+        )
         return 1
     fehlend = _fehlende_abschnitte(text)
     if fehlend:
-        print(f"Nicht gesendet – Abschnitte fehlen oder sind leer (S09, Vorlage {RUECKMELDE_VORLAGE}):\n  " +
-              "\n  ".join(fehlend), file=sys.stderr)
+        print(
+            f"Nicht gesendet – Abschnitte fehlen oder sind leer (S09, Vorlage {RUECKMELDE_VORLAGE}):\n  " + "\n  ".join(fehlend),
+            file=sys.stderr,
+        )
         return 64
-    body = "\n".join([
-        f"**Art:** {a.art}  ",
-        f"**Projekt:** {ROOT.name}  ",
-        f"**Normen:** v{cfg['meta']['version']}  ",
-        f"**Agent/Rolle:** {a.agent or '–'}  ",
-        f"**Norm:** {a.norm or '–'}  ",
-        f"**Stufe:** {a.stufe or '–'}",
-        "", text.strip(), "",
-        "_Gesendet mit `normen.py melden`._", ""])
+    body = "\n".join(
+        [
+            f"**Art:** {a.art}  ",
+            f"**Projekt:** {ROOT.name}  ",
+            f"**Normen:** v{cfg['meta']['version']}  ",
+            f"**Agent/Rolle:** {a.agent or '–'}  ",
+            f"**Norm:** {a.norm or '–'}  ",
+            f"**Stufe:** {a.stufe or '–'}",
+            "",
+            text.strip(),
+            "",
+            "_Gesendet mit `normen.py melden`._",
+            "",
+        ]
+    )
     ordner = ROOT / ".normen" / "rueckmeldungen"
     ordner.mkdir(parents=True, exist_ok=True)
     kopie = ordner / f"{time.strftime('%Y%m%d-%H%M%S')}-{a.art}.md"
@@ -3853,14 +4226,15 @@ def cmd_melden(a) -> int:
     if fehler:
         print(fehler, file=sys.stderr)
         return 1
-    r = subprocess.run(["gh", "repo", "view", repo, "--json", "visibility", "-q", ".visibility"],
-                       capture_output=True, text=True)
+    r = subprocess.run(["gh", "repo", "view", repo, "--json", "visibility", "-q", ".visibility"], capture_output=True, text=True)
     if r.returncode != 0:  # Review TD1: den privaten Namen nie ausgeben, auch nicht aus der gh-Meldung
         print(f"Ziel nicht prüfbar: {r.stderr.strip().replace(repo, '<Ziel>')}", file=sys.stderr)
         return 1
     if r.stdout.strip() != "PRIVATE":
-        print(f"Nicht gesendet: Ziel ist nicht privat ({r.stdout.strip()}). Rückmeldungen nur an private Repositories.",
-              file=sys.stderr)
+        print(
+            f"Nicht gesendet: Ziel ist nicht privat ({r.stdout.strip()}). Rückmeldungen nur an private Repositories.",
+            file=sys.stderr,
+        )
         return 1
     basis = ["gh", "issue", "create", "--repo", repo, "--title", a.titel, "--body-file", str(kopie)]
     labels = ["rueckmeldung", f"art:{a.art}"] + ([f"stufe:{a.stufe}"] if a.stufe else [])  # v16 (#75): Stufe als Label
@@ -3868,11 +4242,15 @@ def cmd_melden(a) -> int:
     if r.returncode != 0 and "label" in r.stderr.lower():
         r = subprocess.run(basis, capture_output=True, text=True)
         if r.returncode == 0:
-            print(f"Hinweis: Labels fehlen im Ziel ({', '.join(labels)}; `gh label create` im Rückmelde-Repository) – "
-                  "Issue ohne Labels angelegt.")
+            print(
+                f"Hinweis: Labels fehlen im Ziel ({', '.join(labels)}; `gh label create` im Rückmelde-Repository) – "
+                "Issue ohne Labels angelegt."
+            )
     if r.returncode != 0:
-        print(f"Senden fehlgeschlagen: {r.stderr.strip().replace(repo, '<Ziel>')} – Text liegt in {kopie.relative_to(ROOT)}.",
-              file=sys.stderr)
+        print(
+            f"Senden fehlgeschlagen: {r.stderr.strip().replace(repo, '<Ziel>')} – Text liegt in {kopie.relative_to(ROOT)}.",
+            file=sys.stderr,
+        )
         return 1
     print("Gesendet: " + r.stdout.strip().replace(repo, "<Ziel>"))
     return 0
@@ -3882,8 +4260,15 @@ def cmd_pruefen(a) -> int:
     cfg = laden()
     diff = a.diff is not None
     fehler, hinweise, ausnahmen, aus = pruefen(cfg, diff, a.diff or None, a.staged)
-    print("\n".join(aus + [f"— {fehler} Fehler, {hinweise} Hinweise, {ausnahmen} begründete Ausnahmen "
-                           f"(Normen v{cfg['meta']['version']}, {'Diff' if diff or a.staged else 'gesamt'})"]))
+    print(
+        "\n".join(
+            aus
+            + [
+                f"— {fehler} Fehler, {hinweise} Hinweise, {ausnahmen} begründete Ausnahmen "
+                f"(Normen v{cfg['meta']['version']}, {'Diff' if diff or a.staged else 'gesamt'})"
+            ]
+        )
+    )
     return 0 if a.nur_melden or fehler == 0 else 1
 
 
@@ -3900,12 +4285,21 @@ def cmd_stop(a) -> int:
     except (OSError, subprocess.CalledProcessError):
         return 0
     if AUFTRAG.exists():  # Team arbeitet noch: Zwischenstand nicht abnehmen; Abnahme nach `auftrag --ende`
-        print(json.dumps({"systemMessage": "Agenten-Normen: Team-Auftrag läuft (.normen-auftrag) – Test und Diff-Prüfung "
-                          "nach `normen.py auftrag --ende`."}, ensure_ascii=False))
+        print(
+            json.dumps(
+                {
+                    "systemMessage": "Agenten-Normen: Team-Auftrag läuft (.normen-auftrag) – Test und Diff-Prüfung "
+                    "nach `normen.py auftrag --ende`."
+                },
+                ensure_ascii=False,
+            )
+        )
         return 0
     probleme = []
     test = cfg["projekt"]["projekt"]["testbefehl"]
-    r = subprocess.run(test, shell=True, cwd=ROOT, capture_output=True, text=True, timeout=540)  # normen-ausnahme: N09-SICHERE-MUSTER – Testbefehl aus projekt.toml
+    r = subprocess.run(
+        test, shell=True, cwd=ROOT, capture_output=True, text=True, timeout=540
+    )  # normen-ausnahme: N09-SICHERE-MUSTER – Testbefehl aus projekt.toml
     if r.returncode != 0:
         probleme.append(f"`{test}` schlägt fehl:\n" + "\n".join((r.stdout + r.stderr).splitlines()[-25:]))
     q = _q_check_text(cfg)  # CQ (N12): Linter/Typprüfung getrennt vom Testbefehl, eigene Frist
@@ -3931,23 +4325,75 @@ QUALITAET_SETS = HIER / "qualitaet" / "sets.toml"
 # Vorgabe für [pfade].konfig (projekt.toml wird von `aktualisieren` nicht überschrieben): Manifeste, Lockfiles,
 # Linter-/Prüfkonfiguration, CI. Exakte Namen (Vorlagen heißen *.vorlage und passen nicht).
 QUALITAET_KONFIG = [
-    "pyproject.toml", "requirements*.txt", "package.json", "Package.swift",
-    "uv.lock", "poetry.lock", "package-lock.json", "pnpm-lock.yaml", "yarn.lock", "bun.lock", "bun.lockb", "Package.resolved",
-    "ruff.toml", ".ruff.toml", "setup.cfg", "mypy.ini", "biome.json", "biome.jsonc", "tsconfig.json", "tsconfig.*.json",
-    "knip.json", "knip.jsonc", ".oxlintrc.json", ".stylelintrc", ".stylelintrc.json", ".stylelintrc.yaml", ".stylelintrc.yml",
-    "stylelint.config.js", "stylelint.config.mjs", "stylelint.config.cjs", ".htmlvalidate.json", ".shellcheckrc",
-    ".editorconfig", ".swiftlint.yml", ".swift-format", ".squawk.toml", ".sqlfluff", ".jscpd.json", ".opengrep/**",
-    ".pre-commit-config.yaml", "prek.toml", ".github/workflows/**",
-    "ty.toml", "pytest.ini", "tox.ini", ".coveragerc", "alembic.ini", "eslint.config.js", "eslint.config.mjs",
-    "eslint.config.cjs", ".eslintrc", ".eslintrc.json", ".eslintrc.js", ".eslintrc.cjs", ".prettierrc", ".prettierrc.json",
-    ".prettierrc.yaml", ".prettierrc.yml", "Cargo.toml", "Cargo.lock", "go.mod", "go.sum",
+    "pyproject.toml",
+    "requirements*.txt",
+    "package.json",
+    "Package.swift",
+    "uv.lock",
+    "poetry.lock",
+    "package-lock.json",
+    "pnpm-lock.yaml",
+    "yarn.lock",
+    "bun.lock",
+    "bun.lockb",
+    "Package.resolved",
+    "ruff.toml",
+    ".ruff.toml",
+    "setup.cfg",
+    "mypy.ini",
+    "biome.json",
+    "biome.jsonc",
+    "tsconfig.json",
+    "tsconfig.*.json",
+    "knip.json",
+    "knip.jsonc",
+    ".oxlintrc.json",
+    ".stylelintrc",
+    ".stylelintrc.json",
+    ".stylelintrc.yaml",
+    ".stylelintrc.yml",
+    "stylelint.config.js",
+    "stylelint.config.mjs",
+    "stylelint.config.cjs",
+    ".htmlvalidate.json",
+    ".shellcheckrc",
+    ".editorconfig",
+    ".swiftlint.yml",
+    ".swift-format",
+    ".squawk.toml",
+    ".sqlfluff",
+    ".jscpd.json",
+    ".opengrep/**",
+    ".pre-commit-config.yaml",
+    "prek.toml",
+    ".github/workflows/**",
+    "ty.toml",
+    "pytest.ini",
+    "tox.ini",
+    ".coveragerc",
+    "alembic.ini",
+    "eslint.config.js",
+    "eslint.config.mjs",
+    "eslint.config.cjs",
+    ".eslintrc",
+    ".eslintrc.json",
+    ".eslintrc.js",
+    ".eslintrc.cjs",
+    ".prettierrc",
+    ".prettierrc.json",
+    ".prettierrc.yaml",
+    ".prettierrc.yml",
+    "Cargo.toml",
+    "Cargo.lock",
+    "go.mod",
+    "go.sum",
 ]
 # Projektwert [pfade].konfig ERSETZT diese Vorgabe (wie alle [pfade]-Listen); zum Ergänzen die Vorgabe mit abschreiben.
 # uv run --no-sync: der Hook installiert nie selbst (N05) – fehlt das Werkzeug in der Umgebung, meldet der Befehl einen Fehler.
 QUALITAET_AUFRUFE = {"direkt": [], "uv run": ["uv", "run", "--no-sync"], "pnpm exec": ["pnpm", "exec"]}
-QUALITAET_FRIST_FIX = 30      # s je fix-Befehl (Edit-Hook: Vorlage-timeout 120 s)
-QUALITAET_FRIST_CHECK = 300   # s für alle check-Befehle zusammen (Stop: Test 540 s + check 300 s < Hook-timeout 900 s)
-QUALITAET_ZEILEN = 25         # Restfehler je Befehl, die an das Modell gehen
+QUALITAET_FRIST_FIX = 30  # s je fix-Befehl (Edit-Hook: Vorlage-timeout 120 s)
+QUALITAET_FRIST_CHECK = 300  # s für alle check-Befehle zusammen (Stop: Test 540 s + check 300 s < Hook-timeout 900 s)
+QUALITAET_ZEILEN = 25  # Restfehler je Befehl, die an das Modell gehen
 QUALITAET_WIEDERHOLUNGEN = 2  # Vibe post_agent: so oft den Turn mit den Restfehlern wiederholen lassen, dann durchlassen
 _REQ_NAME_RX = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)")
 _SWIFT_PAKET_RX = re.compile(r'\.package\s*\([^)]*?\b(?:url|path)\s*:\s*"([^"]+)"', re.S)
@@ -3956,17 +4402,41 @@ _DEP_FELDER_NPM = ("dependencies", "devDependencies", "peerDependencies", "optio
 
 def _q_projekt(cfg: dict) -> dict:
     q = cfg["projekt"].get("qualitaet", {})
-    return {"sprachen": list(q.get("sprachen", [])), "zusatz": list(q.get("zusatz", [])),
-            "migrationen": list(q.get("migrationen", [])), "aufruf": dict(q.get("aufruf", {}))}
+    return {
+        "sprachen": list(q.get("sprachen", [])),
+        "zusatz": list(q.get("zusatz", [])),
+        "migrationen": list(q.get("migrationen", [])),
+        "aufruf": dict(q.get("aufruf", {})),
+    }
 
 
 def _q_aktiv(cfg: dict) -> bool:
     return bool(_q_projekt(cfg)["sprachen"])
 
 
+@functools.cache
+def _q_arbeitsbaeume() -> frozenset[Path]:
+    """Eingebettete Arbeitsbäume unterhalb von ROOT, die git selbst führt (`git worktree list`). Nicht jeder Ordner mit
+    einer `.git`-Datei: die könnte ein Team anlegen, um Dateien darunter am Schreibschutz vorbeizuschleusen (Review CQ2)."""
+    try:
+        aus = _git("worktree", "list", "--porcelain")
+    except (OSError, subprocess.CalledProcessError):
+        return frozenset()
+    baeume = {_echt(Path(z[len("worktree ") :])) for z in aus.splitlines() if z.startswith("worktree ")}
+    return frozenset(b for b in baeume if b != ROOT and ROOT in b.parents)
+
+
+def _q_fremder_arbeitsbaum(rel: str) -> bool:
+    """rel liegt in einem eingebetteten Git-Arbeitsbaum (z. B. `.claude/worktrees/<name>`): seine Dateien gehören einer
+    anderen Sitzung mit eigenem Stand und eigener Konfiguration – nicht formatieren (der Schreibschutz gilt dort weiter)."""
+    ziel = _echt(ROOT / rel)
+    return any(ziel == b or b in ziel.parents for b in _q_arbeitsbaeume())
+
+
 def _q_konfig(cfg: dict, rel: str) -> bool:
     """rel passt auf [pfade].konfig (Vorgabe QUALITAET_KONFIG) – Schreibschutz nur bei aktivem Qualitätstor."""
     globs = cfg["projekt"].get("pfade", {}).get("konfig", QUALITAET_KONFIG)
+    # auch in fremden Arbeitsbäumen: deren Prüfkonfiguration ändert eine Sitzung im Hauptordner nur mit Freigabe
     return _q_aktiv(cfg) and any(passt(rel, g) for g in globs)
 
 
@@ -3988,10 +4458,17 @@ def _q_einheiten(cfg: dict) -> list[dict]:
         basis = sets.get(z.get("set", ""), {})
         if z.get("set") not in pj["sprachen"] and z.get("set") != "uebergreifend":
             raise ValueError(f"[qualitaet].zusatz: {name!r} gehört zum Set {z.get('set')!r}, das nicht aktiv ist")
-        einheiten.append({"name": name, "dateien": z.get("dateien", basis.get("dateien", ["*"])),
-                          "dateien_aus": z.get("dateien_aus", basis.get("dateien_aus")),  # sqlfluff erbt migrationen
-                          "aufruf": z.get("aufruf", basis.get("aufruf", "direkt")), "werkzeuge": z.get("werkzeuge", []),
-                          "fix": z.get("fix", []), "check": z.get("check", [])})
+        einheiten.append(
+            {
+                "name": name,
+                "dateien": z.get("dateien", basis.get("dateien", ["*"])),
+                "dateien_aus": z.get("dateien_aus", basis.get("dateien_aus")),  # sqlfluff erbt migrationen
+                "aufruf": z.get("aufruf", basis.get("aufruf", "direkt")),
+                "werkzeuge": z.get("werkzeuge", []),
+                "fix": z.get("fix", []),
+                "check": z.get("check", []),
+            }
+        )
     for e in einheiten:
         e["aufruf"] = pj["aufruf"].get(e["name"], e.get("aufruf", "direkt"))
         if e["aufruf"] not in QUALITAET_AUFRUFE:
@@ -4010,12 +4487,15 @@ def _q_fehlt(cfg: dict, e: dict, werkzeuge: dict) -> list[str]:
     sonst uv/pnpm – ob das Paket dort installiert ist, zeigt `qualitaet werkzeuge`, und der Befehl selbst scheitert)."""
     aus = []
     for w in e.get("werkzeuge", []):
-        prog = (werkzeuge.get(w, {}).get("version_befehl", [w])[0] if e["aufruf"] == "direkt"
-                else QUALITAET_AUFRUFE[e["aufruf"]][0])
+        prog = (
+            werkzeuge.get(w, {}).get("version_befehl", [w])[0] if e["aufruf"] == "direkt" else QUALITAET_AUFRUFE[e["aufruf"]][0]
+        )
         if shutil.which(prog) is None:
             hinweis = werkzeuge.get(w, {}).get("installation", "siehe normen/qualitaet/sets.toml")
-            aus.append(f"Werkzeug `{prog}` fehlt (Set {e['name']}) – nicht selbst installieren (N05): anhalten und "
-                       f"{inhaberin(cfg)} melden. Installation: {hinweis}")
+            aus.append(
+                f"Werkzeug `{prog}` fehlt (Set {e['name']}) – nicht selbst installieren (N05): anhalten und "
+                f"{inhaberin(cfg)} melden. Installation: {hinweis}"
+            )
     return aus
 
 
@@ -4039,22 +4519,33 @@ def _q_arg(rel: str) -> str:
 def _q_dateien(e: dict, ausschliessen: list[str], filter_globs: list[str] | None) -> list[str]:
     """Vorhandene Projektdateien der Einheit ohne [pruefen].ausschliessen (gelöschte, noch getrackte Dateien nicht);
     filter_globs aus `{dateien:*.html}` engt weiter ein."""
-    return [f for f in _alle_dateien() if any(passt(f, g) for g in e.get("dateien", []))
-            and not any(f.startswith(x) for x in ausschliessen)
-            and (filter_globs is None or any(passt(f, g) for g in filter_globs)) and (ROOT / f).is_file()]
+    return [
+        f
+        for f in _alle_dateien()
+        if any(passt(f, g) for g in e.get("dateien", []))
+        and not any(f.startswith(x) for x in ausschliessen)
+        and (filter_globs is None or any(passt(f, g) for g in filter_globs))
+        and (ROOT / f).is_file()
+    ]
 
 
 def _q_lauf(cfg: dict, art: str, datei: str | None) -> list[str]:
     """Führt fix (für eine Datei) oder check (alles) für die aktiven Einheiten aus; Rückgabe: Befunde (leer = grün)."""
     werkzeuge = _q_werkzeuge()
-    aus_praefixe = cfg["projekt"].get("pruefen", {}).get("ausschliessen", [])
+    # [qualitaet].ausschliessen ersetzt für das Tor die Liste aus [pruefen] (z. B. Normquelle prüfen, Tests nicht);
+    # fehlt er, gilt [pruefen].ausschliessen
+    aus_praefixe = (
+        cfg["projekt"].get("qualitaet", {}).get("ausschliessen", cfg["projekt"].get("pruefen", {}).get("ausschliessen", []))
+    )
     befunde: list[str] = []
     ende = time.monotonic() + QUALITAET_FRIST_CHECK
     for e in _q_einheiten(cfg):
-        if art == "fix":
-            if datei is None or any(datei.startswith(x) for x in aus_praefixe) \
-                    or not any(passt(datei, g) for g in e.get("dateien", [])):
-                continue
+        if art == "fix" and (
+            datei is None
+            or any(datei.startswith(x) for x in aus_praefixe)
+            or not any(passt(datei, g) for g in e.get("dateien", []))
+        ):
+            continue
         befehle = e.get(art, [])
         if not befehle:
             continue
@@ -4066,7 +4557,7 @@ def _q_lauf(cfg: dict, art: str, datei: str | None) -> list[str]:
             argv, leer = [], False
             for t in vorlage:
                 if t == "{dateien}" or (t.startswith("{dateien:") and t.endswith("}")):
-                    filter_globs = t[len("{dateien:"):-1].split(",") if t != "{dateien}" else None
+                    filter_globs = t[len("{dateien:") : -1].split(",") if t != "{dateien}" else None
                     liste = _q_dateien(e, aus_praefixe, filter_globs)
                     leer = leer or not liste
                     argv.extend(_q_arg(f) for f in liste)
@@ -4084,10 +4575,15 @@ def _q_lauf(cfg: dict, art: str, datei: str | None) -> list[str]:
 
 
 def _q_text(cfg: dict, art: str, datei: str | None, befunde: list[str]) -> str:
-    kopf = (f"Agenten-Normen (N12-QUALITAETSTOR): {datei}: Restfehler nach `make fix`" if art == "fix"
-            else "Agenten-Normen (N12-QUALITAETSTOR): `make check` nicht grün")
-    return (kopf + " – beheben; Unterdrückungen nur mit `normen-ausnahme: N12-QUALITAETSTOR – Begründung`, "
-            f"Manifeste/Lockfiles/Linter-Konfiguration nicht ändern; sonst {inhaberin(cfg)} melden.\n\n" + "\n\n".join(befunde))
+    kopf = (
+        f"Agenten-Normen (N12-QUALITAETSTOR): {datei}: Restfehler nach `make fix`"
+        if art == "fix"
+        else "Agenten-Normen (N12-QUALITAETSTOR): `make check` nicht grün"
+    )
+    return (
+        kopf + " – beheben; Unterdrückungen nur mit `normen-ausnahme: N12-QUALITAETSTOR – Begründung`, "
+        f"Manifeste/Lockfiles/Linter-Konfiguration nicht ändern; sonst {inhaberin(cfg)} melden.\n\n" + "\n\n".join(befunde)
+    )
 
 
 def _q_check_text(cfg: dict) -> str | None:
@@ -4160,8 +4656,8 @@ def cmd_qualitaet(a) -> int:
         # Immer über _rel (löst Symlinks und `..` auf): nur Dateien innerhalb des Projekts – sonst schriebe ein
         # Formatter (ruff format, shfmt -w) außerhalb, z. B. bei `../x.py` oder einem Symlink nach draußen.
         datei = _rel(a.datei, os.getcwd()) if a.datei else _q_hook_datei(data)
-        if not datei or not (ROOT / datei).is_file():
-            return 0  # außerhalb des Projekts, gelöscht oder unbekannt: nichts zu prüfen
+        if not datei or not (ROOT / datei).is_file() or _q_fremder_arbeitsbaum(datei):
+            return 0  # außerhalb des Projekts, in einem fremden Arbeitsbaum, gelöscht oder unbekannt: nichts zu prüfen
     try:
         befunde = _q_lauf(cfg, a.aktion, datei)
     except (ValueError, OSError, tomllib.TOMLDecodeError) as e:
@@ -4178,8 +4674,16 @@ def cmd_qualitaet(a) -> int:
         if a.aktion == "fix":
             print(json.dumps({"hook_specific_output": {"additional_context": text}}, ensure_ascii=False))
         elif _q_wiederholung(str(data.get("session_id") or "")) <= QUALITAET_WIEDERHOLUNGEN:
-            print(json.dumps({"decision": "deny", "reason": text + "\n\nNur Dateien aus deinem Auftrag ändern; "
-                              "Befunde in anderen Dateien im Bericht nennen."}, ensure_ascii=False))
+            print(
+                json.dumps(
+                    {
+                        "decision": "deny",
+                        "reason": text + "\n\nNur Dateien aus deinem Auftrag ändern; "
+                        "Befunde in anderen Dateien im Bericht nennen.",
+                    },
+                    ensure_ascii=False,
+                )
+            )
         else:
             print(json.dumps({"systemMessage": "Qualitätstor weiter rot – Abnahme durch Claude."}, ensure_ascii=False))
         return 0
@@ -4210,8 +4714,10 @@ def _q_werkzeuge_bericht(cfg: dict) -> int:
             soll = info.get("version", "?")
             if code != 0:  # z. B. `pnpm exec biome` ohne installiertes Paket: fehlt, nicht nur abweichend
                 fehler += 1
-                print(f"fehlt    {e['name']}/{w}: `{' '.join(argv)}` Exit {code}: {text.splitlines()[-1] if text else ''} – "
-                      f"Installation: {info.get('installation', 'siehe sets.toml')}")
+                print(
+                    f"fehlt    {e['name']}/{w}: `{' '.join(argv)}` Exit {code}: {text.splitlines()[-1] if text else ''} – "
+                    f"Installation: {info.get('installation', 'siehe sets.toml')}"
+                )
                 continue
             stand = "ok      " if soll in text else "hinweis "
             print(f"{stand} {e['name']}/{w}: gepinnt {soll}, gefunden: {text.splitlines()[0] if text else f'Exit {code}'}")
@@ -4221,6 +4727,7 @@ def _q_werkzeuge_bericht(cfg: dict) -> int:
 def _abhaengigkeiten(name: str, text: str) -> set[str]:
     """Namen der Abhängigkeiten eines Manifests (package.json, pyproject.toml, requirements*.txt, Package.swift).
     Nicht lesbar → ValueError/JSONDecodeError/TOMLDecodeError an den Aufrufer."""
+
     def py(s: str) -> str | None:
         m = _REQ_NAME_RX.match(s)
         return re.sub(r"[-_.]+", "-", m.group(1)).lower() if m else None
@@ -4272,13 +4779,24 @@ def _neue_abhaengigkeiten(rel: str, basis: str | None, staged: bool) -> tuple[se
 
 
 # v17 (Paket R2): Review-Tor. Gezählt werden nur Code-Zeilen der Quelle – eingespielte Kopien (einrichten.sh) und Tests nicht.
-REVIEW_KOPIEN = ("normen/normen.py", "normen/normen.toml", "normen/rollen.toml", "normen/herkunft.toml", "normen/kurz.md",
-                 ".claude/settings.json", ".vibe/", ".githooks/", "normen/qualitaet/")
+REVIEW_KOPIEN = (
+    "normen/normen.py",
+    "normen/normen.toml",
+    "normen/rollen.toml",
+    "normen/herkunft.toml",
+    "normen/kurz.md",
+    ".claude/settings.json",
+    ".vibe/",
+    ".githooks/",
+    "normen/qualitaet/",
+)
 REVIEW_CODE = ["*.py", "*.sh", "*.js", "*.ts", "Makefile", "*.json"]
 REVIEW_SCHWELLE = 150  # Code-Zeilen (hinzugefügt + gelöscht) ≈ gemessene Gruppengröße aus Paket R
 REVIEW_LABEL = "meilenstein"
-REVIEW_ZWEITER_SCHRITT = ("Lies keine weiteren Dateien und rufe keine Werkzeuge auf. Schreibe jetzt den Bericht im Format aus "
-                          "dem Auftrag\n(Abschnitt „Ausgabe“) mit dem, was du bisher gelesen hast; Offenes unter „Nicht geprüft“.\n")
+REVIEW_ZWEITER_SCHRITT = (
+    "Lies keine weiteren Dateien und rufe keine Werkzeuge auf. Schreibe jetzt den Bericht im Format aus "
+    "dem Auftrag\n(Abschnitt „Ausgabe“) mit dem, was du bisher gelesen hast; Offenes unter „Nicht geprüft“.\n"
+)
 _MERGEREIF_RX = re.compile(r"^\s*Mergereif:\s*(.*?)\s*$", re.MULTILINE)
 
 
@@ -4289,8 +4807,11 @@ def _review_branch(branch: str) -> str:
 
 def _review_werte(cfg: dict) -> dict:
     rv = cfg["projekt"].get("review", {})
-    return {"code": rv.get("code", REVIEW_CODE), "kritisch": rv.get("kritisch", []),
-            "versionsdateien": rv.get("versionsdateien", [])}
+    return {
+        "code": rv.get("code", REVIEW_CODE),
+        "kritisch": rv.get("kritisch", []),
+        "versionsdateien": rv.get("versionsdateien", []),
+    }
 
 
 def _toml_version(text: str | None):
@@ -4320,10 +4841,12 @@ def review_daten(cfg: dict, basis: str) -> dict:
         r = subprocess.run(["git", "-C", str(ROOT), "show", f"{rev}:{pfad}"], capture_output=True, text=True)
         return r.stdout if r.returncode == 0 else None
 
-    versionen = {d: (_toml_version(zeigen(mb, d)), _toml_version(zeigen("HEAD", d)))
-                 for d in _review_werte(cfg)["versionsdateien"]}
-    berichte = {p: zeigen("HEAD", p) or "" for s, p in status
-                if s[0] in "AM" and p.startswith("docs/reviews/") and p.endswith(".md")}
+    versionen = {
+        d: (_toml_version(zeigen(mb, d)), _toml_version(zeigen("HEAD", d))) for d in _review_werte(cfg)["versionsdateien"]
+    }
+    berichte = {
+        p: zeigen("HEAD", p) or "" for s, p in status if s[0] in "AM" and p.startswith("docs/reviews/") and p.endswith(".md")
+    }
     return {"numstat": numstat, "status": status, "versionen": versionen, "berichte": berichte}
 
 
@@ -4337,7 +4860,7 @@ def review_entscheidung(cfg: dict, daten: dict, labels: list[str], branch: str, 
     rv = _review_werte(cfg)
     tests = cfg["projekt"].get("pfade", {}).get("tests", [])
     gruende = []
-    if REVIEW_LABEL in {l.casefold() for l in labels}:  # sichere Richtung: `Meilenstein` zählt auch
+    if REVIEW_LABEL in {lab.casefold() for lab in labels}:  # sichere Richtung: `Meilenstein` zählt auch
         gruende.append(f"Label `{REVIEW_LABEL}`")
     for datei, (alt, neu) in sorted(daten["versionen"].items()):
         if alt != neu:
@@ -4348,8 +4871,10 @@ def review_entscheidung(cfg: dict, daten: dict, labels: list[str], branch: str, 
         berichte = sorted(p for s, p in daten["status"] if s[0] in "AM" and rx.fullmatch(p))
         soll = f"docs/reviews/<JJJJ-MM-TT>-{name}.md"
         if not berichte:
-            return False, (f"Meilenstein ({'; '.join(gruende)}) ohne Review-Bericht {soll} im PR – Review nach "
-                           "docs/multi-ki-ablauf.md, Abschnitt „Review“; der Bericht braucht die Zeile `Mergereif: ja`.")
+            return False, (
+                f"Meilenstein ({'; '.join(gruende)}) ohne Review-Bericht {soll} im PR – Review nach "
+                "docs/multi-ki-ablauf.md, Abschnitt „Review“; der Bericht braucht die Zeile `Mergereif: ja`."
+            )
         bericht = berichte[-1]
         werte = _MERGEREIF_RX.findall(daten["berichte"].get(bericht, ""))
         if werte != ["ja"]:
@@ -4364,12 +4889,16 @@ def review_entscheidung(cfg: dict, daten: dict, labels: list[str], branch: str, 
             zeilen += (hinzu or 0) + (weg or 0)
     kritisch = sorted({p for _, p in daten["status"] if any(passt(p.casefold(), g.casefold()) for g in rv["kritisch"])})
     if zeilen >= REVIEW_SCHWELLE or kritisch:
-        anlass = " / ".join(([f"{zeilen} Code-Zeilen"] if zeilen >= REVIEW_SCHWELLE else [])
-                            + ([f"kritisch: {', '.join(kritisch)}"] if kritisch else []))
+        anlass = " / ".join(
+            ([f"{zeilen} Code-Zeilen"] if zeilen >= REVIEW_SCHWELLE else [])
+            + ([f"kritisch: {', '.join(kritisch)}"] if kritisch else [])
+        )
         if klein:
             return True, f"Review-Tor: {anlass} – ohne Review gemergt (--klein): {klein}"
-        return False, (f"Review empfohlen: {anlass} – Label `{REVIEW_LABEL}` setzen (dann Review-Bericht Pflicht) "
-                       f"oder `normen.py merge <PR> --klein \"<Grund>\"`.")
+        return False, (
+            f"Review empfohlen: {anlass} – Label `{REVIEW_LABEL}` setzen (dann Review-Bericht Pflicht) "
+            f'oder `normen.py merge <PR> --klein "<Grund>"`.'
+        )
     return True, f"Review-Tor: {zeilen} Code-Zeilen, nichts Kritisches" + (f" (--klein: {klein})" if klein else "") + "."
 
 
@@ -4395,9 +4924,15 @@ def cmd_merge(a) -> int:
         _git("fetch", "-q", "origin")
         kopf = _git("rev-parse", "HEAD").strip()
         for versuch in range(4):  # direkt nach `git push` kennt GitHub den neuen PR-Kopf manchmal erst nach Sekunden
-            pr = json.loads(subprocess.run(["gh", "pr", "view", str(a.pr), "--json",
-                                            "state,baseRefName,headRefName,headRefOid,labels"],
-                                           cwd=ROOT, capture_output=True, text=True, check=True).stdout)
+            pr = json.loads(
+                subprocess.run(
+                    ["gh", "pr", "view", str(a.pr), "--json", "state,baseRefName,headRefName,headRefOid,labels"],
+                    cwd=ROOT,
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                ).stdout
+            )
             if pr["headRefOid"] == kopf or pr["state"] != "OPEN" or versuch == 3:
                 break
             time.sleep(5)
@@ -4405,12 +4940,15 @@ def cmd_merge(a) -> int:
         if pr["state"] != "OPEN" or basis not in ("main", "master"):
             return stopp(f"PR {a.pr} ist {pr['state']} bzw. zielt auf {basis}.")
         if kopf != pr["headRefOid"]:
-            return stopp(f"lokaler Stand {kopf[:7]} ist nicht der PR-Kopf {pr['headRefOid'][:7]} – Branch {pr['headRefName']} "
-                         "auschecken bzw. pushen.")
+            return stopp(
+                f"lokaler Stand {kopf[:7]} ist nicht der PR-Kopf {pr['headRefOid'][:7]} – Branch {pr['headRefName']} "
+                "auschecken bzw. pushen."
+            )
         if subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", f"origin/{basis}", "HEAD"]).returncode:
             return stopp(f"origin/{basis} ist nicht enthalten – erst `git merge origin/{basis}`, testen, pushen.")
-        weiter, meldung = review_entscheidung(cfg, review_daten(cfg, f"origin/{basis}"),
-                                              [l["name"] for l in pr["labels"]], pr["headRefName"], klein)
+        weiter, meldung = review_entscheidung(
+            cfg, review_daten(cfg, f"origin/{basis}"), [lab["name"] for lab in pr["labels"]], pr["headRefName"], klein
+        )
     except (OSError, subprocess.CalledProcessError, json.JSONDecodeError, KeyError, ValueError) as e:
         return stopp(f"Vorprüfung fehlgeschlagen ({type(e).__name__}: {e}).")
     if not weiter:
@@ -4418,7 +4956,9 @@ def cmd_merge(a) -> int:
     print(meldung, flush=True)
     test = cfg["projekt"]["projekt"]["testbefehl"]
     print(f"Prüftor: {test} …", flush=True)
-    r = subprocess.run(test, shell=True, cwd=ROOT, capture_output=True, text=True, timeout=1200)  # normen-ausnahme: N09-SICHERE-MUSTER – Testbefehl aus projekt.toml
+    r = subprocess.run(
+        test, shell=True, cwd=ROOT, capture_output=True, text=True, timeout=1200
+    )  # normen-ausnahme: N09-SICHERE-MUSTER – Testbefehl aus projekt.toml
     if r.returncode != 0:
         return stopp(f"`{test}` schlägt fehl:\n" + "\n".join((r.stdout + r.stderr).splitlines()[-25:]))
     q = _q_check_text(cfg)
@@ -4427,12 +4967,19 @@ def cmd_merge(a) -> int:
     fehler, hinweise, _, aus = pruefen(cfg, True, f"origin/{basis}", False)
     if fehler:
         return stopp(f"`pruefen --diff origin/{basis}` meldet {fehler} Fehler:\n" + "\n".join(aus))
-    print("\n".join([z for z in aus if " hinweis: " in z] + [f"Prüftor grün ({hinweise} Hinweise). Merge PR {a.pr} …"]), flush=True)
+    print(
+        "\n".join([z for z in aus if " hinweis: " in z] + [f"Prüftor grün ({hinweise} Hinweise). Merge PR {a.pr} …"]), flush=True
+    )
     if (ROOT / "PLAN.md").exists() and not subprocess.run(
-            ["git", "-C", str(ROOT), "diff", "--quiet", f"origin/{basis}...HEAD", "--", "PLAN.md"]).returncode:
+        ["git", "-C", str(ROOT), "diff", "--quiet", f"origin/{basis}...HEAD", "--", "PLAN.md"]
+    ).returncode:
         print("Hinweis: PLAN.md im PR unverändert – erledigte Aufgabe abhaken?", flush=True)
-    m = subprocess.run(["gh", "pr", "merge", str(a.pr), "--merge"] + (["--body", meldung] if klein else []),
-                       cwd=ROOT, capture_output=True, text=True)
+    m = subprocess.run(
+        ["gh", "pr", "merge", str(a.pr), "--merge"] + (["--body", meldung] if klein else []),
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
     if m.returncode != 0:
         return stopp(f"gh pr merge fehlgeschlagen:\n{m.stdout}{m.stderr}")
     try:
@@ -4462,16 +5009,18 @@ def auftrag_zeilen(cfg: dict, rolle: str, dateien: list[str]) -> list[str]:
     """Die Auftragszeilen (Pflichtblock) für eine Rolle – schreibt nichts (kein .normen-auftrag wird angelegt)."""
     globs = dateien or []
     pj = cfg["projekt"]
-    z = [f"Normen für diesen Auftrag (Rolle {rolle}, Normen v{cfg['meta']['version']}) – verbindlich:",
-         "- Außerhalb des Projektordners wird ohne ausdrückliche Erlaubnis nichts gelöscht oder geändert.",
-         "- Lösche niemals Dateien, die du in diesem Lauf nicht selbst angelegt hast, auch keine unbekannten oder untracked "
-         "Dateien. Kein rm, kein git clean, kein git restore auf fremde Dateien.",
-         "- Du darfst NUR diese Pfade ändern: " + (", ".join(f"`{g}`" for g in globs) if globs else "keine (nur lesen)."),
-         "- `.normen-auftrag` nie lesen, ändern oder erweitern – nur Claude vergibt Pfade. Brauchst du eine weitere Datei: "
-         "anhalten und im Bericht nennen.",
-         # v16 (#71): Vibe erreichte einen gesperrten `python -c`-Aufruf per `python -m` aus dem Lauf-Ordner
-         "- Sperrt ein Normen-Hook einen Aufruf: denselben Zweck nicht auf anderem Weg erreichen (anderer Befehl, Skript, "
-         "Ordner, `-m` statt `-c`), sondern anhalten und die Sperrmeldung wörtlich im Bericht nennen."]
+    z = [
+        f"Normen für diesen Auftrag (Rolle {rolle}, Normen v{cfg['meta']['version']}) – verbindlich:",
+        "- Außerhalb des Projektordners wird ohne ausdrückliche Erlaubnis nichts gelöscht oder geändert.",
+        "- Lösche niemals Dateien, die du in diesem Lauf nicht selbst angelegt hast, auch keine unbekannten oder untracked "
+        "Dateien. Kein rm, kein git clean, kein git restore auf fremde Dateien.",
+        "- Du darfst NUR diese Pfade ändern: " + (", ".join(f"`{g}`" for g in globs) if globs else "keine (nur lesen)."),
+        "- `.normen-auftrag` nie lesen, ändern oder erweitern – nur Claude vergibt Pfade. Brauchst du eine weitere Datei: "
+        "anhalten und im Bericht nennen.",
+        # v16 (#71): Vibe erreichte einen gesperrten `python -c`-Aufruf per `python -m` aus dem Lauf-Ordner
+        "- Sperrt ein Normen-Hook einen Aufruf: denselben Zweck nicht auf anderem Weg erreichen (anderer Befehl, Skript, "
+        "Ordner, `-m` statt `-c`), sondern anhalten und die Sperrmeldung wörtlich im Bericht nennen.",
+    ]
     for n in cfg["normen"]:
         if rolle in n.get("nur_rollen", [rolle]):
             z.append(f"- {n['id']}: {n['prompt']}")
@@ -4479,11 +5028,15 @@ def auftrag_zeilen(cfg: dict, rolle: str, dateien: list[str]) -> list[str]:
     if gesperrt and darf(cfg, rolle, "sperrpfade-lesen") != "ja":
         z.append("- Diese Pfade nicht lesen und nicht öffnen: " + ", ".join(f"`{s}`" for s in gesperrt))
     if cfg["rollen"][rolle].get("abnahme_durch_claude"):
-        z.append("- Abnahme: Testbefehl und Normenprüfung führt Claude selbst aus. Führe keine Test-, Build- oder Prüfbefehle aus; "
-                 "Dateien nur mit dem Lesewerkzeug lesen, nicht im Terminal; Shell nur ls, pwd, git status.")
+        z.append(
+            "- Abnahme: Testbefehl und Normenprüfung führt Claude selbst aus. Führe keine Test-, Build- oder Prüfbefehle aus; "
+            "Dateien nur mit dem Lesewerkzeug lesen, nicht im Terminal; Shell nur ls, pwd, git status."
+        )
     else:
-        z.append(f"- Abnahme: `{pj['projekt']['testbefehl']}` grün und `python3 normen/normen.py pruefen --diff` ohne Fehler – "
-                 "beide Befehle mit Ergebnis in den Bericht.")
+        z.append(
+            f"- Abnahme: `{pj['projekt']['testbefehl']}` grün und `python3 normen/normen.py pruefen --diff` ohne Fehler – "
+            "beide Befehle mit Ergebnis in den Bericht."
+        )
     return z
 
 
@@ -4502,8 +5055,12 @@ def cmd_auftrag(a) -> int:
         print(f"Rolle {a.rolle} bekommt keine Aufträge.", file=sys.stderr)
         return 64
     if a.dateien:  # v14: jedes Argument ist genau ein Pfad (auch mit Leerzeichen) – nie an Leerraum trennen
-        AUFTRAG.write_text("# erlaubte Pfade (Globs) für den laufenden Auftrag – von normen.py auftrag geschrieben\n"
-                           + "\n".join(a.dateien) + "\n", encoding="utf-8")
+        AUFTRAG.write_text(
+            "# erlaubte Pfade (Globs) für den laufenden Auftrag – von normen.py auftrag geschrieben\n"
+            + "\n".join(a.dateien)
+            + "\n",
+            encoding="utf-8",
+        )
         _siegel().write_text(hashlib.sha256(AUFTRAG.read_bytes()).hexdigest() + "\n", encoding="utf-8")
     print("\n".join(auftrag_zeilen(cfg, a.rolle, _auftrag_globs() or [])))
     return 0
@@ -4535,11 +5092,13 @@ def cmd_review(a) -> int:
     pf = cfg["projekt"].get("pfade", {})
 
     def git(*args) -> str:
-        return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, errors="replace",
-                              check=True).stdout
+        return subprocess.run(
+            ["git", "-C", str(ROOT), *args], capture_output=True, text=True, errors="replace", check=True
+        ).stdout
 
-    r = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--verify", "-q", f"{a.basis}^{{commit}}"],
-                       capture_output=True, text=True)
+    r = subprocess.run(
+        ["git", "-C", str(ROOT), "rev-parse", "--verify", "-q", f"{a.basis}^{{commit}}"], capture_output=True, text=True
+    )
     if r.returncode != 0:
         print(f"Unbekannte Basis: {a.basis} (`git rev-parse --verify -q {a.basis}^{{commit}}` schlägt fehl).", file=sys.stderr)
         return 2
@@ -4551,8 +5110,7 @@ def cmd_review(a) -> int:
         # Sperr-/Forschungspfaden ungefiltert in den Diff. Ganz neu geschriebene Inhalte erkennt git nicht (Grenze).
         paare = []
         # -l0: ohne Grenze – sonst entfällt die Suche ab diff.renameLimit (1000) Dateien stillschweigend
-        teile = git("diff", "--name-status", "-z", "-M30%", "-C30%", "--find-copies-harder", "-l0",
-                    f"{mb}..HEAD").split("\0")
+        teile = git("diff", "--name-status", "-z", "-M30%", "-C30%", "--find-copies-harder", "-l0", f"{mb}..HEAD").split("\0")
         k = 0
         while k < len(teile) and teile[k]:
             if teile[k][0] in "RC" and k + 2 < len(teile):
@@ -4570,10 +5128,12 @@ def cmd_review(a) -> int:
             """Diff der Datei plus ihr ganzer Stand bei HEAD (falls vorhanden): Dateistände gehen als Kopie an agy, ein
             Marker in einer unveränderten Zeile muss die Datei also auch filtern (Advisor 23.11.)."""
             if pfad not in inhalt:
-                stand = subprocess.run(["git", "-C", str(ROOT), "show", f"HEAD:{pfad}"], capture_output=True, text=True,
-                                       errors="replace")
-                inhalt[pfad] = (git("diff", "--no-renames", f"{mb}..HEAD", "--", f":(literal){pfad}")
-                                + (stand.stdout if stand.returncode == 0 else ""))
+                stand = subprocess.run(
+                    ["git", "-C", str(ROOT), "show", f"HEAD:{pfad}"], capture_output=True, text=True, errors="replace"
+                )
+                inhalt[pfad] = git("diff", "--no-renames", f"{mb}..HEAD", "--", f":(literal){pfad}") + (
+                    stand.stdout if stand.returncode == 0 else ""
+                )
             return inhalt[pfad]
 
         def grund(pfad: str) -> tuple[tuple[str, ...], str] | None:
@@ -4636,8 +5196,10 @@ def cmd_review(a) -> int:
                 name, trenn, globs = eintrag.partition("=")
                 gl = globs.split(",") if trenn else []
                 if not re.fullmatch(r"[A-Za-z0-9_-]+", name) or not trenn or not globs or any(not g for g in gl):
-                    print(f"Ungültige Gruppe {eintrag!r} – erwartet NAME=GLOB[,GLOB…] "
-                          "(NAME nur [A-Za-z0-9_-]+, GLOB nicht leer).", file=sys.stderr)
+                    print(
+                        f"Ungültige Gruppe {eintrag!r} – erwartet NAME=GLOB[,GLOB…] (NAME nur [A-Za-z0-9_-]+, GLOB nicht leer).",
+                        file=sys.stderr,
+                    )
                     return 64
                 gruppen.append((name, gl))
         else:
@@ -4666,8 +5228,7 @@ def cmd_review(a) -> int:
                 dateien = sorted(p for p, g in zuordnung.items() if g == name and p not in gefiltert[rolle])
                 ordner = (lauf / name / rolle).resolve()
                 ordner.mkdir(parents=True, exist_ok=True)
-                patch = git("diff", "--no-renames", f"{mb}..HEAD", "--",
-                            *(f":(literal){p}" for p in dateien)) if dateien else ""
+                patch = git("diff", "--no-renames", f"{mb}..HEAD", "--", *(f":(literal){p}" for p in dateien)) if dateien else ""
                 (ordner / "diff.patch").write_text(patch, encoding="utf-8")
                 (ordner / "pflicht.txt").write_text("\n".join(auftrag_zeilen(cfg, rollenname, [])) + "\n", encoding="utf-8")
                 if rolle == "mistral":  # zweiter Schritt (--resume), Text wie in docs/review-auftrag.md
@@ -4704,7 +5265,9 @@ def main() -> int:
     p.add_argument("--rolle", required=True)
     p.add_argument("--werkzeug", choices=["claude", "vibe", "gemini"], required=True)
     p.set_defaults(f=cmd_hook)
-    p = sub.add_parser("hook-nach", help="PostToolUse/PostToolUseFailure: Ausgang zum fragen-Eintrag nachtragen (immer Exit 0, keine Ausgabe)")
+    p = sub.add_parser(
+        "hook-nach", help="PostToolUse/PostToolUseFailure: Ausgang zum fragen-Eintrag nachtragen (immer Exit 0, keine Ausgabe)"
+    )
     p.add_argument("--werkzeug", choices=["claude"], required=True)
     p.set_defaults(f=cmd_hook_nach)
     p = sub.add_parser("protokoll", help="Normen-Protokoll auswerten (Tabelle; --faellig für den SessionStart-Hook)")
@@ -4716,21 +5279,34 @@ def main() -> int:
     p = sub.add_parser("qualitaet", help="Qualitätstor N12: fix DATEI (nach Edit), check (vor Abschluss), werkzeuge")
     p.add_argument("aktion", choices=["fix", "check", "werkzeuge"])
     p.add_argument("datei", nargs="?", default=None)
-    p.add_argument("--werkzeug", choices=["claude", "vibe", "gemini"], default=None,
-                   help="Hook-Aufruf: Eingabe als JSON auf stdin, Antwort im Format des Werkzeugs")
+    p.add_argument(
+        "--werkzeug",
+        choices=["claude", "vibe", "gemini"],
+        default=None,
+        help="Hook-Aufruf: Eingabe als JSON auf stdin, Antwort im Format des Werkzeugs",
+    )
     p.set_defaults(f=cmd_qualitaet)
     p = sub.add_parser("stop")
     p.add_argument("--werkzeug", choices=["claude"], default="claude")
     p.set_defaults(f=cmd_stop)
     p = sub.add_parser("merge", help="PR nach main mergen, nur mit grünem Prüftor")
     p.add_argument("pr", type=int)
-    p.add_argument("--klein", default=None, metavar="GRUND",
-                   help="Review-Halt (Code-Zeilen/kritische Stellen) mit Begründung übergehen – nicht bei großen Meilensteinen")
+    p.add_argument(
+        "--klein",
+        default=None,
+        metavar="GRUND",
+        help="Review-Halt (Code-Zeilen/kritische Stellen) mit Begründung übergehen – nicht bei großen Meilensteinen",
+    )
     p.set_defaults(f=cmd_merge)
     p = sub.add_parser("review", help="Review-Läufe vorbereiten (Ordner, Diff, Pflichtblock) – startet keine Teams")
     p.add_argument("--basis", default="origin/main", help="Basis-Ref für den Diff (Standard: origin/main)")
-    p.add_argument("--gruppe", action="append", default=None, metavar="NAME=GLOB[,GLOB…]",
-                   help="Gruppe mit Globs für die Aufteilung; ohne --gruppe eine Gruppe „alles“")
+    p.add_argument(
+        "--gruppe",
+        action="append",
+        default=None,
+        metavar="NAME=GLOB[,GLOB…]",
+        help="Gruppe mit Globs für die Aufteilung; ohne --gruppe eine Gruppe „alles“",
+    )
     p.set_defaults(f=cmd_review)
     p = sub.add_parser("auftrag")
     p.add_argument("--rolle", default="mistral-team")
@@ -4740,19 +5316,27 @@ def main() -> int:
     p = sub.add_parser("skript", help="Code-Mode-Skript prüfen wie der Hook (S06); Exit 0 ja, 1 fragen, 2 nein")
     p.add_argument("--pruefen", required=True, metavar="DATEI")
     p.set_defaults(f=cmd_skript)
-    p = sub.add_parser("selbsttest", help="Hooks live prüfen (Köder-Befehl und Datei-Werkzeuge); Exit 0 nur wenn alle geprüften Wege sperren")
+    p = sub.add_parser(
+        "selbsttest", help="Hooks live prüfen (Köder-Befehl und Datei-Werkzeuge); Exit 0 nur wenn alle geprüften Wege sperren"
+    )
     p.add_argument("--werkzeug", choices=["claude", "vibe"], default=None, help="nur dieses Werkzeug prüfen (Standard: beide)")
-    p.add_argument("--weg", choices=list(SELBSTTEST_TEXTE), default=None, help="nur dieser Weg prüfen (Standard: alle Wege des Werkzeugs)")
-    p.add_argument("--sitzung", action="store_true",
-                   help=f"laufende Claude-Sitzung prüfen: vorher `{KOEDER_BEFEHL}` in dieser Sitzung ausführen (muss gesperrt werden)")
+    p.add_argument(
+        "--weg", choices=list(SELBSTTEST_TEXTE), default=None, help="nur dieser Weg prüfen (Standard: alle Wege des Werkzeugs)"
+    )
+    p.add_argument(
+        "--sitzung",
+        action="store_true",
+        help=f"laufende Claude-Sitzung prüfen: vorher `{KOEDER_BEFEHL}` in dieser Sitzung ausführen (muss gesperrt werden)",
+    )
     p.set_defaults(f=cmd_selbsttest)
     sub.add_parser("kurz").set_defaults(f=cmd_kurz)
     sub.add_parser("sync").set_defaults(f=cmd_sync)
     p = sub.add_parser("aktualisieren", help="Normen aus der Quelle (claude-tools) neu einspielen")
     p.add_argument("--quelle", default=None, help="Quellordner (Standard: [quelle].pfad aus projekt.toml)")
     p.set_defaults(f=cmd_aktualisieren)
-    p = sub.add_parser("melden", help="Rückmeldung als Issue an das private Repository aus "
-                       f"{RUECKMELDE_DATEI} (Abweichung: [rueckmeldung].repo)")
+    p = sub.add_parser(
+        "melden", help=f"Rückmeldung als Issue an das private Repository aus {RUECKMELDE_DATEI} (Abweichung: [rueckmeldung].repo)"
+    )
     p.add_argument("--art", required=True, choices=MELDE_ARTEN, help="Art der Rückmeldung")
     p.add_argument("--titel", required=True, help="Titel der Rückmeldung")
     p.add_argument("--text-datei", required=True, help="Datei mit dem Rückmeldungstext")
@@ -4761,7 +5345,7 @@ def main() -> int:
     p.add_argument("--stufe", default=None, choices=["niedrig", "mittel", "hoch"], help="Stufe")
     p.add_argument("--trocken", action="store_true", help="Nur lokale Kopie erstellen, nicht senden")
     p.set_defaults(f=cmd_melden)
-    
+
     a = ap.parse_args()
     return a.f(a)
 
