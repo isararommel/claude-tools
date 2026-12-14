@@ -302,7 +302,7 @@ def test_pfade_und_platzhalter(t):
     c, o = lauf(repo, env, "hook", "--rolle", "claude", "--werkzeug", "claude",
                 eingabe=json.dumps({"tool_name": "Edit", "tool_input": {"file_path": str(fremd / "pyproject.toml")},
                                     "cwd": str(repo)}))
-    check("Schreibschutz nicht für fremden Arbeitsbaum", "N12" not in o, o)
+    check("Schreibschutz gilt auch im fremden Arbeitsbaum", "N12" in o and '"ask"' in o, o)
     # Review CQ2: eine selbst angelegte .git-Datei macht einen Ordner NICHT zum fremden Arbeitsbaum
     falle = repo / "sub"
     falle.mkdir()

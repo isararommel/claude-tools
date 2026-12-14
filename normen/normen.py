@@ -3985,7 +3985,7 @@ def _q_arbeitsbaeume() -> frozenset[Path]:
 
 def _q_fremder_arbeitsbaum(rel: str) -> bool:
     """rel liegt in einem eingebetteten Git-Arbeitsbaum (z. B. `.claude/worktrees/<name>`): seine Dateien gehören einer
-    anderen Sitzung mit eigenem Stand und eigener Konfiguration – nicht formatieren, nicht als eigene Konfiguration schützen."""
+    anderen Sitzung mit eigenem Stand und eigener Konfiguration – nicht formatieren (der Schreibschutz gilt dort weiter)."""
     ziel = _echt(ROOT / rel)
     return any(ziel == b or b in ziel.parents for b in _q_arbeitsbaeume())
 
@@ -3993,7 +3993,8 @@ def _q_fremder_arbeitsbaum(rel: str) -> bool:
 def _q_konfig(cfg: dict, rel: str) -> bool:
     """rel passt auf [pfade].konfig (Vorgabe QUALITAET_KONFIG) – Schreibschutz nur bei aktivem Qualitätstor."""
     globs = cfg["projekt"].get("pfade", {}).get("konfig", QUALITAET_KONFIG)
-    return _q_aktiv(cfg) and any(passt(rel, g) for g in globs) and not _q_fremder_arbeitsbaum(rel)
+    # auch in fremden Arbeitsbäumen: deren Prüfkonfiguration ändert eine Sitzung im Hauptordner nur mit Freigabe
+    return _q_aktiv(cfg) and any(passt(rel, g) for g in globs)
 
 
 def _q_einheiten(cfg: dict) -> list[dict]:

@@ -3,7 +3,7 @@
 target-version = "py311"   # normen.py verlangt Python ≥ 3.11 (tomllib)
 line-length = 130
 # Tests stehen unter N02 (nur Orchestrator) und bleiben außerhalb des Tors; normen/ ist die eingespielte Kopie.
-extend-exclude = ["tests", "normen/*", "archiv", "probe-live"]   # "normen/*" trifft nur ./normen/, nicht vorlage/normen/
+extend-exclude = ["tests", "normen/*", "archiv"]   # "normen/*" trifft nur ./normen/, nicht vorlage/normen/
 
 [lint]
 # Kernregeln: Fehler, Importe, Bugbear, kein Error-Masking, Modernisierung, Vereinfachungen.

@@ -283,7 +283,9 @@ Die Gutachter-Büros (Quelle `qs/` in `claude-tools`) sind ein **Angebot wie ein
 `normen/projekt.toml` `[qualitaet].sprachen`) laufen über einen Einstiegspunkt `normen.py qualitaet fix|check`
 (`make fix FILE=…` / `make check` mit `include normen/qualitaet/qualitaet.mk`). Seit v28 mit echten Werkzeugen für
 `python` und `shell` live geprüft (Claude und Vibe) – diese Sets dürfen aktiviert werden; die übrigen sind ungeprüft.
-Dateien in eingebetteten Arbeitsbäumen anderer Sitzungen (`.claude/worktrees/…`) fasst das Tor nicht an.
+Dateien in eingebetteten Arbeitsbäumen anderer Sitzungen (laut `git worktree list`) formatiert das Tor nicht; der
+Schreibschutz gilt dort weiter. Für Sitzungen mit Wurzel im Hauptordner greifen Edit- und Stop-Hook in ihrem Worktree
+nicht – dort setzen Pre-Commit und Merge-Tor durch.
 - **Nach jedem Edit:** Claude `PostToolUse` (Restfehler als `decision: block` an Claude), Vibe `post_tool` (Restfehler hängen am
   Werkzeugergebnis).
 - **Ende des Turns:** Claude-Stop-Hook (Test und Qualitätstor getrennt), Vibe `post_agent` (lässt den Turn höchstens zweimal mit
