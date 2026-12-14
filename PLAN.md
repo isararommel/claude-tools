@@ -10,8 +10,8 @@ DOK-3 (Branch `paket-dok-3` gepusht, ohne PR: TS/OpenAPI/CSP fertig, TypeDoc-Dat
 Browser messen, Tests, LIES-MICH, main einmergen, PR/Merge, Portal-Repository, vHost-Auftrag; Opus; Notiz `dok-vis.md`) · SM
 (Stufenmodell, Branch `claude/paket-sm-47352d`, Kernlogik noch nicht committet, wartet auf mistral-team) · LT gemergt
 (PR #69/#71, kann archiviert werden). Versionen: nächste freie Nummer vor jedem Merge per `git fetch` bestimmen.
-**Offene Fragen an die Inhaberin:** (1) #288 – gilt eine von der Leitung weitergeleitete Freigabe? Empfehlung: nein
-(Freigaben nach N05 nur im eigenen Fenster), aber `[leitung]` beim Einspielen als Normalablauf (`aktualisieren
+**Offene Fragen an die Inhaberin:** (1) #288 entschieden 14.12.: weitergeleitetes Zitat gilt für Pakete und
+`[leitung]` (LT2, v30). Offen: `[leitung]` beim Einspielen als Normalablauf (`aktualisieren
 --leitung`) – Normänderung, Zustimmung nötig. **Nächste Aufgabe:** ruhende Projekte (3) auf v28 + `[leitung]` – je
 eine kurze Sitzung im Projektordner, Modell Sonnet (Freigabe der Inhaberin 14.12. „Ja, je eine Sitzung“); eines ist noch
 kein git-Repository (vorher fragen), eines steht auf v13. Danach **RE** (Opus).

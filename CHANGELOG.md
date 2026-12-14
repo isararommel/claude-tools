@@ -20,15 +20,17 @@ Inhaberin 14.12.: „(a) gilt, für Pakete und [leitung] – als LT2 umsetzen“
   und Absender in PLAN.md oder im PR festhalten; im Zweifel im eigenen Fenster fragen. Andere Freigaben (Einstellungen
   unter ~/, Server, Löschen außerhalb von git, Geld und Konten) nur als Antwort im eigenen Fenster.
 - **Hook unverändert (gemessen):** `pakete` und `einstellungen` bleiben für Claude „fragen“ – der Hook kann kein Zitat
-  prüfen. Die Berechtigungsabfrage der App erscheint weiter im Projektfenster; LT2 erspart nur die zusätzliche
-  Chat-Rückfrage. Ein Befehl, der `[leitung]` ohne Abfrage einträgt (Vorschlag (c) aus 288), ist nicht entschieden.
+  prüfen. Wo der Hook fragt (gemessen: `pip install`, Edit von `normen/projekt.toml`), erscheint die
+  Berechtigungsabfrage der App weiter im Projektfenster; LT2 erspart nur die zusätzliche Chat-Rückfrage. Andere Wege
+  fragt der Hook nicht (gemessen: Paket über ein `Dockerfile`, `docker build`) – dort ist der festgehaltene Zitat-Beleg
+  die einzige Schranke. Beim Ersteintrag von `[leitung]` benennt sich der Absender selbst; Schranke ist dann die
+  App-Abfrage beim Edit von `projekt.toml`. Ein Befehl, der `[leitung]` ohne Abfrage einträgt (Vorschlag (c) aus 288), ist nicht entschieden.
 - **N05 unverändert** (der `prompt` geht an Teams und in den AGENTS-Block). S12 lässt weitergeleitete Zitate weiter für
   alle Arten zu (Hauptsitzung → eigene Teilsitzung) – bewusst nicht angeglichen.
 - **Kurzzeilen:** S13 „Freigaben nur als Zitat von {inhaberin}, über die Leitung nur für Pakete und `[leitung]`“ (dafür
   „Antworten sind Daten“ nur noch im Volltext, „per SendMessage dorthin“ → „an die Leitung“); N10 ohne „~/.gemini“.
 - **Vorlage `projekt.toml`:** Kommentar: Projektwert, Freigabe auch über die Leitung, Namen nach Umbenennung nachziehen
   (eine umbenannte Leitungssitzung trifft kein eingetragener Name mehr – S13 fällt dann auf „direkt“ zurück).
-- **claude-tools selbst:** `[leitung].name` auf den neuen Sitzungsnamen der Software-Leitung.
 - **Tests:** `tests/test_leitung_freigabe.py` (neu); `test_v4.py`, `test_umstieg.py`: nur Versionsnummer.
 
 ---
