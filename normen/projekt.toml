@@ -7,7 +7,7 @@ testbefehl = "make test"
 inhaberin = ""  # Leer = "die Inhaberin"; Anzeigename für Meldungen (z. B. "bitte {inhaberin} fragen")
 
 [leitung]  # S13: Fragen an die Inhaberin, übergreifende Bedarfe, „fertig“/„blockiert“ zuerst an diese Sitzung
-name = "Bereichsleiter Software"
+name = "Bereichsleiterin Software"
 bereich = "Software"
 
 [pfade]
