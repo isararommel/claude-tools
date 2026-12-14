@@ -42,6 +42,14 @@
         ]
       }
     ],
+    "PermissionRequest": [
+      {
+        "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit|Read|mcp__.*",
+        "hooks": [
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/normen/normen.py\" hook-frage --werkzeug claude" }
+        ]
+      }
+    ],
     "Stop": [
       {
         "hooks": [

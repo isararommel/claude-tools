@@ -4,11 +4,13 @@
   python3 normen/normen.py pruefen [--diff [BASIS] | --staged] [--nur-melden]
   python3 normen/normen.py hook --rolle ROLLE --werkzeug claude|vibe|gemini   (stdin: JSON des Werkzeugs)
   python3 normen/normen.py hook-nach --werkzeug claude                         (PostToolUse/PostToolUseFailure: Ausgang nachtragen – immer Exit 0, keine Ausgabe)
+  python3 normen/normen.py hook-frage --werkzeug claude                         (PermissionRequest: Rückfrage von Claude Code zählen – immer Exit 0, keine Ausgabe)
   python3 normen/normen.py protokoll [--alle|--seit JJJJ-MM-TT] [--gelesen] [--faellig]   (Normen-Protokoll auswerten; --faellig: SessionStart-Hook)
   python3 normen/normen.py stop --werkzeug claude                             (Claude-Stop-Hook: Test + Qualitätstor + Diff-Prüfung)
   python3 normen/normen.py qualitaet fix DATEI | check | werkzeuge [--werkzeug claude|vibe|gemini]   (Qualitätstor N12, make fix/check)
   python3 normen/normen.py auftrag --rolle ROLLE [--dateien PFAD …] | --ende  (Pflichtsätze; .normen-auftrag schreiben/entfernen)
   python3 normen/normen.py merge PR                                            (PR nach main – nur mit grünem Prüftor)
+  python3 normen/normen.py stufe [--senken N | --setzen N | --zuruecksetzen] [--branch B]   (Freigabestufe zeigen/ändern)
   python3 normen/normen.py review [--basis REF] [--gruppe NAME=GLOB,…]…       (Review-Läufe vorbereiten: Ordner, Diff, Pflichtblock – startet keine Teams)
   python3 normen/normen.py skript --pruefen DATEI                              (Code-Mode-Skript prüfen wie der Hook, S06)
   python3 normen/normen.py selbsttest [--werkzeug claude|vibe] [--weg bash|write|write_file|edit] | --sitzung   (Hooks live prüfen; --sitzung: diese Sitzung)
@@ -144,6 +146,7 @@ def laden() -> dict:
                 if k != "faehigkeiten":
                     ziel[k] = v
     freigabe["tabelle"] = tabelle
+    freigabe["stufen"] = r.get("freigabestufen", {})  # Stufentabelle für `stufe` (Abweichungen von Stufe 2)
     for norm in n["norm"]:
         for m in norm.get("muster", []):
             m["_rx"] = re.compile(m["regex"], re.MULTILINE)
@@ -305,6 +308,64 @@ def _freigabe_erhoeht(alt: str, neu: str) -> str | None:
         if dazu:
             return f"[freigabe].{k} erweitert um {sorted(dazu)}"
     return None
+
+
+def _freigabe_zeile(f: dict) -> str:
+    """Zeile „Freigabestufe N (Name; Quelle)“ – für den Sitzungsstart (3.7) und `normen.py stufe`."""
+    return f"Freigabestufe {f['stufe']} ({f.get('name') or 'ohne Namen'}; {f['quelle']})"
+
+
+def _freigabe_branch(option: str | None) -> str:
+    """Branch für einen Freigabe-Eintrag: --branch oder der aktuelle; ValueError ohne git oder bei losgelöstem HEAD
+    (normen-freigabe.toml liegt im gemeinsamen git-Ordner – ohne git gibt es keine Paketstufe)."""
+    if option:
+        return option
+    if _freigabe_datei() is None:
+        raise ValueError(f"{FREIGABE_DATEI} liegt im gemeinsamen git-Ordner – ohne git-Repository kein Eintrag")
+    b = (_git_text("rev-parse", "--abbrev-ref", "HEAD") or "").strip()
+    if not b or b == "HEAD":
+        raise ValueError("HEAD ist losgelöst – kein Branch für den Freigabe-Eintrag")
+    return b
+
+
+def _freigabe_schreiben(eintraege: dict) -> None:
+    """normen-freigabe.toml komplett neu schreiben: Kopfzeile, je Branch eine Tabelle [branch.\"<name>\"] (Name per
+    json.dumps gequotet, Werte stufe, von, gesetzt_am – mit tomllib wieder lesbar), atomar über eine Temp-Datei im
+    selben Ordner und os.replace. Leere Tabelle → nur die Kopfzeile (die Datei bleibt, nicht löschen)."""
+    datei = _freigabe_datei()
+    if datei is None:
+        raise ValueError(f"{FREIGABE_DATEI} liegt im gemeinsamen git-Ordner – ohne git-Repository nicht schreibbar")
+    z = ["# Von normen.py stufe geschrieben – nicht von Hand ändern."]
+    for b in sorted(eintraege):
+        e = eintraege[b]
+        stufe = _stufenwert(e.get("stufe"), f"{FREIGABE_DATEI} [branch.{b!r}]")
+        von = e.get("von")
+        if von not in ("inhaberin", "sitzung"):
+            raise ValueError(f"{FREIGABE_DATEI} [branch.{b!r}]: von muss \"inhaberin\" oder \"sitzung\" sein")
+        z += [f"[branch.{json.dumps(b, ensure_ascii=False)}]",
+              f"stufe = {stufe}",
+              f"von = {json.dumps(von, ensure_ascii=False)}",
+              f"gesetzt_am = {json.dumps(str(e.get('gesetzt_am') or time.strftime('%Y-%m-%d')), ensure_ascii=False)}",
+              ""]
+    fd, tmp = tempfile.mkstemp(dir=str(datei.parent), prefix=FREIGABE_DATEI + ".")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write("\n".join(z).rstrip("\n") + "\n")
+        os.replace(tmp, datei)
+    except OSError:
+        os.unlink(tmp)
+        raise
+
+
+def _freigabe_entfernen(branch: str) -> bool:
+    """Eintrag des Branches aus normen-freigabe.toml entfernen (nach `merge` und `stufe --zuruecksetzen`);
+    True, wenn einer entfernt wurde."""
+    eintraege = _freigabe_eintraege()
+    if branch not in eintraege:
+        return False
+    del eintraege[branch]
+    _freigabe_schreiben(eintraege)
+    return True
 
 
 def _neuer_inhalt(tool: str, eingabe: dict, alt: str) -> str | None:
@@ -1354,8 +1415,8 @@ BRANCH_VERBOTEN = {"-d", "-D", "-m", "-M", "-c", "-C", "-f", "--delete", "--move
 GH_API_VERBOTEN = re.compile(r"^(-X|--method|-f|-F|--field|--raw-field|--input)(=|$)|^-X\w")
 NORMEN_VERBOTEN = {"merge", "auftrag", "melden", "aktualisieren", "review"}
 TEAM_NORMEN_ERLAUBT = {"pruefen", "kurz"}  # v17: alles andere aus normen.py ist für Teams gesperrt (Hook)
-NORMEN_UNTERBEFEHLE = {"pruefen", "hook", "hook-nach", "protokoll", "stop", "merge", "auftrag", "skript", "selbsttest",
-                       "kurz", "sync", "aktualisieren", "melden", "review", "qualitaet"}
+NORMEN_UNTERBEFEHLE = {"pruefen", "hook", "hook-nach", "hook-frage", "protokoll", "stop", "merge", "auftrag", "skript", "selbsttest",
+                       "kurz", "sync", "aktualisieren", "melden", "review", "qualitaet", "stufe"}
 _NORMEN_PFAD_RX = re.compile(r"(?<![\w.-])normen(?:\.py|\.normen)\b", re.IGNORECASE)  # nicht test_normen.py
 
 
@@ -3466,6 +3527,21 @@ def pruefen(cfg, diff: bool, basis: str | None, staged: bool) -> tuple[int, int,
                 melde(rel, "S04-KEINE-ERFUNDENEN-APIS", "fehler", f"Python übersetzt nicht: {e}")
 
     if diff or staged:
+        # SM (4): Merge-Tor – erhöhtes [freigabe] in normen/projekt.toml ist ein Fehler (nur die Inhaberin erhöht).
+        # normen/ läuft in der Schleife oben nicht mit (ausschliessen), deshalb eigener Schritt; Basis wie beim Diff
+        # (staged: HEAD), neuer Stand bei staged aus dem Index, sonst aus dem Arbeitsbaum.
+        alt = _git_text("show", f"{('HEAD' if staged else basis) or 'HEAD'}:normen/projekt.toml")
+        if alt is not None:  # fehlt die Datei auf der Basis: nichts prüfen
+            try:
+                neu = _git_text("show", ":normen/projekt.toml") if staged \
+                    else (ROOT / "normen" / "projekt.toml").read_text(encoding="utf-8")
+            except (OSError, UnicodeDecodeError):
+                neu = None
+            if neu is not None:
+                grund = _freigabe_erhoeht(alt, neu)
+                if grund:
+                    melde("normen/projekt.toml", "N07-KEIN-AUTO-MODUS", "fehler",
+                          f"[freigabe] erhöht ({grund}) – nur die Inhaberin erhöht die Freigabestufe; Merge nur durch sie")
         for rel in sorted(geaendert):  # CQ: N05 – neu hinzugekommene Abhängigkeiten mit Namen (Hinweis, Entscheidung 3)
             if _ist_manifest(rel.rsplit("/", 1)[-1]) and not any(rel.startswith(x) for x in aus):
                 neu, fehlertext = _neue_abhaengigkeiten(rel, basis, staged)
@@ -3710,7 +3786,7 @@ def _protokoll_eintrag(cfg, rolle: str, werkzeug: str, data: dict, tool: str, ei
         inhalt = str(e.get("file_path") or e.get("path") or e.get("notebook_path") or "")
     gruende_s = [_schwaerzen(cfg, g)[:PROTOKOLL_KUERZE] for g in gruende]
     return {"zeit": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "projekt": ROOT.name, "rolle": rolle, "werkzeug": werkzeug,
-            "tool": tool, "stufe": stufe, "entscheid": entscheid,
+            "tool": tool, "stufe": stufe, "freigabestufe": cfg.get("freigabe", {}).get("stufe"), "entscheid": entscheid,
             "normen": sorted({m for g in gruende for m in re.findall(r"\b[NS]\d{2}-[A-Z0-9-]+[A-Z0-9]", g)}),
             "gruende": gruende_s, "inhalt": _schwaerzen(cfg, inhalt)[:PROTOKOLL_KUERZE],
             "session_id": data.get("session_id"), "tool_use_id": data.get("tool_use_id"),
@@ -3815,9 +3891,37 @@ def cmd_hook_nach(a) -> int:
     return 0
 
 
+def cmd_hook_frage(a) -> int:
+    """SM (3.9): PermissionRequest – Claude Code fragt selbst nach einer Freigabe; zählt als Eintrag
+    entscheid = "claude-code-fragt" mit demselben Feldsatz wie eine Hook-Entscheidung (kein tool_use_id im
+    Hook-JSON). Immer Exit 0, nie Ausgabe auf stdout (Claude Code läse sie als Entscheidung); Fehler als eine
+    Zeile auf stderr (Vorbild: cmd_hook_nach)."""
+    try:
+        roh = sys.stdin.read()
+        data = json.loads(roh) if roh.strip() else {}
+        if not isinstance(data, dict) or not data.get("tool_name"):
+            return 0
+        tool = str(data.get("tool_name"))
+        eingabe = data.get("tool_input") or {}
+        _protokoll_anhaengen(_protokoll_eintrag(laden(), "claude", a.werkzeug, data, tool, eingabe,
+                                                "fragen", "claude-code-fragt", []))
+    except Exception as e:  # normen-ausnahme: N08-KEINE-ALTLASTEN – Frage-Hook darf den Werkzeuglauf nie stören
+        print(f"Normen-Protokoll hook-frage nicht geschrieben ({type(e).__name__}: {e})", file=sys.stderr)
+    return 0
+
+
 def _protokoll_faellig() -> int:
     """v18: SessionStart-Hinweis – genau eine Zeile mit Anzahl + Datum, nie Inhalte/Projekte/Gründe; Schwellen
-    PROTOKOLL_FAELLIG_TAGE (Marke bzw. ältester Eintrag mindestens so alt) und PROTOKOLL_FAELLIG_ANZAHL."""
+    PROTOKOLL_FAELLIG_TAGE (Marke bzw. ältester Eintrag mindestens so alt) und PROTOKOLL_FAELLIG_ANZAHL.
+    SM (3.7): weicht die Stufe von 2 ab, als Erstes die Zeile „Freigabestufe N (Name; Quelle)“ – sie landet im
+    Sitzungskontext (Stufe 2 = Verhalten bis v27 bleibt still); scheitert laden() mit ValueError, steht dort
+    „Freigabestufe nicht bestimmbar: … – der Hook sperrt“ (fail-closed)."""
+    try:
+        f = laden()["freigabe"]
+        if f["stufe"] != FREIGABE_STANDARD:
+            print(_freigabe_zeile(f))
+    except ValueError as e:
+        print(f"Freigabestufe nicht bestimmbar: {e} – der Hook sperrt")
     eintraege, _unlesbar = _protokoll_zeilen()
     marke = _protokoll_marke()
     neu = []
@@ -3879,8 +3983,18 @@ def cmd_protokoll(a) -> int:
         gruppen: dict = {}
         gruende: Counter = Counter()
         beispiele: dict = {}
+        stufen: dict = {}  # SM (3.9): je (Freigabestufe, permission_mode) → [fragen, nein, Claude Code fragt]
         for e in gewaehlt:
             projekt = str(e.get("projekt") or "")
+            s, m = e.get("freigabestufe"), e.get("permission_mode")
+            zaehler = stufen.setdefault((str(s) if s is not None else "–", str(m) if m else "–"), [0, 0, 0])
+            if e.get("entscheid") == "claude-code-fragt":  # eigene Rückfrage von Claude Code: nur im Stufen-Block zählen
+                zaehler[2] += 1
+                continue
+            if e.get("entscheid") == "nein":
+                zaehler[1] += 1
+            else:
+                zaehler[0] += 1
             normen = [str(x) for x in (e.get("normen") or [])] or ["(ohne Norm)"]
             for grund in e.get("gruende") or []:  # je Eintrag einmal, nicht je Norm
                 gruende[str(grund)] += 1
@@ -3902,6 +4016,9 @@ def cmd_protokoll(a) -> int:
                     beispiele[norm].append(inhalt)
         for (norm, projekt), g in sorted(gruppen.items()):
             print(f"{norm} {projekt}: fragen {g[0]} (ausgeführt {g[1]}, fehlgeschlagen {g[2]}, kein Beleg {g[3]}), nein {g[4]}")
+        print("Je Freigabestufe und Modus:")
+        for (s, m), z in sorted(stufen.items()):
+            print(f"  Stufe {s} / {m}: fragen {z[0]}, nein {z[1]}, Claude Code fragt {z[2]}")
         print("Häufigste Gründe:")
         for grund, anzahl in gruende.most_common(10):
             print(f"  {anzahl} {grund}")
@@ -4563,6 +4680,7 @@ def cmd_merge(a) -> int:
         if _git("status", "--porcelain", "--untracked-files=no").strip():
             return stopp("nicht committete Änderungen – erst committen.")
         _git("fetch", "-q", "origin")
+        eigen = _git("rev-parse", "--abbrev-ref", "HEAD").strip()  # SM: Freigabe-Eintrag des Pakets nach dem Merge entfernen
         kopf = _git("rev-parse", "HEAD").strip()
         for versuch in range(4):  # direkt nach `git push` kennt GitHub den neuen PR-Kopf manchmal erst nach Sekunden
             pr = json.loads(subprocess.run(["gh", "pr", "view", str(a.pr), "--json",
@@ -4605,6 +4723,12 @@ def cmd_merge(a) -> int:
                        cwd=ROOT, capture_output=True, text=True)
     if m.returncode != 0:
         return stopp(f"gh pr merge fehlgeschlagen:\n{m.stdout}{m.stderr}")
+    try:  # SM (3.2): die Paketstufe endet mit dem Merge – ihr Eintrag fällt weg. Scheitert das, ist der Merge schon
+        # geschehen: melden (nicht verschlucken) und normal fortsetzen.
+        if _freigabe_entfernen(eigen):
+            print(f"Freigabestufe des Pakets {eigen} entfernt.")
+    except (OSError, ValueError) as e:
+        print(f"Freigabestufe des Pakets {eigen} nicht entfernt ({type(e).__name__}: {e}).", file=sys.stderr)
     try:
         _git("switch", "-q", basis)
         _git("pull", "-q", "--ff-only", "origin", basis)
@@ -4613,6 +4737,60 @@ def cmd_merge(a) -> int:
         return 1
     print(f"Gemergt; lokaler {basis} = {_git('log', '--oneline', '-1').strip()}")
     return 0
+
+
+def cmd_stufe(a) -> int:
+    """SM (3.6): Freigabestufe der Rolle claude – ohne Option zeigen (wirksame Stufe, Abweichungen von Stufe 2 aus
+    [freigabestufen.N], alle Einträge aus normen-freigabe.toml); --senken N nur auf eine niedrigere Stufe (von der
+    Sitzung, aktueller Branch); --setzen N [--branch B] setzen und --zuruecksetzen [--branch B] entfernen (Inhaberin –
+    Agenten sperrt der Hook über die Fähigkeit freigabe-setzen)."""
+    if a.branch and not (a.setzen is not None or a.zuruecksetzen):
+        print("--branch nur mit --setzen oder --zuruecksetzen (--senken und die Anzeige gelten dem aktuellen Branch).",
+              file=sys.stderr)
+        return 2
+    try:
+        if a.setzen is not None:
+            eintraege = _freigabe_eintraege()
+            branch = _freigabe_branch(a.branch)
+            eintraege[branch] = {"stufe": a.setzen, "von": "inhaberin", "gesetzt_am": time.strftime("%Y-%m-%d")}
+            _freigabe_schreiben(eintraege)
+            print(f"Freigabestufe des Pakets {branch} auf {a.setzen} gesetzt.")
+            return 0
+        if a.zuruecksetzen:
+            branch = _freigabe_branch(a.branch)
+            if _freigabe_entfernen(branch):
+                print(f"Freigabestufe des Pakets {branch} entfernt.")
+            else:
+                print(f"Kein Freigabe-Eintrag für {branch}.")
+            return 0
+        cfg = laden()
+        f = cfg["freigabe"]
+        if a.senken is not None:
+            if a.senken >= f["stufe"]:
+                print(f"Wirksame Freigabestufe ist {f['stufe']} – senken nur auf eine niedrigere Stufe.", file=sys.stderr)
+                return 1
+            branch = _freigabe_branch(None)
+            eintraege = _freigabe_eintraege()
+            eintraege[branch] = {"stufe": a.senken, "von": "sitzung", "gesetzt_am": time.strftime("%Y-%m-%d")}
+            _freigabe_schreiben(eintraege)
+            print(f"Freigabestufe des Pakets {branch} auf {a.senken} gesenkt.")
+            return 0
+        print(_freigabe_zeile(f))
+        abweichungen = f.get("stufen", {}).get(str(f["stufe"]), {}).get("faehigkeiten", {})
+        if abweichungen:
+            for faehigkeit, wert in abweichungen.items():
+                print(f"{faehigkeit} = {wert}")
+        else:
+            print("keine Abweichung")
+        for b, e in sorted(_freigabe_eintraege().items()):
+            print(f"{b}: Stufe {e['stufe']}, von {e['von']}, gesetzt_am {e.get('gesetzt_am') or '–'}")
+        return 0
+    except ValueError as e:  # Konfiguration (laden/freigabestufe/_freigabe_eintraege), ohne git oder losgelöster HEAD
+        print(str(e), file=sys.stderr)
+        return 2
+    except OSError as e:
+        print(f"{FREIGABE_DATEI} nicht geschrieben ({type(e).__name__}: {e})", file=sys.stderr)
+        return 1
 
 
 def _siegel() -> Path:
@@ -4877,6 +5055,9 @@ def main() -> int:
     p = sub.add_parser("hook-nach", help="PostToolUse/PostToolUseFailure: Ausgang zum fragen-Eintrag nachtragen (immer Exit 0, keine Ausgabe)")
     p.add_argument("--werkzeug", choices=["claude"], required=True)
     p.set_defaults(f=cmd_hook_nach)
+    p = sub.add_parser("hook-frage", help="PermissionRequest: Rückfrage von Claude Code zählen (immer Exit 0, keine Ausgabe)")
+    p.add_argument("--werkzeug", choices=["claude"], required=True)
+    p.set_defaults(f=cmd_hook_frage)
     p = sub.add_parser("protokoll", help="Normen-Protokoll auswerten (Tabelle; --faellig für den SessionStart-Hook)")
     p.add_argument("--alle", action="store_true")
     p.add_argument("--seit", default=None, metavar="JJJJ-MM-TT")
@@ -4897,6 +5078,16 @@ def main() -> int:
     p.add_argument("--klein", default=None, metavar="GRUND",
                    help="Review-Halt (Code-Zeilen/kritische Stellen) mit Begründung übergehen – nicht bei großen Meilensteinen")
     p.set_defaults(f=cmd_merge)
+    p = sub.add_parser("stufe", help="Freigabestufe zeigen, senken (--senken N), setzen/entfernen (--setzen N, --zuruecksetzen: Inhaberin)")
+    g = p.add_mutually_exclusive_group()
+    g.add_argument("--senken", type=int, choices=range(5), default=None, metavar="N",
+                   help="auf Stufe N senken – nur niedriger als die wirksame Stufe (Eintrag von der Sitzung, aktueller Branch)")
+    g.add_argument("--setzen", type=int, choices=range(5), default=None, metavar="N",
+                   help="Paketstufe N setzen (Eintrag von der Inhaberin; Agenten sperrt der Hook über freigabe-setzen)")
+    g.add_argument("--zuruecksetzen", action="store_true", help="Eintrag des Branches entfernen (Inhaberin)")
+    p.add_argument("--branch", default=None, metavar="B",
+                   help="Branch für --setzen/--zuruecksetzen (Standard: aktueller Branch)")
+    p.set_defaults(f=cmd_stufe)
     p = sub.add_parser("review", help="Review-Läufe vorbereiten (Ordner, Diff, Pflichtblock) – startet keine Teams")
     p.add_argument("--basis", default="origin/main", help="Basis-Ref für den Diff (Standard: origin/main)")
     p.add_argument("--gruppe", action="append", default=None, metavar="NAME=GLOB[,GLOB…]",

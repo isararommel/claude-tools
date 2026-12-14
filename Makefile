@@ -24,5 +24,6 @@ test:
 	python3 tests/test_buero_ansicht.py
 	python3 tests/test_qualitaet.py
 	python3 tests/test_doku_portal.py
+	python3 tests/test_freigabestufen.py
 
 .PHONY: test
