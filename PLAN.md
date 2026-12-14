@@ -4,8 +4,8 @@
 hier alles, was eine frische Sitzung zum Weiterarbeiten braucht: Stand, nächste Aufgaben mit genug Einzelheiten, offene Fragen.
 Nach jeder erledigten Aufgabe wird diese Datei aktualisiert (abhaken, nächste Aufgabe ausformulieren) und mitcommittet.
 
-*Stand: 14.12.2026 (vor Neustart aller Sitzungen). claude-tools meldet seit PR #72 über `[leitung]` „Bereichsleiter Software“.
-**Teilsitzungen:** CQ2 (Qualitätstor, Branch `paket-cq2`, Mistral-Review läuft, danach Schutz fremder Worktrees) ·
+*Stand: 14.12.2026 (vor Neustart aller Sitzungen). claude-tools meldet seit PR #72 über `[leitung]` „Bereichsleiterin Software“.
+**Teilsitzungen:** CQ2 ✅ als **v29** gemergt (PR #73; Qualitätstor in claude-tools aktiv) ·
 DOK-3 (Branch `paket-dok-3` gepusht, ohne PR: TS/OpenAPI/CSP fertig, TypeDoc-Dateilese-Tags entschärft; offen: CSP im
 Browser messen, Tests, LIES-MICH, main einmergen, PR/Merge, Portal-Repository, vHost-Auftrag; Opus; Notiz `dok-vis.md`) · SM
 (Stufenmodell, Branch `claude/paket-sm-47352d`, Kernlogik noch nicht committet, wartet auf mistral-team) · LT gemergt
