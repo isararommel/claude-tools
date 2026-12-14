@@ -5,6 +5,7 @@
 #   zusatz = ["deptry", "jscpd"]            # Namen aus [zusatz.*] (Set muss aktiv sein; "uebergreifend" immer möglich)
 #   migrationen = ["migrations/versions/*.sql"]   # nur Set sql: Dateien für squawk
 #   aufruf = { python = "uv run" }          # je Set/Zusatz: "direkt" | "uv run" | "pnpm exec" (Vorgabe: Feld aufruf unten)
+#   ausschliessen = ["normen/", "tests/"]   # optional: ersetzt für das Tor [pruefen].ausschliessen (Präfixe)
 #
 # Felder je Set/Zusatz:
 #   dateien    Globs (wie [pfade]): welche Dateien das Set prüft; dateien_aus = "migrationen" nimmt [qualitaet].migrationen
@@ -27,7 +28,7 @@ stand = "2026-12-07"
 dateien = ["*.py", "*.pyi"]
 aufruf = "direkt"
 werkzeuge = ["ruff", "ty"]
-fix = [["ruff", "format", "--force-exclude", "{datei}"], ["ruff", "check", "--fix", "--force-exclude", "--output-format", "concise", "{datei}"]]
+fix = [["ruff", "format", "--force-exclude", "{datei}"], ["ruff", "check", "--fix", "--force-exclude", "--output-format", "concise", "{datei}"], ["ty", "check", "{datei}"]]
 check = [["ruff", "format", "--check", "--force-exclude", "{dateien}"], ["ruff", "check", "--force-exclude", "--output-format", "concise", "{dateien}"], ["ty", "check", "{dateien}"]]
 vorlagen = ["ruff.toml"]
 
