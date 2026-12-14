@@ -4,7 +4,18 @@
 hier alles, was eine frische Sitzung zum Weiterarbeiten braucht: Stand, nächste Aufgaben mit genug Einzelheiten, offene Fragen.
 Nach jeder erledigten Aufgabe wird diese Datei aktualisiert (abhaken, nächste Aufgabe ausformulieren) und mitcommittet.
 
-*Stand: 13.12.2026. **v28 (LT: S13-LEITUNG, Meldeweg an die Bereichsleitung über `[leitung]` in projekt.toml)** **gemergt** (PR #69),
+*Stand: 14.12.2026 (vor Neustart aller Sitzungen). claude-tools meldet seit PR #72 über `[leitung]` „Bereichsleiter Software“.
+**Teilsitzungen:** CQ2 (Qualitätstor, Branch `paket-cq2`, Mistral-Review läuft, danach Schutz fremder Worktrees) ·
+DOK-3 (Branch `paket-dok-3` gepusht, ohne PR: TS/OpenAPI/CSP fertig, TypeDoc-Dateilese-Tags entschärft; offen: CSP im
+Browser messen, Tests, LIES-MICH, main einmergen, PR/Merge, Portal-Repository, vHost-Auftrag; Opus; Notiz `dok-vis.md`) · SM
+(Stufenmodell, Branch `claude/paket-sm-47352d`, Kernlogik noch nicht committet, wartet auf mistral-team) · LT gemergt
+(PR #69/#71, kann archiviert werden). Versionen: nächste freie Nummer vor jedem Merge per `git fetch` bestimmen.
+**Offene Fragen an die Inhaberin:** (1) #288 – gilt eine von der Leitung weitergeleitete Freigabe? Empfehlung: nein
+(Freigaben nach N05 nur im eigenen Fenster), aber `[leitung]` beim Einspielen als Normalablauf (`aktualisieren
+--leitung`) – Normänderung, Zustimmung nötig. **Nächste Aufgabe:** ruhende Projekte (3) auf v28 + `[leitung]` – je
+eine kurze Sitzung im Projektordner, Modell Sonnet (Freigabe der Inhaberin 14.12. „Ja, je eine Sitzung“); eines ist noch
+kein git-Repository (vorher fragen), eines steht auf v13. Danach **RE** (Opus).
+**v28 (LT: S13-LEITUNG, Meldeweg an die Bereichsleitung über `[leitung]` in projekt.toml)** **gemergt** (PR #69),
 Review `docs/reviews/2026-12-13-paket-lt.md`. Davor **v27 (EF: Normen ohne Rückfrage einspielen)** gemergt (PR #66). Davor
 **v26 (SL: Sitzungen mergen selbst, Lebensende von Teilsitzungen) gemergt** (PR #57); davor
 **v25 (CQ, Qualitätstor N12)** (PR #63; Folgepaket CQ2 – Projekte aktivieren das Tor erst danach) und v24 (VL, PR #56).
@@ -49,62 +60,20 @@ Nächste Aufgabe: **SK** (Skills; Modell: Opus), dann **DT** (Opus), **HD**; D2,
 
 ## Nächste Aufgaben (in dieser Reihenfolge; nach jeder Aufgabe /clear, S08)
 
-### KS. Kontext sparen (Normen v22) *(✅ gemergt 07.12., PR #54; Rückmeldungen offen)*
+### KS. Kontext sparen (Normen v22) *(✅ gemergt 07.12., PR #54; Einzelheiten `archiv/PLAN-bis-2026-12-12.md`)*
 
-Drei Vorgaben der Inhaberin als Grundvoraussetzung in allen Repositories: /clear zwischen Aufgaben, Sonnet für leichte
-Arbeit, kurze CLAUDE.md. **Entscheidungen der Inhaberin 05.12.:** Claude leert die Sitzung selbst; Claude stellt das
-Modell selbst um; globale `~/.claude/CLAUDE.md` durch Kurzfassung ersetzen (alte als `.bak`). **Befund:** Die App
-verweigert den Modellwechsel für die eigene Sitzung (`set_session_model`: „must not silently re-price its own turns“) –
-umgesetzt als Sonnet-Sub-Agenten für Leichtes und Modell-Empfehlung je PLAN-Aufgabe (S10); `clear_session` mit `"self"`
-ist erlaubt (S08).
-**Messung vorher (claude-tools):** immer geladen ≈ 23 KB (globale CLAUDE.md 3,3 KB, Projekt-CLAUDE.md 5,8 KB,
-`kurz.md` 13,7 KB), PLAN.md 1242 Zeilen. **Nachher (Worktree):** CLAUDE.md 2,8 KB + `kurz.md` 3,1 KB (≤ 6 KB, S11),
-PLAN.md ≈ 200 Zeilen (Archiv `archiv/PLAN-bis-2026-12-05.md`, per Sonnet-Agent, Zeilenabgleich 0 fehlend); globale
-CLAUDE.md nach dem Merge ≈ 1 KB.
-**Umgesetzt (Advisor S07-1/S07-5 vorab):** S08 neu, S10, S11 (nur Hauptsitzung, Feld `kurz`), `kurz.md`-Generator knapp
-(AGENTS-Block voll), S11-Hinweise in `pruefen`, CLAUDE-Abschnitt mit Endmarke und Ersetzen in `multi-ki/einrichten.sh`,
-Ablauf Abschnitt 10, S07 modellneutral, CHANGELOG v22; Tests angepasst/ergänzt,
-`make test` grün. **Zurückgestellt:** compact-Hook gibt `kurz.md` nach Kompaktierung doppelt aus (≈ 3 KB, Test hält
-ihn bewusst) – in einem Projekt messen, dann entscheiden.
-**Entscheidungen der Inhaberin 07.12.:** S10 bleibt „Sonnet-Sub-Agenten + Modell-Empfehlung je Aufgabe“ (Selbst-
-Umstellen nicht möglich); Gutachter: Modell legt der Aufruf fest, Agent-Dateien ohne festes Modell.
-**Nachträge nach Advisor (S07-4, 7d8db9b):** Umstiegstest v21→v22 (`tests/test_umstieg.py`, altes `normen.py`
-aktualisiert, Sperrpfad bleibt), Muss-Normen mit Kurzsatz, Sperrliste im Abschnitt nur noch aus `projekt.toml`, S08-Ausweg
-(Werkzeug fehlt/abgelehnt) und Bericht vorher in PLAN, Grenze 8000 Byte (6000 war Claudes Zahl). Selbst-Leeren im
-Betrieb noch nicht gemessen.
-**Gemini-Review (07.12.):** 14 Befunde, eingearbeitet (robuste Ersetzung, Sicherung, S10-Vorrang der Teams, S08 nicht
-auf main, Kurzsätze, Doku); Advisor vor dem Merge: Sperrpfad-Prüfung beim Ersetzen, Meldung zu agy (Leseumfang) gesendet.
-Review-Bericht `docs/reviews/2026-12-07-paket-ks.md`, PR #54 (Label `meilenstein`).
-**✅ Gemergt 07.12.** (PR #54, main 0d004a1); Haupt-Arbeitsbaum per Fast-Forward auf 0d004a1 (Version 22, `kurz.md`
-4901 Byte). Globale `~/.claude/CLAUDE.md` nach Zustimmung ersetzt (≈ 1,6 KB, alte als `.bak-2026-12-07`); auf Wunsch der
-Inhaberin mit Haiku für sehr Einfaches (Suchen, Auflisten, Zusammenfassen ohne Urteil; Haiku 5.5: 1 Mio. Kontext,
-≈ 1/20 der Sonnet-Kosten laut Modellreferenz). QS-S-Entscheidungen 07.12.: Startwerkzeug in allen eingerichteten
-Projekten freischalten (in der Ankündigung), Probeaufträge und `CLAUDE.md.bak` in den Büros gelöscht (INDEX-Zeilen
-bleiben). Ankündigung an 10 Projektsitzungen (aktualisieren, `multi-ki/einrichten.sh` mit denselben Angaben, PLAN
-kürzen, Modell je Aufgabe, QS-Freigaben, Messwerte erbeten); Rückmeldungen hier eintragen.
-**Offen:** (a) v23-Kandidat: Haiku-Stufe auch in S10/`kurz.md` aufnehmen (heute nur global). (b) Erste Messung des
-Selbst-Leerens: vor dem Aufruf hier „ausgelöst am …“ notieren, die nächste Sitzung trägt das Ergebnis ein.
-(c) Worktree `.claude/worktrees/ks` nach Rückfrage ohne `--force` entfernen. (d) Rückmeldungen der Projekte
-(Bytes vorher/nachher, PLAN-Zeilen, clear_session). Modell: Sonnet für das Eintragen, Opus für (a).
-**Rückmeldungen v22:** Projekt 1 (npm, 07.12.): v21 → v22 gemergt, Tests grün, `pruefen` 0 Fehler; CLAUDE.md + kurz.md
-17 891 → 6 988 Byte; PLAN 253 → 250 Zeilen; alter Abschnitt ohne eigene Ergänzungen, `.vorlage` übernommen,
-settings.json „ergänzt“ ohne inhaltliche Änderung (Meldung irreführend, vgl. #111); QS-Startwerkzeug freigeschaltet;
-`clear_session` noch nicht erlebt (Sitzung endete mit offener Frage), `selbsttest --sitzung` steht aus.
-Projekt 2 (Python, 08.12.): v21 → v23 gemergt, 220 Tests grün, `pruefen` 0 Fehler, `selbsttest` 5/5 gesperrt; CLAUDE.md +
-kurz.md 20 330 → 9 472 Byte nach `einrichten.sh` (über 8000!), erst nach Kürzen des Projektteils 7 893; PLAN 908 → 135
-Zeilen. Befunde: (e) `einrichten.sh`/Anleitung sollte melden bzw. anleiten, wenn der Projektteil die 8000 reißt;
-(f) S11-Anleitung: beim Archivieren nach „offen“, „Restpunkt“, „Entscheidung“ suchen – drei offene Punkte wären sonst
-verloren gegangen; (g) **`clear_session` „self“ scheitert im Auto-Modus:** ein Hook ergänzte die Eingabe um `session`
-(Klassifizierer konnte nicht prüfen), zweiter Aufruf als „dangerous“ abgelehnt; Abhilfe evtl. Allow-Regel für
-`mcp__ccd_session_mgmt__clear_session` – **Entscheidung der Inhaberin**; welcher Hook ergänzt, ist zu klären (Opus).
+Offen: (a) Haiku-Stufe in S10/`kurz.md` (Opus); (b) Messung `selbsttest --sitzung`; (e) `einrichten.sh` warnt, wenn der
+Projektteil 8500 Byte reißt; (f) S11-Anleitung: beim Archivieren nach „offen“, „Restpunkt“, „Entscheidung“ suchen;
+(g) `clear_session` „self“ im Auto-Modus abgelehnt (Hook ergänzt `session`) – Allow-Regel? **Entscheidung der Inhaberin**.
+### Rückmeldungen bis 14.12. (übertragen am 14.12., Einplanung in RE bzw. eigene Pakete)
 
-### CQ. Code-Qualität je Sprache – **Normen v25** *(Zustimmung der Inhaberin 07.12.; Branch `paket-cq`, PR #63; Review `Mergereif: ja`, Merge per `normen.py merge`)* — Modell: Opus
-
-Plan und Entscheidungen 07.12.: [docs/plaene/code-qualitaet-plan.md](docs/plaene/code-qualitaet-plan.md); Review:
-[docs/reviews/2026-12-09-paket-cq.md](docs/reviews/2026-12-09-paket-cq.md) (24 Befunde, alle bestätigten behoben).
-Inhalt: N12-QUALITAETSTOR, Sets in `vorlage/normen/qualitaet/`, `normen.py qualitaet fix|check|werkzeuge`, Hooks Claude/Vibe,
-Schreibschutz `konfig-aendern`, N05-Liste neuer Abhängigkeiten, S11 8500 Byte. Nach dem Merge: Hauptordner auf main,
-Sitzungen ankündigen. **Offen für die Inhaberin:** globale `~/.claude/CLAUDE.md` nennt noch 8000 Byte (S11 jetzt 8500).
+- **Hooks zu streng:** N02 sperrt im Lauf neu angelegte Testdateien aus `.normen-auftrag` (#245); N06 wertet Skripte
+  bzw. `cp`-Quellen aus `lesbar_extern` als Schreibziel (#247, #271, #282 → RE 11); S06 erkennt Schreibzugriffe in
+  Heredocs an Interpreter nicht (#267). **Abläufe:** `normen.py merge`/`melden` scheitern in Cloud-Sitzungen an gesperrtem
+  GraphQL – `gh api` REST statt `gh pr` (#259); Auto-Modus sperrt Vibe-Start mit `--trust` (#253); `selbsttest --sitzung`
+  Köder selbst auslösen (#255); feste Testports kollidieren (#248, Vorlage: freie Ports). **Modelle:** Vibe-Modellnamen
+  und Beleg `active_model` (#250, #268), Gemini-Modell in Vorlage und Agent angleichen, ggf. Wert in projekt.toml (#266).
+  Bereits in RE: #274 (RE 1/2), #278 (RE 9). **#288** S13 vs. N05 – siehe offene Frage im Kopf.
 
 ### CQ2. Qualitätstor in claude-tools aktivieren *(Folgepaket, Entscheidung 5)* — Modell: Opus (Plan), Sonnet (Bestandsaufnahme)
 Ruff/ShellCheck/shfmt nach Freigabe installieren (`qualitaet werkzeuge`), Bestand messen (`normen.py` ≈ 4400 Zeilen),
