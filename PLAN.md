@@ -217,7 +217,16 @@ erlaubt Einspielen ohne Rückfrage). Dabei gemeldet, nach Dringlichkeit:
     „schreibt in claude-tools“ gesperrt (Rückmeldung 282, zwei Projekte).
 Abnahme: Tests je Punkt, `make test`, `pruefen --diff`, selbst mergen, Ankündigung. Als Teilsitzung (S12), nach CQ2.
 
-### LT2. Weitergeleitete Freigaben über die Leitung *(Rückmeldung 288; Entscheidung der Inhaberin 14.12.: „(a) gilt, für Pakete und [leitung] – als LT2 umsetzen“; **v30**, Branch `paket-lt2`)* — Modell: Opus. S13: wörtliches Zitat der Inhaberin über die Leitung = Freigabe nach N05 und für `[leitung]`; Hook-Rückfrage bleibt; (c) `aktualisieren --leitung` nicht entschieden.
+### SP. Sicherheitsprüfung vor dem Live-Gang – **Entwurf v31** *(Branch `paket-sp`, PR als Entwurf)* — Modell: Opus
+Auftrag der Inhaberin 15.12. über die Bereichsleiterin Software, wörtlich: „Ja, Norm entwerfen“. S14 (Soll, nur
+Hauptsitzung): zwei unabhängige Prüfungen, Gegenrunde, Korrekturen, zweite Runde, Bericht mit Restrisiken; bei sensiblen
+Daten zwei getrennte Claude-Prüfer. Vorlage `docs/sicherheitspruefung.md`, Abschnitt im Multi-KI-Ablauf. **Merge erst mit
+Zustimmung der Inhaberin zum Inhalt** (Normänderung; S13 deckt über die Leitung nur Pakete und `[leitung]`). Offene
+Fragen: (1) Muss (N13, braucht Kennzeichnung „nur Hauptsitzung“ für Muss-Zeilen in `normen.py`) oder Soll (S14)?
+(2) Merge-Tor (Label `live-gang` → Bericht mit `Live-Gang: ja`) als Folgepaket? (3) ruff `S608` (SQL aus Strings) in
+`ruff.toml.vorlage` aufnehmen – Prüfkonfiguration, kein neues Paket? (4) Geheimnis-Scanner (z. B. gitleaks) – neues
+Paket, nur mit Freigabe. Vor dem Merge: Review-Bericht (Meilenstein). Danach Paket **DN** (Design-Norm, Auftrag 15.12.).
+#294 ist nicht mit erledigt: der Wortlaut „Zitat von {inhaberin}“ steht in `tests/test_leitung.py` (N02).
 
 ### SK. Normabläufe als Skills statt CLAUDE.md-Text *(Wunsch der Inhaberin 09.12.)* — Modell: Opus (Plan, Schnittstellen), Umsetzung Sonnet/mistral-team
 

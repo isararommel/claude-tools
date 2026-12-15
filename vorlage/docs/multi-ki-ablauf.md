@@ -248,6 +248,37 @@ Vorlagen: `docs/review-auftrag.md` (Auftrag, wird zur Prompt-Datei) und `docs/re
 6. **Ablage:** Bericht nach `docs/reviews/<JJJJ-MM-TT>-<branch>.md` auf dem Branch, im PR nur ein Verweis. Bestätigte Befunde
    vor dem Merge beheben (mit Test), dann `normen.py merge`.
 
+### Sicherheitsprüfung (vor dem Live-Gang, S14)
+
+Vorlage: `docs/sicherheitspruefung.md` (Prüfliste, Gegenrunde, Bericht). **Wann:** in Projekten mit Nutzer:innen oder
+öffentlichem Zugang vor dem ersten Live-Gang und vor jedem Merge, der Anmeldung, Rechte, Zahlungen, Preise,
+Freischaltungen oder Kontingente ändert. Sie ersetzt das Review nach N11 nicht, kann aber im selben Lauf stattfinden.
+
+| Prüfer A (Claude) | Prüfer B (zweites Modell) | Bei sensiblen Daten (statt B) |
+|---|---|---|
+| `/security-review` oder `gutachter-architektur` | `mistral-team` (`--agent ask --model mistral-large-4-0-3`) oder `gemini-analyst` (Nur-Lesen) | zweiter Claude-Prüfer mit eigenem Kontext: der jeweils andere aus Spalte A oder ein Sub-Agent mit der Prüfliste |
+
+1. **Gegenstand festlegen:** Bei einer Änderung der Diff wie im Review (`normen.py review`, Lauf-Ordner, Filter). Beim
+   ersten Live-Gang die ganze Anwendung: Claude-Prüfer lesen den Code im Projekt; für externe Teams Dateien nach Thema
+   (Anmeldung, API-Routen, Zahlung/Kontingente, Uploads) per `git show <commit>:<pfad>` in den Lauf-Ordner legen –
+   `review --basis` braucht einen Commit und lässt den Inhalt des Wurzelcommits aus. Gesperrte Pfade und Geheimnisse
+   gehen nie in den Lauf-Ordner.
+2. **Runde 1, unabhängig:** Beide Prüfer bekommen denselben Gegenstand und Teil A der Vorlage, aber nichts von der
+   anderen Seite. Externe Teams wie im Review (Pflichtsätze, Lese-Modus, `--add-dir` nur der Lauf-Ordner).
+3. **Gegenrunde:** Jede Seite bekommt die Befundliste der anderen mit Teil B. Mistral und Gemini über `--resume` bzw.
+   einen neuen Lauf mit der Befundliste als Datei im Lauf-Ordner.
+4. **Prüfen und beheben (Claude):** Jeden Befund selbst nachstellen oder am Code belegen, bestätigte mit Test beheben,
+   verworfene mit Grund festhalten.
+5. **Runde 2:** Genau eine zweite Runde beider Prüfer auf dem korrigierten Stand (Teil A plus Liste der Korrekturen).
+   Neue Befunde der Schwere „hoch“ werden behoben; alles Übrige steht unter Restrisiken.
+6. **Bericht:** `docs/reviews/<JJJJ-MM-TT>-<branch>-sicherheit.md` nach Teil C, mit Restrisiken und dem Satz „Eine
+   saubere Prüfung ist kein Beweis.“ Im PR oder in PLAN.md ein Verweis.
+
+**Datenschutz geht vor:** Gibt das Projekt personenbezogene oder sensible Daten (etwa Kinderdaten) nicht an externe Teams,
+gilt das auch hier – auch für Code-Ausschnitte. Zwei Claude-Prüfer sind schwächere Unabhängigkeit (gleiches Modell,
+ähnliche blinde Flecken); der Bericht nennt das als Restrisiko. **Kosten:** nur vorhandene Kontingente, keine neuen Abos,
+Dienste oder Pakete (N05).
+
 ### Gutachter-Büros konsultieren (Beratungsangebot)
 
 Die Gutachter-Büros (Quelle `qs/` in `claude-tools`) sind ein **Angebot wie eine Beratungsagentur** – keine Norm und keine Pflicht; Projekte sollen sie bei passender Gelegenheit nutzen. Sie stehen nur zur Verfügung, wenn die Sub-Agenten installiert sind (`bash qs/einrichten.sh <qs-ziel> --benutzer-agents` in `claude-tools`); sonst gibt es sie nicht.

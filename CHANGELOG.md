@@ -4,6 +4,40 @@ Alle wesentlichen Änderungen an `claude-tools` (Agenten-Normen, Multi-KI-Ablauf
 
 ---
 
+## v31 – Sicherheitsprüfung vor dem Live-Gang (Paket SP) – 2026-12-15
+
+**Aktualisieren nötig:** `python3 normen/normen.py aktualisieren` (`normen.toml`, `normen/kurz.md`) und
+`multi-ki/einrichten.sh` (neue Vorlage `docs/sicherheitspruefung.md`, Abschnitt „Sicherheitsprüfung“ in
+`docs/multi-ki-ablauf.md`, kommt als `.vorlage`) – ohne Rückfrage, danach selbst mergen.
+
+Auftrag der Inhaberin 15.12. über die Bereichsleitung: „Ja, Norm entwerfen“. Anlass: Erfahrungsbericht eines
+App-Entwicklers – die App galt nach KI-Prüfung als sicher und wurde gehackt, weil Nutzer:innen ihre eigenen Limits ändern
+konnten; seither prüfen zwei Modelle unabhängig, widerlegen sich gegenseitig und prüfen nach den Korrekturen erneut.
+
+- **S14-SICHERHEITSPRUEFUNG** (Soll, nur Hauptsitzung, Durchsetzung „review“; inhaltlich Pflicht wie die
+  Pflichtstellen in S07 – Muss-Normen haben bisher alle Hook oder `pruefen`): in Projekten mit Nutzer:innen oder
+  öffentlichem Zugang vor dem ersten Live-Gang und vor Änderungen an Anmeldung, Rechten, Zahlungen, Preisen,
+  Freischaltungen oder Kontingenten. Zwei unabhängige Prüfungen (Claude: `/security-review` oder `gutachter-architektur`;
+  zweites Modell: `mistral-team` mit Mistral Large 4 oder `gemini-analyst`), Gegenrunde, Korrekturen mit Test, genau eine
+  zweite Runde, Bericht `docs/reviews/<datum>-<branch>-sicherheit.md` mit Restrisiken.
+- **Datenschutz geht vor:** Projekte, die sensible Daten nicht an externe Teams geben, prüfen mit zwei getrennten
+  Claude-Prüfern; der Bericht nennt die schwächere Unabhängigkeit als Restrisiko. Fehlt ein Prüfer, ersetzt ihn ein
+  Claude-Sub-Agent mit der Prüfliste. Nur vorhandene Kontingente (N05).
+- **Prüfliste** (`docs/sicherheitspruefung.md`, Teil A, 14 Punkte; SQL-Injection präzisiert: nur Platzhalter/ORM,
+  Erlaubnisliste für Bezeichner, minimale DB-Rechte, getestete Wiederherstellung, ruff `S608` wo aktiv; ergänzt um zehn Angriffe aus einem zweiten
+  Erfahrungsbericht, Inhaberin 15.12.): Durchsetzung auf dem Server, Mass Assignment (`role`, `credits` …), IDOR/BOLA,
+  Anmeldung und Rolle je Route (auch `/admin`), Row-Level-Security bzw. Datenbank-Regeln, Geheimnisse (Bundle,
+  Netzwerk, `.env`, Erneuern offengelegter Schlüssel), Prompt-Injection (Systemprompt ist keine Grenze), gespeichertes
+  XSS und CSP, CSRF, Injection, Weiterleitungen, Uploads (Inhalt statt Endung, `nosniff`), Ratenlimit und Sperre für
+  Codes, Fehlermeldungen; Tracking vor Einwilligung nur als Verweis. Ein Geheimnis-Scanner (z. B. gitleaks) ist
+  **nicht** Teil dieser Version – neues Paket, braucht die Freigabe der Inhaberin (N05).
+- **Grenzen:** kein Hook und kein Merge-Tor – die Norm schützt durch Ablauf und Bericht, nicht technisch. Für den ersten
+  Live-Gang lässt `normen.py review --basis` den Inhalt des Wurzelcommits aus; externe Teams bekommen Dateien nach Thema.
+  Eine saubere Prüfung ist kein Beweis.
+- **Kurzzeilen gestrafft (S11):** `kurz.md` darf höchstens 5500 Byte haben (Test seit v25). Für die neue S14-Zeile sind
+  die Kurzzeilen von N10, N12, S06, S07, S08, S10, S11, S12 und S13 knapper formuliert, ohne inhaltliche Änderung (die
+  Volltexte bleiben). In claude-tools ist dafür der Projektteil der `CLAUDE.md` kürzer.
+
 ## v30 – Freigaben über die Bereichsleitung (Paket LT2) – 2026-12-14
 
 **Aktualisieren nötig:** `python3 normen/normen.py aktualisieren` (`normen.toml`, `normen/kurz.md`) – ohne Rückfrage,

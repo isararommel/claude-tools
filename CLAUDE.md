@@ -2,24 +2,23 @@
 
 @normen/kurz.md
 
-Werkzeuge für Claude Code: Projektbaum `vorlage/` (Normen, Hooks, Ablauf), Einrichtung `agenten-normen/`, `multi-ki/`,
-Gutachter-Büros (`qs/`, nicht eingespielt), Anleitung neue Repositories (`NEUES-REPOSITORY.md`).
-Sprache: **Deutsch**. Konzept: `KONZEPT.md`.
+Werkzeuge für Claude Code: `vorlage/` (Normen, Hooks, Ablauf), Einrichtung `agenten-normen/`, `multi-ki/`, Gutachter
+(`qs/`, nicht eingespielt), `NEUES-REPOSITORY.md`. Sprache: **Deutsch**. Konzept: `KONZEPT.md`.
 
 ## Das Repository ist ÖFFENTLICH
-- Keine Geheimnisse, personenbezogenen Daten oder Namen von Servern, privaten Repositories, Pfaden, Projekten; Beispiele
-  neutral (`~/Projekte/mein-projekt`). Vor jedem Commit den Diff darauf lesen (`make test` prüft zusätzlich gegen
+- Keine Geheimnisse, personenbezogenen Daten, Namen von Servern, privaten Repositories, Pfaden, Projekten; Beispiele
+  neutral (`~/Projekte/mein-projekt`). Diff vor jedem Commit darauf lesen (`make test` prüft gegen
   `~/.config/claude-tools/privat-begriffe.txt`). Die Inhaberin heißt in Texten nur `inhaberin`/`{inhaberin}`.
-- Rückmeldungen (`normen.py melden`) nie als Issue hier. **Weiterleitung** zu Beginn jedes Pakets (nicht nach jedem
-  /clear): offene Issues aus `gh issue list --repo "$(cat ~/.config/claude-tools/rueckmeldung-repo.txt)" --state open
-  --json number,title,body,comments` (Datei fehlt → überspringen, melden) ohne Kommentar „In PLAN.md übertragen“ neutral
-  unter „Rückmeldungen“ in PLAN.md eintragen, committen, Issue so kommentieren; schließen nur nach Rückfrage.
+- Rückmeldungen (`normen.py melden`) nie als Issue hier. **Weiterleitung** zu Beginn jedes Pakets: offene Issues aus
+  `gh issue list --repo "$(cat ~/.config/claude-tools/rueckmeldung-repo.txt)" --state open --json number,title,body,comments`
+  (Datei fehlt → melden) ohne Kommentar „In PLAN.md übertragen“ neutral in PLAN.md eintragen, committen, Issue so
+  kommentieren; schließen nur nach Rückfrage.
 
 ## Quelle und Kopie
-- Quelle: `vorlage/`, `vorlage-benutzer/` (Skripte in `agenten-normen/`, `multi-ki/`). Eingespielte Kopie (wie in jedem Projekt): `normen/`, `.claude/`, `.vibe/`,
-  `.githooks/`, `AGENTS.md`, `.geminiignore`, `docs/`. Normänderung nur mit Zustimmung der Inhaberin: Quelle ändern,
-  `meta.version` erhöhen, CHANGELOG, `bash einrichten.sh . --test "make test"`. Projekte spielen aus diesem Arbeitsbaum
-  ein – Normarbeit in einem eigenen Worktree (`.claude/worktrees/`).
+- Quelle: `vorlage/`, `vorlage-benutzer/` (Skripte: `agenten-normen/`, `multi-ki/`). Kopie wie in jedem Projekt:
+  `normen/`, `.claude/`, `.vibe/`, `.githooks/`, `AGENTS.md`, `.geminiignore`, `docs/`. Normänderung nur mit Zustimmung
+  der Inhaberin: Quelle ändern, `meta.version`, CHANGELOG, `bash einrichten.sh . --test "make test"`. Projekte spielen
+  aus diesem Arbeitsbaum ein – Normarbeit im eigenen Worktree (`.claude/worktrees/`).
 
 <!-- multi-ki-abschnitt -->
 ## Arbeitsweise (Multi-KI, Kontext sparen)
