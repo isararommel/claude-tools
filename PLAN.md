@@ -220,12 +220,17 @@ Abnahme: Tests je Punkt, `make test`, `pruefen --diff`, selbst mergen, Ankündig
 ### SP. Sicherheitsprüfung vor dem Live-Gang – **Entwurf v31** *(Branch `paket-sp`, PR als Entwurf)* — Modell: Opus
 Auftrag der Inhaberin 15.12. über die Bereichsleiterin Software, wörtlich: „Ja, Norm entwerfen“. S14 (Soll, nur
 Hauptsitzung): zwei unabhängige Prüfungen, Gegenrunde, Korrekturen, zweite Runde, Bericht mit Restrisiken; bei sensiblen
-Daten zwei getrennte Claude-Prüfer. Vorlage `docs/sicherheitspruefung.md`, Abschnitt im Multi-KI-Ablauf. **Merge erst mit
+Daten zwei getrennte Claude-Prüfer. `docs/sicherheitspruefung.md` (Ablauf, 25 Prüfpunkte inkl. BugHunter-Klassen, Auftrag
+16.12. „Ja, in Sicherheitsnorm aufnehmen“; Bericht). PR #80 (Entwurf). **Merge erst mit
 Zustimmung der Inhaberin zum Inhalt** (Normänderung; S13 deckt über die Leitung nur Pakete und `[leitung]`). Offene
 Fragen: (1) Muss (N13, braucht Kennzeichnung „nur Hauptsitzung“ für Muss-Zeilen in `normen.py`) oder Soll (S14)?
 (2) Merge-Tor (Label `live-gang` → Bericht mit `Live-Gang: ja`) als Folgepaket? (3) ruff `S608` (SQL aus Strings) in
 `ruff.toml.vorlage` aufnehmen – Prüfkonfiguration, kein neues Paket? (4) Geheimnis-Scanner (z. B. gitleaks) – neues
-Paket, nur mit Freigabe. Vor dem Merge: Review-Bericht (Meilenstein). Danach Paket **DN** (Design-Norm, Auftrag 15.12.).
+Paket, nur mit Freigabe. (5) kurz.md-Budget 5500 Byte reicht mit S14 nicht (25–92 Byte drüber, 3 Tests rot): weiter
+kürzen, Budget anheben oder S14 ohne Kurzzeile? (6) Datenschutz-Weiche: Merkmal `[pfade].gesperrt`/`forschungsdaten` –
+genügt das? Vor dem Merge: Test für S14 (wie LT/LT2), Gegenrunde zwei Modelle, Review-Bericht (Meilenstein).
+Danach **DN** (Design-Norm, Auftrag 15.12. „Bitte in Design-Norm umsetzen“; Leitung Spiele liest den Entwurf) und **ER**
+(vier Erweiterungen nur lesend prüfen, Auftrag 16.12. „Ja prüfen und brauchbares übernehmen“) – beide Opus.
 #294 ist nicht mit erledigt: der Wortlaut „Zitat von {inhaberin}“ steht in `tests/test_leitung.py` (N02).
 
 ### SK. Normabläufe als Skills statt CLAUDE.md-Text *(Wunsch der Inhaberin 09.12.)* — Modell: Opus (Plan, Schnittstellen), Umsetzung Sonnet/mistral-team

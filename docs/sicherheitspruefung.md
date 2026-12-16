@@ -1,8 +1,38 @@
 # Sicherheitsprüfung vor dem Live-Gang (S14)
 
-Vorlage für Prüfauftrag und Bericht. Ablauf: `docs/multi-ki-ablauf.md`, Abschnitt „Sicherheitsprüfung“. Der Bericht liegt
-unter `docs/reviews/<JJJJ-MM-TT>-<branch>-sicherheit.md` (Zeichen außer `[A-Za-z0-9._-]` im Branch → `-`), im PR nur ein
-Verweis. In öffentlichen Repositories ohne private Bezüge (Namen, Server, private Pfade).
+Ablauf, Prüfliste und Bericht. Der Bericht liegt unter `docs/reviews/<JJJJ-MM-TT>-<branch>-sicherheit.md` (Zeichen
+außer `[A-Za-z0-9._-]` im Branch → `-`), im PR nur ein Verweis. In öffentlichen Repositories ohne private Bezüge
+(Namen, Server, private Pfade).
+
+**Wann:** in Projekten mit Nutzer:innen oder öffentlichem Zugang vor dem ersten Live-Gang und vor jedem Merge, der
+Anmeldung, Rechte, Zahlungen, Preise, Freischaltungen oder Kontingente ändert.
+
+| Prüfer A (Claude) | Prüfer B (zweites Modell) | Bei sensiblen Daten (statt B) |
+|---|---|---|
+| Änderung: `/security-review` (prüft nur die offenen Änderungen des Branches) oder `gutachter-architektur`; ganze Anwendung: `gutachter-architektur` oder Sub-Agent mit der Prüfliste | `mistral-team` (`--agent ask --model mistral-large-4-0-3`) oder `gemini-analyst` (Nur-Lesen) | zweiter Claude-Prüfer mit eigenem Kontext: der jeweils andere aus Spalte A oder ein Sub-Agent mit der Prüfliste |
+
+1. **Gegenstand festlegen:** Bei einer Änderung der Diff wie im Review (`normen.py review`, Lauf-Ordner, Filter). Beim
+   ersten Live-Gang die ganze Anwendung: Claude-Prüfer lesen den Code im Projekt; für externe Teams Dateien nach Thema
+   (Anmeldung, API-Routen, Zahlung/Kontingente, Uploads) per `git show <commit>:<pfad>` in den Lauf-Ordner legen –
+   `review --basis` braucht einen Commit und lässt den Inhalt des Wurzelcommits aus (am Quelltext gelesen, nicht
+   gemessen). Gesperrte Pfade und Geheimnisse gehen nie in den Lauf-Ordner.
+2. **Runde 1, unabhängig:** Beide Prüfer bekommen denselben Gegenstand und Teil A, aber nichts von der anderen Seite.
+   Externe Teams wie im Review (`docs/multi-ki-ablauf.md`, Abschnitt „Review“: Pflichtsätze, Lese-Modus, `--add-dir` nur
+   der Lauf-Ordner).
+3. **Gegenrunde:** Jede Seite bekommt die Befundliste der anderen mit Teil B. Mistral und Gemini über `--resume` bzw.
+   einen neuen Lauf mit der Befundliste als Datei im Lauf-Ordner.
+4. **Prüfen und beheben (Claude):** Jeden Befund selbst nachstellen oder am Code belegen, bestätigte mit Test beheben,
+   verworfene mit Grund festhalten.
+5. **Runde 2:** Genau eine zweite Runde beider Prüfer auf dem korrigierten Stand (Teil A plus Liste der Korrekturen).
+   Neue Befunde der Schwere „hoch“ werden behoben; alles Übrige steht unter Restrisiken.
+6. **Bericht:** nach Teil C, mit Restrisiken und dem Satz „Eine saubere Prüfung ist kein Beweis.“ Im PR oder in
+   PLAN.md ein Verweis.
+
+**Datenschutz geht vor:** Hat das Projekt `[pfade].gesperrt` oder `[pfade].forschungsdaten` eingetragen (Projekte mit
+sensiblen Daten, etwa Kinderdaten), geht für diese Prüfung nichts an externe Teams – auch keine Code-Ausschnitte; es
+prüfen zwei Claude-Prüfer (Spalte 3). Zwei Claude-Prüfer sind schwächere Unabhängigkeit (gleiches Modell, ähnliche
+blinde Flecken); der Bericht nennt das als Restrisiko. **Kosten:** nur vorhandene Kontingente, keine neuen Abos,
+Dienste oder Pakete (N05).
 
 ## Teil A: Prüfliste (wörtlich in jeden Prüfauftrag)
 
@@ -55,6 +85,45 @@ welche Punkte du nicht prüfen konntest.
 14. **Tracking und Fremdinhalte vor der Einwilligung:** Läuft als eigene Prüfung; hier nur vermerken, ob sie gemacht ist.
 
 Typische Fehler aus KI-Baukästen sind die Punkte 2, 5 und 6 – sie zuerst prüfen.
+
+**Weitere Fehlerklassen** (Auswahl nach den Fehlerklassen von Claude-BugHunter, github.com/elementalsouls/Claude-BugHunter,
+Inhalte CC BY 4.0, Code MIT; eigene Formulierung). Je Punkt: *Erkennen* = woran man die Lücke im Code sieht, *Prüfen* =
+wie man sie am eigenen System nachstellt.
+
+15. **SSRF:** Der Server ruft eine URL ab, die aus der Anfrage stammt (Bild-Import, Webhook, Link-Vorschau, KI-Werkzeug
+    „Seite lesen“). *Erkennen:* `fetch`/`requests.get` mit Eingabe-URL. *Prüfen:* `http://127.0.0.1`, `http://169.254.169.254`,
+    interne Hostnamen und Weiterleitungen dorthin werden abgelehnt; nur erlaubte Schemata und Ziele.
+16. **Wettlaufsituationen:** Guthaben, Gutscheine, Kontingente, Einladungen lassen sich durch gleichzeitige Anfragen
+    mehrfach einlösen. *Erkennen:* Lesen–Prüfen–Schreiben ohne Transaktion oder Sperre. *Prüfen:* 20 parallele Anfragen
+    auf dieselbe Einlösung; der Zähler darf nur einmal sinken (atomares Update, eindeutiger Schlüssel).
+17. **Geschäftslogik:** negative Mengen oder Preise, übersprungene Schritte (Bezahlen, Bestätigen), Rabatt mehrfach.
+    *Erkennen:* Werte und Reihenfolge nur im Client geprüft. *Prüfen:* Schritt-URLs direkt aufrufen, Grenzwerte (0, −1,
+    sehr groß) senden.
+18. **Sitzung und Tokens:** Sitzung wird bei Abmeldung und Passwortwechsel ungültig, neue Sitzungs-ID nach Anmeldung,
+    Cookies `HttpOnly`, `Secure`, `SameSite`. JWT: Signatur immer geprüft, kein `alg: none`, starkes Geheimnis, Ablaufzeit.
+    *Erkennen:* eigene JWT-Prüfung, Token im `localStorage`. *Prüfen:* altes Token nach Abmeldung weiter verwenden.
+19. **Passwort zurücksetzen und MFA:** Link-Token einmalig, kurz gültig, nicht in Logs oder Referer; der Reset-Link
+    entsteht nicht aus dem `Host`-Header; MFA lässt sich nicht durch Überspringen des Schritts oder Raten umgehen.
+    *Prüfen:* Reset mit geändertem `Host`-Header anfordern, Token zweimal benutzen, MFA-Seite direkt überspringen.
+20. **CORS:** keine Spiegelung beliebiger `Origin`-Werte mit `Access-Control-Allow-Credentials: true`, kein `null`.
+    *Prüfen:* Anfrage mit `Origin: https://angreifer.example` – die Antwort darf sie nicht erlauben.
+21. **Cache und Host-Header:** private Antworten mit `Cache-Control: private, no-store`; keine Seiten mit Nutzerdaten
+    hinter einem geteilten Cache unter erratbaren Pfaden (`/konto/x.css`). *Prüfen:* angemeldete Seite mit angehängtem
+    `.css` abmelden und erneut abrufen.
+22. **Clickjacking:** `Content-Security-Policy: frame-ancestors` (oder `X-Frame-Options`) auf Seiten mit Aktionen.
+23. **Serverseitige Injektion außer SQL:** Template-Injection (Eingabe als Vorlage gerendert), XXE (XML mit externen
+    Entitäten), unsichere Deserialisierung (`pickle`, `yaml.load`, Java-Serialisierung), Pfad-Traversal (`../` in
+    Dateinamen und Download-Parametern), NoSQL-Operatoren (`{"$ne": null}`) in Anfragen. *Erkennen:* Eingabe erreicht
+    Template-Engine, XML-Parser, Deserialisierer, Dateipfad oder Abfrageobjekt ungeprüft.
+24. **Quelltext und Konfiguration offen:** `/.git/`, Source-Maps, Backup-Dateien, Debug- und Statusseiten, ausführliche
+    API-Dokumentation in Produktion. *Prüfen:* diese Pfade auf der Testinstanz abrufen.
+25. **Weitere Schnittstellen:** GraphQL (Introspection in Produktion, Tiefe und Batching begrenzt, Rechte je Feld),
+    WebSockets (Anmeldung und Rechte je Nachricht, `Origin` geprüft), alte API-Versionen und vergessene Routen mit
+    schwächeren Prüfungen.
+
+**Nur eigene Systeme:** Angriffe und Proben laufen nur gegen eigene Systeme und Testinstanzen des Projekts – keine
+Bug-Bounty-Jagd und keine Proben auf fremden Seiten oder Diensten. Werkzeuge und Skills aus Sammlungen wie Claude-BugHunter
+werden nicht installiert (N05); übernommen sind nur die Fehlerklassen als Prüfpunkte.
 
 ## Teil B: Gegenrunde (Auftrag an jede Seite)
 
