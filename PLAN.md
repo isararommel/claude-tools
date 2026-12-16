@@ -81,6 +81,18 @@ Nächste Aufgabe: **SK** (Skills; Modell: Opus), dann **DT** (Opus), **HD**; D2,
 Offen: (a) Haiku-Stufe in S10/`kurz.md` (Opus); (b) Messung `selbsttest --sitzung`; (e) `einrichten.sh` warnt, wenn der
 Projektteil 8500 Byte reißt; (f) S11-Anleitung: beim Archivieren nach „offen“, „Restpunkt“, „Entscheidung“ suchen;
 (g) `clear_session` „self“ im Auto-Modus abgelehnt (Hook ergänzt `session`) – Allow-Regel? **Entscheidung der Inhaberin**.
+### Rückmeldungen bis 16.12. (übertragen am 16.12., Einplanung in RE bzw. eigene Pakete)
+- **#311 `merge` liest keine GitHub-Checks** (mittel): PR mit rotem `e2e` gemergt; vor dem Merge `gh pr checks`
+  auswerten (rot → anhalten, laufend → warten/anhalten), Ausnahme nur per Option mit Begründung. Zuerst (Opus).
+- **#302 Worktrees:** `aktualisieren` meldet im Worktree „kein Git-Repository“ (`git rev-parse` statt `.git`-Ordner);
+  `merge` scheitert ohne `.venv` (Hinweis in der Meldung); ignorierte Vorlagen (= #296). **#299** Köder-Hook greift bei
+  absolutem Pfad nicht (Pfad normalisieren, Selbsttest ergänzen). → RE.
+- **#305 Qualitätstor-Baseline** für große Projekte (Befunde je Datei/Regel festhalten, nur neue sperren, Baseline
+  schrumpft nur; Formatierung dateiweise) – eigenes Paket nach RE (Opus), Entscheidung der Inhaberin 14.12. liegt vor.
+- **Abläufe:** #309 Teilsitzungen melden nicht an die Leitung (Pflichtsatz in Delegation/`start_session`-Brief, mit
+  S13); #304 Befehle für die Inhaberin immer mit vollem Pfad (Ablauf-Regel); #301 Musteraufruf Vibe `--time-limit 1200`
+  und `run_in_background`; #313 Vibe-Modellname `mistral-large-4-0` vs. `-0-3` abgleichen (mit #250/#268).
+
 ### Rückmeldungen bis 14.12. (übertragen am 14.12., Einplanung in RE bzw. eigene Pakete)
 - **#293 Generisches Femininum** (Vorgabe der Inhaberin 14.12.): alle Rollen im generischen Femininum, in Fließtext
   über Personen allgemein mit Doppelpunkt (Nutzer:innen). Betrifft `rollen.toml`, `gutachter-*`, `vorlage/`, `docs/`,
