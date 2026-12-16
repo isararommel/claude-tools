@@ -22,8 +22,15 @@ beim nächsten Start: Sitzungsprobe (`touch .normen/normen-koeder.txt`, `selbstt
 Projektpfad). Fremde Projekte lassen sich von hier also weder mit `pruefen` noch mit `merge` bedienen (Ersatz: dortiger
 pre-commit-Hook, `gh pr merge` nach eigenem Prüftor). Vorschlag: vertrautes `normen.py` per Hash/Herkunft erkennen
 oder `--projekt PFAD`.
-**Nächste Aufgabe:** **RE** (Reibung beim Einspielen; Modell Opus, Tests Sonnet), dann #293 (Femininum, Normänderung,
-Opus) und #294/#296.
+**In Arbeit: SP** (Sicherheitsprüfung, **v31 belegt**, Entwurfs-PR #80, Worktree `.claude/worktrees/paket-sp`; Auftrag der
+Inhaberin 15./16.12. über die Bereichsleiterin Software): wartet auf sechs Entscheidungen der Inhaberin (über die Leitung
+gefragt 16.12.; Einzelheiten im PR und in PLAN.md auf dem Branch). Danach **DN** (Design-Norm, Auftrag 15.12.) und **ER**
+(vier Erweiterungen nur lesend prüfen, Auftrag 16.12.), beide Opus; dann **RE** (Opus, Tests Sonnet), #293, #294/#296.
+**Befund Hook-Meldung (16.12.):** „A hook gave no usable answer, so it didn't check this action“ (Tag `hook_no_verdict`,
+PreToolUse) erscheint, wenn der Normen-Hook nichts einzuwenden hat: er endet dann mit Exit 0 ohne Ausgabe – laut Doku die
+gültige Antwort „keine Entscheidung, normaler Berechtigungsablauf“; der Hook *hat* geprüft. `allow` würde
+Berechtigungsabfragen überspringen, `defer` gilt nur mit `-p`. Meldung ist in Doku und Changelog nicht beschrieben →
+harmlos, Text irreführend; ggf. `/feedback` an Anthropic (Entscheidung der Inhaberin).
 **v28 (LT: S13-LEITUNG, Meldeweg an die Bereichsleitung über `[leitung]` in projekt.toml)** **gemergt** (PR #69),
 Review `docs/reviews/2026-12-13-paket-lt.md`. Davor **v27 (EF: Normen ohne Rückfrage einspielen)** gemergt (PR #66). Davor
 **v26 (SL: Sitzungen mergen selbst, Lebensende von Teilsitzungen) gemergt** (PR #57); davor
