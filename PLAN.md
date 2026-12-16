@@ -217,7 +217,7 @@ erlaubt Einspielen ohne Rückfrage). Dabei gemeldet, nach Dringlichkeit:
     „schreibt in claude-tools“ gesperrt (Rückmeldung 282, zwei Projekte).
 Abnahme: Tests je Punkt, `make test`, `pruefen --diff`, selbst mergen, Ankündigung. Als Teilsitzung (S12), nach CQ2.
 
-### LT2. Weitergeleitete Freigaben über die Leitung *(Rückmeldung 288; Entscheidung der Inhaberin 14.12.: „(a) gilt, für Pakete und [leitung] – als LT2 umsetzen“; **v30**, Branch `paket-lt2`)* — Modell: Opus. S13: wörtliches Zitat der Inhaberin über die Leitung = Freigabe nach N05 und für `[leitung]`; Hook-Rückfrage bleibt; (c) `aktualisieren --leitung` nicht entschieden.
+### LT2. Weitergeleitete Freigaben über die Leitung *(Rückmeldung 288; Entscheidung der Inhaberin 14.12.: „(a) gilt, für Pakete und [leitung] – als LT2 umsetzen“; ✅ **v30 gemergt**, PR #76)* — Modell: Opus. S13: wörtliches Zitat der Inhaberin über die Leitung = Freigabe nach N05 und für `[leitung]`; Hook-Rückfrage bleibt; (c) `aktualisieren --leitung` nicht entschieden.
 
 ### SK. Normabläufe als Skills statt CLAUDE.md-Text *(Wunsch der Inhaberin 09.12.)* — Modell: Opus (Plan, Schnittstellen), Umsetzung Sonnet/mistral-team
 
