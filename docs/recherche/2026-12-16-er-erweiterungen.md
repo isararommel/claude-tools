@@ -20,7 +20,8 @@ gelesen). Gründe für „verworfen“:
 
 - Der Regelsatz verlangt „one small test“ für neue Logik und das Nachziehen gebrochener Tests. Das widerspricht N02.
 - Er verlangt eine eigene Schlusszeile („what you skipped“) und kollidiert damit mit S08 und den Berichtsformaten.
-- Der Regelsatz kommt in jede Sitzung, in jeden Sub-Agenten und laut Code bei jedem Prompt dazu. Das kostet Kontext,
+- Der Regelsatz kommt in jede Sitzung und in jeden Sub-Agenten dazu, vermutlich auch bei jedem Prompt (Datei nur zum
+  Teil gelesen). Das kostet Kontext,
   statt welchen zu sparen (S11).
 - Ein Hook-Text drängt dazu, die `statusLine` in `~/.claude/settings.json` zu setzen. Das ist eine Einstellung unter ~/.
 - Ein optionaler Webhook schickt Daten nach jedem Zug an eine fremde URL.
@@ -57,8 +58,8 @@ ergänzt unser Qualitätstor (N12), den Advisor (S07) und das Review.
 **Übernommen** in `docs/review-auftrag.md` und den Abschnitt Review in `docs/multi-ki-ablauf.md`:
 
 - Prüffrage 0: zuerst in eigenen Worten zusammenfassen.
-- Verweise auf nicht Vorhandenes gelten als Fehler, außer sie werden neu angelegt.
-- Behauptungen gegen Code und Tests prüfen.
+- Prüffrage 3: Verweise auf nicht Vorhandenes und Behauptungen gegen den Code, soweit aus Diff und genannten Dateien
+  ersichtlich.
 - Ein Team ohne Bericht gilt als „nicht gelaufen“.
 
 **Freigabe nötig:** ein eigener Review-Schritt für Entwürfe vor der Umsetzung (Stufen mit Haltepunkt) und ein

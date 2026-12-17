@@ -36,11 +36,10 @@ Lies keine anderen als die genannten Dateien und sieh dich nicht in anderen Ordn
 1. Fehler und Lücken im Diff: Wo tut der Code nicht, was der Zweck sagt? Randfälle, falsche Reihenfolge, offene statt
    geschlossene Richtung bei Sicherheitsprüfungen.
 2. Fehlende Tests: Welches Verhalten aus dem Diff prüft kein Test?
-3. Verweise: Nennen Code, Doku oder CHANGELOG Dateien, Funktionen oder Optionen, die es im geprüften Stand nicht gibt
-   oder die anders heißen? Das ist ein Fehler – außer der Diff legt sie neu an.
-4. Behauptungen: Stimmen Aussagen in Doku und Kommentaren („geprüft“, „gemessen“, „immer“) mit dem Code und den Tests
-   überein? Unbelegte Absicherungssätze nennen.
-5. <eigene Prüffragen zur Gruppe, z. B. vom Advisor>
+3. Verweise und Behauptungen, soweit aus Diff und genannten Dateien ersichtlich: Nennt der Diff Dateien, Funktionen oder
+   Optionen, die dort fehlen oder anders heißen (außer er legt sie neu an)? Widersprechen Aussagen wie „geprüft“,
+   „gemessen“, „immer“ dem Code? Fehlerszenario: wer dem Verweis oder der Aussage folgt, scheitert. Sonst „vermutet“.
+4. <eigene Prüffragen zur Gruppe, z. B. vom Advisor>
 
 ## Regeln (fest)
 - Ändere keine Dateien. Ergebnis nur als Antwort im Format unten.
