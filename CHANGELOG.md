@@ -22,6 +22,11 @@ Erweiterungen 16.12.: „Ja prüfen und brauchbares übernehmen“ (Bericht `doc
   Hick, Miller (Chunking, keine starre Zahl – Laws of UX warnt davor), Doherty (< 400 ms oder sofortige Rückmeldung),
   Postel, Jakob. Laws of UX, WCAG und Kowalski an den Primärseiten geprüft (16.12.); die Kurven (ease-out beim
   Erscheinen, ease-in-out beim Bewegen) und die technischen Regeln (nach unslop) gehen über den Auftrag hinaus.
+  Nach Durchsicht der Bereichsleitung Spiele (17.12.): Die harten Regeln (300 ms, Häufigkeit, Staging, Technik) gelten
+  in Spielen nur für Menüs und HUD, in der Spielwelt sind die Prinzipien Empfehlung. Überspringbare Szenenübergänge und
+  Belohnungsmomente sind bis etwa 1 s erlaubt. Die Technikregeln gelten nur für DOM/CSS, Idle-Schleifen der Spielwelt
+  sind erlaubt. Reduzierte Bewegung gilt auch außerhalb des Webs (Systemeinstellung oder Schalter, Kamerawackeln aus).
+  Blitze: höchstens drei pro Sekunde (WCAG 2.3.1). Doherty gilt für die Rückmeldung auf Eingaben.
 - **Gutachter-Prüfpunkte:** `qs/rollen/design.md` (Eigenständigkeit statt KI-Vorlage, Zahlen und Schrift, Bewegung,
   Gesamteindruck) und `qs/rollen/ux.md` (UX-Gesetze, Bewegung, Gesamteindruck). Gestaltungsregeln nach unslop
   (CC BY 4.0) in eigener Formulierung, kein Wortlaut übernommen.
@@ -59,6 +64,9 @@ konnten; seither prüfen zwei Modelle unabhängig, widerlegen sich gegenseitig u
   MFA, CORS, Cache/Host-Header, Clickjacking, serverseitige Injektion (SSTI, XXE, Deserialisierung, Pfad-Traversal,
   NoSQL), offener Quelltext, GraphQL/WebSocket/alte API-Versionen – je mit „Erkennen“ und „Prüfen“. Proben nur gegen
   eigene Systeme und Testinstanzen.
+- **OWASP Cheat Sheets** (Punkt 26; Vorschlag der Bereichsleitung 17.12., von der Inhaberin zur Normänderung
+  angefordert): passende Blätter von cheatsheetseries.owasp.org (CC BY-SA 4.0) als Vertiefung, nur verwiesen, nicht
+  abgeschrieben; Abrufdatum im Bericht. Auch in `qs/rollen/architektur.md`.
 - **Prüfliste** (`docs/sicherheitspruefung.md`, Teil A, 14 Punkte; SQL-Injection präzisiert: nur Platzhalter/ORM,
   Erlaubnisliste für Bezeichner, minimale DB-Rechte, getestete Wiederherstellung, ruff `S608` wo aktiv; ergänzt um zehn Angriffe aus einem zweiten
   Erfahrungsbericht, Inhaberin 15.12.): Durchsetzung auf dem Server, Mass Assignment (`role`, `credits` …), IDOR/BOLA,

@@ -60,11 +60,12 @@ Dienen als strukturierte Vorlage für Konzeption und Design. Verwende genau dies
   - Fitts: Sind häufige Ziele groß und nah? Klickflächen mindestens 24×24 CSS-Pixel (WCAG 2.5.8), bei Touch 44×44.
   - Hick: Wenige Wahlmöglichkeiten, Seltenes hinter „Mehr“?
   - Miller: Sind Inhalte in überschaubare Gruppen gegliedert (ohne starre Höchstzahl)?
-  - Doherty: Antwortet das System unter 400 ms, sonst mit sofortiger Rückmeldung (Ladezustand, Fortschritt)?
+  - Doherty: Antwortet das System auf Eingaben unter 400 ms, sonst mit sofortiger Rückmeldung (Ladezustand, Fortschritt)?
   - Postel: Werden unsaubere Eingaben (Leerzeichen, Formate) angenommen und sauber ausgegeben?
   - Jakob: Folgt die Bedienung bekannten Mustern statt eigener Erfindungen?
-- **Bewegung:** Stört Animation bei häufiger Bedienung oder Tastaturkürzeln? Gibt es für Animationen eine Regel
-  `@media (prefers-reduced-motion: reduce)` im Code? (Am Code prüfen, keine Einstellungen ändern; sonst „Nicht geprüft“.)
+- **Bewegung:** Stört Animation bei häufiger Bedienung oder Tastaturkürzeln der Oberfläche? Lassen sich lange
+  Übergänge überspringen? Wird reduzierte Bewegung beachtet (Web: Regel `@media (prefers-reduced-motion: reduce)`,
+  sonst Systemeinstellung oder Schalter im Spiel)? Am Code prüfen, keine Einstellungen ändern; sonst „Nicht geprüft“.
 - **Gesamteindruck:** Ein Satz mit Begründung: Fühlt sich die Bedienung als Ganzes flüssig und verlässlich an?
 
 ### Browser-Regeln

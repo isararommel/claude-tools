@@ -120,6 +120,11 @@ wie man sie am eigenen System nachstellt.
 25. **Weitere Schnittstellen:** GraphQL (Introspection in Produktion, Tiefe und Batching begrenzt, Rechte je Feld),
     WebSockets (Anmeldung und Rechte je Nachricht, `Origin` geprüft), alte API-Versionen und vergessene Routen mit
     schwächeren Prüfungen.
+26. **Vertiefung nach den OWASP Cheat Sheets** (cheatsheetseries.owasp.org, CC BY-SA 4.0): Je nach Projekt die passenden
+    Blätter als zusätzliche Prüfliste heranziehen, typisch Authentication, Session Management, Authorization, Input
+    Validation, Cross-Site Request Forgery Prevention, Docker Security, Secrets Management, Logging, File Upload und REST
+    Security. Jedes herangezogene Blatt mit Abrufdatum im Bericht nennen. Prüfer ohne Webzugriff (Teams im Lese-Modus)
+    nennen den Punkt unter „nicht geprüft“; die Hauptsitzung deckt ihn dann mit einem Prüfer mit Webzugriff ab.
 
 **Nur eigene Systeme:** Angriffe und Proben laufen nur gegen eigene Systeme und Testinstanzen des Projekts – keine
 Bug-Bounty-Jagd und keine Proben auf fremden Seiten oder Diensten. Werkzeuge und Skills aus Sammlungen wie Claude-BugHunter
@@ -147,6 +152,7 @@ und Stelle im Code) oder **unklar** (was fehlt). Nenne zusätzlich, was beide Pr
 | 2 | beide, auf <Commit nach den Korrekturen> | – | <n> neue Befunde |
 
 Unabhängigkeit: <zwei Modelle | zwei getrennte Claude-Prüfer (Datenschutz) – schwächer, siehe Restrisiken>
+OWASP Cheat Sheets (Punkt 26): <Blatt – abgerufen JJJJ-MM-TT, …>.
 
 ## Befunde
 | Nr. | Ort | Befund | Angriffsszenario | Schwere | Quelle | Status |

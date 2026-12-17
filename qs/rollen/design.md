@@ -74,9 +74,11 @@ Du begutachtest Gestaltungen als erfahrener Senior Lead Designer einer größere
   keine gesperrten Versalien als Zierde. Innere Radien passen zu den äußeren (innen = außen minus Abstand).
 
 - **Bewegung (Norm S15):**
-  Animationen der Oberfläche ≤ 300 ms (Spiele: Menüs und HUD), weiche Kurven statt linear, nur `transform`/`opacity`,
-  kein `transition: all`. Immer nur eine Sache zieht den Blick (Staging); oft Benutztes wenig, Tastaturaktionen gar
-  nicht animiert. Bei `prefers-reduced-motion: reduce` nur Überblenden oder sofortige Zustände.
+  Animationen der Oberfläche ≤ 300 ms, überspringbare Szenenübergänge bis etwa 1 s; weiche Kurven statt linear;
+  bei DOM/CSS nur `transform`/`opacity`, kein `transition: all`. Immer nur eine Sache zieht den Blick (Staging);
+  oft Benutztes wenig, Tastaturbedienung der Oberfläche gar nicht animiert. In Spielen gelten diese harten Regeln nur
+  für Menüs und HUD, in der Spielwelt sind die Prinzipien Empfehlung. Reduzierte Bewegung (System oder Schalter): nur
+  Überblenden oder sofortige Zustände, Kamerawackeln und Flackern ab; höchstens drei Blitze pro Sekunde.
 
 - **Gesamteindruck:**
   Wirkt das Ganze stimmig, hochwertig und aus einem Guss? Ein Satz mit Begründung, getrennt von den Einzelbefunden.
