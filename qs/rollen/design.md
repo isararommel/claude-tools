@@ -77,8 +77,9 @@ Du begutachtest Gestaltungen als erfahrener Senior Lead Designer einer größere
   Animationen der Oberfläche ≤ 300 ms, überspringbare Szenenübergänge bis etwa 1 s; weiche Kurven statt linear;
   bei DOM/CSS nur `transform`/`opacity`, kein `transition: all`. Immer nur eine Sache zieht den Blick (Staging);
   oft Benutztes wenig, Tastaturbedienung der Oberfläche gar nicht animiert. In Spielen gelten diese harten Regeln nur
-  für Menüs und HUD, in der Spielwelt sind die Prinzipien Empfehlung. Reduzierte Bewegung (System oder Schalter): nur
-  Überblenden oder sofortige Zustände, Kamerawackeln und Flackern ab; höchstens drei Blitze pro Sekunde.
+  für Menüs und HUD, in der Spielwelt sind die Prinzipien Empfehlung. Reduzierte Bewegung (System oder Schalter): in der
+  Oberfläche nur Überblenden oder sofortige Zustände; in der Spielwelt Kamerawackeln, Parallax, Zoomstöße und Flackern
+  ab, Figuren und Umgebung dürfen sich weiter bewegen. Höchstens drei Blitze pro Sekunde.
 
 - **Gesamteindruck:**
   Wirkt das Ganze stimmig, hochwertig und aus einem Guss? Ein Satz mit Begründung, getrennt von den Einzelbefunden.
