@@ -31,6 +31,9 @@ konnten; seither prüfen zwei Modelle unabhängig, widerlegen sich gegenseitig u
   MFA, CORS, Cache/Host-Header, Clickjacking, serverseitige Injektion (SSTI, XXE, Deserialisierung, Pfad-Traversal,
   NoSQL), offener Quelltext, GraphQL/WebSocket/alte API-Versionen – je mit „Erkennen“ und „Prüfen“. Proben nur gegen
   eigene Systeme und Testinstanzen.
+- **OWASP Cheat Sheets** (Punkt 26; Vorschlag der Bereichsleitung 17.12., von der Inhaberin zur Normänderung
+  angefordert): passende Blätter von cheatsheetseries.owasp.org (CC BY-SA 4.0) als Vertiefung, nur verwiesen, nicht
+  abgeschrieben; Abrufdatum im Bericht. Auch in `qs/rollen/architektur.md`.
 - **Prüfliste** (`docs/sicherheitspruefung.md`, Teil A, 14 Punkte; SQL-Injection präzisiert: nur Platzhalter/ORM,
   Erlaubnisliste für Bezeichner, minimale DB-Rechte, getestete Wiederherstellung, ruff `S608` wo aktiv; ergänzt um zehn Angriffe aus einem zweiten
   Erfahrungsbericht, Inhaberin 15.12.): Durchsetzung auf dem Server, Mass Assignment (`role`, `credits` …), IDOR/BOLA,
