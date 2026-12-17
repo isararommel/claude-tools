@@ -24,17 +24,19 @@ pre-commit-Hook, `gh pr merge` nach eigenem Prüftor). Vorschlag: vertrautes `no
 oder `--projekt PFAD`.
 **In Arbeit: SP** (Sicherheitsprüfung, **v31 belegt**, Entwurfs-PR #80, Worktree `.claude/worktrees/paket-sp`; Auftrag der
 Inhaberin 15./16.12. über die Bereichsleiterin Software): wartet auf sechs Entscheidungen der Inhaberin (über die Leitung
-gefragt 16.12.; Einzelheiten im PR und in PLAN.md auf dem Branch). Danach **DN** (Design-Norm, Auftrag 15.12.) und **ER**
-(vier Erweiterungen nur lesend prüfen, Auftrag 16.12.), beide Opus; dann **RE** (Opus, Tests Sonnet), #293, #294/#296.
+gefragt 16.12.; die Inhaberin antwortet laut Leitung direkt in der Sitzung; Einzelheiten im PR).
+**In Arbeit: DN + ER** (**v32 belegt**, Entwurfs-PR #83 auf Basis `paket-sp`, Worktree `.claude/worktrees/paket-dn`):
+S15-GESTALTUNG (Bewegung ≤ 300 ms, reduced-motion, UX-Gesetze), Prüfpunkte `qs/rollen/design.md`/`ux.md`,
+Review-Prüffragen 0/3 nach Elephant Goldfish, Bericht `docs/recherche/2026-12-16-er-erweiterungen.md` (Ponytail und
+Setup-Plugin verworfen, unslop übernommen). Wartet auf fünf Entscheidungen der Inhaberin (im PR) und das Lesen durch die
+Bereichsleiterin Spiele. `make test` rot nur am kurz.md-Budget (= SP-Entscheidung 5). Nach SP-Merge: auf main umstellen,
+S15 umnummerieren, falls SP zu N13 wird; Review mit `Mergereif: ja`. Danach **RE** (Opus, Tests Sonnet), #311 zuerst, #293, #294/#296.
 **Befund Hook-Meldung (16.12.):** „A hook gave no usable answer, so it didn't check this action“ (Tag `hook_no_verdict`,
 PreToolUse) erscheint, wenn der Normen-Hook nichts einzuwenden hat: er endet dann mit Exit 0 ohne Ausgabe – laut Doku die
 gültige Antwort „keine Entscheidung, normaler Berechtigungsablauf“; der Hook *hat* geprüft. `allow` würde
 Berechtigungsabfragen überspringen, `defer` gilt nur mit `-p`. Meldung ist in Doku und Changelog nicht beschrieben →
 harmlos, Text irreführend; ggf. `/feedback` an Anthropic (Entscheidung der Inhaberin).
-**v28 (LT: S13-LEITUNG, Meldeweg an die Bereichsleitung über `[leitung]` in projekt.toml)** **gemergt** (PR #69),
-Review `docs/reviews/2026-12-13-paket-lt.md`. Davor **v27 (EF: Normen ohne Rückfrage einspielen)** gemergt (PR #66). Davor
-**v26 (SL: Sitzungen mergen selbst, Lebensende von Teilsitzungen) gemergt** (PR #57); davor
-**v25 (CQ, Qualitätstor N12)** (PR #63; Folgepaket CQ2 – Projekte aktivieren das Tor erst danach) und v24 (VL, PR #56).
+Frühere Versionen v24–v28: `archiv/PLAN-bis-2026-12-16.md`.
 Nächste Aufgabe: **SK** (Skills; Modell: Opus), dann **DT** (Opus), **HD**; D2, E nach Entscheidung der Inhaberin; offen: A2 Punkte 4–6, G, H.*
 
 ## Verweise
@@ -116,23 +118,12 @@ Werkzeuge installiert (Ruff, ty, ShellCheck, shfmt; Freigaben der Inhaberin 12.1
 
 ### A2. agy-Freigaben: Nacharbeiten — Modell: Opus (Freigaben, Sicherheit)
 
-Paket A ist gemergt (PR #19, Bericht `docs/plaene/agy-freigaben-spike.md`). Entscheidungen der Inhaberin 18.11.:
-- ✅ Kopie nach `~/.claude/agents/gemini-analyst.md`: erledigt 18.11. (vorher identisch mit der alten Repo-Fassung).
-- Sperrpfade (`.geminiignore` sperrt in agy nichts): **nichts sperren** – `gemini-analyst` bleibt in allen Projekten nutzbar.
-- Globale `~/.gemini/antigravity-cli/settings.json` (`deny` mit `*` und `Edit`/`Write`/`MultiEdit` wirkungslos,
-  `"agentMode": ""`): an die Sitzung des privaten Server-Werkzeug-Projekts gemeldet; sie hat es der Inhaberin vorgelegt
-  und ändert selbst nichts. Hier nichts ändern.
-- `git … --output`/Lesen außerhalb: Die Inhaberin hat es an diese Sitzung übergeben; deren Empfehlung ist umgesetzt
-  (enge Liste: keine `cat`/`grep`/`git log|diff|show` und keine Test-/Buildbefehle mehr, nur `read_file`;
-  CHANGELOG „enge Liste“). Der geänderte Satz in `normen.py auftrag` kommt mit v14 (Paket B) in die Projekte.
-  Die Kopie der neuen Fassung nach `~/.claude/agents/` braucht eine eigene Rückfrage.
-Offen:
+Paket A ist gemergt (PR #19, Bericht `docs/plaene/agy-freigaben-spike.md`). Entscheidungen der Inhaberin 18.11. und
+erledigte Punkte (1–3, 7): `archiv/PLAN-bis-2026-12-16.md`. Offen:
 4. Projekte: `docs/multi-ki-ablauf.md` angleichen, projekteigene `command(x*)`-Einträge umstellen (mit Paket G).
 5. Rückmelde-Issues zu agy-Freigaben (v7, v11) mit Verweis auf den PR schließen (Entscheidung 18.11.).
 6. Hook-Prüfung, dass `agy -p` nie ohne `--mode` und ohne `"agentMode":""` startet: nicht in v14 aufgenommen (Umfang),
    Kandidat für die nächste Normen-Version.
-7. ✅ 18.11. Rückmelde-Issues zu v14: `--dateien` geschlossen; „erster vibe-Lauf ungesperrt“ und Zeitlimit 540 s
-   kommentiert und offen (warten auf Beleg-Log bzw. weitere 1200-s-Läufe).
 8. **Unfertige Stände gelangen in Projekte** (Befund 18.11. aus einer Projektsitzung): Ein Projekt hatte „v14“ aus dem
    Arbeitsbaum von claude-tools eingespielt, während v14 noch auf dem Branch entstand – gleiche Versionsnummer, älteres
    `normen.py`; `aktualisieren` ersetzt die Datei zwar, aber weder es noch das Prüftor melden den Unterschied. Vorschlag:
