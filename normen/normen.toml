@@ -12,8 +12,8 @@
 # Ausnahme im Code: Kommentar „normen-ausnahme: <ID> – Begründung“ in derselben Zeile oder der Zeile davor.
 
 [meta]
-version = 31
-stand = "2026-12-15"
+version = 32
+stand = "2026-12-16"
 grundlage = [
   "Reel @ayoships (Polling, Fallbacks/v2-Code), Bildschirmaufnahme 14.11.2026",
   "Recherche 14.11.2026: Fehlermuster Claude Code / Mistral Vibe / Gemini CLI + Antigravity (ImpossibleBench, System Cards, GitHub-Issues, Vorfälle)",
@@ -25,6 +25,7 @@ grundlage = [
   "v29 (14.12.2026): Qualitätstor live geprüft (Claude, Vibe), in claude-tools aktiviert (Paket CQ2)",
   "v30 (14.12.2026): Freigaben über die Bereichsleitung – Zitat der Inhaberin für Pakete und [leitung] (Paket LT2)",
   "v31 (15.12.2026): Sicherheitsprüfung vor dem Live-Gang mit zwei Prüfern und Gegenrunde (S14, Paket SP)",
+  "v32 (16.12.2026): Gestaltung von Oberflächen – Bewegung und UX-Gesetze (S15, Paket DN); Review-Prüfpunkte aus der Sichtung ER",
 ]
 rollen_kette = "Fable (Advisor) prüft → Claude (Hauptsitzung) entscheidet, mergt → Teams/Explore arbeiten zu → {inhaberin} setzt Ziele"
 ausnahme_marker = "normen-ausnahme:"
@@ -524,3 +525,22 @@ abgrenzung = [
   "Für den ersten Live-Gang ist der Gegenstand die ganze Anwendung: `normen.py review --basis` braucht einen Commit und lässt den Inhalt des Wurzelcommits aus – Claude-Prüfer lesen den Code direkt, externe Teams bekommen Dateien nach Thema in den Lauf-Ordner.",
   "Tracking und Fremdinhalte vor der Einwilligung prüft ein eigener Ablauf; die Prüfliste verweist nur darauf.",
 ]
+
+[[norm]]
+id = "S15-GESTALTUNG"
+stufe = "soll"
+titel = "Oberflächen: Bewegung knapp und gezielt, UX-Gesetze beachten, reduzierte Bewegung respektieren"
+kurz = "Oberflächen: Animation ≤ 300 ms, weich, sparsam; prefers-reduced-motion; Ziele ≥ 24 px; Antwort < 400 ms oder Ladezustand."
+prompt = "Gilt für Projekte mit Oberfläche (Web, App, Menüs und HUD von Spielen). Bewegung: Animationen der Oberfläche dauern höchstens 300 ms (Spiele: nur Menüs und HUD, nicht Spielanimationen). Weiche Kurven (ease-out beim Erscheinen, ease-in-out beim Bewegen), nicht linear – linear nur für gleichförmige Vorgänge wie Spinner und Fortschrittsbalken. Wo es passt, Bögen statt gerader Bahnen. Große Bewegungen mit kurzer Antizipation und Follow-through. Staging: immer nur eine Sache zieht den Blick. Pose to Pose: Schlüsselzustände festlegen, Übergänge per CSS-Transition. Squash & Stretch, Nebenbewegungen, Übertreibung und Tiefe nur gezielt. Technisch: nur `transform` und `opacity` animieren, kein `transition: all`, keine Endlosschleifen außer Ladeanzeigen. Häufigkeit: Was oft benutzt wird, wird wenig animiert; Aktionen per Tastaturkürzel und Dauerbedienung nie. Pflicht: `prefers-reduced-motion: reduce` beachten – dann nur Überblenden oder sofortige Zustände (WCAG 2.3.3, Stufe AAA; hier verbindlich). UX-Gesetze: Fitts – häufige Ziele groß und nah, Klickfläche darf größer sein als sichtbar, mindestens 24×24 CSS-Pixel (WCAG 2.5.8, AA), bei Touch 44×44 (WCAG 2.5.5, AAA). Hick – wenige Wahlmöglichkeiten, Seltenes hinter „Mehr“. Miller – Inhalte in überschaubare Gruppen gliedern (Chunking), keine starre Höchstzahl. Doherty – Antwort unter 400 ms, sonst sofort Rückmeldung (Ladezustand, Fortschritt oder optimistische Anzeige). Postel – unsaubere Eingaben annehmen, sauber ausgeben. Jakob – bekannte Muster nutzen statt neu erfinden. Prüfpunkte für Gutachten: `qs/rollen/design.md` und `ux.md` in claude-tools (gutachter-design, gutachter-ux), dort auch der Gesamteindruck."
+begruendung = "Zu lange, lineare oder überall eingesetzte Animationen lassen Oberflächen träge wirken und stören bei häufiger Bedienung; Bewegung kann Nutzer:innen mit vestibulären Störungen schaden. Die UX-Gesetze fassen belegte Wahrnehmungs- und Bedienregeln zusammen, die KI-Entwürfe oft übergehen."
+quellen = [
+  "Auftrag der Inhaberin 15.12.2026 über die Bereichsleitung („Bitte in Design-Norm umsetzen“), Anlass: Reel vom 12.11.2026 mit den folgenden Quellen",
+  "Emil Kowalski, „You Don't Need Animations“ (emilkowal.ski/ui/you-dont-need-animations, abgerufen 16.12.2026): unter 300 ms, Häufigkeit, Tastaturaktionen nie animieren",
+  "Jon Yablonski, Laws of UX (lawsofux.com, abgerufen 16.12.2026): Fitts, Hick, Miller (7±2, ausdrücklich keine starre Grenze), Doherty (< 400 ms), Postel, Jakob",
+  "W3C, WCAG 2.2 Understanding 2.3.3 (AAA), 2.5.8 (AA, 24×24), 2.5.5 (AAA, 44×44) (w3.org/WAI/WCAG22/Understanding, abgerufen 16.12.2026)",
+  "Thomas/Johnston, „The Illusion of Life“ (Disney, 1981): zwölf Animationsprinzipien",
+  "Raphael Salaja, userinterface.wiki",
+  "Sichtung ER 16.12.2026: technische Bewegungsregeln nach github.com/heydamir/unslop (CC BY 4.0), eigene Formulierung",
+]
+durchsetzung = ["review"]
+faehigkeiten = []

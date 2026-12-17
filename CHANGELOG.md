@@ -4,6 +4,32 @@ Alle wesentlichen Änderungen an `claude-tools` (Agenten-Normen, Multi-KI-Ablauf
 
 ---
 
+## v32 – Gestaltung von Oberflächen (Paket DN) und Review-Prüfpunkte (Sichtung ER) – 2026-12-16
+
+**Aktualisieren nötig:** `python3 normen/normen.py aktualisieren` (`normen.toml`, `normen/kurz.md`) und
+`multi-ki/einrichten.sh` (`docs/review-auftrag.md`, `docs/multi-ki-ablauf.md`) – ohne Rückfrage, danach selbst mergen.
+Die Gutachter-Rollen (`qs/rollen/design.md`, `ux.md`) werden nicht eingespielt; die Agent-Kopien unter
+`~/.claude/agents/gutachter-*` zieht die Inhaberin bei Bedarf selbst nach.
+
+Auftrag der Inhaberin 15.12. über die Bereichsleitung: „Bitte in Design-Norm umsetzen“; Sichtung von vier fremden
+Erweiterungen 16.12.: „Ja prüfen und brauchbares übernehmen“ (Bericht `docs/recherche/2026-12-16-er-erweiterungen.md`).
+
+- **S15-GESTALTUNG** (Soll, alle Rollen, Durchsetzung „review“; gilt für Projekte mit Oberfläche): Animationen ≤ 300 ms
+  (Spiele: nur Menüs und HUD), weiche Kurven, Bögen, Antizipation/Follow-through, Staging, Pose to Pose, sparsam bei
+  häufiger Bedienung, nie bei Tastaturaktionen; nur `transform`/`opacity`, kein `transition: all`;
+  `prefers-reduced-motion` verbindlich (WCAG 2.3.3). UX-Gesetze Fitts (24×24 CSS-Pixel nach WCAG 2.5.8, Touch 44×44),
+  Hick, Miller (Chunking, keine starre Zahl – Laws of UX warnt davor), Doherty (< 400 ms oder sofortige Rückmeldung),
+  Postel, Jakob. Quellen an den Primärseiten geprüft (16.12.).
+- **Gutachter-Prüfpunkte:** `qs/rollen/design.md` (Eigenständigkeit statt KI-Vorlage, Zahlen und Schrift, Bewegung,
+  Gesamteindruck) und `qs/rollen/ux.md` (UX-Gesetze, Bewegung, Gesamteindruck). Gestaltungsregeln nach unslop
+  (CC BY 4.0) in eigener Formulierung, kein Wortlaut übernommen.
+- **Review:** `docs/review-auftrag.md` mit Prüffrage 0 (Verständnis in eigenen Worten), Verweisprüfung und Prüfung von
+  Behauptungen; ein Team ohne Bericht gilt als „nicht gelaufen“ (`docs/multi-ki-ablauf.md`, Review Schritt 5). Nach dem
+  Prüfermodell von google/elephant-goldfish-model (Apache 2.0, eigene Formulierung).
+- In `test_v4.py` und `test_umstieg.py` nur die Versionsangaben angehoben (v31 → v32).
+
+---
+
 ## v31 – Sicherheitsprüfung vor dem Live-Gang (Paket SP) – 2026-12-15
 
 **Aktualisieren nötig:** `python3 normen/normen.py aktualisieren` (`normen.toml`, `normen/kurz.md`) und

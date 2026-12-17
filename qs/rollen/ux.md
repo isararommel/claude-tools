@@ -56,6 +56,16 @@ Dienen als strukturierte Vorlage für Konzeption und Design. Verwende genau dies
 - **Begriffe:** Verwendet die Oberfläche verständliche Begriffe aus der Nutzerwelt statt internem Jargon?
 - **Tastatur- und Screenreader-Bedienbarkeit:** Sind alle Elemente per Tastatur erreichbar und semantisch korrekt ausgezeichnet?
 - **Mobilgröße:** Bleibt die Oberfläche auch auf kleinen Bildschirmen übersichtlich und uneingeschränkt bedienbar?
+- **UX-Gesetze (Norm S15):**
+  - Fitts: Sind häufige Ziele groß und nah? Klickflächen mindestens 24×24 CSS-Pixel (WCAG 2.5.8), bei Touch 44×44.
+  - Hick: Wenige Wahlmöglichkeiten, Seltenes hinter „Mehr“?
+  - Miller: Sind Inhalte in überschaubare Gruppen gegliedert (ohne starre Höchstzahl)?
+  - Doherty: Antwortet das System unter 400 ms, sonst mit sofortiger Rückmeldung (Ladezustand, Fortschritt)?
+  - Postel: Werden unsaubere Eingaben (Leerzeichen, Formate) angenommen und sauber ausgegeben?
+  - Jakob: Folgt die Bedienung bekannten Mustern statt eigener Erfindungen?
+- **Bewegung:** Stört Animation bei häufiger Bedienung oder Tastaturkürzeln? Wirkt `prefers-reduced-motion: reduce`
+  (Systemeinstellung umschalten und Szenario wiederholen)?
+- **Gesamteindruck:** Ein Satz mit Begründung: Fühlt sich die Bedienung als Ganzes flüssig und verlässlich an?
 
 ### Browser-Regeln
 Für Tests im Browser nutzt du die Chrome-Erweiterung. Sie arbeitet im angemeldeten Browser der Inhaberin – deshalb

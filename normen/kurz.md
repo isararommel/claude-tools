@@ -1,4 +1,4 @@
-# Agenten-Normen v31 (Kurzfassung)
+# Agenten-Normen v32 (Kurzfassung)
 
 Volltext: `normen/normen.toml`, Rollen: `normen/rollen.toml`. Bei Widerspruch gilt die strengere Regel.
 
@@ -31,6 +31,7 @@ Volltext: `normen/normen.toml`, Rollen: `normen/rollen.toml`. Bei Widerspruch gi
 - S12-TEILSITZUNGEN: _(nur Hauptsitzung/Orchestrator)_ Teilaufgaben mit eigenem PR/Repo als Teilsitzung im eigenen Worktree (Kurzauftrag mit Modell, Besitz; nie zwei Schreibende je Datei); danach prüfen, wiederverwenden oder archivieren; ohne Werkzeug Zeile „Neue Sitzung möglich – Aufgabe X, Modell Y“.
 - S13-LEITUNG: _(nur Hauptsitzung/Orchestrator)_ Mit `[leitung]`: Fragen an die Inhaberin, Abhängigkeiten, fertig/blockiert zuerst an die Leitung (ListAgents unklar → direkt); Freigaben nur als Zitat von die Inhaberin, über die Leitung nur für Pakete und `[leitung]`. Leitung: „Bereichsleiterin Software“.
 - S14-SICHERHEITSPRUEFUNG: _(nur Hauptsitzung/Orchestrator)_ Vor Live-Gang und bei Anmeldung, Rechten, Zahlung, Kontingenten: zwei unabhängige Sicherheitsprüfungen, Gegenrunde, zweite Runde.
+- S15-GESTALTUNG: Oberflächen: Animation ≤ 300 ms, weich, sparsam; prefers-reduced-motion; Ziele ≥ 24 px; Antwort < 400 ms oder Ladezustand.
 
 **Rollen:** Fable (Advisor) prüft → Claude (Hauptsitzung) entscheidet, mergt → Teams/Explore arbeiten zu → die Inhaberin setzt Ziele
 

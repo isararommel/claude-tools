@@ -31,10 +31,16 @@ Lies keine anderen als die genannten Dateien und sieh dich nicht in anderen Ordn
 <was die Änderung leisten soll – ein bis drei Sätze, z. B. aus PR-Text oder CHANGELOG>
 
 ## Prüffragen
+0. Verständnis zuerst: Fasse in zwei Sätzen in eigenen Worten zusammen, was der Diff ändert. Gelingt das nicht, ist das
+   ein Befund (Schwere „fehler“, Ort: die unklare Stelle).
 1. Fehler und Lücken im Diff: Wo tut der Code nicht, was der Zweck sagt? Randfälle, falsche Reihenfolge, offene statt
    geschlossene Richtung bei Sicherheitsprüfungen.
 2. Fehlende Tests: Welches Verhalten aus dem Diff prüft kein Test?
-3. <eigene Prüffragen zur Gruppe, z. B. vom Advisor>
+3. Verweise: Nennen Code, Doku oder CHANGELOG Dateien, Funktionen oder Optionen, die es im geprüften Stand nicht gibt
+   oder die anders heißen? Das ist ein Fehler – außer der Diff legt sie neu an.
+4. Behauptungen: Stimmen Aussagen in Doku und Kommentaren („geprüft“, „gemessen“, „immer“) mit dem Code und den Tests
+   überein? Unbelegte Absicherungssätze nennen.
+5. <eigene Prüffragen zur Gruppe, z. B. vom Advisor>
 
 ## Regeln (fest)
 - Ändere keine Dateien. Ergebnis nur als Antwort im Format unten.
@@ -49,6 +55,8 @@ Lies keine anderen als die genannten Dateien und sieh dich nicht in anderen Ordn
 ## Ausgabe
 ```
 # Review <team>: <Gruppe>
+
+Zusammenfassung: <zwei Sätze aus Prüffrage 0>
 
 | Nr. | Ort (datei:zeile) | Schwere | Befund | Fehlerszenario | Beleg | Vorschlag |
 |---|---|---|---|---|---|---|
