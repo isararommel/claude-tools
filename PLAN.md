@@ -14,9 +14,6 @@ veraltet, Löschen nach Merge nur mit Freigabe) · LT/LT2 gemergt (PR #69/#71/#7
 jedem Merge per `git fetch` bestimmen.
 **Offene Fragen an die Inhaberin:** `[leitung]` beim Einspielen als Normalablauf (`aktualisieren --leitung`) –
 Normänderung, Zustimmung nötig. (#288 geschlossen 14.12. mit Freigabe über die Leitung.)
-✅ **Ruhende Projekte (3) auf v30 + `[leitung]`** (14.12.): eines war schon auf v29 mit Leitung; eines v13 → v30 gemergt;
-eines neu als privates Repository mit Normen v30 eingerichtet (Freigabe über die Leitung, Zitat im PR). Deren Sitzungen
-beim nächsten Start: Sitzungsprobe (`touch .normen/normen-koeder.txt`, `selbsttest --sitzung`).
 **Befund für RE (14.12.):** Aus einer Sitzung in claude-tools sperrt der S06-Hook `python3 normen/normen.py …` eines
 *anderen* Projekts als Wegwerf-Skript; das `normen.py` von claude-tools wirkt nur auf `ROOT` = eigener Ordner (kein
 Projektpfad). Fremde Projekte lassen sich von hier also weder mit `pruefen` noch mit `merge` bedienen (Ersatz: dortiger
@@ -32,8 +29,7 @@ Review-Prüffragen 0/3 nach Elephant Goldfish, Bericht `docs/recherche/2026-12-1
 Setup-Plugin verworfen, unslop übernommen). Wartet auf fünf Entscheidungen der Inhaberin (im PR); die Bereichsleiterin
 Spiele hat nach zwei Runden keine Einwände mehr (17./18.12., eingearbeitet). `make test` rot nur am kurz.md-Budget (= SP-Entscheidung 5). Nach SP-Merge: auf main umstellen,
 S15 umnummerieren, falls SP zu N13 wird; Review mit `Mergereif: ja`.
-✅ **ARCH-DOK** (18.12., PR #85): Pflichtabschnitt „Aufbau und Datenmodell“ in `NEUES-REPOSITORY.md`; graphify nur mit
-Freigabe (neues Paket), nur CLI `--code-only`, nie `install`/MCP – `docs/recherche/2026-12-18-arch-dok-graphify.md`. SP und DN um Vorschläge der Leitungen ergänzt (18./19.12.: Punkt 27
+✅ ARCH-DOK (PR #85, Archiv). SP und DN um Vorschläge der Leitungen ergänzt (18./19.12.: Punkt 27
 Lieferkette mit OSV-Scanner/zizmor nur nach Freigabe; 14 UX-Prüffragen in `ux.md`, Blitzsperre) – alles wartet auf die
 Inhaberin. Danach **RE** (Opus, Tests Sonnet), #311 zuerst, #293, #294/#296; in RE auch: `pruefen` meldet
 `testbefehl = "true"` und einen `[leitung].name`, der in keinem Projekt sonst vorkommt (Vorschlag der Leitung 18.12.).
