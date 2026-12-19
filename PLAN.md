@@ -4,7 +4,7 @@
 hier alles, was eine frische Sitzung zum Weiterarbeiten braucht: Stand, nächste Aufgaben mit genug Einzelheiten, offene Fragen.
 Nach jeder erledigten Aufgabe wird diese Datei aktualisiert (abhaken, nächste Aufgabe ausformulieren) und mitcommittet.
 
-*Stand: 14.12.2026 (nach Neustart; neue Hauptsitzung). Aktuell **v30** (LT2, PR #76 gemergt). claude-tools meldet über
+*Stand: 19.12.2026. Aktuell **v30** (LT2, PR #76 gemergt). claude-tools meldet über
 `[leitung]` „Bereichsleiterin Software“; für alle Rollen gilt das generische Femininum (#293, noch umzusetzen).
 **Teilsitzungen:** CQ2 ✅ als **v29** gemergt (PR #73; Qualitätstor in claude-tools aktiv) ·
 DOK-3 (Branch `paket-dok-3` gepusht, ohne PR: TS/OpenAPI/CSP fertig, TypeDoc-Dateilese-Tags entschärft; offen: CSP im
@@ -24,13 +24,16 @@ pre-commit-Hook, `gh pr merge` nach eigenem Prüftor). Vorschlag: vertrautes `no
 oder `--projekt PFAD`.
 **In Arbeit: SP** (Sicherheitsprüfung, **v31 belegt**, Entwurfs-PR #80, Worktree `.claude/worktrees/paket-sp`; Auftrag der
 Inhaberin 15./16.12. über die Bereichsleiterin Software): wartet auf sechs Entscheidungen der Inhaberin (über die Leitung
-gefragt 16.12.; die Inhaberin antwortet laut Leitung direkt in der Sitzung; Einzelheiten im PR).
+gefragt 16.12.; die Inhaberin antwortet laut Leitung direkt in der Sitzung; Einzelheiten im PR). 17.12. ergänzt:
+OWASP Cheat Sheets als Prüfliste Punkt 26 (Anforderung der Inhaberin über die Leitung; Freigabe zum Inhalt steht aus).
 **In Arbeit: DN + ER** (**v32 belegt**, Entwurfs-PR #83 auf Basis `paket-sp`, Worktree `.claude/worktrees/paket-dn`):
 S15-GESTALTUNG (Bewegung ≤ 300 ms, reduced-motion, UX-Gesetze), Prüfpunkte `qs/rollen/design.md`/`ux.md`,
 Review-Prüffragen 0/3 nach Elephant Goldfish, Bericht `docs/recherche/2026-12-16-er-erweiterungen.md` (Ponytail und
-Setup-Plugin verworfen, unslop übernommen). Wartet auf fünf Entscheidungen der Inhaberin (im PR) und das Lesen durch die
-Bereichsleiterin Spiele. `make test` rot nur am kurz.md-Budget (= SP-Entscheidung 5). Nach SP-Merge: auf main umstellen,
-S15 umnummerieren, falls SP zu N13 wird; Review mit `Mergereif: ja`. Danach **RE** (Opus, Tests Sonnet), #311 zuerst, #293, #294/#296.
+Setup-Plugin verworfen, unslop übernommen). Wartet auf fünf Entscheidungen der Inhaberin (im PR); die Bereichsleiterin
+Spiele hat nach zwei Runden keine Einwände mehr (17./18.12., eingearbeitet). `make test` rot nur am kurz.md-Budget (= SP-Entscheidung 5). Nach SP-Merge: auf main umstellen,
+S15 umnummerieren, falls SP zu N13 wird; Review mit `Mergereif: ja`.
+✅ **ARCH-DOK** (18.12., PR #85): Pflichtabschnitt „Aufbau und Datenmodell“ in `NEUES-REPOSITORY.md`; graphify nur mit
+Freigabe (neues Paket), nur CLI `--code-only`, nie `install`/MCP – `docs/recherche/2026-12-18-arch-dok-graphify.md`. Danach **RE** (Opus, Tests Sonnet), #311 zuerst, #293, #294/#296.
 **Befund Hook-Meldung (16.12.):** „A hook gave no usable answer, so it didn't check this action“ (Tag `hook_no_verdict`,
 PreToolUse) erscheint, wenn der Normen-Hook nichts einzuwenden hat: er endet dann mit Exit 0 ohne Ausgabe – laut Doku die
 gültige Antwort „keine Entscheidung, normaler Berechtigungsablauf“; der Hook *hat* geprüft. `allow` würde
