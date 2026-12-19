@@ -40,11 +40,9 @@ löst die 8500-Byte-Grenze in claude-tools (heute 8483, mit SP/DN darüber).
 **AG – anbieterunabhängig** (Konzept 19.12., `docs/plaene/anbieterunabhaengig-konzept.md`; Auftrag der Inhaberin über
 die Leitung): wartet auf acht Entscheidungen (Zielfrage zuerst). Stufen: 0 SP/DN/RE, 1 AGENTS.md als Quelle (mit CK),
 Rollen nach Fähigkeit, 2 CI/pre-push, 3 Adapter, 4 Orchestrierung ohne App, 5 Umbenennung (`llm-coding-tools`). Opus.
-**graphify freigegeben** (Zitat der Inhaberin „Ja“ vom 19.12. über die Bereichsleiterin Software, Frage: einmaliger Lauf
-ohne Installation und ohne MCP): graphifyy 0.9.131 über uv, nur `extract --code-only` + `export callflow-html`, nie
-`install`/Hooks/MCP, nur Code im Repository. Erster Lauf im größten Projekt nach dessen /v1-Umstellung (Leitung meldet).
-Befund Hook-Meldung `hook_no_verdict` (16.12.): `archiv/PLAN-bis-2026-12-16.md`.
-Frühere Versionen v24–v28: `archiv/PLAN-bis-2026-12-16.md`.
+**graphify freigegeben** (Zitat „Ja“ der Inhaberin, 19.12., über die Bereichsleiterin Software, auf „einmaliger Lauf ohne
+Installation und ohne MCP“): graphifyy 0.9.131 über uv, nur `extract --code-only` + `export callflow-html`, nie `install`/
+Hooks/MCP; erster Lauf im größten Projekt nach /v1-Umstellung (Leitung meldet). Archiv: `hook_no_verdict`, v24–v28.
 Nächste Aufgabe: **SK** (Skills; Modell: Opus), dann **DT** (Opus), **HD**; D2, E nach Entscheidung der Inhaberin; offen: A2 Punkte 4–6, G, H.*
 
 ## Verweise
