@@ -70,6 +70,8 @@ konnten; seither prüfen zwei Modelle unabhängig, widerlegen sich gegenseitig u
 - **OWASP Cheat Sheets** (Punkt 26; Vorschlag der Bereichsleitung 17.12., von der Inhaberin zur Normänderung
   angefordert): passende Blätter von cheatsheetseries.owasp.org (CC BY-SA 4.0) als Vertiefung, nur verwiesen, nicht
   abgeschrieben; Abrufdatum im Bericht. Auch in `qs/rollen/architektur.md`.
+- **Lieferkette** (Punkt 27; Vorschlag der Bereichsleitung 18.12.): Abhängigkeiten und GitHub-Actions-Workflows prüfen;
+  maschinell mit OSV-Scanner bzw. zizmor nur nach Freigabe der Pakete (N05), feste Version mit Prüfsumme.
 - **Prüfliste** (`docs/sicherheitspruefung.md`, Teil A, 14 Punkte; SQL-Injection präzisiert: nur Platzhalter/ORM,
   Erlaubnisliste für Bezeichner, minimale DB-Rechte, getestete Wiederherstellung, ruff `S608` wo aktiv; ergänzt um zehn Angriffe aus einem zweiten
   Erfahrungsbericht, Inhaberin 15.12.): Durchsetzung auf dem Server, Mass Assignment (`role`, `credits` …), IDOR/BOLA,

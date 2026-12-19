@@ -125,6 +125,12 @@ wie man sie am eigenen System nachstellt.
     Validation, Cross-Site Request Forgery Prevention, Docker Security, Secrets Management, Logging, File Upload und REST
     Security. Jedes herangezogene Blatt mit Abrufdatum im Bericht nennen. Prüfer ohne Webzugriff (Teams im Lese-Modus)
     nennen den Punkt unter „nicht geprüft“; die Hauptsitzung deckt ihn dann mit einem Prüfer mit Webzugriff ab.
+27. **Lieferkette:** Abhängigkeiten mit bekannten Schwachstellen (Lockfiles gegen eine Schwachstellen-Datenbank) und
+    GitHub-Actions-Workflows (zu weite `permissions`, Ausdrücke wie `${{ github.event… }}` direkt in `run:`, Actions ohne
+    feste Commit-Kennung). *Prüfen:* von Hand oder maschinell – OSV-Scanner (google/osv-scanner, Apache-2.0; sendet nur
+    Paketnamen und Versionen) bei Änderungen an Manifest oder Lockfile, zizmor (zizmorcore/zizmor, MIT, lokal) in
+    Projekten mit `.github/workflows/`. Beide sind neue Pakete: nur nach Freigabe (N05), feste Version mit Prüfsumme,
+    denn auch Scanner gehören zur Lieferkette.
 
 **Nur eigene Systeme:** Angriffe und Proben laufen nur gegen eigene Systeme und Testinstanzen des Projekts – keine
 Bug-Bounty-Jagd und keine Proben auf fremden Seiten oder Diensten. Werkzeuge und Skills aus Sammlungen wie Claude-BugHunter
