@@ -27,6 +27,9 @@ Erweiterungen 16.12.: „Ja prüfen und brauchbares übernehmen“ (Bericht `doc
   Belohnungsmomente sind bis etwa 1 s erlaubt. Die Technikregeln gelten nur für DOM/CSS, Idle-Schleifen der Spielwelt
   sind erlaubt. Reduzierte Bewegung gilt auch außerhalb des Webs (Systemeinstellung oder Schalter, Kamerawackeln aus).
   Blitze: höchstens drei pro Sekunde (WCAG 2.3.1). Doherty gilt für die Rückmeldung auf Eingaben.
+  19.12. (Vorschläge der Bereichsleitungen, eigene Fassung): Blitzsperre in jeder gleitenden Sekunde, darüber dimmen;
+  jeder Effekt legt sein Verhalten bei reduzierter Bewegung fest. `qs/rollen/ux.md` um 14 weitere Prüffragen nach
+  Laws of UX ergänzt (Wahrnehmung und Gedächtnis), nicht im Normtext.
 - **Gutachter-Prüfpunkte:** `qs/rollen/design.md` (Eigenständigkeit statt KI-Vorlage, Zahlen und Schrift, Bewegung,
   Gesamteindruck) und `qs/rollen/ux.md` (UX-Gesetze, Bewegung, Gesamteindruck). Gestaltungsregeln nach unslop
   (CC BY 4.0) in eigener Formulierung, kein Wortlaut übernommen.

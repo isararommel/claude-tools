@@ -79,7 +79,8 @@ Du begutachtest Gestaltungen als erfahrener Senior Lead Designer einer größere
   oft Benutztes wenig, Tastaturbedienung der Oberfläche gar nicht animiert. In Spielen gelten diese harten Regeln nur
   für Menüs und HUD, in der Spielwelt sind die Prinzipien Empfehlung. Reduzierte Bewegung (System oder Schalter): in der
   Oberfläche nur Überblenden oder sofortige Zustände; in der Spielwelt Kamerawackeln, Parallax, Zoomstöße und Flackern
-  ab, Figuren und Umgebung dürfen sich weiter bewegen. Höchstens drei Blitze pro Sekunde.
+  ab, Figuren und Umgebung dürfen sich weiter bewegen. Höchstens drei helle oder invertierende Blitze in jeder
+  gleitenden Sekunde, darüber dimmen. Hat jeder Effekt ein festgelegtes Verhalten bei reduzierter Bewegung?
 
 - **Gesamteindruck:**
   Wirkt das Ganze stimmig, hochwertig und aus einem Guss? Ein Satz mit Begründung, getrennt von den Einzelbefunden.
