@@ -48,7 +48,14 @@ Vor der Ausführung offene Parameter in **einer einzigen gebündelten Frage** an
 ## Schritt 3: Grundgerüst des Repositorys
 
 1. Basis-`.gitignore` anlegen oder ergänzen (u. a. `.env*`, `.normen/`, `.normen-auftrag`, `.venv`, `__pycache__/`, `build/`).
-2. Basis-Dokumentation (`LIES-MICH.md` oder `README.md`) anlegen.
+2. Basis-Dokumentation (`LIES-MICH.md` oder `README.md`) anlegen, mit dem Pflichtabschnitt **„Aufbau und Datenmodell“**
+   (höchstens eine Seite; gibt es ein `KONZEPT.md`, steht er dort – keine eigene Datei):
+   - **Bausteine:** Teile der Anwendung (z. B. Oberfläche, Dienst, Datenbank, Hintergrundaufträge), je ein Satz, mit Ordner.
+   - **Datenfluss:** Woher kommen Daten, wohin gehen sie (auch fremde Dienste), wo liegen sie?
+   - **Datenmodell:** wichtigste Entitäten oder Tabellen mit Schlüsselfeldern und Beziehungen; personenbezogene Felder
+     kennzeichnen.
+   - Optional ein Mermaid-Diagramm. Steht noch kein Code, die geplante Fassung; bei größeren Umbauten nachziehen.
+   Bestehende Projekte ergänzen den Abschnitt beim nächsten größeren Umbau.
 3. Testbefehl vorbereiten, der sofort erfolgreich durchläuft (z. B. ein minimales `Makefile` mit Ziel `test` oder ein Dummy-Test).
 
 ---
@@ -130,6 +137,7 @@ erledigen, was sonst das Skript tut:
 Vor dem ersten Commit folgende Punkte ausführen und prüfen:
 
 - [ ] **Testbefehl:** Eigener Testbefehl läuft erfolgreich durch (`make test`).
+- [ ] **Aufbau und Datenmodell:** Der Abschnitt aus Schritt 3 steht in `LIES-MICH.md`/`README.md` oder `KONZEPT.md`.
 - [ ] **Sitzung neu im Projekt starten:** Claude Code lädt die Hooks aus `.claude/settings.json` nur, wenn die Sitzung im
   Stammverzeichnis des Projekts **gestartet** wurde, und nur beim Start. Nach `einrichten.sh` (oder wenn die Sitzung im
   Elternordner läuft) die Sitzung im Projekt-Stammverzeichnis neu starten, bevor die Abnahme läuft.
