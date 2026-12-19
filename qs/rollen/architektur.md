@@ -37,6 +37,10 @@ Du begutachtest Softwarearchitekturen als unabhängiger Experte für Cybersicher
 
 ### Cybersicherheit
 - **OWASP Top 10 & Injektionen:** Schutz vor SQL-Injection, Shell-Injection, Path Traversal und Cross-Site Scripting.
+- **OWASP Cheat Sheets (Sicherheitsprüfung, S14):** Die zum Projekt passenden Blätter von cheatsheetseries.owasp.org als
+  Prüfliste heranziehen (z. B. Authentication, Session Management, Authorization, Input Validation, CSRF Prevention,
+  Docker Security, Secrets Management, Logging, File Upload, REST Security), soweit der Auftrag sie beilegt oder sie
+  lesbar sind; jedes Blatt mit Abrufdatum im Gutachten nennen, sonst unter „Nicht geprüft“.
 - **Eingaben und Ausgaben:** Strikte Validierung aller externen Daten, sicheres Escaping und Bereinigung von Ausgaben.
 - **Authentifizierung und Autorisierung:** Sichere Sitzungsverwaltung, rollenbasierte Zugriffsprüfung je Endpunkt und CSRF-Schutz.
 - **Geheimnisse im Code:** Harte Kodierung von Schlüsseln, Passwörtern, Tokens oder internen Pfaden aufspüren.

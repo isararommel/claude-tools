@@ -92,6 +92,7 @@ lege "$V/docs/recherche-auftrag.md" docs/recherche-auftrag.md
 lege "$V/docs/recherche-bericht.md" docs/recherche-bericht.md
 lege "$V/docs/review-auftrag.md" docs/review-auftrag.md
 lege "$V/docs/review-bericht.md" docs/review-bericht.md
+lege "$V/docs/sicherheitspruefung.md" docs/sicherheitspruefung.md
 lege "$V/docs/rueckmeldung-vorlage.md" docs/rueckmeldung-vorlage.md
 S="$ZIEL/.claude/settings.json"
 mkdir -p "$ZIEL/.claude"
