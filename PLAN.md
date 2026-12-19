@@ -38,7 +38,7 @@ Inhaberin. Danach **RE** (Opus, Tests Sonnet), #311 zuerst, #293, #294/#296; in 
 globale CLAUDE.md) auf Verweis auf `docs/multi-ki-ablauf.md` plus Datenschutzsatz kürzen; spart ≈ 1 KB je Projekt und
 löst die 8500-Byte-Grenze in claude-tools (heute 8483, mit SP/DN darüber).
 **AG – anbieterunabhängig** (Konzept 19.12., `docs/plaene/anbieterunabhaengig-konzept.md`; Auftrag der Inhaberin über
-die Leitung): wartet auf acht Entscheidungen (Zielfrage zuerst). Stufen: 0 SP/DN/RE, 1 AGENTS.md als Quelle (mit CK),
+die Leitung): wartet auf zehn Entscheidungen (Zielfrage zuerst). Stufen: 0 SP/DN/RE, 1 AGENTS.md als Quelle (mit CK),
 Rollen nach Fähigkeit, 2 CI/pre-push, 3 Adapter, 4 Orchestrierung ohne App, 5 Umbenennung (`llm-coding-tools`). Opus.
 **graphify freigegeben** (Zitat „Ja“ der Inhaberin, 19.12., über die Bereichsleiterin Software, auf „einmaliger Lauf ohne
 Installation und ohne MCP“): graphifyy 0.9.131 über uv, nur `extract --code-only` + `export callflow-html`, nie `install`/

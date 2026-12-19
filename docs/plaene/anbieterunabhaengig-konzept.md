@@ -86,18 +86,38 @@ Stufe 2 oder 3 ein Ausstieg mit Ergebnis (Z2) möglich ist.
 
    **Vorschlag Mindestanforderung:** Ein Werkzeug ist für Projekte mit Normen zugelassen, wenn es (a) `AGENTS.md` liest
    und (b) einen sperrenden Hook vor Shell- und Schreibaufrufen hat oder Shell und Schreiben ohne Rückfrage sperrt.
-   Dazu kommt, dass git-Hooks und CI im Projekt aktiv sind. Nach Doku erfüllen das heute Claude Code, Vibe und Gemini
-   CLI; OpenCode nur über deklarative Rechte (schwächer), Codex ist zu prüfen.
-2. **Neu: CI und pre-push.** Ein GitHub-Workflow `normen.yml` (`pruefen --diff`, `qualitaet check`, Testbefehl) und ein
-   `pre-push`-Hook. Damit greifen N02, N08, N09 und N12 unabhängig vom Werkzeug. Der Branch-Schutz verlangt den
-   Workflow.
-3. **`AGENTS.md` als gemeinsame Quelle.** `normen.py` erzeugt nur noch `AGENTS.md`. Dünne Anpassungen je Werkzeug:
-   - `CLAUDE.md` = `@AGENTS.md` plus Claude-Eigenes (Advisor, Sitzungen)
-   - Gemini: `context.fileName = ["AGENTS.md"]`
-   - `.vibe`, OpenCode: lesen `AGENTS.md` direkt
+   Dazu kommt, dass git-Hooks und CI im Projekt aktiv sind. Heute erfüllen das Claude Code und Vibe.
+   - **Gemini CLI** hätte `BeforeTool`. Im Einsatz ist aber agy (Antigravity), und dafür gibt es in der Vorlage keine
+     Hooks. Die Sperren dort sind laut PLAN (A2) wirkungslos.
+   - **OpenCode:** die Hook-API ist zu prüfen (die Plugin-Seite war nicht erreichbar), belegt sind nur deklarative Rechte.
+   - **Codex:** zu prüfen.
 
-   `kurz.md` bleibt als knappe Fassung für Werkzeuge mit Kontextgrenze. Das überschneidet sich mit Paket CK (Kürzung
-   des CLAUDE.md-Blocks): CK wird Teil von Stufe 1.
+   **Stufe `fragen`:** Der Claude-Hook fragt bei Paketinstallation und Änderungen an `projekt.toml` nach, statt zu
+   sperren. Werkzeuge ohne Rückfrage-Stufe bekommen dort „sperren mit Hinweis“. Die Planerin führt den Schritt dann nach
+   Freigabe selbst aus.
+2. **Neu: CI und pre-push.** Ein GitHub-Workflow `normen.yml` (`pruefen --diff`, `qualitaet check`, Testbefehl) und ein
+   `pre-push`-Hook. Damit greifen N02, N08, N09 und N12 unabhängig vom Werkzeug.
+   - **Voraussetzung #311:** Solange `normen.py merge` die GitHub-Checks nicht liest, bleibt der Workflow ohne Wirkung
+     auf den Merge.
+   - **Branch-Schutz:** In öffentlichen Repositories verfügbar. Für private Repositories hängt er vom GitHub-Tarif ab
+     (zu prüfen). Ohne ihn ersetzt das Prüftor in `merge` den Schutz.
+3. **Eine Quelle, zwei Fassungen.** Heute sind es zwei Fassungen aus `normen.toml`:
+
+   | Fassung | Inhalt | Größe |
+   |---|---|---|
+   | `AGENTS.md`-Block | volle Prompts, **ohne** die Normen nur für die Hauptsitzung (`nur_rollen`) | 13 123 Byte in claude-tools |
+   | `kurz.md` | Kurzzeilen aller Normen | 5485 Byte |
+
+   `CLAUDE.md = @AGENTS.md` würde die 8500-Byte-Grenze (S11) sprengen. Vorschlag:
+   - **`kurz.md` wird die gemeinsame Kurzfassung für jede Hauptsitzung**, gleich welches Werkzeug. Sie wird
+     werkzeugneutral geschrieben und mit den Normen der Planerin.
+   - **`AGENTS.md` bleibt die Fassung für zuarbeitende Teams**, mit vollen Prompts und ohne die Normen der Planerin.
+   - Je Werkzeug eine dünne Datei, die die passende Fassung lädt:
+     - `CLAUDE.md`: `@normen/kurz.md` plus Claude-Eigenes
+     - Gemini CLI: `context.fileName`
+     - OpenCode: eigene Regeldatei
+
+   Paket CK (Kürzung des CLAUDE.md-Blocks) wird Teil von Stufe 1.
 4. **Rollen nach Fähigkeit.** Schlüssel in `rollen.toml`:
 
    | Neu | Bisher |
@@ -113,6 +133,20 @@ Stufe 2 oder 3 ein Ausstieg mit Ergebnis (Z2) möglich ist.
    Die Normtexte sagen „Planerin“ statt „Claude“ und „stärkstes Modell“ statt „Opus“. Das passt zu #293
    (generisches Femininum). Übergang: Die alten Schlüssel bleiben genau eine Version als Alias, Enddatum im CHANGELOG
    (N08).
+
+   **Offener Entwurfspunkt – woran der Hook die Rolle erkennt:** Heute steht sie fest in der Hook-Konfiguration je
+   Werkzeug: `--rolle claude` in `.claude/settings.json`, `--rolle mistral-team` in `.vibe/hooks.toml`. Diese Dateien
+   sind gegen Teams geschützt. An der Rolle hängen Merge, Einspielen und Freigaben (N10, N11).
+
+   Bei Z1 kann dasselbe Werkzeug einmal Planerin und einmal Umsetzerin sein. Dann braucht es ein Merkmal, das ein Team
+   nicht selbst setzen kann. Zwei Möglichkeiten:
+   - **(R1)** Eine Rolle je Werkzeug und Projekt, festgelegt in `[besetzung]`, sodass dasselbe Werkzeug nicht beide
+     Rollen hat.
+   - **(R2)** Getrennte Konfigurationen je Rolle: eigener Konfigurationsordner oder Profil, die Planerin startet die
+     Teams mit dem Team-Profil.
+
+   Eine Umgebungsvariable allein reicht nicht, weil ein Team sie selbst setzen kann. Ohne diese Klärung ist N10 bei Z1
+   nicht durchsetzbar.
 5. **Leitung und Orchestrierung ohne Claude.** Der werkzeugneutrale Kanal gibt es schon: PLAN.md und Issues im
    Rückmelde-Repository. Vorschlag:
    - S13 bekommt zwei Wege: (a) `SendMessage`, wo die App es bietet; (b) sonst einen Eintrag in PLAN.md unter „An die
@@ -125,6 +159,12 @@ Stufe 2 oder 3 ein Ausstieg mit Ergebnis (Z2) möglich ist.
    **erlaubter Endpunkte** in `projekt.toml` (`[llm].endpunkte`). Für Projekte mit Forschungs- oder personenbezogenen
    Daten sind nur lokale oder vertraglich geprüfte Endpunkte erlaubt. Ein frei wählbarer Endpunkt allein würde den
    Datenschutz aushebeln. `pruefen` meldet feste Endpunkte und Modell-IDs im Code.
+
+7. **Datenschutz für die Hauptsitzung.** Bei Z1 liest ein anderer Anbieter als Hauptsitzung das ganze Projekt, auch
+   gesperrte Pfade und Forschungsdaten. Heute ist genau das für `gemini-analyst` verboten. Vorschlag: In `projekt.toml`
+   steht unter `[besetzung].hauptsitzung_erlaubt`, welche Anbieter Hauptsitzung sein dürfen. In Projekten mit
+   `[pfade].gesperrt` oder `[pfade].forschungsdaten` dürfen das nur Anbieter, die dafür freigegeben sind (wie heute
+   Claude, oder ein lokales Modell). `pruefen` und der Selbsttest melden einen Verstoß.
 
 ## 3. Umbenennung
 
@@ -186,8 +226,12 @@ Die Umsetzung macht die Leitungssitzung selbst nach den Vorlagen aus Stufe 1 und
 
 1. **Zielfrage:** Z1 („ohne Claude arbeitsfähig“) oder Z2 („Claude Standard, aber austauschbar“)?
 2. **Mindestanforderung an Werkzeuge:** Ist „liest AGENTS.md und sperrt vor Shell/Schreiben, plus git-Hooks und CI“
-   die Schwelle? Ist OpenCode mit deklarativen Rechten genug?
-3. **CI-Workflow** in allen Projekten (GitHub Actions; Kontingent und Laufzeit), dazu Branch-Schutz?
+   die Schwelle? Reichen OpenCode mit deklarativen Rechten und agy ohne Hooks dafür nicht aus?
+3. **CI-Workflow** in allen Projekten (GitHub Actions; Kontingent und Laufzeit)? Er ist nur sinnvoll mit #311 zuerst.
+   Und Branch-Schutz, wo der Tarif ihn erlaubt?
+3a. **Rollenerkennung:** R1 (eine Rolle je Werkzeug und Projekt) oder R2 (getrennte Profile je Rolle)?
+3b. **Hauptsitzung und Datenschutz:** Welche Anbieter dürfen in Projekten mit gesperrten Pfaden oder Forschungsdaten
+    Hauptsitzung sein?
 4. **Rollennamen:** `planerin`/`umsetzerin`/`analystin`/`pruefende`/`sucherin` mit einer Version Alias?
 5. **/v1-Norm** mit Liste erlaubter Endpunkte je Projekt?
 6. **Name:** `llm-coding-tools` oder ein anderer Vorschlag? Umbenennen erst nach Stufe 2 oder gleich?
