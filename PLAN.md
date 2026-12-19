@@ -33,7 +33,14 @@ Setup-Plugin verworfen, unslop übernommen). Wartet auf fünf Entscheidungen der
 Spiele hat nach zwei Runden keine Einwände mehr (17./18.12., eingearbeitet). `make test` rot nur am kurz.md-Budget (= SP-Entscheidung 5). Nach SP-Merge: auf main umstellen,
 S15 umnummerieren, falls SP zu N13 wird; Review mit `Mergereif: ja`.
 ✅ **ARCH-DOK** (18.12., PR #85): Pflichtabschnitt „Aufbau und Datenmodell“ in `NEUES-REPOSITORY.md`; graphify nur mit
-Freigabe (neues Paket), nur CLI `--code-only`, nie `install`/MCP – `docs/recherche/2026-12-18-arch-dok-graphify.md`. Danach **RE** (Opus, Tests Sonnet), #311 zuerst, #293, #294/#296.
+Freigabe (neues Paket), nur CLI `--code-only`, nie `install`/MCP – `docs/recherche/2026-12-18-arch-dok-graphify.md`. SP und DN um Vorschläge der Leitungen ergänzt (18./19.12.: Punkt 27
+Lieferkette mit OSV-Scanner/zizmor nur nach Freigabe; 14 UX-Prüffragen in `ux.md`, Blitzsperre) – alles wartet auf die
+Inhaberin. Danach **RE** (Opus, Tests Sonnet), #311 zuerst, #293, #294/#296; in RE auch: `pruefen` meldet
+`testbefehl = "true"` und einen `[leitung].name`, der in keinem Projekt sonst vorkommt (Vorschlag der Leitung 18.12.).
+**CK** (Opus, Normänderung, Zustimmung der Inhaberin nötig; Vorschlag der Leitung 18.12.): den Block
+`multi-ki-abschnitt` aus `vorlage/CLAUDE-abschnitt.md` (steht in allen Projekt-CLAUDE.md, wiederholt S07/S08/S10 und die
+globale CLAUDE.md) auf Verweis auf `docs/multi-ki-ablauf.md` plus Datenschutzsatz kürzen; spart ≈ 1 KB je Projekt und
+löst die 8500-Byte-Grenze in claude-tools (heute 8483, mit SP/DN darüber).
 **Befund Hook-Meldung (16.12.):** „A hook gave no usable answer, so it didn't check this action“ (Tag `hook_no_verdict`,
 PreToolUse) erscheint, wenn der Normen-Hook nichts einzuwenden hat: er endet dann mit Exit 0 ohne Ausgabe – laut Doku die
 gültige Antwort „keine Entscheidung, normaler Berechtigungsablauf“; der Hook *hat* geprüft. `allow` würde
