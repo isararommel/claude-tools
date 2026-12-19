@@ -56,6 +56,34 @@ Dienen als strukturierte Vorlage für Konzeption und Design. Verwende genau dies
 - **Begriffe:** Verwendet die Oberfläche verständliche Begriffe aus der Nutzerwelt statt internem Jargon?
 - **Tastatur- und Screenreader-Bedienbarkeit:** Sind alle Elemente per Tastatur erreichbar und semantisch korrekt ausgezeichnet?
 - **Mobilgröße:** Bleibt die Oberfläche auch auf kleinen Bildschirmen übersichtlich und uneingeschränkt bedienbar?
+- **UX-Gesetze (Norm S15):**
+  - Fitts: Sind häufige Ziele groß und nah? Klickflächen mindestens 24×24 CSS-Pixel (WCAG 2.5.8), bei Touch 44×44.
+  - Hick: Wenige Wahlmöglichkeiten, Seltenes hinter „Mehr“?
+  - Miller: Sind Inhalte in überschaubare Gruppen gegliedert (ohne starre Höchstzahl)?
+  - Doherty: Antwortet das System auf Eingaben unter 400 ms, sonst mit sofortiger Rückmeldung (Ladezustand, Fortschritt)?
+  - Postel: Werden unsaubere Eingaben (Leerzeichen, Formate) angenommen und sauber ausgegeben?
+  - Jakob: Folgt die Bedienung bekannten Mustern statt eigener Erfindungen?
+- **Wahrnehmung und Gedächtnis** (weitere Laws of UX, lawsofux.com; in Spielen nach der Geltung von S15):
+  - Ästhetik und Benutzbarkeit: Verdeckt eine schöne Oberfläche echte Bedienfehler?
+  - Nähe: Steht beieinander, was zusammengehört, und getrennt, was nicht zusammengehört?
+  - Ähnlichkeit: Sieht Gleichartiges gleich aus und Verschiedenes verschieden?
+  - Gemeinsame Region: Fassen Rahmen oder Flächen sichtbar zusammen, was eine Gruppe bildet?
+  - Visuelle Hierarchie: Fällt das Wichtigste zuerst ins Auge?
+  - Schrittweise Offenlegung: Erscheint Seltenes erst, wenn es gebraucht wird? (Spiele: Typen und Werkzeuge nach und
+    nach freischalten)
+  - Wiedererkennen statt Erinnern: Muss man sich etwas merken, das man auch sehen könnte?
+  - Von-Restorff: Hebt sich die eine wichtige Aktion vom Rest ab?
+  - Peak-End: Wie wirken der stärkste Moment und das Ende? (Spiele: Levelende, Endbild)
+  - Zielgradient: Sieht man, wie nah das Ziel ist? (Spiele: Fortschrittsanzeige, Sterne)
+  - Serielle Position: Stehen die wichtigsten Einträge am Anfang oder am Ende einer Liste?
+  - Tesler: Trägt das Programm die unvermeidbare Komplexität, nicht die Nutzer:innen?
+  - Ockham: Lässt sich ein Element, ein Schritt oder eine Option streichen, ohne dass etwas fehlt?
+  - Rückkopplung: Antwortet die Oberfläche sichtbar auf jede Eingabe? (Spiele: in der Oberfläche, nicht für jeden
+    Simulationsschritt)
+- **Bewegung:** Stört Animation bei häufiger Bedienung oder Tastaturkürzeln der Oberfläche? Lassen sich lange
+  Übergänge überspringen? Wird reduzierte Bewegung beachtet (Web: Regel `@media (prefers-reduced-motion: reduce)`,
+  sonst Systemeinstellung oder Schalter im Spiel)? Am Code prüfen, keine Einstellungen ändern; sonst „Nicht geprüft“.
+- **Gesamteindruck:** Ein Satz mit Begründung: Fühlt sich die Bedienung als Ganzes flüssig und verlässlich an?
 
 ### Browser-Regeln
 Für Tests im Browser nutzt du die Chrome-Erweiterung. Sie arbeitet im angemeldeten Browser der Inhaberin – deshalb

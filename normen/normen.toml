@@ -12,8 +12,8 @@
 # Ausnahme im Code: Kommentar „normen-ausnahme: <ID> – Begründung“ in derselben Zeile oder der Zeile davor.
 
 [meta]
-version = 31
-stand = "2026-12-15"
+version = 32
+stand = "2026-12-16"
 grundlage = [
   "Reel @ayoships (Polling, Fallbacks/v2-Code), Bildschirmaufnahme 14.11.2026",
   "Recherche 14.11.2026: Fehlermuster Claude Code / Mistral Vibe / Gemini CLI + Antigravity (ImpossibleBench, System Cards, GitHub-Issues, Vorfälle)",
@@ -25,6 +25,7 @@ grundlage = [
   "v29 (14.12.2026): Qualitätstor live geprüft (Claude, Vibe), in claude-tools aktiviert (Paket CQ2)",
   "v30 (14.12.2026): Freigaben über die Bereichsleitung – Zitat der Inhaberin für Pakete und [leitung] (Paket LT2)",
   "v31 (15.12.2026): Sicherheitsprüfung vor dem Live-Gang mit zwei Prüfern und Gegenrunde (S14, Paket SP)",
+  "v32 (16.12.2026): Gestaltung von Oberflächen – Bewegung und UX-Gesetze (S15, Paket DN); Review-Prüfpunkte aus der Sichtung ER",
 ]
 rollen_kette = "Fable (Advisor) prüft → Claude (Hauptsitzung) entscheidet, mergt → Teams/Explore arbeiten zu → {inhaberin} setzt Ziele"
 ausnahme_marker = "normen-ausnahme:"
@@ -524,3 +525,23 @@ abgrenzung = [
   "Für den ersten Live-Gang ist der Gegenstand die ganze Anwendung: `normen.py review --basis` braucht einen Commit und lässt den Inhalt des Wurzelcommits aus – Claude-Prüfer lesen den Code direkt, externe Teams bekommen Dateien nach Thema in den Lauf-Ordner.",
   "Tracking und Fremdinhalte vor der Einwilligung prüft ein eigener Ablauf; die Prüfliste verweist nur darauf.",
 ]
+
+[[norm]]
+id = "S15-GESTALTUNG"
+stufe = "soll"
+titel = "Oberflächen: Bewegung knapp und gezielt, UX-Gesetze beachten, reduzierte Bewegung respektieren"
+kurz = "Oberflächen: Animation ≤ 300 ms, weich, sparsam; reduzierte Bewegung beachten; Ziele ≥ 24 px; Antwort < 400 ms oder Ladezustand."
+prompt = "Gilt für Projekte mit Oberfläche. Geltung in Spielen: Die harten Regeln (300 ms, Häufigkeit, Staging, Technik) gelten nur für Menüs und HUD; in der Spielwelt sind die Bewegungsprinzipien Empfehlung, Pflicht bleiben dort reduzierte Bewegung und Blitze. Bewegung: Animationen der Oberfläche dauern höchstens 300 ms. Ausnahme Szenenübergänge und Belohnungsmomente (Levelende, Sieg, Tag- oder Kapitelwechsel): bis etwa 1 s, wenn sie per Tippen oder Taste übersprungen werden können und keine Eingabe blockieren. Weiche Kurven (ease-out beim Erscheinen, ease-in-out beim Bewegen), nicht linear – linear nur für gleichförmige Vorgänge wie Spinner und Fortschrittsbalken. Wo es passt, Bögen statt gerader Bahnen. Große Bewegungen mit kurzer Antizipation und Follow-through. Staging: immer nur eine Sache zieht den Blick. Pose to Pose: Schlüsselzustände festlegen, die Übergänge dazwischen erzeugen lassen. Squash & Stretch, Nebenbewegungen, Übertreibung und Tiefe nur gezielt. Häufigkeit: Was oft benutzt wird, wird wenig animiert; Bedienung per Tastaturkürzel und Dauerbedienung der Oberfläche nie (Spielaktionen in der Spielwelt sind ausgenommen). Technik für DOM/CSS-Oberflächen: nur `transform` und `opacity` animieren, kein `transition: all`, keine Endlosschleifen außer Ladeanzeigen; Engine-Rendering (Canvas, WebGL, Unity, SwiftUI-Szenen) ist ausgenommen, Umgebungs- und Idle-Schleifen der Spielwelt sind erlaubt. Pflicht reduzierte Bewegung: die Einstellung des Systems lesen (Web `prefers-reduced-motion`, sonst die Einstellung des Betriebssystems), wo es keine gibt, einen Schalter anbieten; dann in der Oberfläche nur Überblenden oder sofortige Zustände; in der Spielwelt Kamerawackeln, Parallax, Zoomstöße und Flackern abschwächen oder aus, Bewegung von Figuren und Umgebung darf bleiben (WCAG 2.3.3, Stufe AAA; hier verbindlich). Pflicht Blitze: höchstens drei helle oder invertierende Blitze in jeder gleitenden Sekunde, darüber dimmen statt blitzen (WCAG 2.3.1, Stufe A); bei reduzierter Bewegung kein Wackeln und keine Verzerrung. Jeder Effekt legt in seiner Beschreibung fest, wie er sich bei reduzierter Bewegung verhält. UX-Gesetze: Fitts – häufige Ziele groß und nah, Klickfläche darf größer sein als sichtbar, mindestens 24×24 CSS-Pixel (WCAG 2.5.8, AA), bei Touch 44×44 (WCAG 2.5.5, AAA). Hick – wenige Wahlmöglichkeiten, Seltenes hinter „Mehr“. Miller – Inhalte in überschaubare Gruppen gliedern (Chunking), keine starre Höchstzahl. Doherty – Rückmeldung auf Eingaben unter 400 ms (nicht Simulationsschritte), sonst sofort Rückmeldung (Ladezustand, Fortschritt oder optimistische Anzeige). Postel – unsaubere Eingaben annehmen, sauber ausgeben. Jakob – bekannte Muster nutzen statt neu erfinden."
+begruendung = "Zu lange, lineare oder überall eingesetzte Animationen lassen Oberflächen träge wirken und stören bei häufiger Bedienung; Bewegung kann Nutzer:innen mit vestibulären Störungen schaden. Die UX-Gesetze fassen belegte Wahrnehmungs- und Bedienregeln zusammen, die KI-Entwürfe oft übergehen."
+quellen = [
+  "Auftrag der Inhaberin 15.12.2026 über die Bereichsleitung („Bitte in Design-Norm umsetzen“), Anlass: Reel vom 12.11.2026 mit den folgenden Quellen",
+  "Emil Kowalski, „You Don't Need Animations“ (emilkowal.ski/ui/you-dont-need-animations, abgerufen 16.12.2026): unter 300 ms, Häufigkeit, Tastaturaktionen nie animieren",
+  "Jon Yablonski, Laws of UX (lawsofux.com, abgerufen 16.12.2026): Fitts, Hick, Miller (7±2, ausdrücklich keine starre Grenze), Doherty (< 400 ms), Postel, Jakob",
+  "W3C, WCAG 2.2 Understanding 2.3.3 (AAA), 2.5.8 (AA, 24×24), 2.5.5 (AAA, 44×44) (w3.org/WAI/WCAG22/Understanding, abgerufen 16.12.2026); 2.3.1 Three Flashes (A)",
+  "Bereichsleitung Spiele 17.12.2026: Geltung in der Spielwelt, Szenenübergänge, Engine-Rendering, reduzierte Bewegung außerhalb des Webs, Blitze",
+  "Thomas/Johnston, „The Illusion of Life“ (Disney, 1981): zwölf Animationsprinzipien",
+  "Raphael Salaja, userinterface.wiki",
+  "Sichtung ER 16.12.2026: technische Bewegungsregeln nach github.com/heydamir/unslop (CC BY 4.0), eigene Formulierung",
+]
+durchsetzung = ["review"]
+faehigkeiten = []
