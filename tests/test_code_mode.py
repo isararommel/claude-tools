@@ -79,12 +79,12 @@ with tempfile.TemporaryDirectory() as t:
     check("kurz.md: S05 ohne Kennzeichnung", "_(nur Hauptsitzung" not in next(z for z in kurz.splitlines() if "S05-" in z))
     # v22 (S11): kurz.md nennt nur die Rollenkette, die Tabelle steht im AGENTS.md-Block
     rollen = next((z for z in kurz.splitlines() if z.startswith("**Rollen:**")), "")
-    check("kurz.md: Rollenkette", "Fable (Advisor) prüft → Claude (Hauptsitzung) entscheidet" in rollen
+    check("kurz.md: Rollenkette", "Opus (Prüfende) prüft → Claude (Hauptsitzung) entscheidet" in rollen
           and "{inhaberin}" not in rollen, rollen[:300])
     tabelle = agents.split("## Rollen", 1)[1].split("## Durchsetzung", 1)[0]
     check("AGENTS.md: Rolle fable in der Tabelle", "| fable |" in tabelle)
     check("AGENTS.md: Regelsatz skript nicht in der Tabelle", "| skript |" not in tabelle)
-    for rolle in ("fable", "skript"):
+    for rolle in ("pruefende", "fable", "skript"):
         r = sh(sys.executable, "normen/normen.py", "auftrag", "--rolle", rolle, cwd=repo)
         check(f"auftrag --rolle {rolle}: Exit 64", r.returncode == 64 and "bekommt keine Aufträge" in r.stderr + r.stdout,
               r.stdout + r.stderr)

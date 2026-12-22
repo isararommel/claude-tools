@@ -1215,7 +1215,7 @@ def cmd_selbsttest(a) -> int:
 
 # ---------------------------------------------------------------- Skripte (S06-CODE-MODE)
 # Prüfung von Auswerte-Skripten vor dem Lauf: schützt vor Versehen, ist aber keine Sicherheitsgrenze.
-KEINE_AUFTRAEGE = {"fable", "skript"}
+KEINE_AUFTRAEGE = {"pruefende", "fable", "skript"}
 SKRIPT_IMPORTE = {
     "json",
     "re",

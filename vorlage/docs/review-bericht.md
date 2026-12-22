@@ -24,7 +24,7 @@ diesem Paket.
 
 | Nr. | Ort | Befund | Fehlerszenario | Quelle | Status |
 |---|---|---|---|---|---|
-| 1 | <datei `funktion`> | <was falsch ist> | <Eingabe → falsches Ergebnis> | <Claude \| Mistral \| Gemini \| Advisor-Frage> | <Status, bei „verworfen“ mit Grund> |
+| 1 | <datei `funktion`> | <was falsch ist> | <Eingabe → falsches Ergebnis> | <Claude \| Mistral \| Gemini \| Opus-Prüfende> | <Status, bei „verworfen“ mit Grund> |
 
 Doppelte Befunde stehen einmal, mit allen Quellen.
 

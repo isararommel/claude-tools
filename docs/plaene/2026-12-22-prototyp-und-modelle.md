@@ -36,7 +36,7 @@ Zeitpunkt und Form melden (erster Einsatz: spielbarer Stand eines ihrer Projekte
 
 Befunde des unabhängigen Prüfers: eingearbeitet, siehe Review-Bericht.
 
-## 2. Modellverteilung, Variante C (entschieden, nicht begonnen; fertig vor dem 5.1.2027)
+## 2. Modellverteilung, Variante C (v32, Branch `paket-modelle`) – erledigt 23.12.
 
 - Sonnet 5.6 leitet; an den Pflichtstellen von S07 prüft ein Opus-5.6-Sub-Agent mit festem Kurzauftrag; Haiku für Einfaches;
   Fable nur für große Entwürfe. Grund: Das Advisor-Werkzeug endet für Abos am 5.1.2027
