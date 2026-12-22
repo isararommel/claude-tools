@@ -21,7 +21,8 @@ Auftrag der Inhaberin 22.12.: schlichter Modus für schnelle Prototypen, der die
 - **`pruefen`, Stop-Hook, Qualitätstor:** im Ordner nur Geheimnissuche; Testbefehl und Linter entfallen am Zugende, wenn
   nur dort etwas geändert ist. Erinnerung ab dem zweiten Arbeitstag. Das Prüftor lehnt Merges mit `prototyp/` ab.
 - **Grenzen:** Jeder Tag mit einem Commit zählt ganz. Linter, die das ganze Projekt prüfen (z. B. `tsc`), erfassen
-  `prototyp/` beim Commit weiter. Das Lockfile erzwingt der Hook nicht.
+  `prototyp/` beim Commit weiter. Das Lockfile erzwingt der Hook nicht. Er prüft Paketnamen
+  nur im Befehl; was im Manifest des Prototyps steht (auch URL- oder git-Quellen), installiert ein Aufruf ohne Namen.
 - **Neuer Test** `tests/test_prototyp.py`.
 - **Kurzzeilen S06, S11, S12** um Nebensätze gekürzt (5500-Byte-Grenze); der Volltext ist unverändert.
 

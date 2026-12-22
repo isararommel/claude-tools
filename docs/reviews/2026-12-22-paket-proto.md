@@ -12,6 +12,7 @@ Kurzzeilen S06/S11/S12, CHANGELOG v31, Versionsliterale in `tests/test_v4.py` un
 |---|---|---|
 | Opus-Sub-Agent (kontextfrei, nur lesen) | Umgehungen, Abstürze, Norm gegen Code; Abbruch wegen einer Berechtigungsabfrage, Bericht aus dem Gemessenen | 6 hoch, 4 mittel, 1 gering |
 | Advisor (S07) | erster Stand | 2 blockierende Punkte, Probe als Test aufnehmen |
+| Advisor (S07) | vor dem Merge | Normtext um Push-Verbot in öffentlichen Repositories und täglichen Commit ergänzt; Manifest-Weg als Grenze genannt; Testfälle für fremde venv |
 
 ## Befunde und Entscheidungen
 
@@ -34,8 +35,12 @@ Kurzzeilen S06/S11/S12, CHANGELOG v31, Versionsliterale in `tests/test_v4.py` un
   er wie bisher (sichere Seite); beim ersten Einsatz prüfen.
 - Lockfile und Herkunftsnachweis erzwingt kein Hook.
 
+## Bekannte Grenze
+- `npm install --ignore-scripts` ohne Paketnamen und `uv sync` laufen ohne Rückfrage. Das Manifest im Prototyp ist frei
+  änderbar, auch mit URL- oder git-Quellen: „nur Registernamen“ setzt der Hook nur auf der Befehlszeile durch.
+
 ## Ergebnis
-- Alle 26 Testbefehle grün (`test_prototyp`: 53 ok), `make check` grün, `pruefen --diff origin/main` 0 Fehler.
+- Alle 26 Testbefehle grün (`test_prototyp`: 56 ok), `make check` grün, `pruefen --diff origin/main` 0 Fehler.
 - `kurz.md` 5483 Byte.
 
 Mergereif: ja

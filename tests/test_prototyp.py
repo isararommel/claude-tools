@@ -88,8 +88,12 @@ with tempfile.TemporaryDirectory() as t:
     for b in frei:
         check(f"frei: {b}", bash(b) == "ja", bash(b))
         check(f"im Projekt fragt: {b}", bash(b, r) != "ja" or b.startswith(".venv"), bash(b, r))
+    check("Grenze: Installation aus dem Manifest ist frei", bash("npm install --ignore-scripts") == "ja")
+    fremd = r.parent / "fremd"
+    (fremd / "bin").mkdir(parents=True)
+    (fremd / "pyvenv.cfg").write_text("home = /usr\n")
     for b in (
-        "npm install three", "npm install --ignore-scripts -g three", 'npm install --ignore-scripts "-g" three',
+        "../../fremd/bin/pip install pygame", "/opt/homebrew/bin/pip3 install pygame", "npm install three", "npm install --ignore-scripts -g three", 'npm install --ignore-scripts "-g" three',
         "npm install --ignore-scripts --prefix .. three", "npm install --ignore-scripts --globa three",
         "npm install --ignore-scripts https://example.org/x.tgz", "npm install --ignore-scripts ../x",
         "npm_config_prefix=.. npm install --ignore-scripts three", "cd .. && npm install --ignore-scripts three",
