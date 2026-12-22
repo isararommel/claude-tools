@@ -3,7 +3,7 @@
 **Für Claude (Claude Code in Zed, Cowork): lies das, bevor du die Vorlage benutzt, änderst oder in einem Projekt delegierst.**
 
 ## Was das ist
-Der am 12.–14.11.2026 in einem Projekt erprobte Ablauf: Claude Opus plant, spezifiziert, prüft und committet;
+Der am 12.–14.11.2026 in einem Projekt erprobte Ablauf: Claude plant, spezifiziert, prüft und committet;
 die Arbeit läuft über zwei externe Teams, damit das Claude-Kontingent geschont wird:
 
 | Agent (Claude Code) | Externes CLI | Wofür | Datenschutz |

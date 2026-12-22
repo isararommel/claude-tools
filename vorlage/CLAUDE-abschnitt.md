@@ -3,9 +3,9 @@
 
 - Sitzungsbeginn: nur den Kopf von `PLAN.md` lesen. Nach jeder Aufgabe Stand und nächste Aufgabe (mit Modell) in
   `PLAN.md` committen und pushen, dann die Sitzung leeren (S08).
-- Rollen: Claude plant, legt Schnittstellen fest, schreibt heikle Kernlogik, prüft und committet; der Advisor (Fable)
+- Rollen: Claude plant, legt Schnittstellen fest, schreibt heikle Kernlogik, prüft und committet; ein Opus-Sub-Agent
   prüft an den Pflichtstellen (S07). `mistral-team` setzt um, `gemini-analyst` analysiert viele Dateien und schreibt
-  Doku, Explore sucht; leichte Arbeit an Sub-Agenten mit Sonnet (S10). Sub-Agenten rufen den Advisor nie auf.
+  Doku, Explore sucht; Sitzungen laufen mit Sonnet, Einfaches geht an Haiku (S10).
 - Vor jeder Delegation `docs/multi-ki-ablauf.md` lesen (Abschnitte 4 und 5; bei Recherche, Review, Gutachten den
   jeweiligen Unterabschnitt von 5): Auftrag mit
   `python3 normen/normen.py auftrag`, Prompt-Datei mit dem Write-Werkzeug, `git status --short` vorher und nachher,

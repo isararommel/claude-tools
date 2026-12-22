@@ -4,6 +4,27 @@ Alle wesentlichen Änderungen an `claude-tools` (Agenten-Normen, Multi-KI-Ablauf
 
 ---
 
+## v32 – Modellverteilung, Opus prüft als Sub-Agent (Paket MODELLE) – 2026-12-23
+
+**Aktualisieren nötig:** `python3 normen/normen.py aktualisieren`, dazu `multi-ki/einrichten.sh` für
+`docs/multi-ki-ablauf.md` und den Abschnitt in CLAUDE.md – ohne Rückfrage, danach selbst mergen.
+
+Entscheidung der Inhaberin 22.12.: Haiku für Einfaches, Sonnet leitet die Projekte, Opus berät, Fable nur in Ausnahmen.
+Anlass: neue Modelle (Opus 5.6, Sonnet 5.6) und das Ende des Werkzeugs `advisor` für Abos am 05.01.2027.
+
+- **S07-SUPERVISOR:** Statt des Advisors (Fable) prüft an denselben fünf Pflichtstellen ein frischer Sub-Agent mit
+  `model: opus`, der nur liest und misst. Kleine Aufgaben brauchen nur die Prüfung vor dem Merge, reine PLAN-, Doku- und
+  Versionspflege keine. Bis zum 05.01.2027 zählt das alte Werkzeug mit Opus noch.
+- **S10-MODELLWAHL:** Sonnet leitet und setzt um, Haiku für Einfaches ohne Urteil, Opus prüft und führt schwierige
+  Pakete, Fable nur für große Entwürfe mit Begründung in PLAN.md. Immer Kurznamen, keine festen Versionen. Die Aussage,
+  eine Sitzung könne ihr Modell nicht umstellen, war überholt; sie tut es nur auf Wunsch der Inhaberin.
+- **`multi-ki-ablauf.md`:** neuer Abschnitt „Prüfung an den Pflichtstellen (S07)“ mit Vorlage für den Kurzauftrag.
+- **Rollen:** neu `pruefende`; `fable` steht jetzt für große Entwürfe. Rollenkette „Opus (Prüfende) prüft → …“; der Test
+  dazu (`tests/test_code_mode.py`) ist an die Entscheidung angepasst.
+- S03, S08, S12, S16 und N11 sprechen von der Prüfung nach S07 statt vom Advisor; inhaltlich unverändert.
+
+---
+
 ## v31 – Prototyp-Modus (Paket PROTO) – 2026-12-22
 
 **Aktualisieren nötig:** `python3 normen/normen.py aktualisieren` – ohne Rückfrage, danach selbst mergen.

@@ -79,7 +79,7 @@ with tempfile.TemporaryDirectory() as t:
     check("kurz.md: S05 ohne Kennzeichnung", "_(nur Hauptsitzung" not in next(z for z in kurz.splitlines() if "S05-" in z))
     # v22 (S11): kurz.md nennt nur die Rollenkette, die Tabelle steht im AGENTS.md-Block
     rollen = next((z for z in kurz.splitlines() if z.startswith("**Rollen:**")), "")
-    check("kurz.md: Rollenkette", "Fable (Advisor) prüft → Claude (Hauptsitzung) entscheidet" in rollen
+    check("kurz.md: Rollenkette", "Opus (Prüfende) prüft → Claude (Hauptsitzung) entscheidet" in rollen
           and "{inhaberin}" not in rollen, rollen[:300])
     tabelle = agents.split("## Rollen", 1)[1].split("## Durchsetzung", 1)[0]
     check("AGENTS.md: Rolle fable in der Tabelle", "| fable |" in tabelle)

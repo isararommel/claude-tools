@@ -4,10 +4,10 @@
 hier alles, was eine frische Sitzung zum Weiterarbeiten braucht: Stand, nächste Aufgaben mit genug Einzelheiten, offene Fragen.
 Nach jeder erledigten Aufgabe wird diese Datei aktualisiert (abhaken, nächste Aufgabe ausformulieren) und mitcommittet.
 
-*Stand: 23.12.2026. Aktuell **v31** (Prototyp-Modus, S16). **Übergabe mit allen Einzelheiten und Zitaten:
+*Stand: 23.12.2026. Aktuell **v32** (Modellverteilung, S07/S10). **Übergabe mit allen Einzelheiten und Zitaten:
 [docs/plaene/2026-12-22-prototyp-und-modelle.md](docs/plaene/2026-12-22-prototyp-und-modelle.md).** Reihenfolge (Inhaberin 22.12.):
-1. ✅ PROTO (v31; beim ersten Einsatz prüfen, ob der Hook nach `cd prototyp` den Ordner als `cwd` sieht). 2. Als Nächstes
-**MODELLE** (v32, Variante C, Opus, vor dem 5.1.2027: Advisor-Werkzeug endet). 3. SP, DN (neue Nummern). 4. AG neu fassen.
+1. ✅ PROTO (v31; beim ersten Einsatz prüfen, ob der Hook nach `cd prototyp` den Ordner als `cwd` sieht). 2. ✅ MODELLE
+(v32, Variante C). 3. Als Nächstes SP, DN (Nummern ab v33, Opus; Entscheidungen der Inhaberin offen). 4. AG neu fassen.
 **Befund für RE (23.12.):** `bash x.sh` mit `npm install -g` im Skript fragt nicht nach (N05; gemessen, auch vor v31).
 claude-tools meldet über `[leitung]` „Bereichsleiterin Software“; generisches Femininum für alle Rollen (#293, offen).
 **Teilsitzungen:** DOK-3 (Branch `paket-dok-3` gepusht, ohne PR: TS/OpenAPI/CSP fertig, TypeDoc-Dateilese-Tags entschärft; offen: CSP im
