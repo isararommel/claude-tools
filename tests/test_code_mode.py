@@ -84,7 +84,7 @@ with tempfile.TemporaryDirectory() as t:
     tabelle = agents.split("## Rollen", 1)[1].split("## Durchsetzung", 1)[0]
     check("AGENTS.md: Rolle fable in der Tabelle", "| fable |" in tabelle)
     check("AGENTS.md: Regelsatz skript nicht in der Tabelle", "| skript |" not in tabelle)
-    for rolle in ("fable", "skript"):
+    for rolle in ("pruefende", "fable", "skript"):
         r = sh(sys.executable, "normen/normen.py", "auftrag", "--rolle", rolle, cwd=repo)
         check(f"auftrag --rolle {rolle}: Exit 64", r.returncode == 64 and "bekommt keine Aufträge" in r.stderr + r.stdout,
               r.stdout + r.stderr)

@@ -6,7 +6,7 @@
 - Rollen: Claude plant, legt Schnittstellen fest, schreibt heikle Kernlogik, prüft und committet; ein Opus-Sub-Agent
   prüft an den Pflichtstellen (S07). `mistral-team` setzt um, `gemini-analyst` analysiert viele Dateien und schreibt
   Doku, Explore sucht; Sitzungen laufen mit Sonnet, Einfaches geht an Haiku (S10).
-- Vor jeder Delegation `docs/multi-ki-ablauf.md` lesen (Abschnitte 4 und 5; bei Recherche, Review, Gutachten den
+- Vor jeder Delegation `docs/multi-ki-ablauf.md` lesen (Abschnitte 4 und 5; bei Recherche, Review, Prüfung (S07), Gutachten den
   jeweiligen Unterabschnitt von 5): Auftrag mit
   `python3 normen/normen.py auftrag`, Prompt-Datei mit dem Write-Werkzeug, `git status --short` vorher und nachher,
   Diff, Testbefehl und `normen.py pruefen --diff` selbst ausführen, danach `normen.py auftrag --ende`.

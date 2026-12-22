@@ -34,7 +34,7 @@ Lies keine anderen als die genannten Dateien und sieh dich nicht in anderen Ordn
 1. Fehler und Lücken im Diff: Wo tut der Code nicht, was der Zweck sagt? Randfälle, falsche Reihenfolge, offene statt
    geschlossene Richtung bei Sicherheitsprüfungen.
 2. Fehlende Tests: Welches Verhalten aus dem Diff prüft kein Test?
-3. <eigene Prüffragen zur Gruppe, z. B. vom Advisor>
+3. <eigene Prüffragen zur Gruppe, z. B. von der Prüfenden>
 
 ## Regeln (fest)
 - Ändere keine Dateien. Ergebnis nur als Antwort im Format unten.

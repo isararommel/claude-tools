@@ -7,7 +7,7 @@ Nach jeder erledigten Aufgabe wird diese Datei aktualisiert (abhaken, nächste A
 *Stand: 23.12.2026. Aktuell **v32** (Modellverteilung, S07/S10). **Übergabe mit allen Einzelheiten und Zitaten:
 [docs/plaene/2026-12-22-prototyp-und-modelle.md](docs/plaene/2026-12-22-prototyp-und-modelle.md).** Reihenfolge (Inhaberin 22.12.):
 1. ✅ PROTO (v31; beim ersten Einsatz prüfen, ob der Hook nach `cd prototyp` den Ordner als `cwd` sieht). 2. ✅ MODELLE
-(v32, Variante C). 3. Als Nächstes SP, DN (Nummern ab v33, Opus; Entscheidungen der Inhaberin offen). 4. AG neu fassen.
+(v32, Variante C). 3. Als Nächstes SP, DN (Nummern ab v33; Entscheidungen der Inhaberin offen). 4. AG neu fassen.
 **Befund für RE (23.12.):** `bash x.sh` mit `npm install -g` im Skript fragt nicht nach (N05; gemessen, auch vor v31).
 claude-tools meldet über `[leitung]` „Bereichsleiterin Software“; generisches Femininum für alle Rollen (#293, offen).
 **Teilsitzungen:** DOK-3 (Branch `paket-dok-3` gepusht, ohne PR: TS/OpenAPI/CSP fertig, TypeDoc-Dateilese-Tags entschärft; offen: CSP im
@@ -15,7 +15,7 @@ Browser messen, Tests, LIES-MICH, main einmergen, PR/Merge, Portal-Repository, v
 (Stufenmodell, vollständig auf `origin/claude/paket-sm-v28` df14ffe, ohne PR; alter Branch `claude/paket-sm-47352d`
 veraltet, Löschen nach Merge nur mit Freigabe) · LT/LT2 gemergt (PR #69/#71/#76). Versionen: nächste freie Nummer vor
 jedem Merge per `git fetch` bestimmen.
-**Offene Fragen an die Inhaberin (Normänderungen):** drei Kontext-Ergänzungen zu S11 (Übergabe, Abschnitt 3); `[leitung]` beim
+**Seit v32: „Modell: Opus“ in älteren Aufgaben heißt Sonnet leitet, Opus prüft** (außer die Inhaberin startet mit Opus). Nach dem 5.1.: Advisor-Satz aus Agent-Dateien und `test_code_mode.py`. **Offene Fragen an die Inhaberin:** globale CLAUDE.md an v32 anpassen (nennt Fable als Advisor); drei Kontext-Ergänzungen zu S11 (Übergabe, Abschnitt 3); `[leitung]` beim
 Einspielen als Normalablauf (`aktualisieren --leitung`); dazu SP, DN, CK (unten).
 **Befund für RE (14.12.):** Aus einer Sitzung in claude-tools sperrt der S06-Hook `python3 normen/normen.py …` eines
 *anderen* Projekts als Wegwerf-Skript; das `normen.py` von claude-tools wirkt nur auf `ROOT` = eigener Ordner (kein
@@ -60,7 +60,7 @@ Nach der Reihenfolge oben: **SK** (Skills; Modell: Opus), dann **DT** (Opus), **
 
 ## Arbeitsweise (kurz)
 
-- **Kontext sparen (v22):** nach jeder Aufgabe Stand hier committen, dann Sitzung leeren (S08); Leichtes an Sonnet (S10);
+- **Kontext sparen (v22):** nach jeder Aufgabe Stand hier committen, dann Sitzung leeren (S08); Einfaches an Haiku (S10);
   diese Datei höchstens 300 Zeilen, Erledigtes nach `archiv/` (S11). Jede Aufgabe nennt ihr Modell.
 - **Teilsitzungen (v23, S12):** eigenständige Teilaufgaben (eigener Branch/PR, anderes Repository) als untergeordnete
   Sitzung im eigenen Worktree starten; laufende Teilsitzungen hier mit Name, Branch und erwartetem Ergebnis eintragen;
@@ -86,7 +86,7 @@ Nach der Reihenfolge oben: **SK** (Skills; Modell: Opus), dann **DT** (Opus), **
 
 ### KS. Kontext sparen (Normen v22) *(✅ gemergt 07.12., PR #54; Einzelheiten `archiv/PLAN-bis-2026-12-12.md`)*
 
-Offen: (a) Haiku-Stufe in S10/`kurz.md` (Opus); (b) Messung `selbsttest --sitzung`; (e) `einrichten.sh` warnt, wenn der
+Offen: (b) Messung `selbsttest --sitzung`; (e) `einrichten.sh` warnt, wenn der
 Projektteil 8500 Byte reißt; (f) S11-Anleitung: beim Archivieren nach „offen“, „Restpunkt“, „Entscheidung“ suchen;
 (g) `clear_session` „self“ im Auto-Modus abgelehnt (Hook ergänzt `session`) – Allow-Regel? **Entscheidung der Inhaberin**.
 ### Rückmeldungen bis 16.12. (übertragen am 16.12., Einplanung in RE bzw. eigene Pakete)
@@ -143,7 +143,7 @@ Befund (HT): `_maskiert`/`_segmente_pos` kennen `$(…)` in `"…"` nicht (`V="$
 Teilbefehl umfasst dann 4754 Zeilen; `shlex.read_token` ist bei langen Token quadratisch; Heredoc-Rümpfe der Datei
 werden zeilenweise als Befehle gelesen (3004 Gründe „Skript H4sI… nicht gefunden“). Heute 20–50 s → Frist → `nein`
 (Ergebnis wie vorher, aber Fehlalarme bei harmlosen großen Skripten möglich).
-Schritte: (1) Advisor zu Plan/Schnittstellen; (2) `_shell_datei_bewerten` auf den `_Zerleger` aus v19 umstellen (Zitate,
+Schritte: (1) Opus-Prüfung (S07) zu Plan/Schnittstellen; (2) `_shell_datei_bewerten` auf den `_Zerleger` aus v19 umstellen (Zitate,
 `$(…)`, Heredoc-Rümpfe als Daten), `_maskiert` nur noch für einzelne Teilbefehle; (3) Abnahmetest vorher rot (Skript
 mit `"$(… '"' …)"` und base64-Heredoc: Dauer-Verhältnis, keine Scheingründe, echte Befunde bleiben); (4) Alt/Neu-Vergleich
 über Transkript-Befehle (Skripte `code-mode-runs/ht/vergleich.py`, `klassen.py` als Muster, nur Scratchpad) – Abweichungen
@@ -244,7 +244,7 @@ ein Team, Gutachten beauftragen) als Claude-Code-Skills bündeln, die erst bei B
 Schritte: 1. Ablauf-Abschnitte in `vorlage/docs/multi-ki-ablauf.md` und Normen-Prompts sichten: Welche sind Abläufe
 (Skill), welche Regeln (bleiben Norm)? 2. Format und Ablageort klären (Projekt `.claude/skills/` über `vorlage/`,
 eingespielt von `einrichten.sh`) – an der Doku der installierten Claude-Code-Version prüfen (S04), auch ob Skills in
-Teilsitzungen und mit `claude -p` laden. 3. Plan mit Advisor (S07), Messung vorher/nachher (Byte immer geladen,
+Teilsitzungen und mit `claude -p` laden. 3. Plan mit Opus-Prüfung (S07), Messung vorher/nachher (Byte immer geladen,
 Auslösetreffer). 4. Pilot mit einem Skill, dann ausrollen. Abnahme: `make test`, `pruefen --diff`, Messwerte im Bericht,
 Merge selbst über `normen.py merge`. Als Teilsitzung starten (S12), nach CQ/SM wegen gemeinsamer Normdateien.
 
@@ -254,7 +254,7 @@ Ziel: ein Designer-Team analog zu `mistral-team`/`gemini-analyst` – zwei Rolle
 kreativ: Entwürfe, Varianten, Mock-ups) und **Design-Kritiker** (kritisch: prüft Entwürfe auf Gestaltung, Lesbarkeit,
 Barrierefreiheit, Konsistenz, begründet und priorisiert Befunde). Claude koordiniert: Ersteller liefert, Kritiker prüft,
 Ersteller überarbeitet (begrenzte Runden).
-Schritte (Vorschlag): (1) Advisor zu Plan/Schnittstellen; (2) Entscheidung der Inhaberin: welcher Anbieter/welches Modell
+Schritte (Vorschlag): (1) Opus-Prüfung (S07) zu Plan/Schnittstellen; (2) Entscheidung der Inhaberin: welcher Anbieter/welches Modell
 je Rolle (Claude-Sub-Agent z. B. Sonnet, oder extern über Mistral/Gemini – Kontingent und Datenschutz), Ausgabeformat
 (HTML-/SVG-Entwürfe, Artifacts, Bilder?), wo Entwürfe landen; (3) Agenten-Definitionen in der Quelle (`multi-ki/`, wie
 die bestehenden `.claude/agents/*.md`), Rollen in `rollen.toml` (Rechte wie gemini-analyst: lesen, schreiben nur Pfade
@@ -280,7 +280,7 @@ Vertrauens-Dialog steht auf „No“ (Pfeil runter + Enter), Bildschirmtext ohne
 
 Entwurf in `docs/plaene/guardrails-v7-entwurf.md` Abschnitt 6: `[meta].ebenen` (Hooks / Sandbox / nachgelagert / Restgefahr)
 in `normen.toml`, Ausgabe in `kurz.md`. Text an den Stand nach Paket D anpassen (Sandbox weiter „geplant“?). Normänderung:
-Advisor vorher (S07 Punkt 5), Freigabe der Inhaberin.
+Opus-Prüfung vorher (S07 Punkt 5), Freigabe der Inhaberin.
 
 ### F. Worktree je Team-Lauf *(Frage 5, eingeplant, nach A–E)* — Modell: Opus
 
@@ -294,7 +294,7 @@ alle anderen alten, nicht mehr benötigten Daten (z. B. erledigte Spikes und Ent
 1. In claude-tools selbst: `archiv/` anlegen (z. B. `archiv/plan-2026-11.md`, `archiv/plaene/`), Erledigt-Abschnitt und
    abgeschlossene Pakete aus PLAN.md dorthin, erledigte Pläne per `git mv`; Verweise (PLAN-Tabelle, CHANGELOG) anpassen.
 2. Für alle Projekte: Regel in die PLAN-Vorlage (`vorlage/PLAN.md`) und ggf. als Ergänzung zu S08 – das wäre eine
-   Normänderung (Advisor S07 Punkt 5, Freigabe der Inhaberin). Vorschlag: „Am Paketende Erledigtes nach `archiv/`
+   Normänderung (Opus-Prüfung S07 Punkt 5, Freigabe der Inhaberin). Vorschlag: „Am Paketende Erledigtes nach `archiv/`
    verschieben, PLAN.md enthält nur Offenes und die letzten Schritte“.
 3. Klären: wann „regelmäßig“ (je Paketende? ab N Zeilen?) und ob `archiv/` von `.geminiignore`/Tests ausgenommen wird.
 

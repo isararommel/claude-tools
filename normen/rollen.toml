@@ -54,7 +54,7 @@ faehigkeiten = {}
 
 [rollen.claude]
 art = "agent"
-werkzeug = "Claude Code (Sonnet; Opus für schwierige Pakete, S10) – Orchestrator"
+werkzeug = "Claude Code (Sonnet, S10) – Orchestrator"
 verantwortet = [
   "Planen, Schnittstellen festlegen, Aufträge an Teams schreiben (inkl. .normen-auftrag und Pflichtsätzen aus `normen.py auftrag`)",
   "Lässt an den Pflichtstellen aus S07 eine Opus-Prüfende prüfen und meldet Konflikte zwischen Rat und Befund",

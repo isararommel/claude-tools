@@ -31,7 +31,7 @@ Nach jeder erledigten Aufgabe wird diese Datei aktualisiert (abhaken, nächste A
 ### 1. Titel der Aufgabe
 
 Ziel: was am Ende anders ist.
-Branch: `name`. Stand: noch nicht begonnen. Modell: Sonnet (üblich) oder Opus (schwierige Planung, heikle Logik).
+Branch: `name`. Stand: noch nicht begonnen. Modell: Sonnet (üblich); Opus oder Fable nur mit Begründung (S10).
 Schritte: 1. … 2. … (so ausführlich, dass eine frische Sitzung ohne Rückfrage loslegt: Dateien, Entscheidungen, Fallstricke).
 Abnahme: Testbefehl, `normen.py pruefen --diff`, was sonst geprüft wird.
 
