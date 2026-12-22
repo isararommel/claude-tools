@@ -12,12 +12,12 @@
 - „Ja, alles wie vorgeschlagen“ – auf den Vorschlag: Prototyp-Modus, Variante C, `claude update`, und die Reihenfolge
   Prototyp-Modus → Modellverteilung → SP und DN (neue Nummern) → AG.
 
-## 1. PROTO (v31, Branch `paket-proto`, Worktree `.claude/worktrees/paket-proto`, noch kein PR)
+## 1. PROTO (v31, Branch `paket-proto`, Worktree `.claude/worktrees/paket-proto`) – erledigt 23.12.
 
 Fertig (Commit ddb59e1): Norm S16-PROTOTYP, Ausnahmen in `normen.py`, CHANGELOG, Versionsliterale der Tests. Alle 25 Testbefehle grün,
 `pruefen --diff` 0 Fehler, `kurz.md` 5483 Byte (dafür Kurzzeilen S06, S11, S12 um Nebensätze gekürzt).
 
-Vor dem Merge zu beheben (Advisor):
+Vor dem Merge behoben (23.12.; Ergebnis in `docs/reviews/2026-12-22-paket-proto.md`), offen nur Punkt 5:
 1. **Pakete außerhalb des Ordners (gemessen):** Ohne eigenes `package.json` in `prototyp/` zeigt `npm prefix` auf die
    Projektwurzel. Ausnahme nur, wenn zwischen Startordner und `prototyp/` ein eigenes Manifest liegt (npm/pnpm/yarn/bun:
    `package.json`; uv/poetry add: `pyproject.toml`); `pip` nur aus einer venv im Ordner, bloßes `pip install` fragt weiter.
@@ -34,9 +34,7 @@ Der Inhaberin zu sagen: Jeder Tag mit einem Commit zählt als ganzer Arbeitstag.
 `projekt.toml` und der Abschnitt in `multi-ki-ablauf.md` entfallen (der Ordner genügt). Danach der Bereichsleiterin Spiele
 Zeitpunkt und Form melden (erster Einsatz: spielbarer Stand eines ihrer Projekte).
 
-### Befunde des unabhängigen Prüfers
-
-Lief beim Sichern noch; fehlen sie hier, neu beauftragen (Umgehungen, Abstürze, Abweichung Norm/Code).
+Befunde des unabhängigen Prüfers: eingearbeitet, siehe Review-Bericht.
 
 ## 2. Modellverteilung, Variante C (entschieden, nicht begonnen; fertig vor dem 5.1.2027)
 
