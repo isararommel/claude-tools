@@ -269,14 +269,13 @@ letzte Zeile „tragfähig: ja | nein“.
 
 „Nur lesen“ ist eine Anweisung, keine technische Sperre: `git status --short` vorher und nachher vergleichen. Jeden Befund
 selbst nachprüfen, bevor er umgesetzt oder verworfen wird. Rückfragen zur selben Prüfung an denselben Sub-Agenten
-(`SendMessage`), die Abnahme an einen frischen.
+(`SendMessage`), die Abnahme an einen frischen. Vor großen Meilensteinen ersetzt das nicht das Review oben. Wartet der
+Sub-Agent auf eine Berechtigung, sieht das nur die Inhaberin: anhalten und den Bericht aus dem bisher Gemessenen anfordern.
 
 **Zweite Stufe Fable (v33):** Führt die Rücksprache mit Opus nicht zum Ergebnis, darf die Sitzung ohne Rückfrage einmal je
 Problem einen frischen Sub-Agenten mit `model: "fable"` befragen – derselbe Kurzauftrag, dazu der Rat von Opus, der eigene
-Befund und die offene Frage. Hilft das nicht, anhalten und die Inhaberin fragen.
-
-Vor großen Meilensteinen ersetzt das nicht das Review oben. Wartet der
-Sub-Agent auf eine Berechtigung, sieht das nur die Inhaberin: anhalten und den Bericht aus dem bisher Gemessenen anfordern.
+Befund und die offene Frage. Hilft das nicht oder ist Fable nicht
+verfügbar, anhalten und die Inhaberin fragen.
 
 ### Gutachter-Büros konsultieren (Beratungsangebot)
 
@@ -478,7 +477,7 @@ Was geht womit:
 | Sperrpfade lesen | ja | ja | ja (nie an Gemini) | nein | ja |
 | Geheimnisse | nein | nein | **nein** | nein | ja |
 | Serverskripte | – | nein | nein | nein | **ja** |
-| Prüfende (Opus) beauftragen | Hauptsitzung ja | – | – | **nein** | – |
+| Prüfende (Opus) oder Fable (S07) beauftragen | Hauptsitzung ja | – | – | **nein** | – |
 
 Beispiel: Auswertung eines Vibe-Laufs (vorher `… auswerten.py "$RUN" --vorher`, nach dem Lauf `… auswerten.py "$RUN"`):
 

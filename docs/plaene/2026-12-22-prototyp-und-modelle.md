@@ -11,6 +11,8 @@
   kostenlos und nutzbar sind, dafür herangezogen werden“; übrige Punkte „okay“.
 - „Ja, alles wie vorgeschlagen“ – auf den Vorschlag: Prototyp-Modus, Variante C, `claude update`, und die Reihenfolge
   Prototyp-Modus → Modellverteilung → SP und DN (neue Nummern) → AG.
+- 23.12. (v33): „Ich möchte, dass, wenn die Rücksprache zwischen Advisor und Modell, also Sonnet und Opus, nicht sinnvoll zum
+  Ergebnis führt, dann Fable befragt werden darf.“
 
 ## 1. PROTO (v31, Branch `paket-proto`, Worktree `.claude/worktrees/paket-proto`) – erledigt 23.12.
 
