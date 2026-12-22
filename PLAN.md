@@ -6,7 +6,7 @@ Nach jeder erledigten Aufgabe wird diese Datei aktualisiert (abhaken, nächste A
 
 *Stand: 23.12.2026. Aktuell **v32** (Modellverteilung, S07/S10). **Übergabe mit allen Einzelheiten und Zitaten:
 [docs/plaene/2026-12-22-prototyp-und-modelle.md](docs/plaene/2026-12-22-prototyp-und-modelle.md).** Reihenfolge (Inhaberin 22.12.):
-1. ✅ PROTO (v31; beim ersten Einsatz prüfen, ob der Hook nach `cd prototyp` den Ordner als `cwd` sieht). 2. ✅ MODELLE
+1. ✅ PROTO (v31; erster Einsatz 23.12.: vier `npm install` nach `cd prototyp` ohne Rückfrage, aber im Auto-Modus; offen: Hook-Protokoll, Gegenprobe außerhalb). 2. ✅ MODELLE
 (v32, Variante C). 3. Als Nächstes SP, DN (Nummern ab v33; Entscheidungen der Inhaberin offen). 4. AG neu fassen.
 **Befund für RE (23.12.):** `bash x.sh` mit `npm install -g` im Skript fragt nicht nach (N05; gemessen, auch vor v31).
 claude-tools meldet über `[leitung]` „Bereichsleiterin Software“; generisches Femininum für alle Rollen (#293, offen).
