@@ -4,10 +4,10 @@
 hier alles, was eine frische Sitzung zum Weiterarbeiten braucht: Stand, nächste Aufgaben mit genug Einzelheiten, offene Fragen.
 Nach jeder erledigten Aufgabe wird diese Datei aktualisiert (abhaken, nächste Aufgabe ausformulieren) und mitcommittet.
 
-*Stand: 23.12.2026. Aktuell **v32** (Modellverteilung, S07/S10). **Übergabe mit allen Einzelheiten und Zitaten:
+*Stand: 23.12.2026. Aktuell **v33** (Modellverteilung S07/S10, Fable als zweite Stufe). **Übergabe mit allen Einzelheiten und Zitaten:
 [docs/plaene/2026-12-22-prototyp-und-modelle.md](docs/plaene/2026-12-22-prototyp-und-modelle.md).** Reihenfolge (Inhaberin 22.12.):
 1. ✅ PROTO (v31; erster Einsatz 23.12.: vier `npm install` nach `cd prototyp` ohne Rückfrage, aber im Auto-Modus; offen: Hook-Protokoll, Gegenprobe außerhalb). 2. ✅ MODELLE
-(v32, Variante C). 3. Als Nächstes SP, DN (Nummern ab v33; Entscheidungen der Inhaberin offen). 4. AG neu fassen.
+(v32, Variante C). 3. Als Nächstes SP, DN (Nummern ab v34; Entscheidungen der Inhaberin offen). 4. AG neu fassen.
 **Befund für RE (23.12.):** `bash x.sh` mit `npm install -g` im Skript fragt nicht nach (N05; gemessen, auch vor v31).
 claude-tools meldet über `[leitung]` „Bereichsleiterin Software“; generisches Femininum für alle Rollen (#293, offen).
 **Teilsitzungen:** DOK-3 (Branch `paket-dok-3` gepusht, ohne PR: TS/OpenAPI/CSP fertig, TypeDoc-Dateilese-Tags entschärft; offen: CSP im
@@ -15,7 +15,7 @@ Browser messen, Tests, LIES-MICH, main einmergen, PR/Merge, Portal-Repository, v
 (Stufenmodell, vollständig auf `origin/claude/paket-sm-v28` df14ffe, ohne PR; alter Branch `claude/paket-sm-47352d`
 veraltet, Löschen nach Merge nur mit Freigabe) · LT/LT2 gemergt (PR #69/#71/#76). Versionen: nächste freie Nummer vor
 jedem Merge per `git fetch` bestimmen.
-**Seit v32: „Modell: Opus“ in älteren Aufgaben heißt Sonnet leitet, Opus prüft** (außer die Inhaberin startet mit Opus). Nach dem 5.1.: Advisor-Satz aus Agent-Dateien und `test_code_mode.py`. **Offene Fragen an die Inhaberin:** globale CLAUDE.md an v32 anpassen (nennt Fable als Advisor); drei Kontext-Ergänzungen zu S11 (Übergabe, Abschnitt 3); `[leitung]` beim
+**Seit v32: „Modell: Opus“ in älteren Aufgaben heißt Sonnet leitet, Opus prüft** (außer die Inhaberin startet mit Opus). Nach dem 5.1.: Advisor-Satz aus Agent-Dateien und `test_code_mode.py`. **Offene Fragen an die Inhaberin:** drei Kontext-Ergänzungen zu S11 (Übergabe, Abschnitt 3); `[leitung]` beim
 Einspielen als Normalablauf (`aktualisieren --leitung`); dazu SP, DN, CK (unten).
 **Befund für RE (14.12.):** Aus einer Sitzung in claude-tools sperrt der S06-Hook `python3 normen/normen.py …` eines
 *anderen* Projekts als Wegwerf-Skript; das `normen.py` von claude-tools wirkt nur auf `ROOT` = eigener Ordner (kein

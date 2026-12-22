@@ -4,6 +4,17 @@ Alle wesentlichen Änderungen an `claude-tools` (Agenten-Normen, Multi-KI-Ablauf
 
 ---
 
+## v33 – Fable als zweite Stufe der Beratung – 2026-12-23
+
+**Aktualisieren nötig:** wie bei v32; wer v32 noch nicht hat, geht direkt auf v33.
+
+- **S07, S03, S10:** Entscheidung der Inhaberin 23.12.: Führt die Rücksprache zwischen der Hauptsitzung (Sonnet) und der
+  Prüfenden (Opus) nicht zum Ergebnis, darf Fable befragt werden – ohne Rückfrage, einmal je Problem, nie statt Opus.
+  Nach drei Fehlversuchen heißt das: Opus fragen, ein Versuch, Fable fragen, ein Versuch, dann anhalten.
+- `multi-ki-ablauf.md` und Rolle `fable` entsprechend ergänzt.
+
+---
+
 ## v32 – Modellverteilung, Opus prüft als Sub-Agent (Paket MODELLE) – 2026-12-23
 
 **Aktualisieren nötig:** `python3 normen/normen.py aktualisieren`, dazu `multi-ki/einrichten.sh` für

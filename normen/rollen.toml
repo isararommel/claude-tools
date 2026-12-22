@@ -48,8 +48,8 @@ faehigkeiten = {}
 
 [rollen.fable]
 art = "agent"
-werkzeug = "Claude (Fable) – nur für große Entwürfe und Konzepte (S10)"
-verantwortet = ["Ausnahme: großes Design, Komplettentwurf, große Konzeption; Begründung in PLAN.md"]
+werkzeug = "Claude (Fable) – nur für große Entwürfe (S10) und als zweite Stufe der Beratung (S07)"
+verantwortet = ["Ausnahme: großes Design, Komplettentwurf, große Konzeption; Begründung in PLAN.md", "Berät einmal je Problem, wenn die Rücksprache mit Opus nicht zum Ergebnis führt"]
 faehigkeiten = {}
 
 [rollen.claude]

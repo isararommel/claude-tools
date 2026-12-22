@@ -21,7 +21,7 @@ Diese Datei beschreibt, wie Claude Code die Arbeit auf drei Anbieter verteilt: A
 | Rolle | Wer | Wofür | Kontingent |
 |---|---|---|---|
 | Prüfende | Sub-Agent mit `model: opus`, frischer Kontext (S07) | prüft Plan, Schnittstellen, heikle Logik, Abnahme; ändert nichts | Anthropic |
-| Große Entwürfe | Fable als Sub-Agent oder eigene Sitzung, nur mit Begründung (S10) | großes Design, Komplettentwurf, große Konzeption | Anthropic (teuer) |
+| Große Entwürfe | Fable als Sub-Agent oder eigene Sitzung, nur mit Begründung (S10) | großes Design, Komplettentwurf, große Konzeption; Beratung, wenn Opus nicht weiterhilft (S07) | Anthropic (teuer) |
 | Chef-Architekt | Claude (Hauptsitzung mit Sonnet – S10) | Planen, Aufträge präzise formulieren, Architektur, Ergebnisse prüfen, Commits, Gespräch mit der Nutzerin | Anthropic |
 | `mistral-team` | Mistral Vibe CLI (`vibe`): Umsetzung mit GLM-5.3 (`--model glm-5-3`), Reviews mit Mistral Large 4 (`--model mistral-large-4-0-3`), Sub-Agent `flash-scout` (GLM-5.3 Flash) für Suche | Eigenständige Implementierung, Unit-Tests schreiben, Testläufe, zweites Code-Review | Mistral |
 | `gemini-analyst` | Google Antigravity (`agy`) mit `gemini-3.8-flash-high` | Analyse vieler Dateien auf einmal, Abgleich Konzept gegen Code, Dokumentation schreiben, unabhängige Zweitmeinung vor großen Architekturentscheidungen | Google |
@@ -88,7 +88,7 @@ Nutzerin ──► Claude (Hauptsitzung): versteht, plant, zerlegt
              Claude prüft kritisch (Diff lesen, Tests laufen lassen, git status vergleichen – als Skript, Abschnitt 9)
                  │
              Claude korrigiert selbst kleine Fehler oder gibt einen Folgeauftrag
-                 │          (◆ nach drei Fehlversuchen: Opus fragen, Punkt 3)
+                 │          (◆ nach drei Fehlversuchen: Opus fragen, Punkt 3; hilft das nicht: Fable)
                  │
              ◆ Opus prüft die Abnahme (Punkt 4)
                  │
@@ -269,7 +269,13 @@ letzte Zeile „tragfähig: ja | nein“.
 
 „Nur lesen“ ist eine Anweisung, keine technische Sperre: `git status --short` vorher und nachher vergleichen. Jeden Befund
 selbst nachprüfen, bevor er umgesetzt oder verworfen wird. Rückfragen zur selben Prüfung an denselben Sub-Agenten
-(`SendMessage`), die Abnahme an einen frischen. Vor großen Meilensteinen ersetzt das nicht das Review oben. Wartet der
+(`SendMessage`), die Abnahme an einen frischen.
+
+**Zweite Stufe Fable (v33):** Führt die Rücksprache mit Opus nicht zum Ergebnis, darf die Sitzung ohne Rückfrage einmal je
+Problem einen frischen Sub-Agenten mit `model: "fable"` befragen – derselbe Kurzauftrag, dazu der Rat von Opus, der eigene
+Befund und die offene Frage. Hilft das nicht, anhalten und die Inhaberin fragen.
+
+Vor großen Meilensteinen ersetzt das nicht das Review oben. Wartet der
 Sub-Agent auf eine Berechtigung, sieht das nur die Inhaberin: anhalten und den Bericht aus dem bisher Gemessenen anfordern.
 
 ### Gutachter-Büros konsultieren (Beratungsangebot)
@@ -531,7 +537,7 @@ Nach Messung der Inhaberin die drei größten Hebel beim Verbrauch:
 - **Modell nach Aufgabe (S10):** Sitzungen laufen mit Sonnet. Einfaches ohne Urteil (Suchen, Auflisten, Logs zusammenfassen,
   Formatieren) geht ohne Rückfrage an einen Sub-Agenten mit `model: "haiku"` oder an Explore; Lesen mit Urteil und
   Messläufe an `model: "sonnet"`; Kleinigkeiten macht die Sitzung selbst, denn jeder Sub-Agent startet ohne Kontext. Opus
-  berät und prüft (S07), Fable macht nur große Entwürfe. Das Modell steht an jeder Aufgabe in
+  berät und prüft (S07), Fable macht nur große Entwürfe und berät, wenn Opus nicht weiterhilft. Das Modell steht an jeder Aufgabe in
   `PLAN.md`; Sitzungen und Läufe, die Claude selbst startet, bekommen es direkt. Die eigene Sitzung stellt Claude nur auf
   Wunsch der Inhaberin um.
 - **Kurze CLAUDE.md (S11):** CLAUDE.md samt Importen höchstens 8500 Byte (v25, vorher 8000), `PLAN.md` höchstens 300 Zeilen (Erledigtes

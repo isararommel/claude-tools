@@ -1,4 +1,4 @@
-# Agenten-Normen v32 (Kurzfassung)
+# Agenten-Normen v33 (Kurzfassung)
 
 Volltext: `normen/normen.toml`, Rollen: `normen/rollen.toml`. Bei Widerspruch gilt die strengere Regel.
 
@@ -19,11 +19,11 @@ Volltext: `normen/normen.toml`, Rollen: `normen/rollen.toml`. Bei Widerspruch gi
 **Soll:**
 - S01-KEIN-POLLING: Oberflächen und Dienste fragen nicht im Takt ab, sondern bekommen Änderungen geschoben (SSE, inotify, Timer).
 - S02-MINIMALE-LOESUNG: Nur ändern, was verlangt oder klar nötig ist; keine zusätzlichen Dateien, Abstraktionen oder Optionen.
-- S03-SCHLEIFEN-BREMSE: Nach drei Fehlversuchen am selben Problem anhalten und Befund melden (vorher Prüfende nach S07 fragen, danach höchstens ein Versuch).
+- S03-SCHLEIFEN-BREMSE: Nach drei Fehlversuchen am selben Problem anhalten und Befund melden (vorher Opus, dann Fable fragen (S07), danach je höchstens ein Versuch).
 - S04-KEINE-ERFUNDENEN-APIS: Nur nachweislich vorhandene Funktionen und Optionen nutzen (--help, Quelltext, Doku der installierten Version).
 - S05-SELBSTSTAENDIG: Nur echte Entscheidungen fragen und am Ende bündeln; sonst selbst umsetzen, prüfen, committen, PR, `normen.py merge`; Dateien mit Edit/Write ändern.
 - S06-CODE-MODE: _(nur Hauptsitzung/Orchestrator)_ Ab ~3 zusammenhängenden Aufrufen Skript nach ${TMPDIR}/code-mode-runs/, nur Ergebnis ausgeben; Muss-Normen gelten dort.
-- S07-SUPERVISOR: _(nur Hauptsitzung/Orchestrator)_ Opus-Sub-Agent (Vorlage: Ablauf-Doku) prüft vor Plan/Schnittstellen, heikler Logik, „fertig“/Merge, Normänderung, nach drei Fehlversuchen; Rat ist Empfehlung; nicht verfügbar → weiter, im Bericht nennen, Normänderung zurückstellen.
+- S07-SUPERVISOR: _(nur Hauptsitzung/Orchestrator)_ Opus-Sub-Agent (Vorlage: Ablauf-Doku) prüft vor Plan/Schnittstellen, heikler Logik, „fertig“/Merge, Normänderung, nach drei Fehlversuchen; Rat ist Empfehlung; ohne Ergebnis → Fable fragen; nicht verfügbar → weiter, melden, Normänderung zurückstellen.
 - S08-CLEAR-FAEHIG: _(nur Hauptsitzung/Orchestrator)_ Nach jeder Aufgabe Stand, Bericht, nächste Aufgabe (mit Modell) in PLAN.md committen und pushen, dann Sitzung leeren (clear_session „self“) – nicht bei offener Frage oder laufender Arbeit; ohne Werkzeug letzte Zeile „/clear möglich – nächste Aufgabe X, Modell Y“. Zu Beginn nur PLAN-Kopf lesen.
 - S09-MELDEWEG: _(nur Hauptsitzung/Orchestrator)_ Bewertete Probleme mit `normen.py melden` privat melden, nie öffentlich.
 - S10-MODELLWAHL: _(nur Hauptsitzung/Orchestrator)_ Sitzungen laufen mit Sonnet; Einfaches (Suchen, Logs) an Sub-Agenten mit `model: haiku`; Opus berät und prüft (S07), Fable nur für große Entwürfe; größere Umsetzung/Analyse an Teams; Kleines selbst. PLAN-Aufgaben nennen ihr Modell.
