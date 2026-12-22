@@ -27,6 +27,7 @@ test:
 	python3 tests/test_doku_sammeln.py
 	python3 tests/test_leitung.py
 	python3 tests/test_leitung_freigabe.py
+	python3 tests/test_prototyp.py
 
 .PHONY: test
 

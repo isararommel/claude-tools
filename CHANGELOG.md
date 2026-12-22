@@ -16,9 +16,13 @@ Auftrag der Inhaberin 22.12.: schlichter Modus für schnelle Prototypen, der die
 - **Zwei Arbeitstage:** Gezählt werden Tage mit Commit in `prototyp/`; Wartetage zählen nicht. Danach entscheidet die
   Inhaberin: verwerfen oder übernehmen. Bei Übernahme gelten alle Normen.
 - **Assets, auch außerhalb des Prototyps:** zuerst kostenlose, nutzbare Sets suchen, Lizenz prüfen, Herkunft festhalten.
-- **`normen.py`:** Hook lässt in `prototyp/` Tests, Manifeste und dort gestartete Paketinstallationen zu (nicht global,
-  systemweit oder für Teams). `pruefen` sucht dort nur nach Geheimnissen. Das Prüftor lehnt Merges mit `prototyp/` ab.
-- **Grenze:** Testbefehl und Linter des Projekts laufen im Stop-Hook weiter; erfassen sie `prototyp/`, dort ausnehmen.
+- **Hook:** lässt in `prototyp/` Tests und Manifeste ändern. Pakete ohne Rückfrage nur als einzelner Befehl mit
+  Registernamen, eigenem Manifest bzw. venv im Ordner und (npm & Co.) `--ignore-scripts`; alles andere fragt wie bisher.
+- **`pruefen`, Stop-Hook, Qualitätstor:** im Ordner nur Geheimnissuche; Testbefehl und Linter entfallen am Zugende, wenn
+  nur dort etwas geändert ist. Erinnerung ab dem zweiten Arbeitstag. Das Prüftor lehnt Merges mit `prototyp/` ab.
+- **Grenzen:** Jeder Tag mit einem Commit zählt ganz. Linter, die das ganze Projekt prüfen (z. B. `tsc`), erfassen
+  `prototyp/` beim Commit weiter. Das Lockfile erzwingt der Hook nicht.
+- **Neuer Test** `tests/test_prototyp.py`.
 - **Kurzzeilen S06, S11, S12** um Nebensätze gekürzt (5500-Byte-Grenze); der Volltext ist unverändert.
 
 ---

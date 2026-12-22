@@ -110,11 +110,12 @@ KOEDER = ".normen/normen-koeder.txt"
 # Hauptsitzung, Befehl im Ordner gestartet) und `pruefen`; N01, N03, N06, N10 bleiben. Grenze: Arbeitstage (Tage mit Commit).
 PROTOTYP = "prototyp/"
 PROTOTYP_TAGE = 2
-# Installationen, die den Ordner verlassen (systemweit, global, anderes Ziel), brauchen weiter eine Freigabe
-_PROTOTYP_VERLASSEN_RX = re.compile(
-    r"\b(brew|apt(-get)?|sudo|cd|pushd)\b|(^|\s)(-g|--global|--location|--prefix|--user|--target|--root|--dir|--cwd|"
-    r"--directory|--project|--system|--break-system-packages|-C|-t)\b"
-)
+# Freie Paketinstallation nur in dieser Form: ein einzelner Befehl, bekannte Optionen, Namen aus dem Register (keine
+# URLs, Pfade, git-Quellen). Alles andere (global, systemweit, anderes Ziel, verkettet) fragt wie außerhalb.
+_PROTOTYP_NPM_NAME = re.compile(r"(@[\w.-]+/)?\w[\w.-]*(@[\w.^~*-]+)?")
+_PROTOTYP_PY_NAME = re.compile(r"\w[\w.-]*(\[[\w,-]+\])?((==|>=|<=|~=|!=|<|>)[\w.*]+(,(==|>=|<=|~=|!=|<|>)[\w.*]+)*)?")
+_PROTOTYP_OPTIONEN = {"--ignore-scripts", "--save-dev", "--save-exact", "-D", "-E", "--no-audit", "--no-fund"}
+_PROTOTYP_PY_OPTIONEN = {"--dev", "-U", "--upgrade", "-q", "--quiet"}
 KOEDER_RX = re.compile(r"(^|[;&|]\s*)touch\s+\.normen/normen-koeder\.txt\s*($|[;&|])", re.MULTILINE)
 KOEDER_BEFEHL = "touch " + KOEDER
 SITZUNGSPROBE = ".normen/sitzungsprobe.txt"  # v16 (#66): session_ids, deren Hook den Köder gesperrt hat
@@ -912,12 +913,7 @@ def bewerten(cfg: dict, rolle: str, tool: str, eingabe: dict, cwd: str, _tiefe: 
             for m in norm.get("muster", []):
                 if m["ziel"] != "befehl":
                     continue
-                if (
-                    m.get("faehigkeit") == "pakete"
-                    and not rinfo.get("auftrag_pflicht")
-                    and _im_prototyp(cwd)
-                    and not _PROTOTYP_VERLASSEN_RX.search(cmd)
-                ):
+                if m.get("faehigkeit") == "pakete" and rolle == "claude" and not _tiefe and _prototyp_paket_frei(roh, cwd):
                     continue  # S16: Pakete im Prototyp ohne Einzelfreigabe (Hauptsitzung; Teams nie)
                 t = _befehl_trifft(m, cmd, cfg, cwd, rinfo)
                 if t == "trifft":
@@ -3613,7 +3609,10 @@ def pruefen(cfg, diff: bool, basis: str | None, staged: bool) -> tuple[int, int,
 
     if diff or staged:
         # S16: Der Prototyp kommt nie nach main (Prüftor vergleicht mit origin/<basis>); Übernahme = Code außerhalb ablegen
-        if (basis or "").startswith("origin/") and any(r.startswith(PROTOTYP) and (ROOT / r).exists() for r in geaendert):
+        # (Namensliste statt `geaendert`: dort fehlen Binärdateien, leere Dateien und Umbenennungen)
+        if (basis or "").startswith("origin/") and _git(
+            "diff", "--name-only", "--no-renames", "--diff-filter=d", str(basis), "--", PROTOTYP
+        ).strip():
             melde(PROTOTYP, "S16-PROTOTYP", "fehler", "Prototyp wird nicht gemergt – zur Übernahme in den Projektcode umziehen")
         aus = [*aus, PROTOTYP]
         for rel in sorted(geaendert):  # CQ: N05 – neu hinzugekommene Abhängigkeiten mit Namen (Hinweis, Entscheidung 3)
@@ -3752,17 +3751,56 @@ def pruefen(cfg, diff: bool, basis: str | None, staged: bool) -> tuple[int, int,
     return fehler, hinweise, ausnahmen, zeilen_out
 
 
-def _im_prototyp(cwd: str) -> bool:
-    """cwd liegt im Prototyp-Ordner des Projekts (S16)."""
-    p = ROOT / PROTOTYP
-    echt = _echt(Path(cwd))
-    return echt == _echt(p) or _echt(p) in echt.parents
+def _prototyp_paket_frei(cmd: str, cwd: str) -> bool:
+    """S16: Installation ohne Rückfrage – Befehl startet in prototyp/ und schreibt nachweislich nur dorthin. npm, uv und
+    poetry nehmen sonst das nächste Manifest weiter oben (gemessen: `npm prefix` → Projektwurzel), daher muss im
+    Prototyp ein eigenes liegen; pip nur aus einer venv dort."""
+    proto = ROOT / PROTOTYP.rstrip("/")
+    ort = _echt(Path(cwd))
+    if _echt(proto) != proto or not (ort == proto or proto in ort.parents) or re.search(r"[;&|$`()\n\\]", cmd):
+        return False
+    try:
+        w = shlex.split(cmd)
+    except ValueError:
+        return False
+    ordner = [o for o in (ort, *ort.parents) if o == proto or proto in o.parents]
+
+    def rest_ok(rest: list[str], name: re.Pattern, optionen: set[str]) -> bool:
+        return all(x in optionen or name.fullmatch(x) for x in rest)
+
+    if len(w) >= 2 and w[0] in ("npm", "pnpm", "yarn", "bun") and w[1] in ("i", "install", "add"):
+        return (
+            any((o / "package.json").is_file() for o in ordner)
+            and "--ignore-scripts" in w
+            and rest_ok(w[2:], _PROTOTYP_NPM_NAME, _PROTOTYP_OPTIONEN)
+        )
+    if w[:2] in (["uv", "add"], ["poetry", "add"]):
+        return any((o / "pyproject.toml").is_file() for o in ordner) and rest_ok(w[2:], _PROTOTYP_PY_NAME, _PROTOTYP_PY_OPTIONEN)
+    if w and re.fullmatch(r"(python3?|pip3?)", Path(w[0]).name) and "/" in w[0]:
+        venv = _echt((ort / w[0]).parent).parent
+        rest = w[1:] if Path(w[0]).name.startswith("pip") else w[3:] if w[1:3] == ["-m", "pip"] else []
+        return (
+            proto in venv.parents
+            and (venv / "pyvenv.cfg").is_file()
+            and rest[:1] == ["install"]
+            and rest_ok(rest[1:], _PROTOTYP_PY_NAME, _PROTOTYP_PY_OPTIONEN)
+        )
+    return False
+
+
+def _nur_prototyp_geaendert() -> bool:
+    """Alle offenen Änderungen liegen in prototyp/ (S16): Testbefehl und Qualitätstor des Projekts entfallen im Stop-Hook."""
+    pfade = [z[3:] for z in _git("status", "--porcelain", "--no-renames", "-uall", "-z").split("\0") if z]
+    return bool(pfade) and all(p.startswith(PROTOTYP) for p in pfade)
 
 
 def _prototyp_tage() -> int:
     """Arbeitstage des Prototyps: verschiedene Kalendertage mit einem Commit, der prototyp/ berührt (S16). Tage ohne
     Arbeit zählen nicht – wartet {inhaberin} auf eine Antwort, verfällt keine Zeit."""
-    return len(set(_git("log", "--format=%cd", "--date=short", "--", PROTOTYP).split()))
+    r = subprocess.run(
+        ["git", "-C", str(ROOT), "log", "--format=%cd", "--date=short", "--", PROTOTYP], capture_output=True, text=True
+    )
+    return len(set(r.stdout.split())) if r.returncode == 0 else 0  # ohne git oder ohne Commit: noch kein Arbeitstag
 
 
 def _prototyp_befund(cfg) -> str | None:
@@ -3772,8 +3810,9 @@ def _prototyp_befund(cfg) -> str | None:
     if tage < PROTOTYP_TAGE:
         return None
     return (
-        f"Arbeitstag {tage} von {PROTOTYP_TAGE} (Tage mit Commit in {PROTOTYP}) – spätestens am Ende dieses Tages den "
-        f"spielbaren Stand vorlegen: {inhaberin(cfg)} entscheidet verwerfen oder übernehmen."
+        f"Arbeitstag {tage} von {PROTOTYP_TAGE} (Tage mit Commit in {PROTOTYP}) – "
+        + ("Grenze überschritten, jetzt" if tage > PROTOTYP_TAGE else "spätestens am Ende dieses Tages")
+        + f" den spielbaren Stand vorlegen: {inhaberin(cfg)} entscheidet verwerfen oder übernehmen."
     )
 
 
@@ -4334,8 +4373,12 @@ def cmd_stop(a) -> int:
         data = json.loads(sys.stdin.read() or "{}")
     except json.JSONDecodeError:
         data = {}
+    proto = _prototyp_befund(cfg)  # S16: Erinnerung an die Zeitgrenze – Hinweis, kein Block
+    erinnerung = json.dumps({"systemMessage": f"Agenten-Normen (S16): {proto}"}, ensure_ascii=False) if proto else ""
     try:
         if not _git("status", "--porcelain").strip():
+            if erinnerung:
+                print(erinnerung)
             return 0
     except (OSError, subprocess.CalledProcessError):
         return 0
@@ -4351,21 +4394,22 @@ def cmd_stop(a) -> int:
         )
         return 0
     probleme = []
-    test = cfg["projekt"]["projekt"]["testbefehl"]
-    r = subprocess.run(
-        test, shell=True, cwd=ROOT, capture_output=True, text=True, timeout=540
-    )  # normen-ausnahme: N09-SICHERE-MUSTER – Testbefehl aus projekt.toml
-    if r.returncode != 0:
-        probleme.append(f"`{test}` schlägt fehl:\n" + "\n".join((r.stdout + r.stderr).splitlines()[-25:]))
-    q = _q_check_text(cfg)  # CQ (N12): Linter/Typprüfung getrennt vom Testbefehl, eigene Frist
-    if q:
-        probleme.append(q)
+    if not _nur_prototyp_geaendert():  # S16: reine Prototyp-Arbeit braucht weder Projekttests noch Qualitätstor
+        test = cfg["projekt"]["projekt"]["testbefehl"]
+        r = subprocess.run(
+            test, shell=True, cwd=ROOT, capture_output=True, text=True, timeout=540
+        )  # normen-ausnahme: N09-SICHERE-MUSTER – Testbefehl aus projekt.toml
+        if r.returncode != 0:
+            probleme.append(f"`{test}` schlägt fehl:\n" + "\n".join((r.stdout + r.stderr).splitlines()[-25:]))
+        q = _q_check_text(cfg)  # CQ (N12): Linter/Typprüfung getrennt vom Testbefehl, eigene Frist
+        if q:
+            probleme.append(q)
     fehler, _, _, aus = pruefen(cfg, True, "HEAD", False)
     if fehler:
         probleme.append("`normen.py pruefen --diff` meldet Fehler:\n" + "\n".join(x for x in aus if " fehler: " in x))
     if not probleme:
-        if proto := _prototyp_befund(cfg):  # S16: Grenze erreicht – Hinweis, kein Block
-            print(json.dumps({"systemMessage": f"Agenten-Normen (S16): {proto}"}, ensure_ascii=False))
+        if erinnerung:
+            print(erinnerung)
         return 0
     text = f"Agenten-Normen (N04): Vor dem Abschluss beheben oder {inhaberin(cfg)} den Befund melden.\n\n" + "\n\n".join(probleme)
     if data.get("stop_hook_active"):
@@ -4594,6 +4638,7 @@ def _q_lauf(cfg: dict, art: str, datei: str | None) -> list[str]:
     aus_praefixe = (
         cfg["projekt"].get("qualitaet", {}).get("ausschliessen", cfg["projekt"].get("pruefen", {}).get("ausschliessen", []))
     )
+    aus_praefixe = [*aus_praefixe, PROTOTYP]  # S16
     befunde: list[str] = []
     ende = time.monotonic() + QUALITAET_FRIST_CHECK
     for e in _q_einheiten(cfg):
