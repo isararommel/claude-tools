@@ -4,46 +4,46 @@
 hier alles, was eine frische Sitzung zum Weiterarbeiten braucht: Stand, nächste Aufgaben mit genug Einzelheiten, offene Fragen.
 Nach jeder erledigten Aufgabe wird diese Datei aktualisiert (abhaken, nächste Aufgabe ausformulieren) und mitcommittet.
 
-*Stand: 19.12.2026. Aktuell **v30** (LT2, PR #76 gemergt). claude-tools meldet über
-`[leitung]` „Bereichsleiterin Software“; für alle Rollen gilt das generische Femininum (#293, noch umzusetzen).
-**Teilsitzungen:** CQ2 ✅ als **v29** gemergt (PR #73; Qualitätstor in claude-tools aktiv) ·
-DOK-3 (Branch `paket-dok-3` gepusht, ohne PR: TS/OpenAPI/CSP fertig, TypeDoc-Dateilese-Tags entschärft; offen: CSP im
+*Stand: 22.12.2026. Aktuell **v30**. **Übergabe mit allen Einzelheiten und Zitaten:
+[docs/plaene/2026-12-22-prototyp-und-modelle.md](docs/plaene/2026-12-22-prototyp-und-modelle.md).** Reihenfolge (Inhaberin 22.12.):
+1. **PROTO** (v31, Branch `paket-proto`, Opus): gebaut, sechs Punkte vor dem Merge offen. 2. **MODELLE** (Variante C, Opus,
+vor dem 5.1.2027: Advisor-Werkzeug endet). 3. SP, DN (neue Nummern). 4. AG neu fassen (Wechsel der Orchestrierung).
+**Nach dem Neustart 22.12. nichts beginnen, bis die Inhaberin oder die Leitung die nächste Aufgabe gibt.**
+claude-tools meldet über `[leitung]` „Bereichsleiterin Software“; generisches Femininum für alle Rollen (#293, offen).
+**Teilsitzungen:** DOK-3 (Branch `paket-dok-3` gepusht, ohne PR: TS/OpenAPI/CSP fertig, TypeDoc-Dateilese-Tags entschärft; offen: CSP im
 Browser messen, Tests, LIES-MICH, main einmergen, PR/Merge, Portal-Repository, vHost-Auftrag; Opus; Notiz `dok-vis.md`) · SM
 (Stufenmodell, vollständig auf `origin/claude/paket-sm-v28` df14ffe, ohne PR; alter Branch `claude/paket-sm-47352d`
 veraltet, Löschen nach Merge nur mit Freigabe) · LT/LT2 gemergt (PR #69/#71/#76). Versionen: nächste freie Nummer vor
 jedem Merge per `git fetch` bestimmen.
-**Offene Fragen an die Inhaberin:** `[leitung]` beim Einspielen als Normalablauf (`aktualisieren --leitung`) –
-Normänderung, Zustimmung nötig. (#288 geschlossen 14.12. mit Freigabe über die Leitung.)
+**Offene Fragen an die Inhaberin (Normänderungen):** drei Kontext-Ergänzungen zu S11 (Übergabe, Abschnitt 3); `[leitung]` beim
+Einspielen als Normalablauf (`aktualisieren --leitung`); dazu SP, DN, CK (unten).
 **Befund für RE (14.12.):** Aus einer Sitzung in claude-tools sperrt der S06-Hook `python3 normen/normen.py …` eines
 *anderen* Projekts als Wegwerf-Skript; das `normen.py` von claude-tools wirkt nur auf `ROOT` = eigener Ordner (kein
 Projektpfad). Fremde Projekte lassen sich von hier also weder mit `pruefen` noch mit `merge` bedienen (Ersatz: dortiger
 pre-commit-Hook, `gh pr merge` nach eigenem Prüftor). Vorschlag: vertrautes `normen.py` per Hash/Herkunft erkennen
 oder `--projekt PFAD`.
-**In Arbeit: SP** (Sicherheitsprüfung, **v31 belegt**, Entwurfs-PR #80, Worktree `.claude/worktrees/paket-sp`; Auftrag der
-Inhaberin 15./16.12. über die Bereichsleiterin Software): wartet auf sechs Entscheidungen der Inhaberin (über die Leitung
-gefragt 16.12.; die Inhaberin antwortet laut Leitung direkt in der Sitzung; Einzelheiten im PR). 17.12. ergänzt:
-OWASP Cheat Sheets als Prüfliste Punkt 26 (Anforderung der Inhaberin über die Leitung; Freigabe zum Inhalt steht aus).
-**In Arbeit: DN + ER** (**v32 belegt**, Entwurfs-PR #83 auf Basis `paket-sp`, Worktree `.claude/worktrees/paket-dn`):
+**In Arbeit: SP** (Sicherheitsprüfung mit OWASP Cheat Sheets, Nummer nach MODELLE neu vergeben, Entwurfs-PR #80, Worktree
+`.claude/worktrees/paket-sp`): wartet auf sieben Entscheidungen der Inhaberin (im PR).
+**In Arbeit: DN + ER** (Nummer nach SP, Entwurfs-PR #83 auf Basis `paket-sp`, Worktree `.claude/worktrees/paket-dn`):
 S15-GESTALTUNG (Bewegung ≤ 300 ms, reduced-motion, UX-Gesetze), Prüfpunkte `qs/rollen/design.md`/`ux.md`,
 Review-Prüffragen 0/3 nach Elephant Goldfish, Bericht `docs/recherche/2026-12-16-er-erweiterungen.md` (Ponytail und
 Setup-Plugin verworfen, unslop übernommen). Wartet auf fünf Entscheidungen der Inhaberin (im PR); die Bereichsleiterin
 Spiele hat nach zwei Runden keine Einwände mehr (17./18.12., eingearbeitet). `make test` rot nur am kurz.md-Budget (= SP-Entscheidung 5). Nach SP-Merge: auf main umstellen,
 S15 umnummerieren, falls SP zu N13 wird; Review mit `Mergereif: ja`.
-✅ ARCH-DOK (PR #85, Archiv). SP und DN um Vorschläge der Leitungen ergänzt (18./19.12.: Punkt 27
-Lieferkette mit OSV-Scanner/zizmor nur nach Freigabe; 14 UX-Prüffragen in `ux.md`, Blitzsperre) – alles wartet auf die
-Inhaberin. Danach **RE** (Opus, Tests Sonnet), #311 zuerst, #293, #294/#296; in RE auch: `pruefen` meldet
+OSV-Scanner/zizmor (SP, Punkt 27) nur nach Freigabe.
+Danach **RE** (Opus, Tests Sonnet), #311 zuerst, #293, #294/#296; in RE auch: `pruefen` meldet
 `testbefehl = "true"` und einen `[leitung].name`, der in keinem Projekt sonst vorkommt (Vorschlag der Leitung 18.12.).
 **CK** (Opus, Normänderung, Zustimmung der Inhaberin nötig; Vorschlag der Leitung 18.12.): den Block
 `multi-ki-abschnitt` aus `vorlage/CLAUDE-abschnitt.md` (steht in allen Projekt-CLAUDE.md, wiederholt S07/S08/S10 und die
 globale CLAUDE.md) auf Verweis auf `docs/multi-ki-ablauf.md` plus Datenschutzsatz kürzen; spart ≈ 1 KB je Projekt und
 löst die 8500-Byte-Grenze in claude-tools (heute 8483, mit SP/DN darüber).
 **AG – anbieterunabhängig** (Konzept 19.12., `docs/plaene/anbieterunabhaengig-konzept.md`; Auftrag der Inhaberin über
-die Leitung): wartet auf zehn Entscheidungen (Zielfrage zuerst). Stufen: 0 SP/DN/RE, 1 AGENTS.md als Quelle (mit CK),
+die Leitung): wird neu gefasst (Übergabe, Abschnitt 4), die zehn Entscheidungen ruhen. Bisherige Stufen: 0 SP/DN/RE, 1 AGENTS.md als Quelle (mit CK),
 Rollen nach Fähigkeit, 2 CI/pre-push, 3 Adapter, 4 Orchestrierung ohne App, 5 Umbenennung (`llm-coding-tools`). Opus.
 **graphify freigegeben** (Zitat „Ja“ der Inhaberin, 19.12., über die Bereichsleiterin Software, auf „einmaliger Lauf ohne
 Installation und ohne MCP“): graphifyy 0.9.131 über uv, nur `extract --code-only` + `export callflow-html`, nie `install`/
 Hooks/MCP; erster Lauf im größten Projekt nach /v1-Umstellung (Leitung meldet). Archiv: `hook_no_verdict`, v24–v28.
-Nächste Aufgabe: **SK** (Skills; Modell: Opus), dann **DT** (Opus), **HD**; D2, E nach Entscheidung der Inhaberin; offen: A2 Punkte 4–6, G, H.*
+Nach der Reihenfolge oben: **SK** (Skills; Modell: Opus), dann **DT** (Opus), **HD**; D2, E nach Entscheidung der Inhaberin; offen: A2 Punkte 4–6, G, H.*
 
 ## Verweise
 
