@@ -1,12 +1,12 @@
 # Von einrichten.sh geschrieben – nicht von Hand ändern.
 [quelle]
 name = "claude-tools"
-version = 30
-commit = "bfd3eda"
-eingespielt_am = "2026-12-14"
+version = 31
+commit = "5cfb05c"
+eingespielt_am = "2026-12-17"
 
 [dateien]
-"normen/normen.toml" = "3e405f883cdae9c2f78c8f64bd07e245f6b75c85d3b5ede49946877b1593399f"
+"normen/normen.toml" = "e4db6b45a62e77da9cf915e392dfdeae8d09d55f5846f7689202c36d7b81f2a4"
 "normen/rollen.toml" = "d30f237acdaacba058f1617c5f05af78470ab5fc654d05e58baba2c5e75a47c0"
 "normen/normen.py" = "f74f659fad980e55887a6ac2bfe045543405eb61e4abfb39c32c649ac983280b"
 "normen/qualitaet/sets.toml" = "56f5e201d40f346dd788987f177ed19c132feef6fc863ccbc8fc9a8c8f938cdf"

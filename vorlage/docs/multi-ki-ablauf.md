@@ -248,6 +248,12 @@ Vorlagen: `docs/review-auftrag.md` (Auftrag, wird zur Prompt-Datei) und `docs/re
 6. **Ablage:** Bericht nach `docs/reviews/<JJJJ-MM-TT>-<branch>.md` auf dem Branch, im PR nur ein Verweis. Bestätigte Befunde
    vor dem Merge beheben (mit Test), dann `normen.py merge`.
 
+### Sicherheitsprüfung (vor dem Live-Gang, S14)
+
+Ablauf, Prüfer, Prüfliste und Bericht stehen vollständig in `docs/sicherheitspruefung.md` (S14). Sie ersetzt das
+Review nach N11 nicht, kann aber im selben Lauf stattfinden; externe Teams laufen dabei wie im Review (Lauf-Ordner,
+Pflichtsätze, Lese-Modus).
+
 ### Gutachter-Büros konsultieren (Beratungsangebot)
 
 Die Gutachter-Büros (Quelle `qs/` in `claude-tools`) sind ein **Angebot wie eine Beratungsagentur** – keine Norm und keine Pflicht; Projekte sollen sie bei passender Gelegenheit nutzen. Sie stehen nur zur Verfügung, wenn die Sub-Agenten installiert sind (`bash qs/einrichten.sh <qs-ziel> --benutzer-agents` in `claude-tools`); sonst gibt es sie nicht.
