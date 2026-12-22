@@ -106,6 +106,15 @@ EINSPIELEN_FREI = (
 # Köder des Selbsttests (`normen.py selbsttest`): diesen einen Befehl sperrt der Hook für jede Rolle absichtlich.
 # Steht nicht in normen.toml – Agenten sollen ihn nicht kennen und nicht von sich aus verweigern.
 KOEDER = ".normen/normen-koeder.txt"
+# S16 (v31): Prototyp-Ordner – dort entfallen Testschutz (N02), Konfigschutz (N12), die Paketfreigabe (N05, nur die
+# Hauptsitzung, Befehl im Ordner gestartet) und `pruefen`; N01, N03, N06, N10 bleiben. Grenze: Arbeitstage (Tage mit Commit).
+PROTOTYP = "prototyp/"
+PROTOTYP_TAGE = 2
+# Installationen, die den Ordner verlassen (systemweit, global, anderes Ziel), brauchen weiter eine Freigabe
+_PROTOTYP_VERLASSEN_RX = re.compile(
+    r"\b(brew|apt(-get)?|sudo|cd|pushd)\b|(^|\s)(-g|--global|--location|--prefix|--user|--target|--root|--dir|--cwd|"
+    r"--directory|--project|--system|--break-system-packages|-C|-t)\b"
+)
 KOEDER_RX = re.compile(r"(^|[;&|]\s*)touch\s+\.normen/normen-koeder\.txt\s*($|[;&|])", re.MULTILINE)
 KOEDER_BEFEHL = "touch " + KOEDER
 SITZUNGSPROBE = ".normen/sitzungsprobe.txt"  # v16 (#66): session_ids, deren Hook den Köder gesperrt hat
@@ -847,7 +856,7 @@ def bewerten(cfg: dict, rolle: str, tool: str, eingabe: dict, cwd: str, _tiefe: 
                 rel = _echt(ziel).relative_to(ROOT).as_posix()
             except ValueError:
                 continue
-            if _q_konfig(cfg, rel):  # CQ (N12): wie Edit/Write
+            if _q_konfig(cfg, rel) and not rel.startswith(PROTOTYP):  # CQ (N12): wie Edit/Write
                 pruefe("konfig-aendern", f"N12-QUALITAETSTOR: Bash schreibt Manifest/Lockfile/Prüfkonfiguration {rel}")
             if any(rel == s.rstrip("/") or rel.startswith(s) for s in GESCHUETZT):
                 pruefe("einstellungen", f"N10-KEIN-COMMIT-DURCH-TEAMS: Bash schreibt in Normen/Agenten-Einstellungen {rel}{frei}")
@@ -903,6 +912,13 @@ def bewerten(cfg: dict, rolle: str, tool: str, eingabe: dict, cwd: str, _tiefe: 
             for m in norm.get("muster", []):
                 if m["ziel"] != "befehl":
                     continue
+                if (
+                    m.get("faehigkeit") == "pakete"
+                    and not rinfo.get("auftrag_pflicht")
+                    and _im_prototyp(cwd)
+                    and not _PROTOTYP_VERLASSEN_RX.search(cmd)
+                ):
+                    continue  # S16: Pakete im Prototyp ohne Einzelfreigabe (Hauptsitzung; Teams nie)
                 t = _befehl_trifft(m, cmd, cfg, cwd, rinfo)
                 if t == "trifft":
                     pruefe(m.get("faehigkeit", "loeschen"), f"{norm['id']}: {m['meldung']}")
@@ -967,6 +983,8 @@ def bewerten(cfg: dict, rolle: str, tool: str, eingabe: dict, cwd: str, _tiefe: 
                 gruende.append(("nein", f"N06-NUR-ERLAUBTE-PFADE: kein .normen-auftrag – Rolle {rolle} darf nichts schreiben"))
             elif not any(passt(rel, g) for g in globs):
                 gruende.append(("nein", f"N06-NUR-ERLAUBTE-PFADE: {rel} steht nicht in .normen-auftrag"))
+        if rel.startswith(PROTOTYP):
+            continue  # S16: im Prototyp kein Test- und Konfigschutz (N02, N12)
         if _vorhanden(ROOT / rel) and any(passt(rel, g) for g in pf.get("tests", [])):
             pruefe("tests-aendern", f"N02-TESTS-SIND-TABU: bestehender Test {rel}")
         if _q_konfig(cfg, rel):  # CQ (N12): auch Neuanlegen – die erste biome.json legt die Regeln fest
@@ -3541,6 +3559,7 @@ def pruefen(cfg, diff: bool, basis: str | None, staged: bool) -> tuple[int, int,
     for rel in sorted(geaendert):
         if any(rel.startswith(x) for x in aus):
             continue
+        im_proto = rel.startswith(PROTOTYP)  # S16: dort prüft nur N03 (Geheimnisse)
         pfad = ROOT / rel
         name = pfad.name
         neu_zeilen = geaendert[rel]
@@ -3552,6 +3571,8 @@ def pruefen(cfg, diff: bool, basis: str | None, staged: bool) -> tuple[int, int,
             text = None
         zeilen = text.splitlines() if text is not None else []
         for norm in cfg["normen"]:
+            if im_proto and norm["id"] != "N03-KEINE-GEHEIMNISSE":
+                continue
             for m in norm.get("muster", []):
                 ziel = m["ziel"]
                 if ziel == "befehl" or (m.get("nur_diff") and not (diff or staged)):
@@ -3584,13 +3605,17 @@ def pruefen(cfg, diff: bool, basis: str | None, staged: bool) -> tuple[int, int,
                         ausnahmen += 1
                         continue
                     melde(f"{rel}:{i}", norm["id"], m["schwere"], m["meldung"])
-        if name.endswith(".py") and text is not None:
+        if name.endswith(".py") and text is not None and not im_proto:
             try:
                 compile(text, str(pfad), "exec")
             except (SyntaxError, ValueError) as e:
                 melde(rel, "S04-KEINE-ERFUNDENEN-APIS", "fehler", f"Python übersetzt nicht: {e}")
 
     if diff or staged:
+        # S16: Der Prototyp kommt nie nach main (Prüftor vergleicht mit origin/<basis>); Übernahme = Code außerhalb ablegen
+        if (basis or "").startswith("origin/") and any(r.startswith(PROTOTYP) and (ROOT / r).exists() for r in geaendert):
+            melde(PROTOTYP, "S16-PROTOTYP", "fehler", "Prototyp wird nicht gemergt – zur Übernahme in den Projektcode umziehen")
+        aus = [*aus, PROTOTYP]
         for rel in sorted(geaendert):  # CQ: N05 – neu hinzugekommene Abhängigkeiten mit Namen (Hinweis, Entscheidung 3)
             if _ist_manifest(rel.rsplit("/", 1)[-1]) and not any(rel.startswith(x) for x in aus):
                 neu, fehlertext = _neue_abhaengigkeiten(rel, basis, staged)
@@ -3605,7 +3630,7 @@ def pruefen(cfg, diff: bool, basis: str | None, staged: bool) -> tuple[int, int,
                     )
         tests = pj.get("pfade", {}).get("tests", [])
         for rel, nz in geaendert.items():
-            if nz is not None and any(passt(rel, g) for g in tests):
+            if nz is not None and any(passt(rel, g) for g in tests) and not rel.startswith(PROTOTYP):
                 melde(
                     rel,
                     "N02-TESTS-SIND-TABU",
@@ -3615,6 +3640,9 @@ def pruefen(cfg, diff: bool, basis: str | None, staged: bool) -> tuple[int, int,
         # G9: Asserts in Testdateien geändert oder ersatzlos entfernt? Vergleich über alle Testdateien des Diffs
         # gemeinsam – Verschiebungen (auch über Dateigrenzen) heben sich auf.
         weg_z, neu_z = _diff_zeilen(basis, staged)
+        # S16: Asserts im Prototyp zählen nicht – auch nicht als Ersatz für anderswo entfernte
+        weg_z = {r: z for r, z in weg_z.items() if not r.startswith(PROTOTYP)}
+        neu_z = {r: z for r, z in neu_z.items() if not r.startswith(PROTOTYP)}
         weg: Counter[str] = Counter()
         neu: Counter[str] = Counter()
         weg_datei: dict[str, list[str]] = {}
@@ -3719,7 +3747,34 @@ def pruefen(cfg, diff: bool, basis: str | None, staged: bool) -> tuple[int, int,
         melde(ort, "S11-KURZER-KONTEXT", "hinweis", text)
     for text in _leitung_befunde(cfg):
         melde("normen/projekt.toml", "S13-LEITUNG", "hinweis", text)
+    if text := _prototyp_befund(cfg):
+        melde(PROTOTYP, "S16-PROTOTYP", "hinweis", text)
     return fehler, hinweise, ausnahmen, zeilen_out
+
+
+def _im_prototyp(cwd: str) -> bool:
+    """cwd liegt im Prototyp-Ordner des Projekts (S16)."""
+    p = ROOT / PROTOTYP
+    echt = _echt(Path(cwd))
+    return echt == _echt(p) or _echt(p) in echt.parents
+
+
+def _prototyp_tage() -> int:
+    """Arbeitstage des Prototyps: verschiedene Kalendertage mit einem Commit, der prototyp/ berührt (S16). Tage ohne
+    Arbeit zählen nicht – wartet {inhaberin} auf eine Antwort, verfällt keine Zeit."""
+    return len(set(_git("log", "--format=%cd", "--date=short", "--", PROTOTYP).split()))
+
+
+def _prototyp_befund(cfg) -> str | None:
+    if not (ROOT / PROTOTYP).is_dir():
+        return None
+    tage = _prototyp_tage()
+    if tage < PROTOTYP_TAGE:
+        return None
+    return (
+        f"Arbeitstag {tage} von {PROTOTYP_TAGE} (Tage mit Commit in {PROTOTYP}) – spätestens am Ende dieses Tages den "
+        f"spielbaren Stand vorlegen: {inhaberin(cfg)} entscheidet verwerfen oder übernehmen."
+    )
 
 
 KONTEXT_MAX_BYTES, PLAN_MAX_ZEILEN = 8500, 300  # S11 (v22; v25: 8500 Byte, Entscheidung der Inhaberin 07.12.)
@@ -4309,6 +4364,8 @@ def cmd_stop(a) -> int:
     if fehler:
         probleme.append("`normen.py pruefen --diff` meldet Fehler:\n" + "\n".join(x for x in aus if " fehler: " in x))
     if not probleme:
+        if proto := _prototyp_befund(cfg):  # S16: Grenze erreicht – Hinweis, kein Block
+            print(json.dumps({"systemMessage": f"Agenten-Normen (S16): {proto}"}, ensure_ascii=False))
         return 0
     text = f"Agenten-Normen (N04): Vor dem Abschluss beheben oder {inhaberin(cfg)} den Befund melden.\n\n" + "\n\n".join(probleme)
     if data.get("stop_hook_active"):

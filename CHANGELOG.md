@@ -4,6 +4,25 @@ Alle wesentlichen Änderungen an `claude-tools` (Agenten-Normen, Multi-KI-Ablauf
 
 ---
 
+## v31 – Prototyp-Modus (Paket PROTO) – 2026-12-22
+
+**Aktualisieren nötig:** `python3 normen/normen.py aktualisieren` – ohne Rückfrage, danach selbst mergen.
+
+Auftrag der Inhaberin 22.12.: schlichter Modus für schnelle Prototypen, der die übrigen Regeln weitgehend umgeht.
+
+- **S16-PROTOTYP (neu):** Neue Spiele und Mechaniken beginnen im Ordner `prototyp/` auf einem Branch `prototyp-<name>`.
+  Dort entfallen Gutachten, Prüfpflicht, PLAN-Pflege, Normprüfung, Testschutz (N02), Konfigschutz (N12) und die
+  Einzelfreigabe für Pakete (N05, nur Hauptsitzung, nur offizielle Register, mit Lockfile). N01, N03, N06, N10 bleiben.
+- **Zwei Arbeitstage:** Gezählt werden Tage mit Commit in `prototyp/`; Wartetage zählen nicht. Danach entscheidet die
+  Inhaberin: verwerfen oder übernehmen. Bei Übernahme gelten alle Normen.
+- **Assets, auch außerhalb des Prototyps:** zuerst kostenlose, nutzbare Sets suchen, Lizenz prüfen, Herkunft festhalten.
+- **`normen.py`:** Hook lässt in `prototyp/` Tests, Manifeste und dort gestartete Paketinstallationen zu (nicht global,
+  systemweit oder für Teams). `pruefen` sucht dort nur nach Geheimnissen. Das Prüftor lehnt Merges mit `prototyp/` ab.
+- **Grenze:** Testbefehl und Linter des Projekts laufen im Stop-Hook weiter; erfassen sie `prototyp/`, dort ausnehmen.
+- **Kurzzeilen S06, S11, S12** um Nebensätze gekürzt (5500-Byte-Grenze); der Volltext ist unverändert.
+
+---
+
 ## v30 – Freigaben über die Bereichsleitung (Paket LT2) – 2026-12-14
 
 **Aktualisieren nötig:** `python3 normen/normen.py aktualisieren` (`normen.toml`, `normen/kurz.md`) – ohne Rückfrage,

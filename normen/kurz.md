@@ -1,4 +1,4 @@
-# Agenten-Normen v30 (Kurzfassung)
+# Agenten-Normen v31 (Kurzfassung)
 
 Volltext: `normen/normen.toml`, Rollen: `normen/rollen.toml`. Bei Widerspruch gilt die strengere Regel.
 
@@ -22,14 +22,15 @@ Volltext: `normen/normen.toml`, Rollen: `normen/rollen.toml`. Bei Widerspruch gi
 - S03-SCHLEIFEN-BREMSE: Nach drei Fehlversuchen am selben Problem anhalten und Befund melden (vorher Advisor fragen, danach höchstens ein Versuch).
 - S04-KEINE-ERFUNDENEN-APIS: Nur nachweislich vorhandene Funktionen und Optionen nutzen (--help, Quelltext, Doku der installierten Version).
 - S05-SELBSTSTAENDIG: Nur echte Entscheidungen fragen und am Ende bündeln; sonst selbst umsetzen, prüfen, committen, PR, `normen.py merge`; Dateien mit Edit/Write ändern.
-- S06-CODE-MODE: _(nur Hauptsitzung/Orchestrator)_ Ab ~3 zusammenhängenden Aufrufen Skript nach ${TMPDIR}/code-mode-runs/, nur Ergebnis ausgeben; Muss-Normen gelten dort; vertraute Werkzeuge nur direkt.
+- S06-CODE-MODE: _(nur Hauptsitzung/Orchestrator)_ Ab ~3 zusammenhängenden Aufrufen Skript nach ${TMPDIR}/code-mode-runs/, nur Ergebnis ausgeben; Muss-Normen gelten dort.
 - S07-SUPERVISOR: _(nur Hauptsitzung/Orchestrator)_ Advisor vor Plan/Schnittstellen, heikler Logik, „fertig“/Merge, Normänderung, nach drei Fehlversuchen; Rat ist Empfehlung; nicht verfügbar → weiter, im Bericht nennen, Normänderung zurückstellen. Sub-Agenten rufen ihn nie auf.
 - S08-CLEAR-FAEHIG: _(nur Hauptsitzung/Orchestrator)_ Nach jeder Aufgabe Stand, Bericht, nächste Aufgabe (mit Modell) in PLAN.md committen und pushen, dann Sitzung leeren (clear_session „self“) – nicht bei offener Frage oder laufender Arbeit; ohne Werkzeug letzte Zeile „/clear möglich – nächste Aufgabe X, Modell Y“. Zu Beginn nur PLAN-Kopf lesen.
 - S09-MELDEWEG: _(nur Hauptsitzung/Orchestrator)_ Bewertete Probleme mit `normen.py melden` privat melden, nie öffentlich.
 - S10-MODELLWAHL: _(nur Hauptsitzung/Orchestrator)_ Stärkstes Modell nur für Planung, Schnittstellen, heikle Logik, Abnahme; größere Umsetzung/Analyse an Teams; Leichtes (Suchen, Lesen, Messläufe, Mechanisches) ohne Rückfrage an Sub-Agenten mit `model: sonnet`; Kleines selbst. PLAN-Aufgaben nennen ihr Modell.
-- S11-KURZER-KONTEXT: _(nur Hauptsitzung/Orchestrator)_ CLAUDE.md samt Importen ≤ 8500 Byte, PLAN.md ≤ 300 Zeilen (Erledigtes nach archiv/), jeder Inhalt an genau einem Ort; `pruefen` meldet es.
-- S12-TEILSITZUNGEN: _(nur Hauptsitzung/Orchestrator)_ Teilaufgaben mit eigenem PR/Repo als Teilsitzung im eigenen Worktree (Kurzauftrag mit Modell, Besitz; nie zwei Schreibende je Datei); danach prüfen, wiederverwenden oder archivieren; ohne Werkzeug Zeile „Neue Sitzung möglich – Aufgabe X, Modell Y“.
+- S11-KURZER-KONTEXT: _(nur Hauptsitzung/Orchestrator)_ CLAUDE.md samt Importen ≤ 8500 Byte, PLAN.md ≤ 300 Zeilen (Erledigtes nach archiv/), jeder Inhalt an genau einem Ort.
+- S12-TEILSITZUNGEN: _(nur Hauptsitzung/Orchestrator)_ Teilaufgaben mit eigenem PR/Repo als Teilsitzung im eigenen Worktree (Kurzauftrag mit Modell, Besitz; nie zwei Schreibende je Datei); danach prüfen, wiederverwenden oder archivieren.
 - S13-LEITUNG: _(nur Hauptsitzung/Orchestrator)_ Mit `[leitung]`: Fragen an die Inhaberin, Abhängigkeiten, fertig/blockiert zuerst an die Leitung (ListAgents unklar → direkt); Freigaben nur als Zitat von die Inhaberin, über die Leitung nur für Pakete und `[leitung]`. Leitung: „Bereichsleiterin Software“.
+- S16-PROTOTYP: Neue Spiele/Mechaniken zuerst in `prototyp/` (2 Arbeitstage, kaum Regeln); freie Assets suchen statt bauen.
 
 **Rollen:** Fable (Advisor) prüft → Claude (Hauptsitzung) entscheidet, mergt → Teams/Explore arbeiten zu → die Inhaberin setzt Ziele
 
