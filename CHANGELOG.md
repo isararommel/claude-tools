@@ -13,6 +13,7 @@ Alle wesentlichen Änderungen an `claude-tools` (Agenten-Normen, Multi-KI-Ablauf
 - **CLAUDE-Abschnitt:** neuer Teil `# Compact instructions` legt fest, was beim Komprimieren des Gesprächs erhalten bleibt.
   Dafür entfielen Doppelungen: im CLAUDE-Abschnitt, was in S08 und S10 der Kurzfassung steht, in der Kurzfassung S08 „nur
   PLAN-Kopf lesen“ (steht im CLAUDE-Abschnitt).
+- Kurzfassung S07 klargestellt: „nicht verfügbar → weiter“ gilt nur für Opus (Fable nicht verfügbar → anhalten, fragen).
 - Kurzfassung S09 und S11 sprachlich gekürzt; „Erledigtes nach archiv/“ steht weiter im Volltext von S11.
 
 ---

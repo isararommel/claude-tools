@@ -7,8 +7,8 @@ Nach jeder erledigten Aufgabe wird diese Datei aktualisiert (abhaken, nächste A
 *Stand: 23.12.2026. Aktuell **v34** (Kontextsparen S11). **Übergabe mit allen Einzelheiten und Zitaten:
 [docs/plaene/2026-12-22-prototyp-und-modelle.md](docs/plaene/2026-12-22-prototyp-und-modelle.md).** Reihenfolge (Inhaberin 22.12.):
 1. ✅ PROTO (v31; erster Einsatz 23.12.: vier `npm install` nach `cd prototyp` ohne Rückfrage, aber im Auto-Modus; offen: Hook-Protokoll, Gegenprobe außerhalb). 2. ✅ MODELLE
-(v32, Variante C). 3. Als Nächstes SP, DN (Nummern ab v35; Entscheidungen der Inhaberin offen). 4. AG neu fassen.
-**Befund für RE (23.12.):** `bash x.sh` mit `npm install -g` im Skript fragt nicht nach (N05; gemessen, auch vor v31).
+(v32, Variante C). 3. Als Nächstes SP, DN (Nummern ab v35; Entscheidungen der Inhaberin offen). 4. AG neu fassen. **Vorgeschlagen (Leitung, 23.12.; Bestätigung der Inhaberin hier offen):** Prototyp-Sitzungen immer mit Fable 5.2, außer es wird ausdrücklich anderes verlangt (S16, Verweis in S10, Ablauf-Doku; Sonnet setzt um, Opus prüft). Dazu aus dem ersten Prototyp prüfen: S06 sperrt Skript-Schreibzugriffe auch in `prototyp/`, S02-Hinweis dort ohne Wert, `.claude/launch.json` liegt außerhalb, Stillstand nach Abbruch.
+**Befund für RE (23.12.):** `bash x.sh` mit `npm install -g` im Skript fragt nicht nach (N05; gemessen, auch vor v31). Prüftor/Hook soll „v32“ im Namen eines Review-Berichts sperren (gemeldet, nicht nachgestellt). `multi-ki/einrichten.sh`: fehlt die Endmarke des neuen CLAUDE-Abschnitts, steht „Compact instructions“ danach doppelt (gemessen, nur bei Handlöschung).
 claude-tools meldet über `[leitung]` „Bereichsleiterin Software“; generisches Femininum für alle Rollen (#293, offen).
 **Teilsitzungen:** DOK-3 (Branch `paket-dok-3` gepusht, ohne PR: TS/OpenAPI/CSP fertig, TypeDoc-Dateilese-Tags entschärft; offen: CSP im
 Browser messen, Tests, LIES-MICH, main einmergen, PR/Merge, Portal-Repository, vHost-Auftrag; Opus; Notiz `dok-vis.md`) · SM

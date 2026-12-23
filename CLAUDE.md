@@ -41,4 +41,3 @@ Sprache: **Deutsch**. Konzept: `KONZEPT.md`.
 Beim Komprimieren behalten: Funde mit Datei:Zeile, Entscheidungen der Inhaberin wörtlich mit Datum, offene Fragen, laufende
 Teilsitzungen und Hintergrundläufe, Branch und nächster Schritt.
 <!-- /multi-ki-abschnitt -->
-
