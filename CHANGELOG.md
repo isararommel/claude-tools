@@ -4,6 +4,17 @@ Alle wesentlichen Änderungen an `claude-tools` (Agenten-Normen, Multi-KI-Ablauf
 
 ---
 
+## v35 – Prototypen mit Fable – 2026-12-23
+
+**Aktualisieren nötig:** wie bei v34 (beide Schritte); wer v34 noch nicht hat, geht direkt auf v35.
+
+- **S16, S10, Rolle `fable`:** Entscheidung der Inhaberin 23.12.: Prototyp-Sitzungen laufen immer mit Fable (derzeit 5.2),
+  außer es wird ausdrücklich etwas anderes verlangt. Ist Fable nicht verfügbar, wird gefragt. Nach einer Übernahme gilt S10.
+- `multi-ki-ablauf.md`: Ausnahme in Rollentabelle und Modellwahl; Klarstellung, dass Projektsitzungen Worktrees unter
+  `.claude/worktrees/` anlegen (außerhalb des Startordners sperrt der S06-Hook `normen.py`).
+
+---
+
 ## v34 – Kontext sparen: Funde, Ausgaben, Komprimieren – 2026-12-23
 
 **Aktualisieren nötig:** `python3 normen/normen.py aktualisieren` und `multi-ki/einrichten.sh` (neuer Teil in CLAUDE.md).
