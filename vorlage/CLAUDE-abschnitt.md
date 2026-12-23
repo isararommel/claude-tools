@@ -11,7 +11,7 @@
   Diff, Testbefehl und `normen.py pruefen --diff` selbst ausführen, danach `normen.py auftrag --ende`.
 - Datenschutz: Geheimnisse an kein Team; Forschungs- und personenbezogene Daten nie an `gemini-analyst`, an
   `mistral-team` nur mit Freigabe der Inhaberin. Gesperrte Pfade (in keinem Auftrag, auch `.geminiignore`, `AGENTS.md`):
-  `[pfade].gesperrt` in `normen/projekt.toml`, aufgeführt in `normen/kurz.md`.
+  `[pfade].gesperrt` in `normen/projekt.toml`.
 
 # Compact instructions
 

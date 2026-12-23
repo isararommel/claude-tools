@@ -16,7 +16,7 @@ Sprache: **Deutsch**. Konzept: `KONZEPT.md`.
   unter „Rückmeldungen“ in PLAN.md eintragen, committen, Issue so kommentieren; schließen nur nach Rückfrage.
 
 ## Quelle und Kopie
-- Quelle: `vorlage/`, `vorlage-benutzer/` (Skripte in `agenten-normen/`, `multi-ki/`). Eingespielte Kopie (wie in jedem Projekt): `normen/`, `.claude/`, `.vibe/`,
+- Quelle: `vorlage/`, `vorlage-benutzer/` (Skripte in `agenten-normen/`, `multi-ki/`). Eingespielte Kopie: `normen/`, `.claude/`, `.vibe/`,
   `.githooks/`, `AGENTS.md`, `.geminiignore`, `docs/`. Normänderung nur mit Zustimmung der Inhaberin: Quelle ändern,
   `meta.version` erhöhen, CHANGELOG, `bash einrichten.sh . --test "make test"`. Projekte spielen aus diesem Arbeitsbaum
   ein – Normarbeit in einem eigenen Worktree (`.claude/worktrees/`).
@@ -34,7 +34,7 @@ Sprache: **Deutsch**. Konzept: `KONZEPT.md`.
   Diff, Testbefehl und `normen.py pruefen --diff` selbst ausführen, danach `normen.py auftrag --ende`.
 - Datenschutz: Geheimnisse an kein Team; Forschungs- und personenbezogene Daten nie an `gemini-analyst`, an
   `mistral-team` nur mit Freigabe der Inhaberin. Gesperrte Pfade (in keinem Auftrag, auch `.geminiignore`, `AGENTS.md`):
-  `[pfade].gesperrt` in `normen/projekt.toml`, aufgeführt in `normen/kurz.md`.
+  `[pfade].gesperrt` in `normen/projekt.toml`.
 
 # Compact instructions
 
