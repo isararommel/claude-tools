@@ -575,9 +575,10 @@ Entscheidungen), denn die Teilsitzung kennt das Gespräch nicht.
 **Regeln:**
 
 - **Isolation:** eigener Worktree; nie zwei schreibende Sitzungen auf denselben Dateien. Eine nur lesende Teilsitzung
-  darf den Arbeitsbaum teilen. Worktrees liegen unter `.claude/worktrees/` im Projekt: Steuert eine Sitzung aus dem
-  Hauptordner einen Worktree neben dem Projekt, sperrt der Hook (S06) dort `normen.py` als fremdes Skript. Falsch
-  angelegte zieht `git worktree move` samt uncommitteter Änderungen um.
+  darf den Arbeitsbaum teilen. Projektsitzungen legen Worktrees unter `.claude/worktrees/` im Projekt an: Der Hook
+  (S06) prüft gegen den Projektordner, in dem die Sitzung gestartet ist, und sperrt `normen.py` in einem Worktree
+  außerhalb davon als fremdes Skript. Einen solchen zieht `git worktree move` samt uncommitteter Änderungen um. Sitzungen
+  mit Startordner ohne Normen (Bereichsleitungen) betrifft das nicht.
 - **Freigaben** der Inhaberin für Schritte außerhalb des Normalablaufs (neue Pakete, Löschen außerhalb von git,
   Einstellungen unter `~/…`, Server) reicht die Hauptsitzung nur als wörtliches Zitat und nur für den genannten Inhalt
   weiter. Merge über das Prüftor und Einspielen der Normen (`normen.py aktualisieren`, `einrichten.sh` aus der

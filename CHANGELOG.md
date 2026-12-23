@@ -10,8 +10,8 @@ Alle wesentlichen Änderungen an `claude-tools` (Agenten-Normen, Multi-KI-Ablauf
 
 - **S16, S10, Rolle `fable`:** Entscheidung der Inhaberin 23.12.: Prototyp-Sitzungen laufen immer mit Fable (derzeit 5.2),
   außer es wird ausdrücklich etwas anderes verlangt. Ist Fable nicht verfügbar, wird gefragt. Nach einer Übernahme gilt S10.
-- `multi-ki-ablauf.md`: Ausnahme in Rollentabelle und Modellwahl; Klarstellung, dass Worktrees unter `.claude/worktrees/`
-  liegen (daneben sperrt der S06-Hook `normen.py`, wenn die Sitzung aus dem Hauptordner arbeitet).
+- `multi-ki-ablauf.md`: Ausnahme in Rollentabelle und Modellwahl; Klarstellung, dass Projektsitzungen Worktrees unter
+  `.claude/worktrees/` anlegen (außerhalb des Startordners sperrt der S06-Hook `normen.py`).
 
 ---
 
