@@ -4,6 +4,20 @@ Alle wesentlichen Änderungen an `claude-tools` (Agenten-Normen, Multi-KI-Ablauf
 
 ---
 
+## v34 – Kontext sparen: Funde, Ausgaben, Komprimieren – 2026-12-23
+
+**Aktualisieren nötig:** `python3 normen/normen.py aktualisieren` und `multi-ki/einrichten.sh` (neuer Teil in CLAUDE.md).
+
+- **S11** (Entscheidung der Inhaberin 23.12.): Funde sofort als eine Zeile mit Datei:Zeile notieren; lange Ausgaben in eine
+  Datei im Temp-Ordner umleiten, in den Kontext nur Ergebniszeile und Fehler.
+- **CLAUDE-Abschnitt:** neuer Teil `# Compact instructions` legt fest, was beim Komprimieren des Gesprächs erhalten bleibt.
+  Dafür entfielen Doppelungen: im CLAUDE-Abschnitt, was in S08 und S10 der Kurzfassung steht, in der Kurzfassung S08 „nur
+  PLAN-Kopf lesen“ (steht im CLAUDE-Abschnitt).
+- Kurzfassung S07 klargestellt: „nicht verfügbar → weiter“ gilt nur für Opus (Fable nicht verfügbar → anhalten, fragen).
+- Kurzfassung S09 und S11 sprachlich gekürzt; „Erledigtes nach archiv/“ steht weiter im Volltext von S11.
+
+---
+
 ## v33 – Fable als zweite Stufe der Beratung – 2026-12-23
 
 **Aktualisieren nötig:** wie bei v32; wer v32 noch nicht hat, geht direkt auf v33.

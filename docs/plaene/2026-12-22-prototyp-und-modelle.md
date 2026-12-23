@@ -48,9 +48,9 @@ Befunde des unabhängigen Prüfers: eingearbeitet, siehe Review-Bericht.
 - Ein Test verlangt „Fable (Advisor) prüft → Claude …“ in `kurz.md` (`tests/test_code_mode.py:82`): Anpassung im PR nennen.
 - Übergangsregel laut Bereichsleiterin Software (22.12.): Sitzungen mit Sonnet 5.6, Advisor ist Opus 5.6.
 
-## 3. Offene Frage an die Inhaberin: Kontext-Ergänzungen (Vorschlag der Bereichsleiterin Software, 22.12.)
+## 3. Kontext-Ergänzungen (Vorschlag der Bereichsleiterin Software, 22.12.) – erledigt 23.12. (v34)
 
-„Sollen diese drei Ergänzungen zu S11 und `multi-ki-ablauf.md` Abschnitt 10 in die Normen?“ Noch nicht vorgelegt.
+„Sollen diese drei Ergänzungen zu S11 und `multi-ki-ablauf.md` Abschnitt 10 in die Normen?“ Inhaberin 23.12.: „Ja, alle drei“.
 1. Funde sofort als eine Zeile mit Datei:Zeile notieren, nicht erst beim Abschluss.
 2. Lange Ausgaben in eine Datei umleiten, in den Kontext nur Ergebniszeile und Fehler.
 3. „Compact Instructions“ in `vorlage/CLAUDE-abschnitt.md`: Funde mit Fundstelle, Entscheidungen wörtlich mit Datum, offene

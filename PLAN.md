@@ -4,18 +4,18 @@
 hier alles, was eine frische Sitzung zum Weiterarbeiten braucht: Stand, nächste Aufgaben mit genug Einzelheiten, offene Fragen.
 Nach jeder erledigten Aufgabe wird diese Datei aktualisiert (abhaken, nächste Aufgabe ausformulieren) und mitcommittet.
 
-*Stand: 23.12.2026. Aktuell **v33** (Modellverteilung S07/S10, Fable als zweite Stufe). **Übergabe mit allen Einzelheiten und Zitaten:
+*Stand: 23.12.2026. Aktuell **v34** (Kontextsparen S11). **Übergabe mit allen Einzelheiten und Zitaten:
 [docs/plaene/2026-12-22-prototyp-und-modelle.md](docs/plaene/2026-12-22-prototyp-und-modelle.md).** Reihenfolge (Inhaberin 22.12.):
 1. ✅ PROTO (v31; erster Einsatz 23.12.: vier `npm install` nach `cd prototyp` ohne Rückfrage, aber im Auto-Modus; offen: Hook-Protokoll, Gegenprobe außerhalb). 2. ✅ MODELLE
-(v32, Variante C). 3. Als Nächstes SP, DN (Nummern ab v34; Entscheidungen der Inhaberin offen). 4. AG neu fassen.
-**Befund für RE (23.12.):** `bash x.sh` mit `npm install -g` im Skript fragt nicht nach (N05; gemessen, auch vor v31).
+(v32, Variante C). 3. Als Nächstes SP, DN (Nummern ab v35; Entscheidungen der Inhaberin offen). 4. AG neu fassen. **Vorgeschlagen (Leitung, 23.12.; Bestätigung der Inhaberin hier offen):** Prototyp-Sitzungen immer mit Fable 5.2, außer es wird ausdrücklich anderes verlangt (S16, Verweis in S10, Ablauf-Doku; Sonnet setzt um, Opus prüft). Dazu aus dem ersten Prototyp prüfen: S06 sperrt Skript-Schreibzugriffe auch in `prototyp/`, S02-Hinweis dort ohne Wert, `.claude/launch.json` liegt außerhalb, Stillstand nach Abbruch.
+**Befund für RE (23.12.):** `bash x.sh` mit `npm install -g` im Skript fragt nicht nach (N05; gemessen, auch vor v31). Prüftor/Hook soll „v32“ im Namen eines Review-Berichts sperren (gemeldet, nicht nachgestellt). `multi-ki/einrichten.sh`: fehlt die Endmarke des neuen CLAUDE-Abschnitts, steht „Compact instructions“ danach doppelt (gemessen, nur bei Handlöschung).
 claude-tools meldet über `[leitung]` „Bereichsleiterin Software“; generisches Femininum für alle Rollen (#293, offen).
 **Teilsitzungen:** DOK-3 (Branch `paket-dok-3` gepusht, ohne PR: TS/OpenAPI/CSP fertig, TypeDoc-Dateilese-Tags entschärft; offen: CSP im
 Browser messen, Tests, LIES-MICH, main einmergen, PR/Merge, Portal-Repository, vHost-Auftrag; Opus; Notiz `dok-vis.md`) · SM
 (Stufenmodell, vollständig auf `origin/claude/paket-sm-v28` df14ffe, ohne PR; alter Branch `claude/paket-sm-47352d`
 veraltet, Löschen nach Merge nur mit Freigabe) · LT/LT2 gemergt (PR #69/#71/#76). Versionen: nächste freie Nummer vor
 jedem Merge per `git fetch` bestimmen.
-**Seit v32: „Modell: Opus“ in älteren Aufgaben heißt Sonnet leitet, Opus prüft** (außer die Inhaberin startet mit Opus). Nach dem 5.1.: Advisor-Satz aus Agent-Dateien und `test_code_mode.py`. **Offene Fragen an die Inhaberin:** drei Kontext-Ergänzungen zu S11 (Übergabe, Abschnitt 3); `[leitung]` beim
+**Seit v32: „Modell: Opus“ in älteren Aufgaben heißt Sonnet leitet, Opus prüft** (außer die Inhaberin startet mit Opus). Nach dem 5.1.: Advisor-Satz aus Agent-Dateien und `test_code_mode.py`. **Offene Fragen an die Inhaberin:** `[leitung]` beim
 Einspielen als Normalablauf (`aktualisieren --leitung`); dazu SP, DN, CK (unten).
 **Befund für RE (14.12.):** Aus einer Sitzung in claude-tools sperrt der S06-Hook `python3 normen/normen.py …` eines
 *anderen* Projekts als Wegwerf-Skript; das `normen.py` von claude-tools wirkt nur auf `ROOT` = eigener Ordner (kein
@@ -36,7 +36,7 @@ Danach **RE** (Opus, Tests Sonnet), #311 zuerst, #293, #294/#296; in RE auch: `p
 **CK** (Opus, Normänderung, Zustimmung der Inhaberin nötig; Vorschlag der Leitung 18.12.): den Block
 `multi-ki-abschnitt` aus `vorlage/CLAUDE-abschnitt.md` (steht in allen Projekt-CLAUDE.md, wiederholt S07/S08/S10 und die
 globale CLAUDE.md) auf Verweis auf `docs/multi-ki-ablauf.md` plus Datenschutzsatz kürzen; spart ≈ 1 KB je Projekt und
-löst die 8500-Byte-Grenze in claude-tools (heute 8483, mit SP/DN darüber).
+löst die 8500-Byte-Grenze in claude-tools (Stand v34 knapp darunter, mit SP/DN darüber).
 **AG – anbieterunabhängig** (Konzept 19.12., `docs/plaene/anbieterunabhaengig-konzept.md`; Auftrag der Inhaberin über
 die Leitung): wird neu gefasst (Übergabe, Abschnitt 4), die zehn Entscheidungen ruhen. Bisherige Stufen: 0 SP/DN/RE, 1 AGENTS.md als Quelle (mit CK),
 Rollen nach Fähigkeit, 2 CI/pre-push, 3 Adapter, 4 Orchestrierung ohne App, 5 Umbenennung (`llm-coding-tools`). Opus.
