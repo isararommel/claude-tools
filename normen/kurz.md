@@ -1,4 +1,4 @@
-# Agenten-Normen v33 (Kurzfassung)
+# Agenten-Normen v34 (Kurzfassung)
 
 Volltext: `normen/normen.toml`, Rollen: `normen/rollen.toml`. Bei Widerspruch gilt die strengere Regel.
 
@@ -25,9 +25,9 @@ Volltext: `normen/normen.toml`, Rollen: `normen/rollen.toml`. Bei Widerspruch gi
 - S06-CODE-MODE: _(nur Hauptsitzung/Orchestrator)_ Ab ~3 zusammenhängenden Aufrufen Skript nach ${TMPDIR}/code-mode-runs/, nur Ergebnis ausgeben; Muss-Normen gelten dort.
 - S07-SUPERVISOR: _(nur Hauptsitzung/Orchestrator)_ Opus-Sub-Agent (Vorlage: Ablauf-Doku) prüft vor Plan/Schnittstellen, heikler Logik, „fertig“/Merge, Normänderung, nach drei Fehlversuchen; Rat ist Empfehlung; ohne Ergebnis → Fable; nicht verfügbar → weiter, melden, Normänderung zurückstellen.
 - S08-CLEAR-FAEHIG: _(nur Hauptsitzung/Orchestrator)_ Nach jeder Aufgabe Stand, Bericht, nächste Aufgabe (mit Modell) in PLAN.md committen und pushen, dann Sitzung leeren (clear_session „self“) – nicht bei offener Frage oder laufender Arbeit; ohne Werkzeug letzte Zeile „/clear möglich – nächste Aufgabe X, Modell Y“. Zu Beginn nur PLAN-Kopf lesen.
-- S09-MELDEWEG: _(nur Hauptsitzung/Orchestrator)_ Bewertete Probleme mit `normen.py melden` privat melden, nie öffentlich.
+- S09-MELDEWEG: _(nur Hauptsitzung/Orchestrator)_ Probleme privat mit `normen.py melden`, nie öffentlich.
 - S10-MODELLWAHL: _(nur Hauptsitzung/Orchestrator)_ Sitzungen laufen mit Sonnet; Einfaches (Suchen, Logs) an Sub-Agenten mit `model: haiku`; Opus berät und prüft (S07), Fable für Großes und nach Opus (S07); größere Umsetzung/Analyse an Teams; Kleines selbst. PLAN-Aufgaben nennen ihr Modell.
-- S11-KURZER-KONTEXT: _(nur Hauptsitzung/Orchestrator)_ CLAUDE.md samt Importen ≤ 8500 Byte, PLAN.md ≤ 300 Zeilen (Erledigtes nach archiv/), jeder Inhalt an genau einem Ort.
+- S11-KURZER-KONTEXT: _(nur Hauptsitzung/Orchestrator)_ CLAUDE.md samt Importen ≤ 8500 Byte, PLAN.md ≤ 300 Zeilen, jeder Inhalt an einem Ort; Funde sofort mit Datei:Zeile notieren, lange Ausgaben in Dateien.
 - S12-TEILSITZUNGEN: _(nur Hauptsitzung/Orchestrator)_ Teilaufgaben mit eigenem PR/Repo als Teilsitzung im eigenen Worktree (Kurzauftrag mit Modell, Besitz; nie zwei Schreibende je Datei); danach prüfen, wiederverwenden oder archivieren.
 - S13-LEITUNG: _(nur Hauptsitzung/Orchestrator)_ Mit `[leitung]`: Fragen an die Inhaberin, Abhängigkeiten, fertig/blockiert zuerst an die Leitung (ListAgents unklar → direkt); Freigaben nur als Zitat von die Inhaberin, über die Leitung nur für Pakete und `[leitung]`. Leitung: „Bereichsleiterin Software“.
 - S16-PROTOTYP: Neue Spiele/Mechaniken zuerst in `prototyp/` (2 Arbeitstage, kaum Regeln); freie Assets suchen statt bauen.

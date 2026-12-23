@@ -543,6 +543,12 @@ Nach Messung der Inhaberin die drei größten Hebel beim Verbrauch:
   nach `archiv/`), jeder Inhalt an genau einem Ort. `normen.py pruefen` meldet Überschreitungen. Den Abschnitt für die
   CLAUDE.md eines Projekts schreibt `einrichten.sh` aus `vorlage/CLAUDE-abschnitt.md` (zwischen den Marken
   `<!-- multi-ki-abschnitt -->` und `<!-- /multi-ki-abschnitt -->`; dieser Text wird bei jedem Einrichten ersetzt).
+- **Funde sofort notieren (S11, v34):** eine Zeile mit Datei:Zeile in `PLAN.md` oder die Paketnotiz, sobald der Fund feststeht.
+  Was nur im Gespräch steht, geht beim Komprimieren oder nach /clear verloren.
+- **Lange Ausgaben in Dateien (S11, v34):** Tests, Builds und Logs in eine Datei im Temp-Ordner umleiten, in den Kontext nur
+  Ergebniszeile und Fehler, z. B. `make test > "${TMPDIR}/test.log" 2>&1; echo "Exit $?"; tail -5 "${TMPDIR}/test.log"`.
+- **Komprimieren (S11, v34):** Der Abschnitt „Compact instructions“ in CLAUDE.md legt fest, was beim Zusammenfassen des
+  Gesprächs erhalten bleibt. Er gehört zum Multi-KI-Abschnitt und wird mit eingespielt.
 
 ## 11. Teilsitzungen (S12)
 

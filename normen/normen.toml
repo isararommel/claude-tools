@@ -12,7 +12,7 @@
 # Ausnahme im Code: Kommentar „normen-ausnahme: <ID> – Begründung“ in derselben Zeile oder der Zeile davor.
 
 [meta]
-version = 33
+version = 34
 stand = "2026-12-23"
 grundlage = [
   "Reel @ayoships (Polling, Fallbacks/v2-Code), Bildschirmaufnahme 14.11.2026",
@@ -27,6 +27,7 @@ grundlage = [
   "v31 (22.12.2026): Prototyp-Modus im Ordner prototyp/ mit Grenze nach Arbeitstagen, Asset-Suche vor Eigenbau (S16)",
   "v32 (23.12.2026): Modellverteilung – Sonnet leitet, Haiku für Einfaches, Opus prüft als Sub-Agent (S07 ohne Advisor-Werkzeug), Fable nur für Großes (S10)",
   "v33 (23.12.2026): Fable als zweite Stufe, wenn die Rücksprache mit Opus nicht zum Ergebnis führt (S07)",
+  "v34 (23.12.2026): Funde sofort notieren, lange Ausgaben in Dateien, Vorgabe fürs Komprimieren in CLAUDE.md (S11)",
 ]
 rollen_kette = "Opus (Prüfende) prüft → Claude (Hauptsitzung) entscheidet, mergt → Teams/Explore arbeiten zu → {inhaberin} setzt Ziele"
 ausnahme_marker = "normen-ausnahme:"
@@ -455,7 +456,7 @@ id = "S09-MELDEWEG"
 stufe = "soll"
 nur_rollen = ["claude"]
 titel = "Probleme im privaten Werkzeug-Repository melden"
-kurz = "Bewertete Probleme mit `normen.py melden` privat melden, nie öffentlich."
+kurz = "Probleme privat mit `normen.py melden`, nie öffentlich."
 prompt = "Bewertete Probleme jeglicher Art – zu strenge oder zu lockere Freigaben, Fehler in Werkzeugen, Normen oder Abläufen – meldet Claude mit `normen.py melden` als Issue im privaten Werkzeug-Repository (Abschnitte Ziel, Befund, Beleg, Vorschlag, Betroffene Dateien), nie im öffentlichen claude-tools. Einzelne Sperren und Fehlalarme sammelt das Normen-Protokoll automatisch. Teams melden Probleme im Bericht an Claude."
 begruendung = "Ein Meldeweg mit festen Abschnitten macht aus jeder Meldung einen Arbeitsauftrag für claude-tools; das Ziel bleibt privat (lokale Datei ~/.config/claude-tools/rueckmeldung-repo.txt), der öffentliche Werkzeugkasten nennt es nie."
 quellen = ["Vorgabe der Inhaberin 01.12.2026 und 02.12.2026"]
@@ -479,10 +480,10 @@ id = "S11-KURZER-KONTEXT"
 stufe = "soll"
 nur_rollen = ["claude"]
 titel = "CLAUDE.md und PLAN-Kopf kurz halten"
-kurz = "CLAUDE.md samt Importen ≤ 8500 Byte, PLAN.md ≤ 300 Zeilen (Erledigtes nach archiv/), jeder Inhalt an genau einem Ort."
-prompt = "Was jede Sitzung lädt, bleibt kurz: CLAUDE.md samt Importen (z. B. normen/kurz.md) höchstens 8500 Byte; die globale ~/.claude/CLAUDE.md enthält nur Verweise. Jeder Inhalt steht an genau einem Ort – Einzelheiten in docs/ oder normen/normen.toml, gelesen bei Bedarf. PLAN.md: oben Stand und nächste Aufgaben, höchstens 300 Zeilen; erledigte Pakete, Messprotokolle und alte Entscheidungen nach archiv/. `normen.py pruefen` meldet Überschreitungen als Hinweis."
+kurz = "CLAUDE.md samt Importen ≤ 8500 Byte, PLAN.md ≤ 300 Zeilen, jeder Inhalt an einem Ort; Funde sofort mit Datei:Zeile notieren, lange Ausgaben in Dateien."
+prompt = "Was jede Sitzung lädt, bleibt kurz: CLAUDE.md samt Importen (z. B. normen/kurz.md) höchstens 8500 Byte; die globale ~/.claude/CLAUDE.md enthält nur Verweise. Jeder Inhalt steht an genau einem Ort – Einzelheiten in docs/ oder normen/normen.toml, gelesen bei Bedarf. PLAN.md: oben Stand und nächste Aufgaben, höchstens 300 Zeilen; erledigte Pakete, Messprotokolle und alte Entscheidungen nach archiv/. `normen.py pruefen` meldet Überschreitungen als Hinweis. Auch das laufende Gespräch bleibt kurz: Funde sofort als eine Zeile mit Datei:Zeile in PLAN.md oder der Paketnotiz festhalten, nicht erst beim Abschluss. Lange Ausgaben (Tests, Builds, Logs) in eine Datei umleiten und nur Ergebniszeile und Fehler anzeigen; die Datei liegt im Temp-Ordner, nie im Repository. Was beim Komprimieren des Gesprächs erhalten bleibt, legt der Abschnitt „Compact instructions“ in CLAUDE.md fest."
 begruendung = "Nach Messung der Inhaberin einer der drei größten Hebel beim Verbrauch: Immer geladene Texte kosten in jeder Sitzung und nach jedem /clear erneut."
-quellen = ["Vorgabe der Inhaberin 05.12.2026"]
+quellen = ["Vorgabe der Inhaberin 05.12.2026", "Entscheidung der Inhaberin 23.12.2026 (drei Ergänzungen zum Kontextsparen)", "code.claude.com/docs/en/costs (Compact instructions, abgerufen 23.12.2026)"]
 durchsetzung = ["pruefen", "review"]
 faehigkeiten = []
 
