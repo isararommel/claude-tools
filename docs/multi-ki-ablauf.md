@@ -21,7 +21,7 @@ Diese Datei beschreibt, wie Claude Code die Arbeit auf drei Anbieter verteilt: A
 | Rolle | Wer | Wofür | Kontingent |
 |---|---|---|---|
 | Prüfende | Sub-Agent mit `model: opus`, frischer Kontext (S07) | prüft Plan, Schnittstellen, heikle Logik, Abnahme; ändert nichts | Anthropic |
-| Große Entwürfe | Fable als Sub-Agent oder eigene Sitzung, nur mit Begründung (S10) | großes Design, Komplettentwurf, große Konzeption; Beratung, wenn Opus nicht weiterhilft (S07) | Anthropic (teuer) |
+| Prototypen und große Entwürfe | Fable: führt Prototyp-Sitzungen (S16); sonst als Sub-Agent oder eigene Sitzung, nur mit Begründung (S10) | Prototyp in `prototyp/`; großes Design, Komplettentwurf, große Konzeption; Beratung, wenn Opus nicht weiterhilft (S07) | Anthropic (teuer) |
 | Chef-Architekt | Claude (Hauptsitzung mit Sonnet – S10) | Planen, Aufträge präzise formulieren, Architektur, Ergebnisse prüfen, Commits, Gespräch mit der Nutzerin | Anthropic |
 | `mistral-team` | Mistral Vibe CLI (`vibe`): Umsetzung mit GLM-5.3 (`--model glm-5-3`), Reviews mit Mistral Large 4 (`--model mistral-large-4-0-3`), Sub-Agent `flash-scout` (GLM-5.3 Flash) für Suche | Eigenständige Implementierung, Unit-Tests schreiben, Testläufe, zweites Code-Review | Mistral |
 | `gemini-analyst` | Google Antigravity (`agy`) mit `gemini-3.8-flash-high` | Analyse vieler Dateien auf einmal, Abgleich Konzept gegen Code, Dokumentation schreiben, unabhängige Zweitmeinung vor großen Architekturentscheidungen | Google |
@@ -536,7 +536,9 @@ Nach Messung der Inhaberin die drei größten Hebel beim Verbrauch:
 - **Modell nach Aufgabe (S10):** Sitzungen laufen mit Sonnet. Einfaches ohne Urteil (Suchen, Auflisten, Logs zusammenfassen,
   Formatieren) geht ohne Rückfrage an einen Sub-Agenten mit `model: "haiku"` oder an Explore; Lesen mit Urteil und
   Messläufe an `model: "sonnet"`; Kleinigkeiten macht die Sitzung selbst, denn jeder Sub-Agent startet ohne Kontext. Opus
-  berät und prüft (S07), Fable macht nur große Entwürfe und berät, wenn Opus nicht weiterhilft. Das Modell steht an jeder Aufgabe in
+  berät und prüft (S07), Fable macht nur große Entwürfe und berät, wenn Opus nicht weiterhilft. **Ausnahme Prototyp (S16,
+  v35):** Prototyp-Sitzungen startet man immer mit `fable`, auch wenn der Auftrag kein Modell nennt; ein anderes Modell nur,
+  wenn die Inhaberin es ausdrücklich verlangt. Das Modell steht an jeder Aufgabe in
   `PLAN.md`; Sitzungen und Läufe, die Claude selbst startet, bekommen es direkt. Die eigene Sitzung stellt Claude nur auf
   Wunsch der Inhaberin um.
 - **Kurze CLAUDE.md (S11):** CLAUDE.md samt Importen höchstens 8500 Byte (v25, vorher 8000), `PLAN.md` höchstens 300 Zeilen (Erledigtes
@@ -573,7 +575,9 @@ Entscheidungen), denn die Teilsitzung kennt das Gespräch nicht.
 **Regeln:**
 
 - **Isolation:** eigener Worktree; nie zwei schreibende Sitzungen auf denselben Dateien. Eine nur lesende Teilsitzung
-  darf den Arbeitsbaum teilen.
+  darf den Arbeitsbaum teilen. Worktrees liegen unter `.claude/worktrees/` im Projekt: Steuert eine Sitzung aus dem
+  Hauptordner einen Worktree neben dem Projekt, sperrt der Hook (S06) dort `normen.py` als fremdes Skript. Falsch
+  angelegte zieht `git worktree move` samt uncommitteter Änderungen um.
 - **Freigaben** der Inhaberin für Schritte außerhalb des Normalablaufs (neue Pakete, Löschen außerhalb von git,
   Einstellungen unter `~/…`, Server) reicht die Hauptsitzung nur als wörtliches Zitat und nur für den genannten Inhalt
   weiter. Merge über das Prüftor und Einspielen der Normen (`normen.py aktualisieren`, `einrichten.sh` aus der

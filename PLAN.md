@@ -4,10 +4,10 @@
 hier alles, was eine frische Sitzung zum Weiterarbeiten braucht: Stand, nächste Aufgaben mit genug Einzelheiten, offene Fragen.
 Nach jeder erledigten Aufgabe wird diese Datei aktualisiert (abhaken, nächste Aufgabe ausformulieren) und mitcommittet.
 
-*Stand: 23.12.2026. Aktuell **v34** (Kontextsparen S11). **Übergabe mit allen Einzelheiten und Zitaten:
+*Stand: 23.12.2026. Aktuell **v35** (Prototypen mit Fable S16). **Übergabe mit allen Einzelheiten und Zitaten:
 [docs/plaene/2026-12-22-prototyp-und-modelle.md](docs/plaene/2026-12-22-prototyp-und-modelle.md).** Reihenfolge (Inhaberin 22.12.):
 1. ✅ PROTO (v31; erster Einsatz 23.12.: vier `npm install` nach `cd prototyp` ohne Rückfrage, aber im Auto-Modus; offen: Hook-Protokoll, Gegenprobe außerhalb). 2. ✅ MODELLE
-(v32, Variante C). 3. Als Nächstes SP, DN (Nummern ab v35; Entscheidungen der Inhaberin offen). 4. AG neu fassen. **Vorgeschlagen (Leitung, 23.12.; Bestätigung der Inhaberin hier offen):** Prototyp-Sitzungen immer mit Fable 5.2, außer es wird ausdrücklich anderes verlangt (S16, Verweis in S10, Ablauf-Doku; Sonnet setzt um, Opus prüft). Dazu aus dem ersten Prototyp prüfen: S06 sperrt Skript-Schreibzugriffe auch in `prototyp/`, S02-Hinweis dort ohne Wert, `.claude/launch.json` liegt außerhalb, Stillstand nach Abbruch.
+(v32, Variante C). 3. Als Nächstes SP, DN (Nummern ab v36; Entscheidungen der Inhaberin offen). 4. AG neu fassen. ✅ v35 (Inhaberin 23.12. „Ja soll kommen“): Prototyp-Sitzungen immer mit Fable. Aus dem ersten Prototyp noch prüfen (RE): S06 sperrt Skript-Schreibzugriffe auch in `prototyp/`, S02-Hinweis dort ohne Wert, `.claude/launch.json` liegt außerhalb, Stillstand nach Abbruch.
 **Befund für RE (23.12.):** `bash x.sh` mit `npm install -g` im Skript fragt nicht nach (N05; gemessen, auch vor v31). Prüftor/Hook soll „v32“ im Namen eines Review-Berichts sperren (gemeldet, nicht nachgestellt). `multi-ki/einrichten.sh`: fehlt die Endmarke des neuen CLAUDE-Abschnitts, steht „Compact instructions“ danach doppelt (gemessen, nur bei Handlöschung).
 claude-tools meldet über `[leitung]` „Bereichsleiterin Software“; generisches Femininum für alle Rollen (#293, offen).
 **Teilsitzungen:** DOK-3 (Branch `paket-dok-3` gepusht, ohne PR: TS/OpenAPI/CSP fertig, TypeDoc-Dateilese-Tags entschärft; offen: CSP im
@@ -21,7 +21,7 @@ Einspielen als Normalablauf (`aktualisieren --leitung`); dazu SP, DN, CK (unten)
 *anderen* Projekts als Wegwerf-Skript; das `normen.py` von claude-tools wirkt nur auf `ROOT` = eigener Ordner (kein
 Projektpfad). Fremde Projekte lassen sich von hier also weder mit `pruefen` noch mit `merge` bedienen (Ersatz: dortiger
 pre-commit-Hook, `gh pr merge` nach eigenem Prüftor). Vorschlag: vertrautes `normen.py` per Hash/Herkunft erkennen
-oder `--projekt PFAD`.
+oder `--projekt PFAD`. Dasselbe trifft Worktrees neben dem Projekt (23.12. in einem Projekt, nachgestellt); Umweg in der Ablauf-Doku, Abschnitt 11.
 **In Arbeit: SP** (Sicherheitsprüfung mit OWASP Cheat Sheets, Nummer nach MODELLE neu vergeben, Entwurfs-PR #80, Worktree
 `.claude/worktrees/paket-sp`): wartet auf sieben Entscheidungen der Inhaberin (im PR).
 **In Arbeit: DN + ER** (Nummer nach SP, Entwurfs-PR #83 auf Basis `paket-sp`, Worktree `.claude/worktrees/paket-dn`):
