@@ -30,7 +30,7 @@ Review-Prüffragen 0/3 nach Elephant Goldfish, Bericht `docs/recherche/2026-12-1
 Setup-Plugin verworfen, unslop übernommen). Wartet auf fünf Entscheidungen der Inhaberin (im PR); die Bereichsleiterin
 Spiele hat nach zwei Runden keine Einwände mehr (17./18.12., eingearbeitet). `make test` rot nur am kurz.md-Budget (= SP-Entscheidung 5). Nach SP-Merge: auf main umstellen,
 S15 umnummerieren, falls SP zu N13 wird; Review mit `Mergereif: ja`.
-OSV-Scanner/zizmor (SP, Punkt 27) nur nach Freigabe.
+OSV-Scanner/zizmor (SP, Punkt 27) nur nach Freigabe. **Idee der Inhaberin (23.12., nicht eilig, Entscheidung offen; Vorlage mit Empfehlung zusammen mit SP/DN):** Prüfmethode aus `FareedKhan-dev/kimi-k3-in-c` (bisher nur README gelesen): bei Umbau, Optimierung, Portierung „gleiche Eingabe, exakt gleiche Ausgabe“ gegen eingecheckte Vergleichsdaten (N04, Review-Vorlage); Größe/Prüfsumme nach großen Downloads; eigener Exit-Code für „lief durch, Ergebnis unbrauchbar“.
 Danach **RE** (Opus, Tests Sonnet), #311 zuerst, #293, #294/#296; in RE auch: `pruefen` meldet
 `testbefehl = "true"` und einen `[leitung].name`, der in keinem Projekt sonst vorkommt (Vorschlag der Leitung 18.12.).
 **CK** (Opus, Normänderung, Zustimmung der Inhaberin nötig; Vorschlag der Leitung 18.12.): den Block
