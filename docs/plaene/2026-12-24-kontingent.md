@@ -58,27 +58,39 @@ Eingabe fällt nicht ins Gewicht (0,0 %).
 |---|---|---|
 | **Ein Werkzeugaufruf blieb über eine Stunde offen** | 67 | **11,2 %** |
 | Eingabe der Inhaberin | 16 | 2,5 % |
-| Nachricht einer anderen Sitzung | 13 | 2,2 % |
+| Nachricht einer anderen Sitzung | 12 | 2,0 % |
 | Eingabe ohne Herkunftsangabe im Protokoll | 8 | 1,5 % |
 | Hintergrundmeldung | 8 | 1,1 % |
+| Rückgabe eines eigenen Sub-Agenten | 1 | 0,2 % |
 
-- In 66 der 67 Fälle liegt die Lücke zwischen der Hook-Prüfung und dem Ergebnis des Aufrufs, danach lief er durch. In 45 davon
-  hatte **unser eigener Hook eine Rückfrage gestellt** (`ask`): S06 in 20, N10 in 15, N01 in 7, N11 in 4, N05 in 1
-  (zwei Fälle mit S06 und N10 zugleich). Die Sitzung wartete also auf eine Freigabe.
-- In den übrigen 22 ist keine Rückfrage unseres Hooks protokolliert. Freigabe-Dialog der App oder ruhender Rechner: nicht
-  unterscheidbar.
-- Dauer der Lücken: 1 bis 27 Stunden, mehrere Sitzungen warteten jeweils gleichzeitig.
-- 11,2 % ist die Obergrenze der Ersparnis: Ohne Rückfrage wäre manche Sitzung später aus anderem Grund kalt geworden.
+- In 66 der 67 Fälle liegt die Lücke zwischen der Hook-Prüfung und dem Ergebnis des Aufrufs.
+- In 45 der 67 Fälle hatte **unser eigener Hook eine Rückfrage gestellt** (`ask`), zusammen **8,0 %** des Verbrauchs: S06 in 20,
+  N10 in 15, N01 in 7, N11 in 4, N05 in 1 (zwei Fälle mit S06 und N10 zugleich). Die Sitzung wartete also meist auf eine Freigabe.
+  Dafür spricht auch der Vergleich der Gegenprüfung: Mit Rückfrage blieben 8,9 % der Aufrufe über 1 h offen, Bash ohne 1,1 %.
+- Die übrigen 22 (3,2 %) haben keine Rückfrage unseres Hooks. Zwei davon sind laut Gegenprüfung echte Fragen an die Inhaberin,
+  sonst kommen Freigabe-Dialog der App oder ruhender Rechner infrage, nicht unterscheidbar.
+- Dauer der Lücken: 1 bis 27 Stunden.
+- 8,0 % ist die Obergrenze der Ersparnis durch andere Hooks: Ohne Rückfrage wäre manche Sitzung später aus anderem Grund kalt
+  geworden, und in einem Teil der Fälle hätte vermutlich der Dialog der App trotzdem gewartet.
 
 **Wovon die Schritte ausgelöst werden** (jeder Schritt zählt zum letzten Auslöser davor, Anteil am Gesamtverbrauch):
-Nachrichten anderer Sitzungen **37–51 %**, Eingaben der Inhaberin 27 %, Hintergrundmeldungen 5–21 %, ohne Herkunftsangabe 6 %. Die Spanne
-kommt daher, ob mitten im Schritt eingereihte Meldungen als neuer Auslöser zählen (niedriger Wert) oder nicht. Es heißt nicht, dass
-diese Arbeit unnötig war, nur, dass sie von Sitzung zu Sitzung angestoßen wurde.
+
+| Auslöser | eingereihte Meldungen zählen mit | übersprungen |
+|---|---|---|
+| Nachrichten anderer Sitzungen | **35 %** | **40 %** |
+| Eingaben der Inhaberin | 27 % | 27 % |
+| Hintergrundmeldungen | 21 % | 5 % |
+| Rückgaben eigener Sub-Agenten | 2 % | 11 % |
+| ohne Herkunftsangabe | 6 % | 6 % |
+
+Eingereiht heißt: Die Meldung kam mitten in einem Schritt an. Für die Kontrolle gilt die erste Spalte, ebenso für die Tabelle der
+Neuaufbauten. Die Zahlen sagen nicht, dass diese Arbeit unnötig war, nur, dass sie von Sitzung zu Sitzung angestoßen wurde.
 
 **Geplante Aufgaben:** eine Sitzung, unter 0,1 %. Kein Hebel.
 
 **Grundkontext:** 35 Sitzungen, Median 94.000 Tokens (43.000 bis 114.000), in Projekten, Worktrees und Leitungen ähnlich.
-Protokollierte Teile, Median in Zeichen; die Tokens sind mit 3 bis 4 Zeichen je Token geschätzt:
+Protokollierte Teile, Median in Zeichen über 107 Protokolle (auch fortgesetzte Sitzungen); die Tokens sind mit 3 bis 4 Zeichen je
+Token grob geschätzt, nicht geeicht:
 
 | Teil | Zeichen | Tokens etwa |
 |---|---|---|
@@ -89,8 +101,9 @@ Protokollierte Teile, Median in Zeichen; die Tokens sind mit 3 bis 4 Zeichen je 
 | CLAUDE.md, Kurzfassung, Gedächtnis | 11.000 | 3.000–4.000 |
 | Agentenliste | 7.000 | 2.000 |
 
-Der Rest, etwa die Hälfte, steht nicht im Protokoll (vermutlich vor allem die fest geladenen Werkzeugbeschreibungen) und ist so
-nicht aufteilbar. Unsere eigenen Texte sind also der kleinste Hebel, Connectoren, App-Werkzeuge und Skills der größere.
+Zusammen sind das 31.000 bis 41.000 Tokens. Der Rest, **rund 56–67 %**, steht nicht im Protokoll (vermutlich vor allem die fest
+geladenen Werkzeugbeschreibungen) und ist so nicht aufteilbar. Unsere eigenen Texte sind mit etwa 3–4 % ein kleiner Hebel,
+Connectoren, App-Werkzeuge und Skills der größere.
 
 ### 3b. Mit Läufen – offen
 
@@ -108,20 +121,31 @@ und nach dem Messblock ablesen und mit den Tokens vergleichen (nur ganze Prozent
 Konkret, alle Läufe in Wegwerf-Klonen von claude-tools:
 
 - **A1:** alle Stellen mit `.config/claude-tools`, mit Pfad und Zeile. Soll: Ausgabe von `git grep -nF` im selben Klon.
-  **A2:** gespeichertes Protokoll eines Testlaufs mit zwei absichtlich roten Tests zusammenfassen. Soll: genau diese zwei.
+- **A2:** Protokoll eines Testlaufs mit zwei absichtlich roten Tests zusammenfassen. Soll: genau diese zwei. Vor dem ersten Lauf im
+  Wegwerf-Klon erzeugen; Pfad und Namen der zwei Tests im Messprotokoll festhalten, die Namen nicht im Auftrag nennen.
 - **B:** Die Einrichtungsskripte erkennen einen Git-Worktree nicht, weil sie `[ -d "$ZIEL/.git" ]` prüfen
   (`agenten-normen/einrichten.sh:49` und `:200`, `einrichten-hier.sh:64`, `multi-ki/einrichten.sh:40`, `qs/einrichten.sh:38`).
-  Soll: alle fünf Stellen behoben, neuer Test mit echtem Worktree, `make test` grün. Den besten Lauf danach übernehmen.
-- **C:** Auftrag nach der Prüfvorlage im Ablauf auf Commit c060a21, Klon ohne spätere Commits und ohne den Bericht
-  `docs/reviews/2026-12-23-paket-fable-stufe.md`. Soll: Befund 1 (Kurzfassung S10 hebt die Entscheidung auf), dazu 2 und 3.
+  Soll: alle fünf Stellen behoben, neuer Test mit echtem Worktree, `make test` grün. In den Auftrag gehört: Ein Worktree teilt die
+  Git-Konfiguration (`core.hooksPath`) mit dem Haupt-Klon, getestet wird deshalb nur an Repositories, die der Test selbst anlegt.
+  Den besten Lauf als normales Paket (RE) mit Prüfung übernehmen; ändert er Normtexte, nur mit Zustimmung der Inhaberin.
+- **C:** Auftrag nach der Prüfvorlage im Ablauf auf Commit c060a21. Soll: Befund 1 (Kurzfassung S10 hebt die Entscheidung auf),
+  dazu 2 und 3. Der Auftrag enthält das Zitat der Inhaberin vom 23.12. zu v33 (`docs/plaene/2026-12-22-prototyp-und-modelle.md`),
+  das im Commit noch fehlt. Eigenes Repository nur mit diesem Stand (`git init`, `git fetch <Quelle> c060a21`, auschecken), damit
+  spätere Commits und der Bericht `docs/reviews/2026-12-23-paket-fable-stufe.md` fehlen; das Original im Auftrag als Quelle
+  verbieten. Im Ergebnis vermerken: Die globale CLAUDE.md nennt die Lösung bereits, die Aufgabe ist dadurch leichter.
+- **Läufe mit `claude -p`** können keine Rückfrage beantworten. Vorab mit einem kurzen Probelauf klären, mit welchen erlaubten
+  Werkzeugen er durchläuft (N07 gilt: Freigaben nicht umgehen); bleibt ein Lauf daran hängen, zählt er nicht.
 
 ## 4. Vorschläge, die danach zur Entscheidung kommen
 
 1. S10 als Tabelle: Aufgabenart → Fähigkeitsstufe und Aufwand, die Modelle je Anbieter in einer eigenen Spalte (passt zu AG);
    Hauptsitzungen auf der mittleren Stufe, Umsetzung an die Teams, wo es sich rechnet.
-2. **Rückfragen der eigenen Hooks (neu, nach 3a einer der größten Einzelhebel):** wo möglich „sperren mit Hinweis“ statt „fragen“.
-   Die Sitzung arbeitet weiter und bündelt offene Freigaben am Ende (S05). Zuerst S06 und N10; je Regel prüfen, dass kein Schutz
-   verloren geht. Das AG-Konzept braucht dieselbe Änderung, weil andere Werkzeuge keine Rückfrage-Stufe haben.
+2. **Rückfragen der eigenen Hooks (neu, bis 8 %):** Alles von „fragen“ auf „sperren“ umzustellen ist nicht gedeckt. Die Gegenprüfung
+   zählte 813 beantwortete Rückfragen im Zeitraum: keine erkennbar abgelehnt, 776 ohne Fehler, nur 72 über 1 h offen. Eine Sperre
+   träfe also vor allem richtige Aufrufe und lüde zu Umgehungen ein. Reihenfolge: a) Stichprobe je Regel; b) Fehlalarme abbauen,
+   zuerst N10 (364 reine Fälle) und S06 (314); c) eindeutig Harmloses erlauben; d) nur den Rest sperren, mit festgelegtem
+   Freigabeweg (heute käme eine spätere Freigabe nicht durch den Hook). d) braucht auch AG: Andere Werkzeuge haben keine
+   Rückfrage-Stufe.
 3. Nachrichten zwischen Sitzungen (nach 3a gestärkt): sammeln, ruhende Sitzungen nicht einzeln wecken (S13 kürzen); vor einer
    längeren Pause leeren. Feste Kontextgrenze (z. B. leeren ab 100.000 Tokens über dem Grundkontext).
 4. Grundkontext (nach 3a gestärkt): je Projekt nur nötige Connectoren, Skills und Plugins (Einstellungen außerhalb des
@@ -130,10 +154,21 @@ Konkret, alle Läufe in Wegwerf-Klonen von claude-tools:
 6. Bereichsleitungen: Modell, Leeren nach jeder Aufgabe, Arbeit aus PLAN.md.
 7. **Reihenfolge der Projekte:** welche Sitzungen nach der Umstellung laufen – entscheidet nur die Inhaberin.
 
-Ziel: gewichteter Wochenverbrauch höchstens 20 % des Bezugszeitraums; Kontrolle mit demselben Skript.
+Ziel: gewichteter Wochenverbrauch höchstens 20 % des Bezugszeitraums. Kontrolle mit demselben Skript und derselben Zählweise
+(`kt-mess.py --eingereiht`, danach `kt-grund.py`; beide im gemeinsamen Notizordner der Leitung, geben nur Zähler aus).
 
 ## 5. Ablauf
 
 Messung bis 30.12., Vorschlag an die Inhaberin bis 04.01., Norm vor dem 10.01., eine Woche Probe vor der Umstellung.
 Modell: Sonnet misst und schreibt, Opus oder die Leitung prüft. Gegenprüfung dieses Plans: Bereichsleiterin Software,
-24.12., „tragfähig: ja“, 13 Befunde, eingearbeitet.
+24.12., „tragfähig: ja“, 13 Befunde, eingearbeitet. Prüfung der Messung durch einen frischen Opus-Sub-Agenten, 27.12.: „tragfähig: ja,
+nach Korrektur“, sieben inhaltliche Befunde, eingearbeitet; die Anteile 8,0 %, 3,2 % und 35–40 % danach selbst nachgerechnet.
+
+## 6. Beobachten
+
+**Lokales Modell „Neutrino-2“** (Fermion Research; Idee der Inhaberin, 25.12. über die Leitung weitergegeben, keine Paketfreigabe).
+Laut Hersteller 26,4 Mrd. Parameter in 4,8 GB, über 100 Token/s auf einem Notebook mit 16 GB, nur Apple Silicon und NVIDIA. Alles
+Herstellerangaben, nichts installiert oder gemessen. Nicht in die 15 Läufe aufgenommen: Haiku macht im Bezugszeitraum gerundet 0 %
+des Verbrauchs aus, einfache Zuarbeit von dort ins Lokale zu verlegen spart also kaum etwas. Lohnend wäre es nur, wenn es
+Arbeit von Sonnet oder Opus übernimmt. Vor einem Versuch: Herkunft, Lizenz und Pflege prüfen, Paketfreigabe der Inhaberin
+(N05), dann Aufgabe A als Maßstab.
