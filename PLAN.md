@@ -4,10 +4,10 @@
 hier alles, was eine frische Sitzung zum Weiterarbeiten braucht: Stand, nächste Aufgaben mit genug Einzelheiten, offene Fragen.
 Nach jeder erledigten Aufgabe wird diese Datei aktualisiert (abhaken, nächste Aufgabe ausformulieren) und mitcommittet.
 
-*Stand: 23.12.2026. Aktuell **v35** (Prototypen mit Fable S16). **Übergabe mit allen Einzelheiten und Zitaten:
+*Stand: 27.12.2026. Aktuell **v35** (Prototypen mit Fable S16). **Übergabe mit allen Einzelheiten und Zitaten:
 [docs/plaene/2026-12-22-prototyp-und-modelle.md](docs/plaene/2026-12-22-prototyp-und-modelle.md).** Reihenfolge (Inhaberin 22.12.):
 1. ✅ PROTO (v31; erster Einsatz 23.12.: vier `npm install` nach `cd prototyp` ohne Rückfrage, aber im Auto-Modus; offen: Hook-Protokoll, Gegenprobe außerhalb). 2. ✅ MODELLE
-(v32, Variante C). 3. **Als Nächstes KT – Kontingent** (Auftrag der Inhaberin 23.12., Stichtag etwa 17.01.2027: danach rund ein Fünftel des Kontingents, Fable laut Preisseite nicht enthalten): [Plan](docs/plaene/2026-12-24-kontingent.md); Sonnet misst, Opus oder Leitung prüft. 4. SP, DN (Nummern ab v36; Entscheidungen der Inhaberin offen). 5. AG neu fassen. ✅ v35 (Inhaberin 23.12. „Ja soll kommen“): Prototyp-Sitzungen immer mit Fable – befristet bis zur Umstellung, Nachfolge in KT. Aus dem ersten Prototyp noch prüfen (RE): S06 sperrt Skript-Schreibzugriffe auch in `prototyp/`, S02-Hinweis dort ohne Wert, `.claude/launch.json` liegt außerhalb, Stillstand nach Abbruch.
+(v32, Variante C). 3. **Als Nächstes KT – Kontingent** (Auftrag der Inhaberin 23.12., Stichtag etwa 17.01.2027: danach rund ein Fünftel des Kontingents, Fable laut Preisseite nicht enthalten): [Plan](docs/plaene/2026-12-24-kontingent.md); ✅ Protokollmessung 27.12. (Abschnitt 3a: lange offene Rückfragen eigener Hooks kosten bis 8 %, andere offene Aufrufe weitere 3 %; Nachrichten zwischen Sitzungen stoßen 35–40 % an). **Nächster Schritt: Abschnitt 3b, 15 Läufe A/B/C in Wegwerf-Klonen, bis 30.12.** (Sonnet; nur wenn sonst nichts läuft), dann Vorschlag an die Inhaberin bis 04.01. 4. SP, DN (Nummern ab v36; Entscheidungen der Inhaberin offen). 5. AG neu fassen. ✅ v35 (Inhaberin 23.12. „Ja soll kommen“): Prototyp-Sitzungen immer mit Fable – befristet bis zur Umstellung, Nachfolge in KT. Aus dem ersten Prototyp noch prüfen (RE): S06 sperrt Skript-Schreibzugriffe auch in `prototyp/`, S02-Hinweis dort ohne Wert, `.claude/launch.json` liegt außerhalb, Stillstand nach Abbruch.
 **Befund für RE (23.12.):** `bash x.sh` mit `npm install -g` im Skript fragt nicht nach (N05; gemessen, auch vor v31). Prüftor/Hook soll „v32“ im Namen eines Review-Berichts sperren (gemeldet, nicht nachgestellt). `multi-ki/einrichten.sh`: fehlt die Endmarke des neuen CLAUDE-Abschnitts, steht „Compact instructions“ danach doppelt (gemessen, nur bei Handlöschung).
 claude-tools meldet über `[leitung]` „Bereichsleiterin Software“; generisches Femininum für alle Rollen (#293, offen).
 **Teilsitzungen:** DOK-3 (Branch `paket-dok-3` gepusht, ohne PR: TS/OpenAPI/CSP fertig, TypeDoc-Dateilese-Tags entschärft; offen: CSP im
@@ -38,7 +38,7 @@ Danach **RE** (Opus, Tests Sonnet), #311 zuerst, #293, #294/#296; in RE auch: `p
 globale CLAUDE.md) auf Verweis auf `docs/multi-ki-ablauf.md` plus Datenschutzsatz kürzen; spart ≈ 1 KB je Projekt und
 löst die 8500-Byte-Grenze in claude-tools (Stand v34 knapp darunter, mit SP/DN darüber).
 **AG – anbieterunabhängig** (Konzept 19.12., `docs/plaene/anbieterunabhaengig-konzept.md`; Auftrag der Inhaberin über
-die Leitung): wird neu gefasst (Übergabe, Abschnitt 4), die zehn Entscheidungen ruhen. Bisherige Stufen: 0 SP/DN/RE, 1 AGENTS.md als Quelle (mit CK),
+die Leitung; **Inhaberin 27.12.: „Bitte daran denken da ganze Projekt Anbieter-agnostisch umzubauen“** – also Umbau des ganzen Projekts, nicht nur Konzept; bis dahin neue Normtexte schon anbieterneutral schreiben, zuerst KT; Platz in der Reihenfolge: gefragt 27.12.): wird neu gefasst (Übergabe, Abschnitt 4), die zehn Entscheidungen ruhen. Bisherige Stufen: 0 SP/DN/RE, 1 AGENTS.md als Quelle (mit CK),
 Rollen nach Fähigkeit, 2 CI/pre-push, 3 Adapter, 4 Orchestrierung ohne App, 5 Umbenennung (`llm-coding-tools`). Opus.
 **graphify freigegeben** (Zitat „Ja“ der Inhaberin, 19.12., über die Bereichsleiterin Software, auf „einmaliger Lauf ohne
 Installation und ohne MCP“): graphifyy 0.9.131 über uv, nur `extract --code-only` + `export callflow-html`, nie `install`/
@@ -107,7 +107,7 @@ Projektteil 8500 Byte reißt; (f) S11-Anleitung: beim Archivieren nach „offen�
   `normen.toml`, `kurz.md` – Normänderung (Opus). **#294** S13-Kurzfassung: „Zitat von die Inhaberin“ – Platzhalter
   `{inhaberin}` passt nicht zur Präposition; Satz umstellen. **#296** `.gitignore`-Vorlage `*.vorlage` verschluckt
   `normen/qualitaet/vorlagen/*.vorlage` – Muster auf `docs/*.vorlage` einschränken (RE).
-
+- **Neu bis 27.12. (20 Issues, #319–#355):** [docs/plaene/2026-12-27-rueckmeldungen.md](docs/plaene/2026-12-27-rueckmeldungen.md), Einplanung in RE.
 - **Hooks zu streng:** N02 sperrt im Lauf neu angelegte Testdateien aus `.normen-auftrag` (#245); N06 wertet Skripte
   bzw. `cp`-Quellen aus `lesbar_extern` als Schreibziel (#247, #271, #282 → RE 11); S06 erkennt Schreibzugriffe in
   Heredocs an Interpreter nicht (#267). **Abläufe:** `normen.py merge`/`melden` scheitern in Cloud-Sitzungen an gesperrtem
