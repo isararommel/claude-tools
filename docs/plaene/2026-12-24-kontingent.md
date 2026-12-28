@@ -154,6 +154,25 @@ Konkret, alle Läufe in Wegwerf-Klonen von claude-tools:
 6. Bereichsleitungen: Modell, Leeren nach jeder Aufgabe, Arbeit aus PLAN.md.
 7. **Reihenfolge der Projekte:** welche Sitzungen nach der Umstellung laufen – entscheidet nur die Inhaberin.
 
+Dazu aus einer Prüfliste der Leitung (28.12., von der Inhaberin zur Prüfung weitergegeben, keine Zustimmung zu einer Normänderung):
+
+8. **Feste Vergleichsaufgaben:** A, B, C nach 3b behalten, mit Auftrag, Soll und Ergebnis. Nicht vor jeder Normänderung alle 15 Läufe,
+   das kostet selbst Kontingent: nur bei Änderungen an Modellwahl, Delegation oder Prüfung, je betroffener Aufgabe zwei Läufe vorher und
+   nachher. Ein einzelner Lauf trennt „besser“ nicht von Zufall. C taugt dafür nur bedingt, weil die Lösung in den Regeln steht; ein
+   zweiter Prüffall mit unbekannter Lösung fehlt noch.
+9. **Verbrauch je Sitzung und Projekt:** `kt-mess.py` um diese Aufteilung ergänzen und wöchentlich auswerten, zuerst in der Probewoche.
+   Ausgabe nur lokal, nie in dieses Repository (Projektnamen).
+10. **Früher Abbruch und Budget je Aufgabe:** fehlte im Plan. Heute bremst nur S03 nach drei Fehlversuchen, beim Mistral-Team dazu Zeit- und
+    Schrittgrenze. Vorschlag: Jede PLAN-Aufgabe nennt einen erwarteten Umfang; beim Doppelten anhalten, Stand sichern, neu
+    entscheiden. Hart begrenzen lässt sich nur `claude -p` (`--max-budget-usd`), das gilt auch für die Läufe in 3b. Modellwahl, Cache und
+    kleine Modelle deckt der Plan ab; Stapelverarbeitung ist eine Funktion der API und hilft den Sitzungen im Abo nicht.
+11. **Übersicht „wartet auf die Inhaberin“** (Sitzung, Frage in einem Satz): gehört zu den Leitungen, nicht in die Vorlage, denn nur sie
+    sehen mehrere Projekte. In der Vorlage genügt, dass S13 die Frage in einem Satz verlangt. Offene Freigabe-Dialoge erfasst
+    das nicht, weil die Sitzung dann keine Nachricht mehr schicken kann; dafür bleibt Punkt 2 nötig.
+
+Zur Einordnung: Zehn Schritte mit je 1.000 neuen Tokens lesen zusammen 55.000 Tokens statt 10.000. Mit Cache wiegt das Wiederlesen aber
+wenig (Opus: Lesen 0,2, Schreiben 8 je Million). Teuer ist der Neuaufbau nach einer Pause, siehe 3a.
+
 Ziel: gewichteter Wochenverbrauch höchstens 20 % des Bezugszeitraums. Kontrolle mit demselben Skript und derselben Zählweise
 (`kt-mess.py --eingereiht`, danach `kt-grund.py`; beide im gemeinsamen Notizordner der Leitung, geben nur Zähler aus).
 
