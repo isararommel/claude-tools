@@ -25,6 +25,16 @@ sind die der Projekte und noch nicht geprüft.
 - Zwei Läufe im selben Lauf-Ordner, `rm` trotz Verbot (#324). Vor einem Neustart belegen, dass der erste Lauf beendet ist.
 - Modell `mistral-large-4-0` in Vibe nicht verfügbar (#322, #330; mit #250, #268, #313).
 
+**Qualitätsvorlagen**
+- Biome 2.6.10 meldet `linter.rules.recommended` aus der Vorlage als veraltet, Wegfall mit der nächsten Hauptversion (#358, am 28.12.
+  nachgetragen; bisher nur ein Hinweis). Vor dem Versionssprung durch den Nachfolger aus der Biome-Doku ersetzen.
+
+**Nachgetragen 31.12.**
+- S06: Dieselbe Dateiänderung wird als Inline-Python gesperrt, als erst nach `$TMPDIR` geschriebenes Skript nicht (#360).
+- Recherche-Läufe unbeaufsichtigt: agy endet mit Exit 0 ohne Ausgabe, weil eine Freigabe fehlt, ohne den Befehl zu nennen; Vibe
+  lehnt Seitenabrufe ab (#361). Recherche-Vorlage der Team-Schnittstellen prüfen.
+- **Hoch:** Startargumente der Agenten-Oberfläche an N07 anpassen und prüfen, ob die Hooks greifen (#363).
+
 **Texte und Abläufe**
 - S07: „Sub-Agenten rufen den Advisor nie auf“ fehlt in der Kurzfassung (bis 05.01.); die Modellregel für Teilsitzungen
   widerspricht sich zwischen Ablauf und S10 (#345).

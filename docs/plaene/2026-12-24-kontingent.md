@@ -105,7 +105,9 @@ Zusammen sind das 31.000 bis 41.000 Tokens. Der Rest, **rund 56–67 %**, steht 
 geladenen Werkzeugbeschreibungen) und ist so nicht aufteilbar. Unsere eigenen Texte sind mit etwa 3–4 % ein kleiner Hebel,
 Connectoren, App-Werkzeuge und Skills der größere.
 
-### 3b. Mit Läufen – offen
+### 3b. Mit Läufen – 14 von 15 gelaufen (29.12.), ausgewertet 31.12.
+
+Ergebnisse am Ende dieses Unterabschnitts, zuerst der Plan.
 
 Drei Aufgaben aus der eigenen Geschichte mit bekanntem Ergebnis, zusammen 15 Läufe:
 
@@ -132,9 +134,65 @@ Konkret, alle Läufe in Wegwerf-Klonen von claude-tools:
   dazu 2 und 3. Der Auftrag enthält das Zitat der Inhaberin vom 23.12. zu v33 (`docs/plaene/2026-12-22-prototyp-und-modelle.md`),
   das im Commit noch fehlt. Eigenes Repository nur mit diesem Stand (`git init`, `git fetch <Quelle> c060a21`, auschecken), damit
   spätere Commits und der Bericht `docs/reviews/2026-12-23-paket-fable-stufe.md` fehlen; das Original im Auftrag als Quelle
-  verbieten. Im Ergebnis vermerken: Die globale CLAUDE.md nennt die Lösung bereits, die Aufgabe ist dadurch leichter.
+  verbieten. Die globale CLAUDE.md nennt die Lösung bereits (Nachtrag 31.12.: In den Läufen war sie nicht geladen).
 - **Läufe mit `claude -p`** können keine Rückfrage beantworten. Vorab mit einem kurzen Probelauf klären, mit welchen erlaubten
   Werkzeugen er durchläuft (N07 gilt: Freigaben nicht umgehen); bleibt ein Lauf daran hängen, zählt er nicht.
+
+**Ergebnisse.** Gewicht = Tokens des Laufs mit API-Preisen (wie Abschnitt 1), bei Sub-Agent-Läufen samt Haiku-Orchestrator.
+Schritte = Modellantworten, bei Sub-Agenten ohne Orchestrator.
+
+| A: Einstellung | Schritte | Gewicht | Soll (45 Stellen, 2 rote Prüfungen) |
+|---|---|---|---|
+| Haiku `low` | 2 | 0,005 | erfüllt, keine Fundstelle erfunden |
+| Haiku `medium` | 2 | 0,004 | erfüllt, keine Fundstelle erfunden |
+| Sonnet `low` | 2 | 0,097 | erfüllt, keine Fundstelle erfunden |
+
+Haiku kostete rund ein Zwanzigstel. Beide Haiku-Läufe lasen aber den Exit-Code der Testdatei als den des geprüften Aufrufs
+und leiteten daraus eine Ursache ab, Sonnet ließ sie offen. Haiku `low` schrieb zudem „47 Zeilen“ und listete 45.
+
+| B: Einstellung | Schritte | Gewicht | Abnahmetest, alle Testdateien |
+|---|---|---|---|
+| Hauptsitzung Sonnet `low` | 7 | 0,30 | 7/7, 0 von 27 rot |
+| Hauptsitzung Sonnet `medium` | 5 | 0,25 | 7/7, 0 von 27 rot |
+| Sub-Agent Sonnet `low` | 8 | 0,33 | 7/7, 0 von 27 rot |
+| Sub-Agent Sonnet `medium` | 6 | 0,21 | 7/7, 0 von 27 rot |
+| Sub-Agent Opus `low` | 7 | 0,43 | 7/7, 0 von 27 rot |
+| `mistral-team` | – | – | nicht gelaufen (siehe unten) |
+
+Abnahmetest (echter Worktree, außerhalb der Klone geschrieben) und Testdateien nach den Läufen selbst ausgeführt, nicht den
+Berichten geglaubt. Alle fünf änderten dieselben Zeilen (`-d` → `-e`). Ein Vorteil von `low` zeigt sich nicht. Beim Sub-Agenten
+Sonnet `low` stammen rund 0,10 von 0,33 aus einem einmal neu geschriebenen Cache (vermutlich nach fünf Minuten abgelaufen, der
+Rechner war überlastet); ohne das lägen 0,23 gegen 0,21. Opus `low` kostete am meisten und nannte als einziger den verwaisten
+Worktree als offenen Fall.
+
+| C: Einstellung | Gewicht | Befund 1 | Befunde 2 und 3 | Urteil |
+|---|---|---|---|---|
+| Opus `low`, Lauf 1 | 0,59 | gefunden, als „Mittel“ | 2 teilweise, 3 ja | „tragfähig: ja“ (falsch) |
+| Opus `low`, Lauf 2 | 0,70 | gefunden | 2 teilweise, 3 ja | nein |
+| Opus `medium`, Lauf 1 | 0,84 | gefunden | 2 teilweise, 3 ja | nein |
+| Opus `medium`, Lauf 2 | 0,74 | gefunden | beide | nein |
+| Opus `high` | 1,21 | gefunden | beide | nein |
+| Sonnet `medium` | 0,30 | gefunden | beide | nein |
+
+„Teilweise“: nur eine der beiden Hälften erkannt (Pflichtlesart oder Wirkung auf Sub-Agenten). Eine Stichprobe fand keinen klaren
+Fehlalarm; `high` bemängelte den fehlenden Review-Bericht, den der Aufbau absichtlich weggelassen hatte. Die Lösung war nicht
+geladen (keine globale CLAUDE.md, fehlerhafter v33-Kurztext). Der Auftrag lenkte aber auf Befund 1 (Abgleich Kurztext und
+Volltext); ein offener Auftrag fände ihn nicht belegt ebenso. `make test` war in den Klonen rot, weil es die neuere Version
+außerhalb sah; die Nachprüfung steckt in den Gewichten.
+
+**Was die Zahlen nicht tragen:**
+
+- Je Einstellung ein bis zwei Läufe, je Aufgabenart genau eine Aufgabe. Als Faustregel zählen Unterschiede unter dem
+  Anderthalbfachen nicht (Wiederholungen in C wichen um Faktor 1,14 und 1,19 ab, A und B haben keine).
+- Hauptsitzungen schreiben den Cache für 1 h, Sub-Agenten für 5 min (billiger). Haupt- und Sub-Zeilen in B sind deshalb nicht
+  direkt vergleichbar; zum 5-min-Preis läge die Hauptsitzung bei 0,23 (`low`) und 0,19 (`medium`).
+- Die Überlast des Rechners kann über abgelaufene Caches auch Gewichte verzerren.
+- Die Läufe starteten mit rund 14.000 Tokens Kontext (Sub-Agenten rund 12.000; ohne Connectoren und Benutzereinstellungen), echte
+  Sitzungen im Median mit 94.000. Die Gewichte taugen zum Vergleich untereinander, nicht als Verbrauch im Alltag.
+- **Keine Eichung am Limit:** Andere Sitzungen liefen mit.
+- **Dauer nicht verwertbar:** Der Rechner war überlastet.
+- **`mistral-team` fehlt:** Der Hook S06 sperrt `normen.py auftrag` in einem Wegwerf-Klon (bekannter Befund für RE), ohne Auftrag
+  darf das Team nicht schreiben. Nicht umgangen. Nachholen nur in einer Sitzung, die im Klon selbst gestartet wird.
 
 ## 4. Vorschläge, die danach zur Entscheidung kommen
 
