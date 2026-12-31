@@ -192,7 +192,9 @@ außerhalb sah; die Nachprüfung steckt in den Gewichten.
 - **Keine Eichung am Limit:** Andere Sitzungen liefen mit.
 - **Dauer nicht verwertbar:** Der Rechner war überlastet.
 - **`mistral-team` fehlt:** Der Hook S06 sperrt `normen.py auftrag` in einem Wegwerf-Klon (bekannter Befund für RE), ohne Auftrag
-  darf das Team nicht schreiben. Nicht umgangen. Nachholen nur in einer Sitzung, die im Klon selbst gestartet wird.
+  darf das Team nicht schreiben. Nicht umgangen. Nachholen, falls der Vorschlag die Zahl braucht: in einer Sitzung, die im Klon
+  selbst startet, oder mit einem Klon innerhalb des Projektordners (Ablauf-Doku, Abschnitt 11; für einen Klon nicht erprobt).
+- Kandidat für das RE-Paket aus B: Sub-Agent Sonnet `medium` (billigster Lauf); dabei den verwaisten Worktree prüfen.
 
 ## 4. Vorschläge, die danach zur Entscheidung kommen
 
