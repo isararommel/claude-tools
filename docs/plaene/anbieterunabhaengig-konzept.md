@@ -95,10 +95,8 @@ Stufe 2 oder 3 ein Ausstieg mit Ergebnis (Z2) möglich ist.
    **Stufe `fragen`:** Der Claude-Hook fragt bei Paketinstallation und Änderungen an `projekt.toml` nach, statt zu
    sperren. Werkzeuge ohne Rückfrage-Stufe bekommen dort „sperren mit Hinweis“. Die Planerin führt den Schritt dann nach
    Freigabe selbst aus.
-2. **Neu: CI und pre-push.** Ein GitHub-Workflow `normen.yml` (`pruefen --diff`, `qualitaet check`, Testbefehl) und ein
-   `pre-push`-Hook. Damit greifen N02, N08, N09 und N12 unabhängig vom Werkzeug.
-   - **Voraussetzung #311:** Solange `normen.py merge` die GitHub-Checks nicht liest, bleibt der Workflow ohne Wirkung
-     auf den Merge.
+2. **Neu: pre-push.** Ein lokaler `pre-push`-Hook (`pruefen --diff`, `qualitaet check`, Testbefehl), dazu wie bisher
+   `normen.py merge`. Damit greifen N02, N08, N09 und N12 unabhängig vom Werkzeug. Kein GitHub-Workflow (N11, v36).
    - **Branch-Schutz:** In öffentlichen Repositories verfügbar. Für private Repositories hängt er vom GitHub-Tarif ab
      (zu prüfen). Ohne ihn ersetzt das Prüftor in `merge` den Schutz.
 3. **Eine Quelle, zwei Fassungen.** Heute sind es zwei Fassungen aus `normen.toml`:
@@ -206,7 +204,7 @@ Empfehlung: `llm-coding-tools`, weil es der Vorgabe folgt und international lesb
 |---|---|---|
 | 0 | SP, DN, RE mergen (laufende Entwürfe zuerst) | – |
 | 1 | `AGENTS.md` als einzige Quelle, CK eingeschlossen; neutrale Normtexte; Rollen nach Fähigkeit mit Alias | Z2 teilweise |
-| 2 | CI-Workflow und pre-push in der Vorlage; Mindestanforderung an Werkzeuge | **Z2 erreicht** |
+| 2 | pre-push in der Vorlage; Mindestanforderung an Werkzeuge | **Z2 erreicht** |
 | 3 | Adapter: Gemini CLI `BeforeTool`-Hook und `context.fileName`, OpenCode-Rechte, Codex nach Prüfung; Selbsttest je Werkzeug | Z1 für Umsetzung |
 | 4 | Orchestrierung ohne App: S13 mit PLAN/Issue-Weg, S07 mit Rolle `pruefende`, QS-Büros mit wählbarem CLI statt `claude -p` | **Z1 erreicht** |
 | 5 | Umbenennung nach Abschnitt 3 | – |

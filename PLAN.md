@@ -221,8 +221,8 @@ erlaubt Einspielen ohne Rückfrage). Dabei gemeldet, nach Dringlichkeit:
 5. **einrichten.sh meldet „ergänzt .claude/settings.json“** und legt Sicherung an, obwohl nichts geändert wurde.
 6. ~~Hook „einstellungen“~~ – erledigt durch EF/v27 (PR #66). Grenze: Teams auch bei `bash -n`/`git diff` auf
    `einrichten.sh` gesperrt.
-7. **Prüftor ignoriert die CI:** `normen.py merge` prüft nur lokal; ein PR kam lokal grün (Node 24) durch, die CI
-   (Node 22) war rot. Prüftor soll vorhandene GitHub-Checks des PRs abwarten/auswerten (ohne Takt-Abfrage, S01).
+7. ~~Prüftor ignoriert die CI~~ – entfällt (keine Tests auf GitHub, N11, v36). Lehre bleibt: Die Zielversion der Laufzeit
+   (Node 22 statt 24) gehört in den lokalen Testbefehl.
 8. **Pre-Commit-Hook kommt aus dem Hauptbaum:** Ein Worktree-Branch auf älterer Normversion kann erst committen,
    nachdem main eingemergt ist (DOK-1).
 9. **Vibe-Bash-Sperre bei fehlenden Pfaden:** `selbsttest` meldet `vibe/bash` „unklar“; die Lösch-Probe auf einen nicht
