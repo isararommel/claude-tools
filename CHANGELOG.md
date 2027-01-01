@@ -4,6 +4,21 @@ Alle wesentlichen Änderungen an `claude-tools` (Agenten-Normen, Multi-KI-Ablauf
 
 ---
 
+## v36 – Teilsitzungen in Orca, Tests nur lokal – 2027-01-01
+
+**Aktualisieren nötig:** `python3 normen/normen.py aktualisieren` und `multi-ki/einrichten.sh` (Ablauf-Doku); wer v35 noch nicht
+hat, geht direkt auf v36.
+
+- **S12:** Vorgabe der Inhaberin 31.12.: fester Weg für sichtbare Teilsitzungen in Orca – eigener Arbeitsbereich, Terminal mit
+  Sonnet im Auto-Modus, nie die Orca-Agentenstarts (können im Bypass-Modus starten, N07).
+- **N11:** Vorgabe der Inhaberin 01.01.: keine Tests auf oder durch GitHub, geprüft wird nur lokal. Die Vorlage legte schon bisher
+  keine Workflows an, `normen.py merge` wartet nicht auf GitHub-Checks. `NEUES-REPOSITORY.md`, Schritt 1: Actions sofort
+  abschalten. Damit entfallen #311 (Checks vor dem Merge lesen) und der geplante CI-Workflow.
+- Kurzfassung N12: ein Beispiel weniger (Platz für N11).
+- `multi-ki-ablauf.md`, Abschnitt 11: Befehle, Kontrolle vor dem ersten Auftrag, Nachrichtenweg, Abschluss.
+
+---
+
 ## v35 – Prototypen mit Fable – 2026-12-23
 
 **Aktualisieren nötig:** wie bei v34 (beide Schritte); wer v34 noch nicht hat, geht direkt auf v35.

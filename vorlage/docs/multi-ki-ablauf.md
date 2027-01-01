@@ -616,7 +616,28 @@ App-Einstellungen (Settings → Claude Code): „Auto-archive sessions when thei
 es schon beim Merge archiviert, vor Nachziehen und Ankündigung. „Archive inactive sessions“ (Tage) setzt die Inhaberin
 nach Bedarf selbst; laufende Sitzungen und Worktrees mit uncommitteten Änderungen bleiben dabei erhalten.
 
-**Ohne Werkzeug** (Zed, Terminal, andere Oberflächen ohne `start_session`): Die Teilaufgabe wird als ausformulierte
+**In Orca (v36, fester Weg):** Statt `start_session` ein eigener Arbeitsbereich mit eigenem Terminal, sichtbar für die Inhaberin:
+
+```
+orca worktree create --repo path:<Projektordner> --name <name> --parent-worktree path:<Projektordner> --setup skip --json
+orca terminal create --worktree path:<Pfad daraus> --title "<name>" --command 'claude --model sonnet --permission-mode auto' --keep-open --json
+orca terminal send --terminal <result.terminal.handle> --text '<Kurzauftrag>' --enter
+```
+
+- **Nie** `orca agent launch` oder `orca worktree create --agent`: Beide können im Bypass-Modus starten (N07). Vor dem Kurzauftrag
+  mit `orca terminal read --terminal <Handle> --screen` nachsehen und ihn **nur** schicken, wenn das richtige Modell und „auto mode
+  on“ sichtbar sind und keine Rückfrage offen ist. Bei Bypass: Terminal schließen und melden. Nur eigene Terminals lesen; auf
+  fremden können Geheimnisse stehen (N03).
+- `terminal send` nur für den ersten Kurzauftrag, nie in eine Rückfrage der App; die beantwortet die Inhaberin. Danach in beide
+  Richtungen `orca orchestration send --to <Handle> --type handoff --subject '<Betreff>' --body '<Text>'`, auch für Fachfragen an
+  die Hauptsitzung. Deren Handle (`$ORCA_TERMINAL_HANDLE`) steht im Kurzauftrag. Der Standardtyp `status` weckt laut Hilfe niemanden.
+- Der Arbeitsbereich liegt außerhalb des Projektordners; die Hauptsitzung kann dort kein `normen.py` ausführen (S06). In Orca mergt
+  deshalb **immer die Teilsitzung selbst**; einen Merge-Ausschluss im Kurzauftrag gibt es hier nicht. Soll sie warten, mergt sie
+  erst nach Nachricht der Hauptsitzung. Endet `normen.py merge` mit „Gemergt, aber lokaler main nicht aktualisiert“, ist der
+  Merge gelungen; nachziehen mit `git -C <Projektordner> pull --ff-only` (dort muss `main` ausgecheckt sein).
+- Statt `archive_session`: `orca terminal close --terminal <Handle>`; den Arbeitsbereich entfernt die Inhaberin.
+
+**Ohne Werkzeug** (Zed, Terminal, andere Oberflächen ohne `start_session` und ohne Orca): Die Teilaufgabe wird als ausformulierte
 PLAN-Aufgabe festgehalten (Ziel, Dateien, Abnahme, Modell), committet und gepusht. Letzte Zeile der Antwort:
 „Neue Sitzung möglich – Aufgabe X, Modell Y“; die Inhaberin startet die Sitzung dann selbst. Trifft das mit S08
 zusammen, stehen beide Hinweise in einer Zeile: „/clear möglich – nächste Aufgabe X, Modell Y; neue Sitzung möglich –

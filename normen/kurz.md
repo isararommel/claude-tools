@@ -1,4 +1,4 @@
-# Agenten-Normen v35 (Kurzfassung)
+# Agenten-Normen v36 (Kurzfassung)
 
 Volltext: `normen/normen.toml`, Rollen: `normen/rollen.toml`. Bei Widerspruch gilt die strengere Regel.
 
@@ -13,8 +13,8 @@ Volltext: `normen/normen.toml`, Rollen: `normen/rollen.toml`. Bei Widerspruch gi
 - N08-KEINE-ALTLASTEN: Alten Code ersetzen statt v2 daneben; keine Fallbacks, verschluckten Fehler oder Platzhalterdaten im Produktivcode.
 - N09-SICHERE-MUSTER: Kein SQL per String, kein shell=True, kein eval auf Eingaben, kein verify=False; Bash mit set -uo pipefail, rm/trap nur mit "${VAR:?}"; POST mit CSRF-Schutz und Benutzerprüfung je Route.
 - N10-KEIN-COMMIT-DURCH-TEAMS: Teams committen und pushen nie und ändern keine Einstellungen (~/.claude, ~/.vibe …). Neue Normversionen spielt Claude ohne Rückfrage ein (`normen.py aktualisieren`, `einrichten.sh`) und mergt selbst.
-- N11-ARBEITSZWEIG: Eigener Branch; nach main nur per PR und `normen.py merge <PR>`, selbst und ungefragt (Meilenstein: `Mergereif: ja`).
-- N12-QUALITAETSTOR: Mit [qualitaet].sprachen: `make check` vor „fertig“ grün (Hooks: `make fix` je Datei); immer: keine neuen Unterdrückungen (noqa, biome-ignore …) ohne Begründung; Manifeste, Lockfiles, Prüfkonfiguration nur mit Freigabe.
+- N11-ARBEITSZWEIG: Eigener Branch; nach main nur per PR und `normen.py merge <PR>`, selbst und ungefragt (Meilenstein: `Mergereif: ja`); Tests nur lokal.
+- N12-QUALITAETSTOR: Mit [qualitaet].sprachen: `make check` vor „fertig“ grün (Hooks: `make fix` je Datei); immer: keine neuen Unterdrückungen (noqa …) ohne Begründung; Manifeste, Lockfiles, Prüfkonfiguration nur mit Freigabe.
 
 **Soll:**
 - S01-KEIN-POLLING: Oberflächen und Dienste fragen nicht im Takt ab, sondern bekommen Änderungen geschoben (SSE, inotify, Timer).
@@ -28,7 +28,7 @@ Volltext: `normen/normen.toml`, Rollen: `normen/rollen.toml`. Bei Widerspruch gi
 - S09-MELDEWEG: _(nur Hauptsitzung/Orchestrator)_ Probleme privat mit `normen.py melden`, nie öffentlich.
 - S10-MODELLWAHL: _(nur Hauptsitzung/Orchestrator)_ Sitzungen laufen mit Sonnet (Prototyp: Fable); Einfaches (Suchen, Logs) an Sub-Agenten (`model: haiku`); Opus berät und prüft (S07), Fable für Großes und nach Opus (S07); größere Umsetzung/Analyse an Teams; Kleines selbst. PLAN-Aufgaben nennen ihr Modell.
 - S11-KURZER-KONTEXT: _(nur Hauptsitzung/Orchestrator)_ CLAUDE.md samt Importen ≤ 8500 Byte, PLAN.md ≤ 300 Zeilen, jeder Inhalt an einem Ort; Funde sofort mit Datei:Zeile notieren, lange Ausgaben in Dateien.
-- S12-TEILSITZUNGEN: _(nur Hauptsitzung/Orchestrator)_ Teilaufgaben mit eigenem PR/Repo als Teilsitzung im eigenen Worktree (Kurzauftrag mit Modell, Besitz; nie zwei Schreibende je Datei); danach prüfen, wiederverwenden oder archivieren.
+- S12-TEILSITZUNGEN: _(nur Hauptsitzung/Orchestrator)_ Teilaufgaben mit eigenem PR/Repo als Teilsitzung mit Worktree (Kurzauftrag: Modell, Besitz; nie zwei Schreibende je Datei); dann prüfen, weiternutzen/archivieren. Orca: Ablauf 11.
 - S13-LEITUNG: _(nur Hauptsitzung/Orchestrator)_ Mit `[leitung]`: Fragen an die Inhaberin, Abhängigkeiten, fertig/blockiert zuerst an die Leitung (ListAgents unklar → direkt); Freigaben nur als Zitat von die Inhaberin, über die Leitung nur für Pakete und `[leitung]`. Leitung: „Bereichsleiterin Software“.
 - S16-PROTOTYP: Neue Spiele/Mechaniken zuerst in `prototyp/` (2 Arbeitstage, kaum Regeln); freie Assets suchen statt bauen.
 

@@ -4,7 +4,7 @@
 hier alles, was eine frische Sitzung zum Weiterarbeiten braucht: Stand, nächste Aufgaben mit genug Einzelheiten, offene Fragen.
 Nach jeder erledigten Aufgabe wird diese Datei aktualisiert (abhaken, nächste Aufgabe ausformulieren) und mitcommittet.
 
-*Stand: 31.12.2026. Aktuell **v35** (Prototypen mit Fable S16). **Übergabe mit allen Einzelheiten und Zitaten:
+*Stand: 01.01.2027. Aktuell **v36** (Teilsitzungen in Orca S12, Tests nur lokal N11; offen für RE: N07-Hook sperrt `orca agent launch`/`--agent` nicht, Weg noch nicht mit echtem Auftrag durchgespielt). **Übergabe mit allen Einzelheiten und Zitaten:
 [docs/plaene/2026-12-22-prototyp-und-modelle.md](docs/plaene/2026-12-22-prototyp-und-modelle.md).** Reihenfolge (Inhaberin 22.12.):
 1. ✅ PROTO (v31; erster Einsatz 23.12.: vier `npm install` nach `cd prototyp` ohne Rückfrage, aber im Auto-Modus; offen: Hook-Protokoll, Gegenprobe außerhalb). 2. ✅ MODELLE
 (v32, Variante C). 3. **Als Nächstes KT – Kontingent** (Auftrag der Inhaberin 23.12., Stichtag etwa 17.01.2027: danach rund ein Fünftel des Kontingents, Fable laut Preisseite nicht enthalten): [Plan](docs/plaene/2026-12-24-kontingent.md); ✅ Protokollmessung 27.12. (Abschnitt 3a: lange offene Rückfragen eigener Hooks kosten bis 8 %, andere offene Aufrufe weitere 3 %; Nachrichten zwischen Sitzungen stoßen 35–40 % an). ✅ Läufe 3b (29./31.12.: 14 von 15, `mistral-team` durch S06 gesperrt, offen). **Nächster Schritt: Vorschlag an die Inhaberin bis 04.01.** (Plan Abschnitt 4; Sonnet, Opus prüft; Datum der Umstellung nachfragen). Dringlich für RE: #363. 4. **AG – anbieterunabhängiger Umbau** (vorgezogen, Inhaberin 28.12.). 5. SP, DN (Nummern bei Merge vergeben; Entscheidungen der Inhaberin offen). ✅ v35 (Inhaberin 23.12. „Ja soll kommen“): Prototyp-Sitzungen immer mit Fable – befristet bis zur Umstellung, Nachfolge in KT. Aus dem ersten Prototyp noch prüfen (RE): S06 sperrt Skript-Schreibzugriffe auch in `prototyp/`, S02-Hinweis dort ohne Wert, `.claude/launch.json` liegt außerhalb, Stillstand nach Abbruch.
@@ -31,7 +31,7 @@ Setup-Plugin verworfen, unslop übernommen). Wartet auf fünf Entscheidungen der
 Spiele hat nach zwei Runden keine Einwände mehr (17./18.12., eingearbeitet). `make test` rot nur am kurz.md-Budget (= SP-Entscheidung 5). Nach SP-Merge: auf main umstellen,
 S15 umnummerieren, falls SP zu N13 wird; Review mit `Mergereif: ja`.
 OSV-Scanner/zizmor (SP, Punkt 27) nur nach Freigabe. **Idee der Inhaberin (23.12., nicht eilig, Entscheidung offen; Vorlage mit Empfehlung zusammen mit SP/DN):** Prüfmethode aus `FareedKhan-dev/kimi-k3-in-c` (bisher nur README gelesen): bei Umbau, Optimierung, Portierung „gleiche Eingabe, exakt gleiche Ausgabe“ gegen eingecheckte Vergleichsdaten (N04, Review-Vorlage); Größe/Prüfsumme nach großen Downloads; eigener Exit-Code für „lief durch, Ergebnis unbrauchbar“.
-Danach **RE** (Opus, Tests Sonnet), #311 zuerst, #293, #294/#296; in RE auch: `pruefen` meldet
+Danach **RE** (Opus, Tests Sonnet), #293, #294/#296; in RE auch: `pruefen` meldet
 `testbefehl = "true"` und einen `[leitung].name`, der in keinem Projekt sonst vorkommt (Vorschlag der Leitung 18.12.).
 **CK** (Opus, Normänderung, Zustimmung der Inhaberin nötig; Vorschlag der Leitung 18.12.): den Block
 `multi-ki-abschnitt` aus `vorlage/CLAUDE-abschnitt.md` (steht in allen Projekt-CLAUDE.md, wiederholt S07/S08/S10 und die
@@ -39,7 +39,7 @@ globale CLAUDE.md) auf Verweis auf `docs/multi-ki-ablauf.md` plus Datenschutzsat
 löst die 8500-Byte-Grenze in claude-tools (Stand v34 knapp darunter, mit SP/DN darüber).
 **AG – anbieterunabhängig** (Konzept 19.12., `docs/plaene/anbieterunabhaengig-konzept.md`; Auftrag der Inhaberin über
 die Leitung; **Inhaberin 27.12.: „Bitte daran denken da ganze Projekt Anbieter-agnostisch umzubauen“** – also Umbau des ganzen Projekts, nicht nur Konzept; bis dahin neue Normtexte schon anbieterneutral schreiben, zuerst KT; Reihenfolge: **„Wir folgen deine Empfehlung“** (Inhaberin 28.12.) auf „direkt nach KT, vor SP und DN“). Erster Schritt: Konzept neu fassen (Übergabe, Abschnitt 4; Opus prüft) und der Inhaberin vorlegen; die zehn Entscheidungen ruhen bis dahin. Bisherige Stufen: 0 SP/DN/RE (entfällt als Vorbedingung, beim Neufassen prüfen), 1 AGENTS.md als Quelle (mit CK),
-Rollen nach Fähigkeit, 2 CI/pre-push, 3 Adapter, 4 Orchestrierung ohne App, 5 Umbenennung (`llm-coding-tools`). Opus.
+Rollen nach Fähigkeit, 2 pre-push (ohne CI auf GitHub, v36), 3 Adapter, 4 Orchestrierung ohne App, 5 Umbenennung (`llm-coding-tools`). Opus.
 **graphify freigegeben** (Zitat „Ja“ der Inhaberin, 19.12., über die Bereichsleiterin Software, auf „einmaliger Lauf ohne
 Installation und ohne MCP“): graphifyy 0.9.131 über uv, nur `extract --code-only` + `export callflow-html`, nie `install`/
 Hooks/MCP; erster Lauf im größten Projekt nach /v1-Umstellung (Leitung meldet). Archiv: `hook_no_verdict`, v24–v28.
@@ -90,8 +90,8 @@ Offen: (b) Messung `selbsttest --sitzung`; (e) `einrichten.sh` warnt, wenn der
 Projektteil 8500 Byte reißt; (f) S11-Anleitung: beim Archivieren nach „offen“, „Restpunkt“, „Entscheidung“ suchen;
 (g) `clear_session` „self“ im Auto-Modus abgelehnt (Hook ergänzt `session`) – Allow-Regel? **Entscheidung der Inhaberin**.
 ### Rückmeldungen bis 16.12. (übertragen am 16.12., Einplanung in RE bzw. eigene Pakete)
-- **#311 `merge` liest keine GitHub-Checks** (mittel): PR mit rotem `e2e` gemergt; vor dem Merge `gh pr checks`
-  auswerten (rot → anhalten, laufend → warten/anhalten), Ausnahme nur per Option mit Begründung. Zuerst (Opus).
+- **#311 entfällt** (`merge` liest keine GitHub-Checks): Vorgabe der Inhaberin 01.01.2027, keine Tests auf oder durch GitHub (v36, N11).
+  Issue nach Rückfrage schließen; Tests wie `e2e` gehören in den lokalen Testbefehl.
 - **#302 Worktrees:** `aktualisieren` meldet im Worktree „kein Git-Repository“ (`git rev-parse` statt `.git`-Ordner);
   `merge` scheitert ohne `.venv` (Hinweis in der Meldung); ignorierte Vorlagen (= #296). **#299** Köder-Hook greift bei
   absolutem Pfad nicht (Pfad normalisieren, Selbsttest ergänzen). → RE.
@@ -221,8 +221,8 @@ erlaubt Einspielen ohne Rückfrage). Dabei gemeldet, nach Dringlichkeit:
 5. **einrichten.sh meldet „ergänzt .claude/settings.json“** und legt Sicherung an, obwohl nichts geändert wurde.
 6. ~~Hook „einstellungen“~~ – erledigt durch EF/v27 (PR #66). Grenze: Teams auch bei `bash -n`/`git diff` auf
    `einrichten.sh` gesperrt.
-7. **Prüftor ignoriert die CI:** `normen.py merge` prüft nur lokal; ein PR kam lokal grün (Node 24) durch, die CI
-   (Node 22) war rot. Prüftor soll vorhandene GitHub-Checks des PRs abwarten/auswerten (ohne Takt-Abfrage, S01).
+7. ~~Prüftor ignoriert die CI~~ – entfällt (keine Tests auf GitHub, N11, v36). Lehre bleibt: Die Zielversion der Laufzeit
+   (Node 22 statt 24) gehört in den lokalen Testbefehl.
 8. **Pre-Commit-Hook kommt aus dem Hauptbaum:** Ein Worktree-Branch auf älterer Normversion kann erst committen,
    nachdem main eingemergt ist (DOK-1).
 9. **Vibe-Bash-Sperre bei fehlenden Pfaden:** `selbsttest` meldet `vibe/bash` „unklar“; die Lösch-Probe auf einen nicht

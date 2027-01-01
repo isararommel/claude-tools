@@ -28,6 +28,13 @@ Vor dem Start müssen folgende Werkzeuge auf dem Entwicklungsrechner bereitstehe
    gh repo view --json isPrivate,visibility,defaultBranchRef
    ```
 3. Prüfen, ob der Hauptzweig (`main`) geschützt ist und ob bereits Konfigurationsdateien vorliegen (`CLAUDE.md`, `normen/`, `.githooks/`).
+4. GitHub Actions im Repository sofort abschalten, denn geprüft wird nur lokal (N11). Für Privatkonten gibt es keinen kontoweiten
+   Schalter, deshalb je Repository; eine Ausnahme macht nur die Inhaberin:
+   ```bash
+   gh api -X PUT repos/BESITZER/REPO/actions/permissions -F enabled=false
+   gh api repos/BESITZER/REPO/actions/permissions -q .enabled   # muss „false“ zeigen
+   ```
+   Gibt es das Repository auf GitHub noch nicht, direkt nach dem Anlegen und vor dem ersten Push.
 
 ---
 
