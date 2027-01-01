@@ -616,7 +616,24 @@ App-Einstellungen (Settings → Claude Code): „Auto-archive sessions when thei
 es schon beim Merge archiviert, vor Nachziehen und Ankündigung. „Archive inactive sessions“ (Tage) setzt die Inhaberin
 nach Bedarf selbst; laufende Sitzungen und Worktrees mit uncommitteten Änderungen bleiben dabei erhalten.
 
-**Ohne Werkzeug** (Zed, Terminal, andere Oberflächen ohne `start_session`): Die Teilaufgabe wird als ausformulierte
+**In Orca (v36, fester Weg):** Statt `start_session` ein eigener Arbeitsbereich mit eigenem Terminal, sichtbar für die Inhaberin:
+
+```
+orca worktree create --repo path:<Projektordner> --name <name> --parent-worktree path:<Projektordner> --setup skip --json
+orca terminal create --worktree path:<Pfad daraus> --title "<name>" --command 'claude --model sonnet --permission-mode auto' --keep-open --json
+orca terminal send --terminal <result.terminal.handle> --text '<Kurzauftrag>' --enter
+```
+
+- **Nie** `orca agent launch` oder `orca worktree create --agent`: Beide folgen der Orca-Einstellung für neue Agenten, und die kann
+  der Bypass-Modus sein (N07). Vor dem Kurzauftrag mit `orca terminal read --terminal <Handle>` nachsehen: Modell und „auto mode on“
+  stimmen, keine Rückfrage offen. Zeigt der Bildschirm den Bypass-Modus, nichts schicken, Terminal schließen und melden.
+- `terminal send` nur für den ersten Kurzauftrag, nie in eine Rückfrage der Teilsitzung; die beantwortet die Inhaberin. Danach
+  in beide Richtungen `orca orchestration send --to <Handle>`; der Kurzauftrag nennt dafür den Handle der Hauptsitzung.
+- Der Arbeitsbereich liegt außerhalb des Projektordners. `normen.py` führt dort nur die Teilsitzung selbst aus (S06, siehe Isolation).
+- Es gelten alle Regeln oben, auch zu Merge und Besitz. Statt `archive_session`: `orca terminal close --terminal <Handle>`; den
+  Arbeitsbereich entfernt die Inhaberin.
+
+**Ohne Werkzeug** (Zed, Terminal, andere Oberflächen ohne `start_session` und ohne Orca): Die Teilaufgabe wird als ausformulierte
 PLAN-Aufgabe festgehalten (Ziel, Dateien, Abnahme, Modell), committet und gepusht. Letzte Zeile der Antwort:
 „Neue Sitzung möglich – Aufgabe X, Modell Y“; die Inhaberin startet die Sitzung dann selbst. Trifft das mit S08
 zusammen, stehen beide Hinweise in einer Zeile: „/clear möglich – nächste Aufgabe X, Modell Y; neue Sitzung möglich –
