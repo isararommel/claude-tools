@@ -632,8 +632,9 @@ orca terminal send --terminal <result.terminal.handle> --text '<Kurzauftrag>' --
   Richtungen `orca orchestration send --to <Handle> --type handoff --subject '<Betreff>' --body '<Text>'`, auch für Fachfragen an
   die Hauptsitzung. Deren Handle (`$ORCA_TERMINAL_HANDLE`) steht im Kurzauftrag. Der Standardtyp `status` weckt laut Hilfe niemanden.
 - Der Arbeitsbereich liegt außerhalb des Projektordners; die Hauptsitzung kann dort kein `normen.py` ausführen (S06). In Orca mergt
-  deshalb **immer die Teilsitzung selbst**. Endet `normen.py merge` mit „Gemergt, aber lokaler main nicht aktualisiert“, ist der
-  Merge gelungen; nachziehen mit `git -C <Projektordner> pull --ff-only`.
+  deshalb **immer die Teilsitzung selbst**; einen Merge-Ausschluss im Kurzauftrag gibt es hier nicht. Soll sie warten, mergt sie
+  erst nach Nachricht der Hauptsitzung. Endet `normen.py merge` mit „Gemergt, aber lokaler main nicht aktualisiert“, ist der
+  Merge gelungen; nachziehen mit `git -C <Projektordner> pull --ff-only` (dort muss `main` ausgecheckt sein).
 - Statt `archive_session`: `orca terminal close --terminal <Handle>`; den Arbeitsbereich entfernt die Inhaberin.
 
 **Ohne Werkzeug** (Zed, Terminal, andere Oberflächen ohne `start_session` und ohne Orca): Die Teilaufgabe wird als ausformulierte
