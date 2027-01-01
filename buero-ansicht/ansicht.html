@@ -121,6 +121,7 @@ function hash(text, mod) {
   for (const z of text) h = (h * 31 + z.codePointAt(0)) % 100003;
   return h % mod;
 }
+const zielRaum = (art) => (art.startsWith("qs-") ? art : "team-" + art);
 const farbeVon = (text) => `hsl(${hash(text, 360)} 45% 55%)`;
 const hautVon = (text) => ["#f1c7a5", "#d9a37c", "#a8714d", "#7a4b31", "#f5d6bd"][hash(text, 5)];
 const haarVon = (text) => ["#3a2d2a", "#6b4a2b", "#c9a15a", "#2a2a35", "#8c3b2a", "#9a9590"][hash(text + "h", 6)];
@@ -239,6 +240,11 @@ function organigramm(sitzungen) {
       taetigkeit: sitzung.taetigkeit, seit: sitzung.seit, helfer: sitzung.helfer.length,
     });
     for (const helfer of sitzung.helfer) {
+      if (helfer.art.startsWith("qs-")) {
+        // order to a QS office: the office exists even before its session reports in; the QS session sits there itself
+        raum(helfer.art, "QS-Büro " + helfer.art.slice(3), "qs");
+        continue;
+      }
       raum("team-" + helfer.art, helfer.art, "teams").plaetze.push({
         id: helfer.id, zustand: "arbeitet", titel: `für ${sitzung.raum_name}: ${sitzung.titel || "Sitzung"}`,
         farbe: farbeVon("team-" + helfer.art), taetigkeit: "Zuarbeit", seit: sitzung.letzte, helfer: 0,
@@ -409,13 +415,13 @@ function schickeBoten(sitzungen, neuerPlan, boten) {
   if (bekannteHelfer && plan) {
     for (const [id, h] of jetzt) {
       if (bekannteHelfer.has(id)) continue;
-      const von = neuerPlan.raeume.get(h.raum), nach = neuerPlan.raeume.get("team-" + h.art);
+      const von = neuerPlan.raeume.get(h.raum), nach = neuerPlan.raeume.get(zielRaum(h.art));
       if (von && nach) bote(boten, von, nach, farbeVon(h.raum), "#fffdf7");
     }
     for (const [id, h] of bekannteHelfer) {
       if (jetzt.has(id)) continue;
-      const von = plan.raeume.get("team-" + h.art), nach = neuerPlan.raeume.get(h.raum);
-      if (von && nach) bote(boten, von, nach, farbeVon("team-" + h.art), "#c9ecd9");
+      const von = plan.raeume.get(zielRaum(h.art)), nach = neuerPlan.raeume.get(h.raum);
+      if (von && nach) bote(boten, von, nach, farbeVon(zielRaum(h.art)), "#c9ecd9");
     }
   }
   bekannteHelfer = jetzt;

@@ -86,6 +86,19 @@ class OfficeStateTest(unittest.TestCase):
         self.office.apply(event("PostToolUse"), now=6)
         self.assertEqual(len(self.office.snapshot()["verlauf"]), 5)  # routine tool calls stay out of the log
 
+    def test_qs_order_is_a_hand_off(self):
+        befehl = "/u/claude-tools/qs/beauftragen.py auftrag architektur --titel api --fragen f.md --gegenstand src"
+        self.office.apply(event("PreToolUse", tool_name="Bash", tool_use_id="t1",
+                                tool_input={"command": befehl}), now=0)
+        self.assertEqual(self.desk()["helfer"], [{"id": "t1", "art": "qs-architektur"}])
+        self.office.apply(event("PostToolUse", tool_name="Bash", tool_use_id="t2"), now=1)
+        self.assertEqual(len(self.desk()["helfer"]), 1)  # another tool call does not end the order
+        self.office.apply(event("PostToolUse", tool_name="Bash", tool_use_id="t1"), now=2)
+        self.assertEqual(self.desk()["helfer"], [])
+        texte = [e["text"] for e in self.office.snapshot()["verlauf"]]
+        self.assertIn("QS-Büro architektur liefert das Gutachten", texte)
+        self.assertIn("beauftragt QS-Büro architektur", texte)
+
     def test_rooms(self):
         self.assertEqual(ba.room_of("/u/Projekte/qs-ort/buero-ux"), ("qs-ux", "QS-Büro ux"))
         self.assertEqual(ba.room_of("/u/Projekte/qs-ort/buero-fue/eingang"), ("qs-fue", "QS-Büro fue"))
