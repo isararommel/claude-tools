@@ -227,8 +227,8 @@ Die Umsetzung macht die Leitungssitzung selbst nach den Vorlagen aus Stufe 1 und
 1. **Zielfrage:** Z1 („ohne Claude arbeitsfähig“) oder Z2 („Claude Standard, aber austauschbar“)?
 2. **Mindestanforderung an Werkzeuge:** Ist „liest AGENTS.md und sperrt vor Shell/Schreiben, plus git-Hooks und CI“
    die Schwelle? Reichen OpenCode mit deklarativen Rechten und agy ohne Hooks dafür nicht aus?
-3. **CI-Workflow** in allen Projekten (GitHub Actions; Kontingent und Laufzeit)? Er ist nur sinnvoll mit #311 zuerst.
-   Und Branch-Schutz, wo der Tarif ihn erlaubt?
+3. **CI-Workflow: entschieden, nein** (Inhaberin 01.01.2027: keine Tests auf oder durch GitHub, N11). Beim Neufassen überall
+   „CI“ durch lokale Prüfung ersetzen (`pre-push`, `normen.py merge`). Offen: Branch-Schutz, wo der Tarif ihn erlaubt?
 3a. **Rollenerkennung:** R1 (eine Rolle je Werkzeug und Projekt) oder R2 (getrennte Profile je Rolle)?
 3b. **Hauptsitzung und Datenschutz:** Welche Anbieter dürfen in Projekten mit gesperrten Pfaden oder Forschungsdaten
     Hauptsitzung sein?
