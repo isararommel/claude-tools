@@ -624,14 +624,17 @@ orca terminal create --worktree path:<Pfad daraus> --title "<name>" --command 'c
 orca terminal send --terminal <result.terminal.handle> --text '<Kurzauftrag>' --enter
 ```
 
-- **Nie** `orca agent launch` oder `orca worktree create --agent`: Beide folgen der Orca-Einstellung für neue Agenten, und die kann
-  der Bypass-Modus sein (N07). Vor dem Kurzauftrag mit `orca terminal read --terminal <Handle>` nachsehen: Modell und „auto mode on“
-  stimmen, keine Rückfrage offen. Zeigt der Bildschirm den Bypass-Modus, nichts schicken, Terminal schließen und melden.
-- `terminal send` nur für den ersten Kurzauftrag, nie in eine Rückfrage der Teilsitzung; die beantwortet die Inhaberin. Danach
-  in beide Richtungen `orca orchestration send --to <Handle>`; der Kurzauftrag nennt dafür den Handle der Hauptsitzung.
-- Der Arbeitsbereich liegt außerhalb des Projektordners. `normen.py` führt dort nur die Teilsitzung selbst aus (S06, siehe Isolation).
-- Es gelten alle Regeln oben, auch zu Merge und Besitz. Statt `archive_session`: `orca terminal close --terminal <Handle>`; den
-  Arbeitsbereich entfernt die Inhaberin.
+- **Nie** `orca agent launch` oder `orca worktree create --agent`: Beide können im Bypass-Modus starten (N07). Vor dem Kurzauftrag
+  mit `orca terminal read --terminal <Handle> --screen` nachsehen und ihn **nur** schicken, wenn das richtige Modell und „auto mode
+  on“ sichtbar sind und keine Rückfrage offen ist. Bei Bypass: Terminal schließen und melden. Nur eigene Terminals lesen; auf
+  fremden können Geheimnisse stehen (N03).
+- `terminal send` nur für den ersten Kurzauftrag, nie in eine Rückfrage der App; die beantwortet die Inhaberin. Danach in beide
+  Richtungen `orca orchestration send --to <Handle> --type handoff --subject '<Betreff>' --body '<Text>'`, auch für Fachfragen an
+  die Hauptsitzung. Deren Handle (`$ORCA_TERMINAL_HANDLE`) steht im Kurzauftrag. Der Standardtyp `status` weckt laut Hilfe niemanden.
+- Der Arbeitsbereich liegt außerhalb des Projektordners; die Hauptsitzung kann dort kein `normen.py` ausführen (S06). In Orca mergt
+  deshalb **immer die Teilsitzung selbst**. Endet `normen.py merge` mit „Gemergt, aber lokaler main nicht aktualisiert“, ist der
+  Merge gelungen; nachziehen mit `git -C <Projektordner> pull --ff-only`.
+- Statt `archive_session`: `orca terminal close --terminal <Handle>`; den Arbeitsbereich entfernt die Inhaberin.
 
 **Ohne Werkzeug** (Zed, Terminal, andere Oberflächen ohne `start_session` und ohne Orca): Die Teilaufgabe wird als ausformulierte
 PLAN-Aufgabe festgehalten (Ziel, Dateien, Abnahme, Modell), committet und gepusht. Letzte Zeile der Antwort:

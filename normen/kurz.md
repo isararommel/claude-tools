@@ -28,7 +28,7 @@ Volltext: `normen/normen.toml`, Rollen: `normen/rollen.toml`. Bei Widerspruch gi
 - S09-MELDEWEG: _(nur Hauptsitzung/Orchestrator)_ Probleme privat mit `normen.py melden`, nie öffentlich.
 - S10-MODELLWAHL: _(nur Hauptsitzung/Orchestrator)_ Sitzungen laufen mit Sonnet (Prototyp: Fable); Einfaches (Suchen, Logs) an Sub-Agenten (`model: haiku`); Opus berät und prüft (S07), Fable für Großes und nach Opus (S07); größere Umsetzung/Analyse an Teams; Kleines selbst. PLAN-Aufgaben nennen ihr Modell.
 - S11-KURZER-KONTEXT: _(nur Hauptsitzung/Orchestrator)_ CLAUDE.md samt Importen ≤ 8500 Byte, PLAN.md ≤ 300 Zeilen, jeder Inhalt an einem Ort; Funde sofort mit Datei:Zeile notieren, lange Ausgaben in Dateien.
-- S12-TEILSITZUNGEN: _(nur Hauptsitzung/Orchestrator)_ Teilaufgaben mit eigenem PR/Repo als Teilsitzung im eigenen Worktree (Kurzauftrag mit Modell, Besitz; nie zwei Schreibende je Datei); danach prüfen, wiederverwenden oder archivieren.
+- S12-TEILSITZUNGEN: _(nur Hauptsitzung/Orchestrator)_ Teilaufgaben mit eigenem PR/Repo als Teilsitzung mit Worktree (Kurzauftrag: Modell, Besitz; nie zwei Schreibende je Datei); dann prüfen, weiternutzen/archivieren. Orca: nur Ablauf 11.
 - S13-LEITUNG: _(nur Hauptsitzung/Orchestrator)_ Mit `[leitung]`: Fragen an die Inhaberin, Abhängigkeiten, fertig/blockiert zuerst an die Leitung (ListAgents unklar → direkt); Freigaben nur als Zitat von die Inhaberin, über die Leitung nur für Pakete und `[leitung]`. Leitung: „Bereichsleiterin Software“.
 - S16-PROTOTYP: Neue Spiele/Mechaniken zuerst in `prototyp/` (2 Arbeitstage, kaum Regeln); freie Assets suchen statt bauen.
 
